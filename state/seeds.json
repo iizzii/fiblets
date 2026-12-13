@@ -1,0 +1,481 @@
+{
+  "version": 1,
+  "seeds": [
+    {
+      "id": "seed_01",
+      "title": "The Man Who Chopped His Own Elevator Rope",
+      "pillar": "engineering",
+      "world": "facility_interior",
+      "visual_theme": "vintage_brass_1854",
+      "hero_prop": "elevator_shaft_cable",
+      "rigs": [
+        "CutawayRevealRig",
+        "NewspaperPropRig"
+      ],
+      "hook": "He rode an elevator four stories into the air—and told his assistant to chop the cable with an axe.",
+      "reveal": "The platform drops two inches and locks solid; a cutaway exposes a spring-loaded wagon leaf that jams steel teeth into the shaft the second cable tension snaps.",
+      "banned_concepts": [
+        "elevator",
+        "otis",
+        "snapped_cable",
+        "safety_brake"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_02",
+      "title": "The 660-Ton Golden Ball Hanging Inside a Skyscraper",
+      "pillar": "engineering",
+      "world": "city_station",
+      "visual_theme": "modern_steel_storm",
+      "hero_prop": "giant_golden_pendulum",
+      "rigs": [
+        "CutawayRevealRig",
+        "TimeGaugeRig"
+      ],
+      "hook": "They hung a 660-ton solid steel sphere near the top of a skyscraper—and refused to bolt it down.",
+      "reveal": "When typhoon winds push the tower right, the unbolted pendulum swings left, canceling out 40% of the sway before the glass shatters.",
+      "banned_concepts": [
+        "taipei_101",
+        "tuned_mass_damper",
+        "pendulum_ball",
+        "typhoon_sway"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_03",
+      "title": "The Mathematician Who Ignored Every Bullet Hole",
+      "pillar": "engineering",
+      "world": "facility_interior",
+      "visual_theme": "war_room_blueprints",
+      "hero_prop": "bomber_blueprint_board",
+      "rigs": [
+        "CutawayRevealRig",
+        "CartoonGagFX"
+      ],
+      "hook": "Every bomber came back riddled with bullet holes—so he told the generals not to put a single plate of armor over them.",
+      "reveal": "The planes covered in holes made it home; the untouched engine and cockpit spots on the blueprint were where the planes that never returned got hit.",
+      "banned_concepts": [
+        "survivorship_bias",
+        "abraham_wald",
+        "bomber_holes",
+        "plane_armor"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_04",
+      "title": "The Billion-Dollar Tower With Two Missing Floors",
+      "pillar": "engineering",
+      "world": "city_station",
+      "visual_theme": "modern_steel_storm",
+      "hero_prop": "hollow_skyscraper_wind",
+      "rigs": [
+        "CutawayRevealRig",
+        "TimeGaugeRig"
+      ],
+      "hook": "He built one of the most expensive skyscrapers on Earth—and left two entire floors completely empty with no windows.",
+      "reveal": "Cutaway airflow streams show wind slamming a solid supertall creates violent vortexes behind it; the hollow floors let wind shoot straight through to stop the building from twisting.",
+      "banned_concepts": [
+        "blow_through_floors",
+        "wind_vortex",
+        "hollow_skyscraper",
+        "432_park"
+      ],
+      "status": "discarded",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": [
+        "ep_20261212_seed_04"
+      ]
+    },
+    {
+      "id": "seed_05",
+      "title": "The 10,000-Ton Train With No Steering Wheel",
+      "pillar": "engineering",
+      "world": "canyon_bridge",
+      "visual_theme": "red_canyon_day",
+      "hero_prop": "conical_train_wheels",
+      "rigs": [
+        "CutawayRevealRig"
+      ],
+      "hook": "A 10,000-ton train has no steering wheel, no bendable axles, and no hinges—yet it still turns sharp mountain corners.",
+      "reveal": "Zooming under the undercarriage reveals train wheels are secretly angled cones; on a curve, the outer wheel shifts onto its wider rim and travels farther automatically.",
+      "banned_concepts": [
+        "conical_wheels",
+        "train_steering",
+        "railway_curve",
+        "axle_cone"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_06",
+      "title": "The Suburb Built on Top of a Factory Roof",
+      "pillar": "wartime",
+      "world": "underground_cutaway",
+      "visual_theme": "sunny_suburb_vs_factory",
+      "hero_prop": "rooftop_fake_houses",
+      "rigs": [
+        "CutawayRevealRig"
+      ],
+      "hook": "They built an entire quiet neighborhood—fake lawns, wooden houses, and parked cars—right on top of a roof.",
+      "reveal": "A vertical cutaway dives straight through the burlap grass ceiling into a roaring assembly line churning out 300 bombers a month.",
+      "banned_concepts": [
+        "boeing_plant_2",
+        "fake_suburb",
+        "rooftop_camouflage",
+        "bomber_factory"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_07",
+      "title": "The Warship That Disguised Itself as an Island",
+      "pillar": "wartime",
+      "world": "ocean_vessel",
+      "visual_theme": "tropical_dusk_sea",
+      "hero_prop": "palm_tree_warship",
+      "rigs": [
+        "CartoonGagFX"
+      ],
+      "hook": "Surrounded by enemy planes, a steel warship covered itself in palm trees and stopped moving.",
+      "reveal": "The crew painted the hull like rocks, cut down real jungle branches, hugged shorelines by day, and sailed only at night until it escaped an entire fleet unnoticed.",
+      "banned_concepts": [
+        "abraham_crijnssen",
+        "island_warship",
+        "jungle_camouflage",
+        "night_sailing"
+      ],
+      "status": "queued",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_08",
+      "title": "Four Soldiers Carrying a 30-Ton Tank",
+      "pillar": "wartime",
+      "world": "battlefield_outpost",
+      "visual_theme": "muddy_trench_amber",
+      "hero_prop": "inflatable_rubber_tank",
+      "rigs": [
+        "CutawayRevealRig",
+        "CartoonGagFX"
+      ],
+      "hook": "Four soldiers walked up to a 30-ton battle tank, grabbed the bottom, and lifted it over their heads.",
+      "reveal": "A cutaway shows hollow rubber balloons inflated by air compressors, paired with hidden speaker trucks blasting fake tank tracks 15 miles away to bait enemy generals.",
+      "banned_concepts": [
+        "ghost_army",
+        "inflatable_tank",
+        "rubber_decoy",
+        "speaker_truck"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_09",
+      "title": "The Battleships Painted Like Giant Zebras",
+      "pillar": "wartime",
+      "world": "ocean_vessel",
+      "visual_theme": "ocean_storm_teal",
+      "hero_prop": "dazzle_zebra_ship",
+      "rigs": [
+        "CartoonGagFX"
+      ],
+      "hook": "He painted massive warships in wild black-and-white zebra stripes so every submarine could spot them from miles away.",
+      "reveal": "A bullet-time torpedo sails past the bow—the clashing stripes scrambled submarine periscopes so gunners couldn't tell which way the ship was heading or how fast.",
+      "banned_concepts": [
+        "dazzle_camouflage",
+        "zebra_ship",
+        "periscope_illusion",
+        "torpedo_miss"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_10",
+      "title": "The Fake Paris Built 15 Miles Outside Paris",
+      "pillar": "wartime",
+      "world": "city_station",
+      "visual_theme": "noir_night_raid",
+      "hero_prop": "wooden_eiffel_decoy",
+      "rigs": [
+        "CutawayRevealRig",
+        "ExplosionClimaxRig"
+      ],
+      "hook": "France secretly built a second, fake Paris out of wood and canvas—just 15 miles from the real one.",
+      "reveal": "A cutaway shows wooden replica monuments, painted train stations, and dim lights designed to trick night bombers into dropping their payload on an empty field.",
+      "banned_concepts": [
+        "fake_paris",
+        "replique_de_paris",
+        "wooden_city",
+        "bomber_decoy"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_11",
+      "title": "The Fake Grass Shop Next to a Bank",
+      "pillar": "loophole",
+      "world": "underground_cutaway",
+      "visual_theme": "noir_night_heist",
+      "hero_prop": "turf_shop_tunnel_vault",
+      "rigs": [
+        "CutawayRevealRig",
+        "ScreenMonitorRig"
+      ],
+      "hook": "They opened an artificial grass shop next to a central bank—and spent three months selling zero grass.",
+      "reveal": "Neighbors watched trucks haul away dirt daily assuming it was landscaping; an underground cutaway reveals an 80-meter lit, air-conditioned tunnel right into the vault floor.",
+      "banned_concepts": [
+        "fortaleza_heist",
+        "fake_grass_shop",
+        "tunnel_vault",
+        "bank_tunnel"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_12",
+      "title": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free",
+      "pillar": "loophole",
+      "world": "city_station",
+      "visual_theme": "bright_pop_day",
+      "hero_prop": "mountain_of_pudding",
+      "rigs": [
+        "TimeGaugeRig",
+        "NewspaperPropRig"
+      ],
+      "hook": "He walked into ten grocery stores and bought 12,150 cups of chocolate pudding—just to get on an airplane.",
+      "reveal": "Each 25-cent cup had a frequent-flyer coupon worth far more than the pudding; he donated the food to a shelter to peel barcodes for him, pocketing 1.25 million miles plus a tax write-off.",
+      "banned_concepts": [
+        "pudding_guy",
+        "david_phillips",
+        "airline_miles_loophole",
+        "barcode_coupon"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_13",
+      "title": "The Man Who Ate Free Airport Buffets for a Year",
+      "pillar": "loophole",
+      "world": "city_station",
+      "visual_theme": "luxury_lounge_gold",
+      "hero_prop": "vip_buffet_ticket_loop",
+      "rigs": [
+        "TimeGaugeRig",
+        "CartoonGagFX"
+      ],
+      "hook": "He bought one first-class plane ticket—and ate free steak in the airport VIP lounge every single day for a year.",
+      "reveal": "After eating, he rescheduled his refundable flight for the next morning—over 300 times—before finally canceling for a 100% refund.",
+      "banned_concepts": [
+        "vip_lounge_loophole",
+        "refundable_ticket",
+        "free_airport_food",
+        "reschedule_scam"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_14",
+      "title": "The Athlete Who Mailed Himself Across the Ocean",
+      "pillar": "loophole",
+      "world": "facility_interior",
+      "visual_theme": "cargo_industrial_blue",
+      "hero_prop": "wooden_human_crate",
+      "rigs": [
+        "ScreenMonitorRig",
+        "CutawayRevealRig"
+      ],
+      "hook": "He built a wooden crate, packed two cans of food, and mailed himself from London to Australia—without paying a cent.",
+      "reveal": "He shipped himself Cash on Delivery to a fake shoe company; the X-ray cutaway shows him surviving 63 hours in cargo before stepping out in Perth and walking home unpaid.",
+      "banned_concepts": [
+        "reg_spiers",
+        "mailed_himself",
+        "cash_on_delivery",
+        "cargo_crate"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_15",
+      "title": "The Conman Who Sold the Eiffel Tower for Scrap",
+      "pillar": "loophole",
+      "world": "city_station",
+      "visual_theme": "vintage_brass_1854",
+      "hero_prop": "eiffel_scrap_contract",
+      "rigs": [
+        "NewspaperPropRig",
+        "CartoonGagFX"
+      ],
+      "hook": "He printed fake government letterhead, rented a limousine, and sold the Eiffel Tower to a scrap metal dealer.",
+      "reveal": "To make the scam believable, he demanded a secret bribe on top of the price—making the victim too embarrassed about bribing an official to ever call the police.",
+      "banned_concepts": [
+        "victor_lustig",
+        "sold_eiffel_tower",
+        "scrap_metal_con",
+        "bribe_psychology"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_16",
+      "title": "The Giant Drain Hole Built Into a Dam",
+      "pillar": "design_secret",
+      "world": "ocean_vessel",
+      "visual_theme": "cobalt_lake_cutaway",
+      "hero_prop": "dam_glory_hole_funnel",
+      "rigs": [
+        "CutawayRevealRig"
+      ],
+      "hook": "Engineers carved a 72-foot-wide bottomless drain hole right into the middle of a lake.",
+      "reveal": "An underground cutaway reveals a massive concrete funnel dropping 200 feet under the dam wall—acting as a giant bathtub overflow drain so floods never crack the concrete.",
+      "banned_concepts": [
+        "monticello_dam",
+        "glory_hole_spillway",
+        "lake_drain",
+        "dam_overflow"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_17",
+      "title": "Why He Beat Up a Brand-New Golf Ball With a Hammer",
+      "pillar": "design_secret",
+      "world": "battlefield_outpost",
+      "visual_theme": "emerald_morning_park",
+      "hero_prop": "dimpled_golf_airflow",
+      "rigs": [
+        "CartoonGagFX",
+        "CutawayRevealRig"
+      ],
+      "hook": "A golfer took a brand-new, perfectly smooth golf ball, dented it all over with a hammer—and hit it twice as far.",
+      "reveal": "A bullet-time close-up shows smooth balls drag a huge low-pressure vacuum behind them, while dimples hug thin air around the curve and cut drag in half.",
+      "banned_concepts": [
+        "golf_ball_dimples",
+        "aerodynamic_drag",
+        "boundary_layer",
+        "hammer_dent"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_18",
+      "title": "Why Skyscrapers Ban Normal Front Doors",
+      "pillar": "design_secret",
+      "world": "city_station",
+      "visual_theme": "modern_steel_storm",
+      "hero_prop": "revolving_door_windtunnel",
+      "rigs": [
+        "CutawayRevealRig",
+        "CartoonGagFX"
+      ],
+      "hook": "He replaced a skyscraper's glass doors with spinning doors—because a regular door caused an indoor hurricane.",
+      "reveal": "A cutaway shows warm air rocketing up elevator shafts like a giant chimney, creating suction so fierce that guests literally couldn't pull a normal lobby door open.",
+      "banned_concepts": [
+        "revolving_door",
+        "stack_effect",
+        "lobby_suction",
+        "airlock_chimney"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_19",
+      "title": "Why Escalators Have Brushes Along Your Shoes",
+      "pillar": "design_secret",
+      "world": "city_station",
+      "visual_theme": "mall_neon_crisp",
+      "hero_prop": "escalator_brush_gears",
+      "rigs": [
+        "CutawayRevealRig"
+      ],
+      "hook": "Everyone uses the black brushes on escalators to dust off their sneakers—except that's the exact opposite of why they're there.",
+      "reveal": "A cutaway beneath the moving steps exposes a razor-tight mechanical gap; the bristles tickle your ankle on purpose so you step inward before shoelaces get swallowed by the gears.",
+      "banned_concepts": [
+        "escalator_brushes",
+        "skirt_deflector",
+        "shoelace_safety",
+        "step_gap"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    },
+    {
+      "id": "seed_20",
+      "title": "Why Every Coin Has Tiny Grooves on the Edge",
+      "pillar": "design_secret",
+      "world": "facility_interior",
+      "visual_theme": "vintage_brass_1854",
+      "hero_prop": "ridged_gold_coin_press",
+      "rigs": [
+        "CutawayRevealRig",
+        "TimeGaugeRig"
+      ],
+      "hook": "He ordered tiny ridges stamped into the edge of every gold coin—because people were secretly giving them haircuts.",
+      "reveal": "Criminals used to shave thin strips of real gold off smooth coins and still spend them at full value; the ridged rim made even one missing millimeter immediately obvious.",
+      "banned_concepts": [
+        "coin_reeding",
+        "isaac_newton",
+        "gold_shaving",
+        "milled_edges"
+      ],
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-12T00:00:00Z",
+      "linked_episodes": []
+    }
+  ]
+}

@@ -15,6 +15,51 @@
       "premise_summary": "Why This Prisoner Dug Straight Toward the Vault",
       "punchline_summary": "Leaving the warden one loud surprise inside the tunnel.",
       "topic_category": "heist_loophole"
+    },
+    {
+      "episode_id": "ep_20261212_seed_05",
+      "created_date": "2026-12-13",
+      "publish_date": "2026-12-13",
+      "world": "underground_cutaway",
+      "cast": [
+        "designer",
+        "officer",
+        "worker"
+      ],
+      "title": "The Suburb Built on Top of a Factory Roof",
+      "premise_summary": "The Suburb Built on Top of a Factory Roof",
+      "punchline_summary": "The weirdest fake neighborhood in history.",
+      "topic_category": "wartime"
+    },
+    {
+      "episode_id": "ep_20261212_seed_07",
+      "created_date": "2026-12-13",
+      "publish_date": "2026-12-14",
+      "world": "battlefield_outpost",
+      "cast": [
+        "soldier",
+        "farmer",
+        "general"
+      ],
+      "title": "Four Soldiers Carrying a 30-Ton Tank",
+      "premise_summary": "Four Soldiers Carrying a 30-Ton Tank",
+      "punchline_summary": "Proving smart theatre can beat raw firepower.",
+      "topic_category": "wartime"
+    },
+    {
+      "episode_id": "ep_20261212_seed_01",
+      "created_date": "2026-12-13",
+      "publish_date": "2026-12-15",
+      "world": "facility_interior",
+      "cast": [
+        "hero",
+        "assistant",
+        "spectator"
+      ],
+      "title": "The Man Who Chopped His Own Elevator Rope",
+      "premise_summary": "The Man Who Chopped His Own Elevator Rope",
+      "punchline_summary": "That simple brake unlocked the age of skyscrapers forever.",
+      "topic_category": "engineering"
     }
   ]
 }

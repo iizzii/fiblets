@@ -49,6 +49,90 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261212_seed_05",
+      "publish_date": "2026-12-13",
+      "release_tag": "batch-2026-12-13-150940",
+      "asset_name": "ep_20261212_seed_05.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-13-150940/ep_20261212_seed_05.mp4",
+      "youtube_title": "The Suburb Built on Top of a Factory Roof #Shorts",
+      "youtube_description": "How Hollywood set designers hid Boeing Plant 2 under a 26-acre fake neighborhood of hollow wooden houses during WW2. #Shorts #History #Wartime",
+      "youtube_tags": [
+        "shorts",
+        "animated story",
+        "history",
+        "wartime"
+      ],
+      "instagram_caption": "They built a fake suburban town right on top of a massive WW2 bomber factory! #Shorts",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
+      "episode_id": "ep_20261212_seed_07",
+      "publish_date": "2026-12-14",
+      "release_tag": "batch-2026-12-13-150940",
+      "asset_name": "ep_20261212_seed_07.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-13-150940/ep_20261212_seed_07.mp4",
+      "youtube_title": "Four Soldiers Carrying a 30-Ton Tank #Shorts",
+      "youtube_description": "How the secret WW2 Ghost Army used inflatable rubber tanks and giant speakers to fool enemy generals over 20 times. #Shorts #History #Wartime",
+      "youtube_tags": [
+        "shorts",
+        "animated story",
+        "history",
+        "wartime"
+      ],
+      "instagram_caption": "Four soldiers picked up a 30-ton tank over their heads\u2014here's the Ghost Army secret! #Shorts",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
+      "episode_id": "ep_20261212_seed_01",
+      "publish_date": "2026-12-15",
+      "release_tag": "batch-2026-12-13-150940",
+      "asset_name": "ep_20261212_seed_01.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-13-150940/ep_20261212_seed_01.mp4",
+      "youtube_title": "The Man Who Chopped His Own Elevator Rope #Shorts",
+      "youtube_description": "In 1854, Elisha Otis proved his elevator safety brake worked by cutting his own rope four stories above a live crowd, unlocking the age of skyscrapers. #Shorts #Engineering #History",
+      "youtube_tags": [
+        "shorts",
+        "animated story",
+        "plot twist",
+        "engineering"
+      ],
+      "instagram_caption": "He chopped his own elevator rope 4 stories up to prove his safety brake worked! #Shorts",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }
