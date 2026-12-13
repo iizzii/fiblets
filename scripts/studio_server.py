@@ -8,6 +8,7 @@ Features:
 """
 from __future__ import annotations
 
+import importlib
 import json
 import mimetypes
 import os
@@ -17,12 +18,12 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Optional
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
@@ -31,6 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 STUDIO_HTML = ROOT / "studio" / "index.html"
 OUT_DIR = ROOT / "out"
 TMP_DIR = ROOT / "tmp"
+SEEDS_PATH = ROOT / "state" / "seeds.json"
+QUEUE_PATH = ROOT / "state" / "queue.json"
+ENV_PATH = ROOT / ".env"
 REMOTION_TMP = TMP_DIR / "remotion-tmp"
 PYTHON_BIN = str(ROOT / ".venv" / "bin" / "python") if (ROOT / ".venv" / "bin" / "python").exists() else sys.executable
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -197,7 +201,14 @@ def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str]
     return qa_res
 
 
-def batch_worker(count: int, mock: bool, auto_publish: bool) -> None:
+def batch_worker(
+    count: int,
+    mock: bool,
+    auto_publish: bool,
+    seed_ids: Optional[list[str]] = None,
+    provider: str = "",
+    model: str = "",
+) -> None:
     try:
         env = build_env()
         stamp = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M")
@@ -216,6 +227,12 @@ def batch_worker(count: int, mock: bool, auto_publish: bool) -> None:
             "--out-dir",
             str(batch_tmp),
         ]
+        if seed_ids:
+            gen_cmd += ["--seed-ids", *[str(x) for x in seed_ids]]
+        if provider:
+            gen_cmd += ["--provider", provider]
+        if model:
+            gen_cmd += ["--model", model]
         if mock:
             gen_cmd.append("--mock")
         run_cmd_stream(gen_cmd, env, f"generate_batch.py --count {count}")
@@ -231,13 +248,16 @@ def batch_worker(count: int, mock: bool, auto_publish: bool) -> None:
             try:
                 qa = render_single_episode(ep_json_path, out_mp4, env, skip_tts=False)
                 # Save synced JSON alongside MP4 so Studio Inspector & Remake always have exact episode state!
-                shutil.copy2(ep_json_path, batch_out / f"{ep_id}.json")
-                try:
-                    generate_director_suggestions(batch_out / f"{ep_id}.json", use_ai=not mock)
-                except Exception as sug_err:
-                    log_line(f"Suggestions warning for {ep_id}: {sug_err}")
+                saved_json = batch_out / f"{ep_id}.json"
+                shutil.copy2(ep_json_path, saved_json)
                 if qa.get("passed"):
                     passed_ids.append(ep_id)
+                    if item.get("seed_id"):
+                        gb.update_seed_status(str(item["seed_id"]), "rendered", episode_id=ep_id)
+                try:
+                    generate_director_suggestions(saved_json, use_ai=not mock, provider=provider, model=model)
+                except Exception as sug_err:
+                    log_line(f"Suggestions warning for {ep_id}: {sug_err}")
             except Exception as exc:
                 log_line(f"ERROR rendering {ep_id}: {exc}")
 
@@ -258,7 +278,12 @@ def batch_worker(count: int, mock: bool, auto_publish: bool) -> None:
             JOB_STATE["running"] = False
 
 
-def apply_ai_remake(ep_dict: dict[str, Any], suggestion: str) -> dict[str, Any]:
+def apply_ai_remake(
+    ep_dict: dict[str, Any],
+    suggestion: str,
+    provider: str = "",
+    model: str = "",
+) -> dict[str, Any]:
     """Use configured multi-provider LLM router to revise camera angles, poses, lighting, or dialogue."""
     load_dotenv(ROOT / ".env", override=True)
     import llm_router
@@ -267,14 +292,18 @@ def apply_ai_remake(ep_dict: dict[str, Any], suggestion: str) -> dict[str, Any]:
     anchors = ", ".join(gb.WORLD_ANCHORS[world])
 
     compact = {
+        "seed_id": ep_dict.get("seed_id"),
         "title": ep_dict.get("title", ""),
         "premise_summary": ep_dict.get("title", "Viral animated short"),
         "punchline_summary": ep_dict.get("shots", [{}])[-1].get("text", "Unexpected twist"),
-        "pillar": ep_dict.get("pillar", "heist_loophole"),
+        "pillar": ep_dict.get("pillar", "loophole"),
         "world": world,
+        "visual_theme": ep_dict.get("visual_theme", "red_canyon_day"),
+        "hero_prop": ep_dict.get("hero_prop", "generic_artifact"),
         "world_config": ep_dict.get("world_config", {}),
         "lighting": ep_dict.get("lighting", "day"),
-        "music_track": ep_dict.get("music_track", "heist_pizzicato"),
+        "camera_scale": ep_dict.get("camera_scale", 1.0),
+        "music_track": ep_dict.get("music_track", "loophole_heist"),
         "cast": ep_dict.get("cast", []),
         "shots": [
             {k: v for k, v in s.items() if k not in ("words", "start_frame", "end_frame")}
@@ -284,9 +313,19 @@ def apply_ai_remake(ep_dict: dict[str, Any], suggestion: str) -> dict[str, Any]:
     }
 
     sys_prompt = (
-        f"You are revising an existing animated short episode JSON in world='{world}' (valid anchors: {anchors}).\n"
-        "Apply ONLY the user's requested improvement suggestions (camera shot_type, target_id, lighting_override, poses, expressions, gag_fx, rigs, or script tweaks) "
-        "while keeping the rest of the episode intact and keeping total words between 150 and 215.\n\n"
+        f"You are revising an existing animated short episode JSON in world='{world}' (valid anchors: {anchors}, hero_prop, prop_deck, prop_upper_beam, prop_lift_1..4, prop_inside_crate, prop_step).\n"
+        "Apply ALL of the user's requested improvement suggestions (camera_scale, shot_type, target_id, lighting_override, world_config sub-modes, prop_state, poses, outfits, hats, expressions, gag_fx, rigs, sfx, or script tweaks) "
+        "while keeping the rest of the episode intact and keeping total words between 145 and 220.\n"
+        "NEW ASSETS AVAILABLE: prop_state (hook_idle | action_build | tension_peak | twist_reveal | mechanism_closeup), "
+        "world_config sub-modes (facility_mode: exhibition_shaft/cargo_warehouse/mint_workshop/workshop/bank_vault/war_room/security_lane/cellblock; "
+        "underground_mode: vault_tunnel/hidden_bunker/brick_chute/turf_shop_bank/factory_rooftop; "
+        "city_mode: train_station/skyscraper_core/skyscraper_lobby/night_decoy/supermarket_aisle/airport_lounge/paris_plaza/mall_escalator; "
+        "ocean_mode: ship_deck/island_cove/open_convoy/dam_reservoir; outpost_mode: ww1_trench/golf_fairway), "
+        "diagram_card rig (diagram_kind: otis_brake/tuned_mass_damper/survivorship_bomber/conical_wheels/airflow_dimples/stack_effect_door/escalator_skirt/coin_clipping/dam_spillway/ticket_loop/pudding_miles), "
+        "screen_monitor modes (cctv/xray/periscope/bomber_sight), outfits (victorian_inventor/pilot_bomber/sailor_navy/athlete_track/chef_server), "
+        "hats (aviator_goggles/sailor_cap/hard_hat/chef_toque/flat_cap), poses (chopping_axe/hammering/lifting_overhead/cheering/holding_briefcase/eating_feast/shaving_knife/curled_hiding/bracing_wind).\n"
+        "CAMERA DISTANCE RULE: To pull the camera farther out / back so characters and surrounding scene aren't cut off, increase episode-level or shot-level camera_scale (e.g. 1.25 to 1.55) AND prefer medium_action / two_shot_connected / crane_cutaway over closeup_head.\n"
+        "BLAST/EXPLOSION REMOVAL: If user says remove blast/explosion, set any explosion_climax rig to null and replace explosion_big sfx with ding or whoosh_fast.\n\n"
         + gb.build_json_schema_instructions()
     )
     user_prompt = f"USER FEEDBACK / SUGGESTION:\n{suggestion}\n\nCURRENT EPISODE JSON:\n{json.dumps(compact)}"
@@ -294,6 +333,8 @@ def apply_ai_remake(ep_dict: dict[str, Any], suggestion: str) -> dict[str, Any]:
         system_prompt=sys_prompt,
         user_prompt=user_prompt,
         model_cls=gb.GeneratedEpisode,
+        force_provider=provider,
+        force_model=model,
         temperature=0.45,
         max_tokens=5500,
     )
@@ -303,7 +344,16 @@ def apply_ai_remake(ep_dict: dict[str, Any], suggestion: str) -> dict[str, Any]:
     return rebuilt
 
 
-def remake_worker(batch_name: str, episode_id: str, suggestion: str, shots_patch: Optional[list[dict[str, Any]]]) -> None:
+def remake_worker(
+    batch_name: str,
+    episode_id: str,
+    suggestion: str,
+    shots_patch: Optional[list[dict[str, Any]]],
+    provider: str = "",
+    model: str = "",
+    mode: str = "rewrite",
+    camera_scale: Optional[float] = None,
+) -> None:
     try:
         env = build_env()
         batch_out = OUT_DIR / batch_name
@@ -313,8 +363,32 @@ def remake_worker(batch_name: str, episode_id: str, suggestion: str, shots_patch
 
         old_ep = json.loads(ep_json_path.read_text(encoding="utf-8"))
         old_texts = [s["text"] for s in old_ep.get("shots", [])]
+        old_seed_id = old_ep.get("seed_id")
 
-        if shots_patch:
+        if camera_scale is not None and not suggestion.strip() and not shots_patch and mode != "swap":
+            with JOB_LOCK:
+                JOB_STATE["progress"] = f"Setting camera scale to {camera_scale}x for {episode_id}..."
+            old_ep["camera_scale"] = max(0.6, min(2.2, float(camera_scale)))
+            new_ep = old_ep
+        elif mode == "swap":
+            with JOB_LOCK:
+                JOB_STATE["progress"] = f"Swapping {episode_id} to a fresh unused Story Vault idea..."
+            seeds = load_seeds()
+            unused = [s for s in seeds if s.get("status") == "unused" and s.get("id") != old_seed_id]
+            if not unused:
+                raise RuntimeError("No unused seeds left in state/seeds.json. Brainstorm +10 Fresh Ideas first!")
+            next_seed = unused[0]
+            new_ep = gb.generate_single_episode_from_seed(
+                next_seed,
+                force_provider=provider,
+                force_model=model,
+                extra_instruction=suggestion.strip(),
+                ep_id=episode_id,
+                mark_scripted=True,
+            )
+            if old_seed_id:
+                gb.update_seed_status(str(old_seed_id), "unused")
+        elif shots_patch:
             with JOB_LOCK:
                 JOB_STATE["progress"] = f"Applying direct shot edits to {episode_id}..."
             for patch in shots_patch:
@@ -332,25 +406,26 @@ def remake_worker(batch_name: str, episode_id: str, suggestion: str, shots_patch
             with JOB_LOCK:
                 JOB_STATE["progress"] = f"Applying AI Director feedback to {episode_id}..."
             log_line(f"AI Remake suggestion for {episode_id}: {suggestion.strip()}")
-            new_ep = apply_ai_remake(old_ep, suggestion.strip())
+            new_ep = apply_ai_remake(old_ep, suggestion.strip(), provider=provider, model=model)
         else:
             raise ValueError("Provide either a suggestion or shot edits to remake.")
 
         ep_json_path.write_text(json.dumps(new_ep, indent=2) + "\n", encoding="utf-8")
         new_texts = [s["text"] for s in new_ep.get("shots", [])]
-        text_changed = old_texts != new_texts
+        text_changed = (mode == "swap") or (old_texts != new_texts)
 
-        # Copy to tmp working dir for render_single_episode
         work_dir = TMP_DIR / f"remake_{episode_id}"
         work_dir.mkdir(parents=True, exist_ok=True)
         work_json = work_dir / f"{episode_id}.json"
         work_json.write_text(json.dumps(new_ep, indent=2) + "\n", encoding="utf-8")
 
         out_mp4 = batch_out / f"{episode_id}.mp4"
-        render_single_episode(work_json, out_mp4, env, skip_tts=not text_changed)
+        qa = render_single_episode(work_json, out_mp4, env, skip_tts=not text_changed)
         shutil.copy2(work_json, ep_json_path)
+        if qa.get("passed") and new_ep.get("seed_id"):
+            gb.update_seed_status(str(new_ep["seed_id"]), "rendered", episode_id=episode_id)
         try:
-            generate_director_suggestions(ep_json_path, use_ai=True)
+            generate_director_suggestions(ep_json_path, use_ai=True, provider=provider, model=model)
         except Exception as sug_err:
             log_line(f"Suggestions refresh warning for {episode_id}: {sug_err}")
 
@@ -365,6 +440,80 @@ def remake_worker(batch_name: str, episode_id: str, suggestion: str, shots_patch
     finally:
         with JOB_LOCK:
             JOB_STATE["running"] = False
+
+
+def _merge_queue_dicts(remote_q: dict[str, Any], local_q: dict[str, Any]) -> dict[str, Any]:
+    """Merge remote and local queue.json items without losing remote 'published' statuses or local queued items."""
+    by_id: dict[str, dict[str, Any]] = {}
+    for it in remote_q.get("items", []):
+        eid = it.get("episode_id")
+        if eid:
+            by_id[eid] = dict(it)
+    for it in local_q.get("items", []):
+        eid = it.get("episode_id")
+        if not eid:
+            continue
+        if eid in by_id:
+            rem_it = by_id[eid]
+            merged = dict(it)
+            for plat in ("youtube", "instagram", "facebook"):
+                rem_p = rem_it.get(plat) or {}
+                loc_p = merged.get(plat) or {}
+                if rem_p.get("status") == "published" or loc_p.get("status") == "published":
+                    merged[plat] = rem_p if rem_p.get("status") == "published" else loc_p
+            by_id[eid] = merged
+        else:
+            by_id[eid] = dict(it)
+    items = sorted(by_id.values(), key=lambda x: (str(x.get("publish_date", "")), str(x.get("episode_id", ""))))
+    return {"items": items}
+
+
+def pull_remote_main_safe(env: dict[str, str]) -> None:
+    """Pull latest origin/main cleanly while preserving uncommitted code edits and merging state/queue.json."""
+    run_cmd_stream(["git", "fetch", "origin", "main"], env, "git fetch origin main")
+    behind = int(subprocess.check_output(["git", "rev-list", "--count", "HEAD..origin/main"], cwd=str(ROOT), text=True).strip() or "0")
+    if behind == 0:
+        return
+
+    state_backups: dict[str, bytes] = {}
+    for rel in ("state/queue.json", "state/history.json", "state/seeds.json"):
+        fp = ROOT / rel
+        if fp.exists():
+            state_backups[rel] = fp.read_bytes()
+
+    rem_files = subprocess.check_output(["git", "diff", "--name-only", "HEAD..origin/main"], cwd=str(ROOT), text=True).splitlines()
+    reb = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=str(ROOT), env=env, capture_output=True, text=True)
+    if reb.returncode != 0:
+        subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT), env=env, capture_output=True, text=True)
+        subprocess.run(["git", "reset", "--mixed", "origin/main"], cwd=str(ROOT), env=env, check=True, capture_output=True, text=True)
+        for rf in rem_files:
+            if not rf.startswith("state/"):
+                subprocess.run(["git", "checkout", "HEAD", "--", rf], cwd=str(ROOT), env=env, check=False, capture_output=True, text=True)
+
+    if "state/queue.json" in state_backups:
+        try:
+            rem_q = json.loads(subprocess.check_output(["git", "show", "origin/main:state/queue.json"], cwd=str(ROOT), text=True))
+            loc_q = json.loads(state_backups["state/queue.json"].decode("utf-8"))
+            (ROOT / "state" / "queue.json").write_text(json.dumps(_merge_queue_dicts(rem_q, loc_q), indent=2) + "\n", encoding="utf-8")
+        except Exception:
+            (ROOT / "state" / "queue.json").write_bytes(state_backups["state/queue.json"])
+    for rel in ("state/history.json", "state/seeds.json"):
+        if rel in state_backups:
+            (ROOT / rel).write_bytes(state_backups[rel])
+
+
+def sync_and_push_state(state_files: list[str], commit_msg: str, env: dict[str, str]) -> None:
+    """Stage only state JSON files, sync with origin/main safely, commit if changed, and push cleanly."""
+    pull_remote_main_safe(env)
+    existing = [f for f in state_files if (ROOT / f).exists()]
+    if existing:
+        run_cmd_stream(["git", "add", *existing], env, "git add state/")
+    diff_chk = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT), env=env)
+    if diff_chk.returncode != 0:
+        run_cmd_stream(["git", "commit", "-m", commit_msg], env, "git commit state/")
+    ahead = int(subprocess.check_output(["git", "rev-list", "--count", "origin/main..HEAD"], cwd=str(ROOT), text=True).strip() or "0")
+    if ahead > 0:
+        run_cmd_stream(["git", "push", "origin", "main"], env, "git push origin main")
 
 
 def publish_batch_to_github(batch_name: str, env: dict[str, str]) -> str:
@@ -408,6 +557,7 @@ def publish_batch_to_github(batch_name: str, env: dict[str, str]) -> str:
 
     manifest_path = TMP_DIR / f"manifest_{tag}.json"
     manifest_path.write_text(json.dumps({"episodes": ep_entries}, indent=2), encoding="utf-8")
+    pull_remote_main_safe(env)
 
     run_cmd_stream(
         [
@@ -425,9 +575,7 @@ def publish_batch_to_github(batch_name: str, env: dict[str, str]) -> str:
         env,
         "update_queue_state.py",
     )
-    run_cmd_stream(["git", "add", "state/queue.json", "state/history.json"], env, "git add state/")
-    run_cmd_stream(["git", "commit", "-m", f"chore: queue {len(passed_ids)} episodes ({tag})"], env, "git commit")
-    run_cmd_stream(["git", "push", "origin", "main"], env, "git push origin main")
+    sync_and_push_state(["state/queue.json", "state/history.json", "state/seeds.json"], f"chore: queue {len(passed_ids)} episodes ({tag})", env)
     assets_json.unlink(missing_ok=True)
     manifest_path.unlink(missing_ok=True)
     return tag
@@ -491,6 +639,22 @@ def build_heuristic_suggestions(ep: dict[str, Any]) -> list[dict[str, str]]:
             "prompt": "Set lighting_override='golden' on all Act 5 shots so the reveal and ending climax have warm cinematic contrast.",
         })
 
+    # 4.5 Prop-state progression or diagram_card reveal check
+    if not any(s.get("prop_state") for s in shots):
+        out.append({
+            "category": "Hero Prop",
+            "title": "Sync Hero Prop states across Acts 1–5",
+            "reason": "Shots omit prop_state, so the hero prop stays in a default loop instead of evolving with the story.",
+            "prompt": "Assign prop_state across shots (hook_idle -> action_build -> tension_peak -> twist_reveal -> mechanism_closeup) so the hero prop animates in sync with each act.",
+        })
+    elif not any((s.get("rig") or {}).get("type") == "diagram_card" for s in shots):
+        out.append({
+            "category": "Visual FX",
+            "title": "Add an Act 5 Diagram Card schematic",
+            "reason": "A diagram_card rig in Act 5 gives viewers a crisp blueprint/airflow/comparison breakdown of the trick.",
+            "prompt": "In Act 5, convert one explanation shot into a prop_rig shot with a matching diagram_card rig and actors=[].",
+        })
+
     # 5. Always offer a punchy ending & hook polish option
     out.append({
         "category": "Story",
@@ -501,7 +665,12 @@ def build_heuristic_suggestions(ep: dict[str, Any]) -> list[dict[str, str]]:
     return out[:4]
 
 
-def generate_director_suggestions(ep_json_path: Path, use_ai: bool = True) -> list[dict[str, str]]:
+def generate_director_suggestions(
+    ep_json_path: Path,
+    use_ai: bool = True,
+    provider: str = "",
+    model: str = "",
+) -> list[dict[str, str]]:
     """Generate structured improvement suggestions for an episode and cache in <episode_id>.review.json."""
     ep = json.loads(ep_json_path.read_text(encoding="utf-8"))
     suggestions = build_heuristic_suggestions(ep)
@@ -544,11 +713,13 @@ def generate_director_suggestions(ep_json_path: Path, use_ai: bool = True) -> li
                     + json.dumps(compact_shots)
                 ),
                 model_cls=ReviewList,
+                force_provider=provider,
+                force_model=model,
                 temperature=0.6,
                 max_tokens=1600,
             )
             suggestions = [x.model_dump() for x in parsed.suggestions]
-            log_line(f"Generated {len(suggestions)} AI Director suggestions via {meta['provider']} for {ep.get('episode_id')}")
+            log_line(f"Generated {len(suggestions)} AI Director suggestions via {meta['provider']} ({meta['model']}) for {ep.get('episode_id')}")
         except Exception as exc:
             log_line(f"AI suggestions fallback to heuristics ({exc})")
 
@@ -557,9 +728,26 @@ def generate_director_suggestions(ep_json_path: Path, use_ai: bool = True) -> li
     return suggestions
 
 
-def collect_batches() -> list[dict[str, Any]]:
+def cleanup_empty_batch_dirs() -> int:
+    """Remove empty batch folders (no MP4s remaining) in out/ and empty dirs in tmp/."""
+    removed = 0
+    if OUT_DIR.exists():
+        for d in list(OUT_DIR.iterdir()):
+            if d.is_dir() and not any(d.glob("*.mp4")):
+                shutil.rmtree(d, ignore_errors=True)
+                removed += 1
+    if TMP_DIR.exists():
+        for d in list(TMP_DIR.iterdir()):
+            if d.is_dir() and not any(p.name != ".DS_Store" for p in d.iterdir()):
+                shutil.rmtree(d, ignore_errors=True)
+                removed += 1
+    return removed
+
+
+def collect_batches(exclude_ids: set[str] | None = None) -> list[dict[str, Any]]:
     if not OUT_DIR.exists():
         return []
+    skip = exclude_ids or set()
     batches = []
     for d in sorted(OUT_DIR.iterdir(), reverse=True):
         if not d.is_dir():
@@ -567,6 +755,8 @@ def collect_batches() -> list[dict[str, Any]]:
         videos = []
         for mp4 in sorted(d.glob("*.mp4")):
             ep_id = mp4.stem
+            if ep_id in skip:
+                continue
             jpath = d / f"{ep_id}.json"
             rpath = d / f"{ep_id}.review.json"
             ep_meta = json.loads(jpath.read_text(encoding="utf-8")) if jpath.exists() else None
@@ -587,6 +777,134 @@ def collect_batches() -> list[dict[str, Any]]:
         if videos:
             batches.append({"batch": d.name, "videos": videos})
     return batches
+
+
+CURATED_MODELS: dict[str, list[str]] = {
+    "openrouter": [
+        "openrouter/free",
+        "google/gemma-4-31b-it:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-lightning:free",
+    ],
+    "groq": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+    ],
+    "mistral": [
+        "mistral-small-latest",
+        "mistral-large-latest",
+    ],
+    "nvidia": [
+        "deepseek-ai/deepseek-v3.2",
+        "meta/llama-3.3-70b-instruct",
+    ],
+    "deepseek": [
+        "deepseek-chat",
+        "deepseek-reasoner",
+    ],
+    "gemini": [
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+    ],
+    "ollama": [
+        "llama3.2",
+        "qwen2.5:14b",
+    ],
+}
+
+ENV_KEY_MAP: dict[str, str] = {
+    "openrouter": "OPENROUTER_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "mistral": "MISTRAL_API_KEY",
+    "nvidia": "NVIDIA_API_KEY",
+    "deepseek": "DEEPSEEK_API_KEY",
+    "gemini": "GEMINI_API_KEY",
+    "ollama": "OLLAMA_MODEL",
+}
+
+
+def safe_resolve_under(base: Path, *parts: str) -> Path | None:
+    base_resolved = base.resolve()
+    target = base_resolved
+    for part in parts:
+        if not part or "/" in part or "\\" in part or part in (".", ".."):
+            return None
+        target = target / part
+    resolved = target.resolve()
+    if resolved == base_resolved or not str(resolved).startswith(str(base_resolved) + os.sep):
+        return None
+    return resolved
+
+
+def load_seeds() -> list[dict[str, Any]]:
+    return gb.load_seeds()
+
+
+def save_seeds(seeds: list[dict[str, Any]]) -> None:
+    gb.save_seeds(seeds)
+
+
+_LAST_QUEUE_FETCH_TS = 0.0
+
+
+def _sync_remote_queue_if_stale() -> None:
+    global _LAST_QUEUE_FETCH_TS
+    now = time.time()
+    if now - _LAST_QUEUE_FETCH_TS < 30.0:
+        return
+    _LAST_QUEUE_FETCH_TS = now
+    try:
+        subprocess.run(["git", "fetch", "origin", "main", "--quiet"], cwd=str(ROOT), capture_output=True, timeout=4)
+        rem_raw = subprocess.check_output(["git", "show", "origin/main:state/queue.json"], cwd=str(ROOT), text=True, timeout=2)
+        rem_q = json.loads(rem_raw)
+        loc_q = json.loads(QUEUE_PATH.read_text(encoding="utf-8")) if QUEUE_PATH.exists() else {"items": []}
+        merged = _merge_queue_dicts(rem_q, loc_q)
+        if merged != loc_q:
+            QUEUE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            QUEUE_PATH.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+
+def load_queue() -> dict[str, Any]:
+    _sync_remote_queue_if_stale()
+    if not QUEUE_PATH.exists():
+        return {"items": []}
+    try:
+        data = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {"items": []}
+    except Exception:
+        return {"items": []}
+
+
+def save_queue(queue: dict[str, Any]) -> None:
+    QUEUE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    QUEUE_PATH.write_text(json.dumps(queue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def update_env_keys(updates: dict[str, str]) -> None:
+    lines = ENV_PATH.read_text(encoding="utf-8").splitlines() if ENV_PATH.exists() else []
+    remaining = {k: v.strip() for k, v in updates.items() if k in ENV_KEY_MAP.values() and isinstance(v, str)}
+    new_lines: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            new_lines.append(line)
+            continue
+        k = stripped.split("=", 1)[0].strip()
+        if k in remaining:
+            val = remaining.pop(k)
+            if val:
+                new_lines.append(f"{k}={val}")
+        else:
+            new_lines.append(line)
+    for k, val in remaining.items():
+        if val:
+            new_lines.append(f"{k}={val}")
+    ENV_PATH.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+    load_dotenv(ENV_PATH, override=True)
 
 
 class StudioHandler(BaseHTTPRequestHandler):
@@ -619,7 +937,9 @@ class StudioHandler(BaseHTTPRequestHandler):
             import llm_router
 
             active_providers = list(llm_router.get_provider_configs().keys())
-            queue = json.loads((ROOT / "state" / "queue.json").read_text()) if (ROOT / "state" / "queue.json").exists() else {"items": []}
+            queue = load_queue()
+            q_items = queue.get("items", [])
+            uploaded_ids = {x.get("episode_id") for x in q_items if x.get("episode_id")}
             with JOB_LOCK:
                 job_copy = dict(JOB_STATE)
                 job_copy["logs"] = list(JOB_STATE["logs"])
@@ -627,9 +947,122 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "has_gemini": len(active_providers) > 0,
                 "active_providers": active_providers,
                 "job": job_copy,
-                "batches": collect_batches(),
-                "queue_count": sum(1 for x in queue.get("items", []) if x.get("youtube", {}).get("status") == "queued"),
+                "batches": collect_batches(uploaded_ids),
+                "finalized": q_items,
+                "queue_count": sum(1 for x in q_items if x.get("youtube", {}).get("status") == "queued"),
             })
+            return
+
+        if path == "/api/llm/config":
+            load_dotenv(ENV_PATH, override=True)
+            import llm_router
+
+            configs = llm_router.get_provider_configs()
+            providers_out = []
+            for p_name, env_var in ENV_KEY_MAP.items():
+                cfg = configs.get(p_name)
+                raw_val = os.getenv(env_var, "").strip()
+                providers_out.append({
+                    "id": p_name,
+                    "env_var": env_var,
+                    "configured": bool(cfg is not None or raw_val),
+                    "models": list(dict.fromkeys((cfg.models if cfg else []) + CURATED_MODELS.get(p_name, []))),
+                    "default_model": (cfg.models[0] if cfg and cfg.models else CURATED_MODELS.get(p_name, [""])[0]),
+                })
+            self.send_json({"providers": providers_out})
+            return
+
+        if path == "/api/seeds":
+            qs = parse_qs(parsed.query)
+            status_filter = qs.get("status", ["all"])[0]
+            seeds = load_seeds()
+            if status_filter == "used":
+                filtered = [s for s in seeds if s.get("status") in ("scripted", "rendered", "queued", "published")]
+            elif status_filter != "all":
+                filtered = [s for s in seeds if s.get("status") == status_filter]
+            else:
+                filtered = seeds
+            counts = {
+                "all": len(seeds),
+                "unused": sum(1 for s in seeds if s.get("status") == "unused"),
+                "used": sum(1 for s in seeds if s.get("status") in ("scripted", "rendered", "queued", "published")),
+                "discarded": sum(1 for s in seeds if s.get("status") == "discarded"),
+            }
+            self.send_json({"seeds": filtered, "counts": counts})
+            return
+
+        if path == "/api/queue":
+            self.send_json(load_queue())
+            return
+
+        if path == "/api/assets":
+            self.send_json({
+                "ok": True,
+                "worlds": [
+                    "underground_cutaway", "canyon_bridge", "facility_interior",
+                    "battlefield_outpost", "city_station", "ocean_vessel",
+                ],
+                "world_config_modes": {
+                    "facility_mode": ["bank_vault", "war_room", "security_lane", "cellblock", "exhibition_shaft", "cargo_warehouse", "mint_workshop", "workshop"],
+                    "underground_mode": ["vault_tunnel", "hidden_bunker", "brick_chute", "turf_shop_bank", "factory_rooftop"],
+                    "city_mode": ["train_station", "skyscraper_core", "skyscraper_lobby", "night_decoy", "supermarket_aisle", "airport_lounge", "paris_plaza", "mall_escalator"],
+                    "ocean_mode": ["ship_deck", "island_cove", "open_convoy", "dam_reservoir"],
+                    "outpost_mode": ["ww1_trench", "golf_fairway"],
+                },
+                "visual_themes": [
+                    "noir_night_heist", "noir_night_raid", "red_canyon_day", "muddy_trench_amber",
+                    "vintage_brass_1854", "modern_steel_storm", "ocean_storm_teal", "tropical_dusk_sea",
+                    "war_room_blueprints", "bright_pop_day", "mall_neon_crisp", "sunny_suburb_vs_factory",
+                    "luxury_lounge_gold", "cargo_industrial_blue", "cobalt_lake_cutaway", "emerald_morning_park",
+                ],
+                "hero_props": [
+                    "elevator_shaft_cable", "giant_golden_pendulum", "bomber_blueprint_board", "hollow_skyscraper_wind",
+                    "conical_train_wheels", "rooftop_fake_houses", "palm_tree_warship", "inflatable_rubber_tank",
+                    "dazzle_zebra_ship", "wooden_eiffel_decoy", "turf_shop_tunnel_vault", "mountain_of_pudding",
+                    "vip_buffet_ticket_loop", "wooden_human_crate", "eiffel_scrap_contract", "dam_glory_hole_funnel",
+                    "dimpled_golf_airflow", "revolving_door_windtunnel", "escalator_brush_gears", "ridged_gold_coin_press",
+                    "generic_artifact",
+                ],
+                "prop_states": ["hook_idle", "action_build", "tension_peak", "twist_reveal", "mechanism_closeup"],
+                "outfits": [
+                    "prison_orange", "prison_striped", "guard_navy", "warden_suit", "soldier_olive",
+                    "officer_trench", "tycoon_suit", "worker_vest", "civilian_hoodie",
+                    "victorian_inventor", "pilot_bomber", "sailor_navy", "athlete_track", "chef_server",
+                ],
+                "hats": [
+                    "none", "warden_cap", "guard_cap", "helmet", "top_hat", "bowler", "beanie",
+                    "aviator_goggles", "sailor_cap", "hard_hat", "chef_toque", "flat_cap", "party_hat",
+                ],
+                "poses": [
+                    "idle", "digging", "sneaking", "sweating", "pointing", "laughing_point", "saluting", "facepalm", "running",
+                    "chopping_axe", "hammering", "lifting_overhead", "cheering", "holding_briefcase", "eating_feast",
+                    "shaving_knife", "curled_hiding", "bracing_wind", "holding_gift",
+                ],
+                "scene_modes": ["default", "plane_sky", "plane_interior", "birthday_party"],
+                "rigs": ["cutaway_reveal", "newspaper", "screen_monitor", "time_gauge", "thermal_glow", "explosion_climax", "bullet_time", "diagram_card"],
+                "screen_monitor_modes": ["cctv", "xray", "periscope", "bomber_sight"],
+                "screen_monitor_silhouettes": ["inmate", "cash_bag", "guard", "crate", "empty", "crate_person", "tank", "warship", "pudding_stack", "coin", "plane"],
+                "diagram_kinds": [
+                    "otis_brake", "tuned_mass_damper", "survivorship_bomber", "conical_wheels",
+                    "airflow_dimples", "stack_effect_door", "escalator_skirt", "coin_clipping",
+                    "dam_spillway", "ticket_loop", "pudding_miles",
+                ],
+                "newspaper_illustrations": [
+                    "prison", "vault", "bridge", "tree", "ship", "elevator_snap", "elevator_safe",
+                    "skyscraper", "bomber_plane", "warship", "tank", "eiffel_tower", "pudding_deals",
+                    "airport_vip", "dam_vortex", "golf_ball", "gold_coin", "blueprint", "suburb_factory",
+                ],
+            })
+            return
+
+        if path == "/api/episodes/prompt-template":
+            importlib.reload(gb)
+            prompt_text = (
+                "Generate 1 original 24-shot viral 5-Act paradox story (155-185 words total) as raw minified JSON.\n"
+                "Pick any world from: underground_cutaway | canyon_bridge | facility_interior | battlefield_outpost | city_station | ocean_vessel.\n\n"
+                + gb.build_json_schema_instructions()
+            )
+            self.send_json({"ok": True, "prompt": prompt_text})
             return
 
         if path.startswith("/videos/"):
@@ -683,14 +1116,21 @@ class StudioHandler(BaseHTTPRequestHandler):
                 if JOB_STATE["running"]:
                     self.send_json({"error": "A render job is already running."}, status=409)
                     return
-                count = int(body.get("count", 1))
-                if count not in (1, 3, 7):
-                    self.send_json({"error": "count must be 1, 3, or 7"}, status=400)
+                seed_ids = body.get("seed_ids") if isinstance(body.get("seed_ids"), list) else None
+                count = int(body.get("count", len(seed_ids) if seed_ids else 1))
+                if count < 1 or count > 15:
+                    self.send_json({"error": "count must be between 1 and 15"}, status=400)
                     return
                 mock = bool(body.get("mock", False))
                 auto_pub = bool(body.get("auto_publish", False))
+                provider = str(body.get("provider", "")).strip()
+                model = str(body.get("model", "")).strip()
                 JOB_STATE.update({"running": True, "mode": "generate", "progress": "Starting...", "logs": [], "last_error": None})
-            threading.Thread(target=batch_worker, args=(count, mock, auto_pub), daemon=True).start()
+            threading.Thread(
+                target=batch_worker,
+                args=(count, mock, auto_pub, seed_ids, provider, model),
+                daemon=True,
+            ).start()
             self.send_json({"ok": True})
             return
 
@@ -703,20 +1143,30 @@ class StudioHandler(BaseHTTPRequestHandler):
                 ep_id = str(body.get("episode_id", ""))
                 suggestion = str(body.get("suggestion", ""))
                 shots_patch = body.get("shots_patch")
+                provider = str(body.get("provider", "")).strip()
+                model = str(body.get("model", "")).strip()
+                mode = str(body.get("mode", "rewrite")).strip() or "rewrite"
+                cam_scale = body.get("camera_scale")
                 JOB_STATE.update({"running": True, "mode": "remake", "progress": f"Remaking {ep_id}...", "logs": [], "last_error": None})
-            threading.Thread(target=remake_worker, args=(batch, ep_id, suggestion, shots_patch), daemon=True).start()
+            threading.Thread(
+                target=remake_worker,
+                args=(batch, ep_id, suggestion, shots_patch, provider, model, mode, float(cam_scale) if cam_scale is not None else None),
+                daemon=True,
+            ).start()
             self.send_json({"ok": True})
             return
 
         if self.path == "/api/suggest":
             batch = str(body.get("batch", ""))
             ep_id = str(body.get("episode_id", ""))
-            ep_json_path = OUT_DIR / batch / f"{ep_id}.json"
-            if not ep_json_path.exists():
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            ep_json_path = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.json")
+            if not ep_json_path or not ep_json_path.exists():
                 self.send_json({"error": "Episode JSON not found"}, status=404)
                 return
             try:
-                sugs = generate_director_suggestions(ep_json_path, use_ai=True)
+                sugs = generate_director_suggestions(ep_json_path, use_ai=True, provider=provider, model=model)
                 self.send_json({"ok": True, "suggestions": sugs})
             except Exception as exc:
                 self.send_json({"error": str(exc)}, status=500)
@@ -748,10 +1198,647 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_json({"ok": True})
             return
 
+        if self.path == "/api/llm/keys":
+            updates = body.get("keys", {})
+            if not isinstance(updates, dict):
+                self.send_json({"error": "Invalid keys payload"}, status=400)
+                return
+            update_env_keys(updates)
+            self.send_json({"ok": True})
+            return
+
+        if self.path == "/api/llm/test":
+            load_dotenv(ENV_PATH, override=True)
+            import llm_router
+            from openai import OpenAI
+
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            configs = llm_router.get_provider_configs()
+            cfg = configs.get(provider)
+            if not cfg:
+                self.send_json({"ok": False, "error": f"Provider '{provider}' is not configured in .env"}, status=400)
+                return
+            target_model = model or (cfg.models[0] if cfg.models else "")
+            if not target_model:
+                self.send_json({"ok": False, "error": "No model specified"}, status=400)
+                return
+            t0 = time.time()
+            try:
+                client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key, timeout=20.0, default_headers=cfg.headers or None)
+                resp = client.chat.completions.create(
+                    model=target_model,
+                    messages=[{"role": "user", "content": 'Return JSON: {"ok": true}'}],
+                    max_tokens=250,
+                )
+                latency_ms = int((time.time() - t0) * 1000)
+                self.send_json({"ok": True, "provider": provider, "model": target_model, "latency_ms": latency_ms, "reply": (resp.choices[0].message.content or "").strip()})
+            except Exception as exc:
+                self.send_json({"ok": False, "provider": provider, "model": target_model, "error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/seeds":
+            seeds = load_seeds()
+            next_num = len(seeds) + 1
+            seed_id = str(body.get("id") or f"seed_{next_num:02d}")
+            while any(s.get("id") == seed_id for s in seeds):
+                next_num += 1
+                seed_id = f"seed_{next_num:02d}"
+            new_seed = {
+                "id": seed_id,
+                "title": str(body.get("title", "Untitled Idea")).strip(),
+                "pillar": str(body.get("pillar", "engineering")),
+                "world": str(body.get("world", "facility_interior")),
+                "visual_theme": str(body.get("visual_theme", "vintage_brass_1854")),
+                "hero_prop": str(body.get("hero_prop", "elevator_shaft_cable")),
+                "rigs": body.get("rigs") if isinstance(body.get("rigs"), list) else ["CutawayRevealRig"],
+                "hook": str(body.get("hook", "")).strip(),
+                "reveal": str(body.get("reveal", "")).strip(),
+                "banned_concepts": body.get("banned_concepts") if isinstance(body.get("banned_concepts"), list) else [],
+                "status": str(body.get("status", "unused")),
+                "custom_notes": str(body.get("custom_notes", "")),
+                "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "linked_episodes": [],
+            }
+            seeds.insert(0, new_seed)
+            save_seeds(seeds)
+            self.send_json({"ok": True, "seed": new_seed})
+            return
+
+        if self.path == "/api/seeds/autofill":
+            load_dotenv(ENV_PATH, override=True)
+            import llm_router
+            from pydantic import BaseModel
+
+            class SeedAutofill(BaseModel):
+                title: str
+                pillar: str
+                world: str
+                visual_theme: str
+                hero_prop: str
+                rigs: list[str]
+                hook: str
+                reveal: str
+                banned_concepts: list[str]
+
+            idea_text = str(body.get("idea", "")).strip()
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            if not idea_text:
+                self.send_json({"error": "Idea text is required"}, status=400)
+                return
+            sys_p = (
+                "Convert the user's short story idea into a structured Fiblets seed JSON.\n"
+                "Allowed pillar: engineering | wartime | loophole | design_secret\n"
+                "Allowed world: underground_cutaway | canyon_bridge | facility_interior | battlefield_outpost | city_station | ocean_vessel\n"
+                "Allowed visual_theme: noir_night_heist | noir_night_raid | red_canyon_day | muddy_trench_amber | vintage_brass_1854 | modern_steel_storm | ocean_storm_teal | tropical_dusk_sea | war_room_blueprints | bright_pop_day | mall_neon_crisp | sunny_suburb_vs_factory | luxury_lounge_gold | cargo_industrial_blue | cobalt_lake_cutaway | emerald_morning_park\n"
+                "Allowed hero_prop: elevator_shaft_cable | giant_golden_pendulum | bomber_blueprint_board | hollow_skyscraper_wind | conical_train_wheels | rooftop_fake_houses | palm_tree_warship | inflatable_rubber_tank | dazzle_zebra_ship | wooden_eiffel_decoy | turf_shop_tunnel_vault | mountain_of_pudding | vip_buffet_ticket_loop | wooden_human_crate | eiffel_scrap_contract | dam_glory_hole_funnel | dimpled_golf_airflow | revolving_door_windtunnel | escalator_brush_gears | ridged_gold_coin_press | generic_artifact\n"
+                "Allowed rigs: CutawayRevealRig, NewspaperPropRig, ScreenMonitorRig, TimeGaugeRig, DiagramCardRig, CartoonGagFX, ExplosionClimaxRig\n"
+                "Include 3-5 lowercase banned_concepts tags."
+            )
+            try:
+                parsed_obj, meta = llm_router.generate_validated_json(
+                    sys_p, f"Idea: {idea_text}", SeedAutofill, force_provider=provider, force_model=model
+                )
+                self.send_json({"ok": True, "seed": parsed_obj.model_dump(), "meta": meta})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/seeds/brainstorm":
+            load_dotenv(ENV_PATH, override=True)
+            import llm_router
+            from pydantic import BaseModel
+
+            class SeedItem(BaseModel):
+                title: str
+                pillar: str
+                world: str
+                visual_theme: str
+                hero_prop: str
+                rigs: list[str]
+                hook: str
+                reveal: str
+                banned_concepts: list[str]
+
+            class SeedList(BaseModel):
+                seeds: list[SeedItem]
+
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            existing = load_seeds()
+            blocked_titles_list, blocked_tags = gb.build_unified_blocklist()
+            all_titles = list(dict.fromkeys([s.get("title", "") for s in existing] + blocked_titles_list))
+            all_tags = sorted(blocked_tags | {str(t).strip().lower() for s in existing for t in (s.get("banned_concepts") or [])})
+            sys_p = (
+                "Generate 10 fresh, bizarre, true-to-life 55s viral animated story seeds.\n"
+                "Allowed pillar: engineering | wartime | loophole | design_secret\n"
+                "Allowed world: underground_cutaway | canyon_bridge | facility_interior | battlefield_outpost | city_station | ocean_vessel\n"
+                "Allowed visual_theme: noir_night_heist | noir_night_raid | red_canyon_day | muddy_trench_amber | vintage_brass_1854 | modern_steel_storm | ocean_storm_teal | tropical_dusk_sea | war_room_blueprints | bright_pop_day | mall_neon_crisp | sunny_suburb_vs_factory | luxury_lounge_gold | cargo_industrial_blue | cobalt_lake_cutaway | emerald_morning_park\n"
+                "Allowed hero_prop: elevator_shaft_cable | giant_golden_pendulum | bomber_blueprint_board | hollow_skyscraper_wind | conical_train_wheels | rooftop_fake_houses | palm_tree_warship | inflatable_rubber_tank | dazzle_zebra_ship | wooden_eiffel_decoy | turf_shop_tunnel_vault | mountain_of_pudding | vip_buffet_ticket_loop | wooden_human_crate | eiffel_scrap_contract | dam_glory_hole_funnel | dimpled_golf_airflow | revolving_door_windtunnel | escalator_brush_gears | ridged_gold_coin_press | generic_artifact\n"
+                "Allowed rigs: CutawayRevealRig, NewspaperPropRig, ScreenMonitorRig, TimeGaugeRig, DiagramCardRig, CartoonGagFX, ExplosionClimaxRig\n"
+                "HARD BLOCKLIST — NEVER repeat or resemble these titles or tags:\n"
+                f"Titles: {all_titles}\nTags: {all_tags}\n"
+                "Return JSON: {\"seeds\": [...]}"
+            )
+            try:
+                parsed_obj, meta = llm_router.generate_validated_json(
+                    sys_p, "Generate 10 unique seeds.", SeedList, force_provider=provider, force_model=model
+                )
+                seeds = load_seeds()
+                added = []
+                next_num = len(seeds) + 1
+                tag_set = set(all_tags)
+                cur_titles = list(all_titles)
+                for item in parsed_obj.seeds:
+                    if gb.check_similarity_conflict(item.title, item.banned_concepts, cur_titles, tag_set):
+                        continue
+                    seed_id = f"seed_{next_num:02d}"
+                    while any(s.get("id") == seed_id for s in seeds):
+                        next_num += 1
+                        seed_id = f"seed_{next_num:02d}"
+                    entry = item.model_dump()
+                    entry.update({
+                        "id": seed_id,
+                        "status": "unused",
+                        "custom_notes": "",
+                        "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "linked_episodes": [],
+                    })
+                    seeds.insert(0, entry)
+                    added.append(entry)
+                    cur_titles.append(item.title)
+                    tag_set.update(t.strip().lower() for t in item.banned_concepts)
+                    next_num += 1
+                save_seeds(seeds)
+                self.send_json({"ok": True, "added": len(added), "seeds": added, "meta": meta})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/episodes/import-batch":
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "A render job is already running."}, status=409)
+                    return
+                raw_json = body.get("episodes_json")
+                if not raw_json:
+                    self.send_json({"error": "episodes_json is required"}, status=400)
+                    return
+                try:
+                    parsed = json.loads(raw_json) if isinstance(raw_json, str) else raw_json
+                    items_raw = parsed.get("episodes") if isinstance(parsed, dict) and isinstance(parsed.get("episodes"), list) else (parsed if isinstance(parsed, list) else [parsed])
+                    if not items_raw:
+                        raise ValueError("No episode objects found in JSON")
+                    importlib.reload(gb)
+                    stamp = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M%S")
+                    prepared: list[tuple[str, dict[str, Any]]] = []
+                    for idx, item in enumerate(items_raw, start=1):
+                        if not isinstance(item, dict):
+                            raise ValueError(f"Item #{idx} is not a JSON object")
+                        if not item.get("premise_summary"):
+                            item["premise_summary"] = str(item.get("title") or f"Imported story {idx}")[:200]
+                        if not item.get("punchline_summary"):
+                            shots_list = item.get("shots") or []
+                            last_txt = shots_list[-1].get("text", "") if shots_list and isinstance(shots_list[-1], dict) else ""
+                            item["punchline_summary"] = str(last_txt or item.get("title") or "Unexpected twist")[:175]
+                        gen = gb.GeneratedEpisode.model_validate(item)
+                        ep_id = str(item.get("episode_id") or f"ep_import_{stamp}_{idx:02d}")
+                        ep_dict = gb.build_episode_json(gen, ep_id)
+                        ep_dict.pop("_history_meta", None)
+                        prepared.append((ep_id, ep_dict))
+                except Exception as exc:
+                    self.send_json({"error": f"Invalid batch JSON: {exc}"}, status=400)
+                    return
+
+                batch_name = f"imported_{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y%m%d_%H%M')}"
+                JOB_STATE.update({"running": True, "mode": "import", "progress": f"Rendering {len(prepared)} imported script(s)...", "logs": [], "last_error": None})
+
+            def _import_batch_worker() -> None:
+                try:
+                    env = build_env()
+                    batch_out = OUT_DIR / batch_name
+                    batch_tmp = TMP_DIR / batch_name
+                    batch_out.mkdir(parents=True, exist_ok=True)
+                    batch_tmp.mkdir(parents=True, exist_ok=True)
+                    passed = 0
+                    for idx, (ep_id, ep_dict) in enumerate(prepared, start=1):
+                        log_line(f"=== Importing & Rendering {idx}/{len(prepared)}: {ep_id} ===")
+                        ep_tmp = batch_tmp / f"{ep_id}.json"
+                        ep_tmp.write_text(json.dumps(ep_dict, indent=2) + "\n", encoding="utf-8")
+                        out_mp4 = batch_out / f"{ep_id}.mp4"
+                        try:
+                            qa = render_single_episode(ep_tmp, out_mp4, env, skip_tts=False)
+                            shutil.copy2(ep_tmp, batch_out / f"{ep_id}.json")
+                            if qa.get("passed"):
+                                passed += 1
+                        except Exception as ep_err:
+                            log_line(f"ERROR rendering {ep_id}: {ep_err}")
+                    with JOB_LOCK:
+                        JOB_STATE["last_batch"] = batch_name
+                        JOB_STATE["progress"] = f"Done! Rendered {passed}/{len(prepared)} imported videos in out/{batch_name}"
+                    log_line(JOB_STATE["progress"])
+                except Exception as exc:
+                    with JOB_LOCK:
+                        JOB_STATE["last_error"] = str(exc)
+                        JOB_STATE["progress"] = f"Import batch failed: {exc}"
+                    log_line(f"IMPORT BATCH ERROR: {exc}")
+                finally:
+                    with JOB_LOCK:
+                        JOB_STATE["running"] = False
+
+            threading.Thread(target=_import_batch_worker, daemon=True).start()
+            self.send_json({"ok": True, "count": len(prepared), "batch": batch_name})
+            return
+
+        if self.path == "/api/episodes/import-render":
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "A render job is already running."}, status=409)
+                    return
+                raw_json = body.get("episode_json")
+                if not raw_json:
+                    self.send_json({"error": "episode_json is required"}, status=400)
+                    return
+                try:
+                    parsed = json.loads(raw_json) if isinstance(raw_json, str) else raw_json
+                    if not isinstance(parsed, dict):
+                        raise ValueError("JSON root must be an object")
+                    # Allow importing already-built episode.json files (which omit premise_summary / punchline_summary)
+                    if not parsed.get("premise_summary"):
+                        parsed["premise_summary"] = str(parsed.get("title") or "Imported viral animated short")[:200]
+                    if not parsed.get("punchline_summary"):
+                        shots_list = parsed.get("shots") or []
+                        last_txt = shots_list[-1].get("text", "") if shots_list and isinstance(shots_list[-1], dict) else ""
+                        parsed["punchline_summary"] = str(last_txt or parsed.get("title") or "Unexpected twist")[:175]
+                    # Validate via GeneratedEpisode and normalize into full episode.json
+                    importlib.reload(gb)
+                    gen = gb.GeneratedEpisode.model_validate(parsed)
+                    stamp = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M%S")
+                    ep_id = str(parsed.get("episode_id") or f"ep_import_{stamp}")
+                    ep_dict = gb.build_episode_json(gen, ep_id)
+                    ep_dict.pop("_history_meta", None)
+                except Exception as exc:
+                    self.send_json({"error": f"Invalid script JSON: {exc}"}, status=400)
+                    return
+
+                batch_name = f"imported_{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y%m%d_%H%M')}"
+                JOB_STATE.update({"running": True, "mode": "import", "progress": f"Rendering imported script {ep_id}...", "logs": [], "last_error": None})
+
+            def _import_worker() -> None:
+                try:
+                    env = build_env()
+                    batch_out = OUT_DIR / batch_name
+                    batch_tmp = TMP_DIR / batch_name
+                    batch_out.mkdir(parents=True, exist_ok=True)
+                    batch_tmp.mkdir(parents=True, exist_ok=True)
+                    ep_tmp = batch_tmp / f"{ep_id}.json"
+                    ep_tmp.write_text(json.dumps(ep_dict, indent=2) + "\n", encoding="utf-8")
+                    out_mp4 = batch_out / f"{ep_id}.mp4"
+                    qa = render_single_episode(ep_tmp, out_mp4, env, skip_tts=False)
+                    saved_json = batch_out / f"{ep_id}.json"
+                    shutil.copy2(ep_tmp, saved_json)
+                    with JOB_LOCK:
+                        JOB_STATE["last_batch"] = batch_name
+                        JOB_STATE["progress"] = f"Done! Rendered {ep_id} (passed={qa.get('passed')}) in out/{batch_name}"
+                    log_line(JOB_STATE["progress"])
+                except Exception as exc:
+                    with JOB_LOCK:
+                        JOB_STATE["last_error"] = str(exc)
+                        JOB_STATE["progress"] = f"Import render failed: {exc}"
+                    log_line(f"IMPORT RENDER ERROR: {exc}")
+                finally:
+                    with JOB_LOCK:
+                        JOB_STATE["running"] = False
+
+            threading.Thread(target=_import_worker, daemon=True).start()
+            self.send_json({"ok": True, "episode_id": ep_id, "batch": batch_name})
+            return
+
+        if self.path == "/api/episodes/preview-script":
+            seed_id = str(body.get("seed_id", "")).strip()
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            custom_notes = str(body.get("custom_notes", "")).strip()
+            seeds = load_seeds()
+            seed = next((s for s in seeds if s.get("id") == seed_id), None)
+            if not seed:
+                self.send_json({"error": f"Seed '{seed_id}' not found"}, status=404)
+                return
+            try:
+                importlib.reload(gb)
+                ep_dict = gb.generate_single_episode_from_seed(
+                    seed,
+                    force_provider=provider,
+                    force_model=model,
+                    extra_instruction=custom_notes,
+                    mark_scripted=True,
+                )
+                preview_dir = ROOT / "tmp" / "script_previews"
+                preview_dir.mkdir(parents=True, exist_ok=True)
+                preview_path = preview_dir / f"{seed_id}.json"
+                preview_path.write_text(json.dumps(ep_dict, indent=2, ensure_ascii=False), encoding="utf-8")
+                self.send_json({"ok": True, "episode": ep_dict})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/episodes/director-suggest":
+            batch = str(body.get("batch", ""))
+            ep_id = str(body.get("episode_id", ""))
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            ep_json_path = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.json")
+            if not ep_json_path or not ep_json_path.exists():
+                self.send_json({"error": "Episode JSON not found"}, status=404)
+                return
+            try:
+                sugs = generate_director_suggestions(ep_json_path, use_ai=True, provider=provider, model=model)
+                self.send_json({"ok": True, "suggestions": sugs})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/episodes/regenerate":
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "A render job is already running."}, status=409)
+                    return
+                batch = str(body.get("batch", ""))
+                ep_id = str(body.get("episode_id", ""))
+                note = str(body.get("note", "Rewrite with a stronger hook and faster pacing."))
+                mode = str(body.get("mode", "rewrite")).strip() or "rewrite"
+                provider = str(body.get("provider", "")).strip()
+                model = str(body.get("model", "")).strip()
+                JOB_STATE.update({"running": True, "mode": "remake", "progress": f"Regenerating {ep_id} ({mode})...", "logs": [], "last_error": None})
+            threading.Thread(
+                target=remake_worker,
+                args=(batch, ep_id, note, None, provider, model, mode),
+                daemon=True,
+            ).start()
+            self.send_json({"ok": True})
+            return
+
+        if self.path == "/api/github/upload-selected":
+            items = body.get("items", [])
+            if not isinstance(items, list) or not items:
+                self.send_json({"error": "No videos selected"}, status=400)
+                return
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "Wait for current render job to finish."}, status=409)
+                    return
+                JOB_STATE.update({"running": True, "mode": "publish", "progress": f"Uploading {len(items)} selected video(s) to GitHub...", "logs": [], "last_error": None})
+
+            def _pub_selected() -> None:
+                try:
+                    env = build_env()
+                    mp4_paths: list[str] = []
+                    ep_entries: list[dict[str, Any]] = []
+                    passed_ids: list[str] = []
+                    for item in items:
+                        batch = str(item.get("batch", ""))
+                        ep_id = str(item.get("episode_id", ""))
+                        p = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.mp4")
+                        jp = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.json")
+                        if p and p.is_file():
+                            mp4_paths.append(str(p))
+                            passed_ids.append(ep_id)
+                            if jp and jp.is_file():
+                                jdata = json.loads(jp.read_text(encoding="utf-8"))
+                                ep_entries.append({
+                                    "episode_id": ep_id,
+                                    "seed_id": jdata.get("seed_id"),
+                                    "json_path": str(jp),
+                                    "title": jdata.get("title", ep_id),
+                                    "world": jdata.get("world", ""),
+                                    "cast": [c["id"] for c in jdata.get("cast", [])],
+                                    "premise_summary": jdata.get("title", ""),
+                                    "punchline_summary": jdata.get("shots", [{}])[-1].get("text", ""),
+                                    "topic_category": jdata.get("pillar", "loophole"),
+                                })
+                    if not mp4_paths:
+                        raise RuntimeError("Selected MP4 files not found on disk")
+
+                    tag = f"batch-{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y-%m-%d-%H%M%S')}"
+                    run_cmd_stream(
+                        ["gh", "release", "create", tag, *mp4_paths, "--title", f"Fiblets {tag}", "--notes", "Uploaded from Fiblets Studio v2"],
+                        env,
+                        f"gh release create {tag}",
+                    )
+                    assets_json = TMP_DIR / f"assets_{tag}.json"
+                    assets_raw = subprocess.check_output(["gh", "release", "view", tag, "--json", "assets"], cwd=str(ROOT), env=env, text=True)
+                    assets_json.write_text(assets_raw, encoding="utf-8")
+
+                    manifest_path = TMP_DIR / f"manifest_{tag}.json"
+                    manifest_path.write_text(json.dumps({"episodes": ep_entries}, indent=2), encoding="utf-8")
+                    pull_remote_main_safe(env)
+                    run_cmd_stream(
+                        [
+                            PYTHON_BIN,
+                            str(ROOT / "scripts" / "update_queue_state.py"),
+                            "--manifest",
+                            str(manifest_path),
+                            "--release-tag",
+                            tag,
+                            "--assets-json",
+                            str(assets_json),
+                            "--passed-ids",
+                            *passed_ids,
+                        ],
+                        env,
+                        "update_queue_state.py",
+                    )
+                    sync_and_push_state(
+                        ["state/queue.json", "state/history.json", "state/seeds.json"],
+                        f"chore: queue {len(passed_ids)} selected episodes ({tag})",
+                        env,
+                    )
+                    assets_json.unlink(missing_ok=True)
+                    manifest_path.unlink(missing_ok=True)
+                    with JOB_LOCK:
+                        JOB_STATE["progress"] = f"Uploaded & queued {len(passed_ids)} video(s) in {tag}!"
+                except Exception as exc:
+                    with JOB_LOCK:
+                        JOB_STATE["last_error"] = str(exc)
+                        JOB_STATE["progress"] = f"Upload failed: {exc}"
+                    log_line(f"UPLOAD ERROR: {exc}")
+                finally:
+                    with JOB_LOCK:
+                        JOB_STATE["running"] = False
+
+            threading.Thread(target=_pub_selected, daemon=True).start()
+            self.send_json({"ok": True})
+            return
+
+        if self.path == "/api/queue/sync":
+            try:
+                sync_and_push_state(["state/queue.json", "state/history.json", "state/seeds.json"], "chore: sync queue and seeds from Studio v2", build_env())
+                self.send_json({"ok": True, "stdout": "Synced & pushed state/ to origin/main", "stderr": ""})
+            except Exception as exc:
+                self.send_json({"ok": False, "stdout": "", "stderr": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/queue/unpublish":
+            ep_id = str(body.get("episode_id", "")).strip()
+            if not ep_id:
+                self.send_json({"error": "episode_id is required"}, status=400)
+                return
+            try:
+                env = build_env()
+                pull_remote_main_safe(env)
+                queue = load_queue()
+                target = next((it for it in queue.get("items", []) if it.get("episode_id") == ep_id), None)
+                if not target:
+                    self.send_json({"error": f"{ep_id} not found in queue.json"}, status=404)
+                    return
+                tag = target.get("release_tag", "")
+                asset_name = target.get("asset_name", f"{ep_id}.mp4")
+                if tag and asset_name:
+                    subprocess.run(
+                        ["gh", "release", "delete-asset", tag, asset_name, "--yes"],
+                        cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
+                    )
+                    rel_chk = subprocess.run(
+                        ["gh", "release", "view", tag, "--json", "assets"],
+                        cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
+                    )
+                    if rel_chk.returncode == 0:
+                        rem_assets = json.loads(rel_chk.stdout or "{}").get("assets", [])
+                        if not rem_assets:
+                            subprocess.run(
+                                ["gh", "release", "delete", tag, "--cleanup-tag", "--yes"],
+                                cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
+                            )
+                queue["items"] = [it for it in queue.get("items", []) if it.get("episode_id") != ep_id]
+                save_queue(queue)
+                sync_and_push_state(["state/queue.json"], f"chore: return {ep_id} to local studio", env)
+                self.send_json({"ok": True, "episode_id": ep_id})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
+        self.send_error(HTTPStatus.NOT_FOUND)
+
+    def do_PATCH(self) -> None:
+        parsed = urlparse(self.path)
+        path = unquote(parsed.path)
+        length = int(self.headers.get("Content-Length", "0"))
+        body = json.loads(self.rfile.read(length) or b"{}")
+
+        if path.startswith("/api/seeds/"):
+            seed_id = path[len("/api/seeds/"):].strip("/")
+            seeds = load_seeds()
+            for s in seeds:
+                if s.get("id") == seed_id:
+                    for field in ("title", "pillar", "world", "visual_theme", "hero_prop", "rigs", "hook", "reveal", "banned_concepts", "status", "custom_notes"):
+                        if field in body:
+                            s[field] = body[field]
+                    save_seeds(seeds)
+                    self.send_json({"ok": True, "seed": s})
+                    return
+            self.send_json({"error": "Seed not found"}, status=404)
+            return
+
+        if path.startswith("/api/queue/"):
+            ep_id = path[len("/api/queue/"):].strip("/")
+            queue = load_queue()
+            for item in queue.get("items", []):
+                if item.get("episode_id") == ep_id:
+                    if "publish_date" in body:
+                        item["publish_date"] = str(body["publish_date"])
+                    if "scheduled_date" in body:
+                        item["publish_date"] = str(body["scheduled_date"])
+                    if "status" in body:
+                        item.setdefault("youtube", {})["status"] = str(body["status"])
+                    save_queue(queue)
+                    self.send_json({"ok": True, "item": item})
+                    return
+            self.send_json({"error": "Queue item not found"}, status=404)
+            return
+
+        self.send_error(HTTPStatus.NOT_FOUND)
+
+    def do_DELETE(self) -> None:
+        parsed = urlparse(self.path)
+        path = unquote(parsed.path)
+        qs = parse_qs(parsed.query)
+
+        if path.startswith("/api/seeds/"):
+            seed_id = path[len("/api/seeds/"):].strip("/")
+            seeds = load_seeds()
+            new_seeds = [s for s in seeds if s.get("id") != seed_id]
+            if len(new_seeds) == len(seeds):
+                self.send_json({"error": "Seed not found"}, status=404)
+                return
+            save_seeds(new_seeds)
+            self.send_json({"ok": True})
+            return
+
+        if path.startswith("/api/videos/"):
+            parts = path[len("/api/videos/"):].strip("/").split("/")
+            if len(parts) != 2:
+                self.send_json({"error": "Invalid video path"}, status=400)
+                return
+            batch, ep_id = parts
+            batch_dir = safe_resolve_under(OUT_DIR, batch)
+            if not batch_dir or not batch_dir.is_dir():
+                self.send_json({"error": "Batch not found"}, status=404)
+                return
+            deleted = []
+            for ext in (".mp4", ".json", ".review.json", "_qa.png", "_qa.json", "_mix.wav"):
+                f = safe_resolve_under(batch_dir, f"{ep_id}{ext}")
+                if f and f.exists():
+                    f.unlink()
+                    deleted.append(f.name)
+            discard_flag = qs.get("discard_seed", ["0"])[0] in ("1", "true", "yes")
+            seeds = load_seeds()
+            seeds_changed = False
+            for s in seeds:
+                linked = list(s.get("linked_episodes") or [])
+                if ep_id in linked:
+                    linked = [x for x in linked if x != ep_id]
+                    s["linked_episodes"] = linked
+                    if discard_flag:
+                        s["status"] = "discarded"
+                    elif s.get("status") not in ("queued", "published") and not linked:
+                        s["status"] = "unused"
+                    seeds_changed = True
+            if seeds_changed:
+                save_seeds(seeds)
+            self.send_json({"ok": True, "deleted": deleted})
+            return
+
+        if path.startswith("/api/batches/"):
+            batch = path[len("/api/batches/"):].strip("/")
+            batch_dir = safe_resolve_under(OUT_DIR, batch)
+            if not batch_dir or not batch_dir.is_dir():
+                self.send_json({"error": "Batch not found"}, status=404)
+                return
+            shutil.rmtree(batch_dir)
+            self.send_json({"ok": True})
+            return
+
+        if path.startswith("/api/queue/"):
+            ep_id = path[len("/api/queue/"):].strip("/")
+            queue = load_queue()
+            items = queue.get("items", [])
+            new_items = [i for i in items if i.get("episode_id") != ep_id]
+            if len(new_items) == len(items):
+                self.send_json({"error": "Queue item not found"}, status=404)
+                return
+            queue["items"] = new_items
+            save_queue(queue)
+            self.send_json({"ok": True})
+            return
+
         self.send_error(HTTPStatus.NOT_FOUND)
 
 
 def main() -> None:
+    removed = cleanup_empty_batch_dirs()
+    if removed:
+        print(f"Cleaned up {removed} empty batch folder(s) in out/ and tmp/", flush=True)
     port = int(os.getenv("STUDIO_PORT", "8765"))
     server = ThreadingHTTPServer(("127.0.0.1", port), StudioHandler)
     print(f"fiblets Studio running at http://127.0.0.1:{port}", flush=True)
