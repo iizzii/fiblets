@@ -31,10 +31,10 @@
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": "RuntimeError: FB Reel init failed (403): {'error': {'message': '(#200) Subject does not have permission to post videos on this target', 'type': 'OAuthException', 'code': 200, 'fbtrace_id': 'AEV89sgXJvSlxJKy602s621'}}"
+        "status": "published",
+        "video_id": "1160892623224723",
+        "published_at": "2026-12-13T11:11:31Z",
+        "error": null
       }
     },
     {
