@@ -60,6 +60,37 @@
       "premise_summary": "The Man Who Chopped His Own Elevator Rope",
       "punchline_summary": "That simple brake unlocked the age of skyscrapers forever.",
       "topic_category": "engineering"
+    },
+    {
+      "episode_id": "ep_20261213_seed_14",
+      "created_date": "2026-12-13",
+      "publish_date": "2026-12-13",
+      "world": "facility_interior",
+      "cast": [
+        "reg",
+        "friend",
+        "handler",
+        "daughter"
+      ],
+      "title": "The Athlete Who Mailed Himself Across the Ocean",
+      "premise_summary": "The Athlete Who Mailed Himself Across the Ocean",
+      "punchline_summary": "The only package that ever walked itself home.",
+      "topic_category": "loophole"
+    },
+    {
+      "episode_id": "ep_20261212_seed_09",
+      "created_date": "2026-12-13",
+      "publish_date": "2026-12-16",
+      "world": "city_station",
+      "cast": [
+        "engineer",
+        "builder",
+        "pilot"
+      ],
+      "title": "The Fake Paris Built 15 Miles Outside Paris",
+      "premise_summary": "The Fake Paris Built 15 Miles Outside Paris",
+      "punchline_summary": "Leaving behind history's grandest cardboard decoy.",
+      "topic_category": "wartime"
     }
   ]
 }
