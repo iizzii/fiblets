@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -85,19 +85,31 @@ def main() -> None:
         pub_date = (start_d + timedelta(days=day_offset)).isoformat()
         day_offset += 1
         meta = ep_json.get("metadata", {})
+        yt_tags = meta.get("youtube_tags") or ["shorts", "animated story", "true story", "viral", "fiblets"]
+        hash_str = " ".join(f"#{str(t).strip().lstrip('#').replace(' ', '')}" for t in yt_tags[:6] if str(t).strip())
+        base_hook = meta.get("youtube_comment") or "Wait until the end — would you have actually tried this? 👀👇"
+        ig_base = (meta.get("instagram_caption") or ep_json.get("title", ep_id)).strip()
+        if "#" not in ig_base and hash_str:
+            ig_base = f"{ig_base}\n\n{hash_str} #Reels #Fiblets"
 
         queue_item = {
             "episode_id": ep_id,
             "publish_date": pub_date,
+            "uploaded_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
             "release_tag": args.release_tag,
             "asset_name": asset_name,
             "asset_download_url": download_url,
             "youtube_title": meta.get("youtube_title", ep_json.get("title", ep_id)),
             "youtube_description": meta.get("youtube_description", ""),
-            "youtube_tags": meta.get("youtube_tags", []),
-            "instagram_caption": meta.get("instagram_caption", ""),
+            "youtube_tags": yt_tags,
+            "youtube_comment": base_hook,
+            "instagram_caption": ig_base,
+            "instagram_comment": meta.get("instagram_comment") or "Be honest, did you see that twist coming? 🤔💬",
+            "facebook_description": meta.get("facebook_description") or ig_base,
+            "facebook_comment": meta.get("facebook_comment") or "Tag someone who needs to see this story! 😂👇",
             "youtube": {"status": "queued", "video_id": None, "published_at": None, "error": None},
             "instagram": {"status": "queued", "media_id": None, "published_at": None, "error": None},
+            "facebook": {"status": "queued", "video_id": None, "published_at": None, "error": None},
         }
         queue_data["items"].append(queue_item)
         added_rows.append((pub_date, ep_id, ep_json.get("world", ep_json.get("set", "")), ep_json.get("title", "")))
@@ -119,6 +131,28 @@ def main() -> None:
 
     QUEUE_PATH.write_text(json.dumps(queue_data, indent=2) + "\n", encoding="utf-8")
     HISTORY_PATH.write_text(json.dumps(history_data, indent=2) + "\n", encoding="utf-8")
+
+    # Mark matching Story Vault seeds as "queued"
+    seeds_path = ROOT / "state" / "seeds.json"
+    if seeds_path.exists():
+        try:
+            raw_seeds = json.loads(seeds_path.read_text(encoding="utf-8"))
+            seed_list = raw_seeds.get("seeds", []) if isinstance(raw_seeds, dict) else raw_seeds
+            queued_eps = set(args.passed_ids)
+            changed = False
+            for s in seed_list:
+                linked = set(s.get("linked_episodes") or [])
+                if linked & queued_eps or s.get("id") in {m.get("seed_id") for m in manifest_by_id.values() if m.get("episode_id") in queued_eps}:
+                    s["status"] = "queued"
+                    changed = True
+            if changed:
+                if isinstance(raw_seeds, dict):
+                    raw_seeds["seeds"] = seed_list
+                    seeds_path.write_text(json.dumps(raw_seeds, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                else:
+                    seeds_path.write_text(json.dumps({"version": 1, "seeds": seed_list}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        except Exception as exc:
+            print(f"Warning: could not update seed statuses: {exc}")
 
     # Clean ASCII summary table
     print("\n+--------------+------------------+---------------------+------------------------------------------------+")

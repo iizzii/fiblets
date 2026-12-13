@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import subprocess
 import sys
 import time
@@ -538,8 +539,12 @@ def main() -> None:
 
     if args.platforms in ("all", "both", "youtube") and target.get("youtube", {}).get("status") == "queued":
         publish_youtube(target, args.dry_run)
+        if not args.dry_run:
+            time.sleep(random.uniform(3.0, 7.0))
     if args.platforms in ("all", "both", "instagram") and target.get("instagram", {}).get("status") == "queued":
         publish_instagram(target, args.dry_run)
+        if not args.dry_run:
+            time.sleep(random.uniform(3.0, 7.0))
     if args.platforms in ("all", "facebook") and target.get("facebook", {}).get("status") == "queued":
         publish_facebook(target, args.dry_run)
 
