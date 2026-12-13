@@ -218,10 +218,10 @@
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": "RuntimeError: FB Reel init failed (400): {'error': {'message': 'Error validating access token: Session has expired on Sunday, 13-Dec-26 05:00:00 PST. The current time is Sunday, 13-Dec-26 05:30:35 PST.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 463, 'fbtrace_id': 'AarW4TzG-nUPE_7k1P2Q-Ie'}}"
+        "status": "published",
+        "video_id": "30331607856463386",
+        "published_at": "2026-12-13T13:35:47Z",
+        "error": null
       }
     }
   ]
