@@ -23,6 +23,31 @@ from pydantic import BaseModel, Field, model_validator
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY_PATH = ROOT / "state" / "history.json"
+SEEDS_PATH = ROOT / "state" / "seeds.json"
+
+STOPWORDS = {
+    "a", "an", "the", "and", "or", "of", "in", "on", "to", "for", "with", "that", "this",
+    "who", "why", "how", "what", "when", "into", "out", "from", "over", "under", "his", "her",
+    "they", "them", "man", "men", "guy", "one", "two", "built", "made", "every", "inside", "outside",
+}
+
+PILLAR_MUSIC_MAP: dict[str, str] = {
+    "loophole": "loophole_heist",
+    "heist_loophole": "loophole_heist",
+    "engineering": "engineering_pulse",
+    "engineering_loophole": "engineering_pulse",
+    "wartime": "wartime_tension",
+    "historical_trick": "wartime_tension",
+    "design_secret": "design_bounce",
+}
+
+OPENING_PRESETS: list[str] = [
+    "closeup_prop_action",
+    "crane_cutaway",
+    "dutch_twist",
+    "lateral_track",
+    "vertical_dive",
+]
 
 WorldName = Literal[
     "underground_cutaway",
@@ -42,6 +67,11 @@ OutfitId = Literal[
     "soldier_grey",
     "lab_coat",
     "civilian_hoodie",
+    "victorian_inventor",
+    "pilot_bomber",
+    "sailor_navy",
+    "athlete_track",
+    "chef_server",
 ]
 HatId = Literal[
     "none",
@@ -53,12 +83,19 @@ HatId = Literal[
     "steel_helmet",
     "pickelhaube",
     "sniper_wrap",
+    "aviator_goggles",
+    "sailor_cap",
+    "hard_hat",
+    "chef_toque",
+    "flat_cap",
+    "party_hat",
 ]
 FacialHairId = Literal["none", "mustache", "beard"]
 GlassesId = Literal["none", "round", "aviators", "robber_mask"]
 VoiceRole = Literal["narrator", "character_boss", "character_skeptic", "character_guard"]
 ShotType = Literal[
     "closeup_head",
+    "closeup_prop_action",
     "medium_action",
     "two_shot_connected",
     "lateral_track",
@@ -67,6 +104,8 @@ ShotType = Literal[
     "impact_shake",
     "prop_rig",
     "bullet_cam",
+    "dutch_twist",
+    "vertical_dive",
 ]
 Expression = Literal[
     "neutral", "deadpan", "shocked", "smug", "angry", "laughing", "eye_roll", "panic", "focused", "proud"
@@ -85,7 +124,18 @@ ActionPose = Literal[
     "smug_wink",
     "pointing",
     "laughing_point",
+    "chopping_axe",
+    "hammering",
+    "lifting_overhead",
+    "cheering",
+    "holding_briefcase",
+    "eating_feast",
+    "shaving_knife",
+    "curled_hiding",
+    "bracing_wind",
+    "holding_gift",
 ]
+SceneMode = Literal["default", "plane_sky", "plane_interior", "birthday_party"]
 MouthMood = Literal["positive", "negative", "shocked"]
 SfxCue = Literal[
     "shovel_dig",
@@ -106,7 +156,27 @@ SfxCue = Literal[
 GagFxType = Literal[
     "none", "anger_purple", "eye_glint", "bullet_time", "sweat_drop", "impact_sparks", "speech_wink", "decoy_prop"
 ]
-PillarType = Literal["engineering_loophole", "historical_trick", "heist_loophole", "design_secret"]
+PillarType = Literal[
+    "engineering",
+    "wartime",
+    "loophole",
+    "design_secret",
+    "engineering_loophole",
+    "historical_trick",
+    "heist_loophole",
+]
+
+PROP_DYNAMIC_ANCHORS = {
+    "prop_deck",
+    "prop_upper_beam",
+    "prop_lift_line",
+    "prop_lift_1",
+    "prop_lift_2",
+    "prop_lift_3",
+    "prop_lift_4",
+    "prop_inside_crate",
+    "prop_step",
+}
 
 WORLD_ANCHORS: dict[WorldName, list[str]] = {
     "underground_cutaway": [
@@ -132,23 +202,61 @@ WEEKLY_ROTATION: list[tuple[WorldName, PillarType, str]] = [
 
 
 class WorldConfigModel(BaseModel):
-    facility_mode: Literal["cellblock", "bank_vault", "war_room", "security_lane"] = "cellblock"
-    underground_mode: Literal["tunnel_vault", "brick_chute", "hidden_bunker"] = "tunnel_vault"
-    landmark: Literal["armored_tree", "watchtower", "statue", "crate"] = "armored_tree"
+    facility_mode: Literal[
+        "cellblock", "bank_vault", "war_room", "security_lane",
+        "exhibition_shaft", "cargo_warehouse", "mint_workshop", "workshop",
+    ] = "cellblock"
+    underground_mode: Literal[
+        "tunnel_vault", "vault_tunnel", "brick_chute", "hidden_bunker",
+        "turf_shop_bank", "factory_rooftop",
+    ] = "tunnel_vault"
+    city_mode: Literal[
+        "train_station", "skyscraper_core", "skyscraper_lobby", "night_decoy",
+        "supermarket_aisle", "airport_lounge", "paris_plaza", "mall_escalator",
+    ] = "train_station"
+    ocean_mode: Literal["ship_deck", "island_cove", "open_convoy", "dam_reservoir"] = "ship_deck"
+    outpost_mode: Literal["ww1_trench", "golf_fairway"] = "ww1_trench"
+    landmark: Literal["armored_tree", "watchtower", "statue", "crate", "none"] = "armored_tree"
     banner_text: str = "CENTRAL TERMINAL"
     hull_cutaway: bool = True
 
 
-VALID_OUTFITS = {"prison_jumpsuit", "guard_uniform", "rail_engineer", "tycoon_suit", "soldier_olive", "soldier_grey", "lab_coat", "civilian_hoodie"}
-VALID_HATS = {"none", "headlamp", "guard_cap", "engineer_cap", "top_hat", "bowler", "steel_helmet", "pickelhaube", "sniper_wrap"}
+VALID_OUTFITS = {
+    "prison_jumpsuit", "guard_uniform", "rail_engineer", "tycoon_suit",
+    "soldier_olive", "soldier_grey", "lab_coat", "civilian_hoodie",
+    "victorian_inventor", "pilot_bomber", "sailor_navy", "athlete_track", "chef_server",
+}
+VALID_HATS = {
+    "none", "headlamp", "guard_cap", "engineer_cap", "top_hat", "bowler",
+    "steel_helmet", "pickelhaube", "sniper_wrap",
+    "aviator_goggles", "sailor_cap", "hard_hat", "chef_toque", "flat_cap", "party_hat",
+}
 VALID_FACIAL = {"none", "mustache", "beard"}
 VALID_GLASSES = {"none", "round", "aviators", "robber_mask"}
 VALID_EXPRS = {"neutral", "deadpan", "shocked", "smug", "angry", "laughing", "eye_roll", "panic", "focused", "proud"}
-VALID_POSES = {"idle", "digging", "sawing", "crawling", "peeking_binoculars", "holding_newspaper", "holding_mug", "running", "saluting", "facepalm", "smug_wink", "pointing", "laughing_point"}
+VALID_POSES = {
+    "idle", "digging", "sawing", "crawling", "peeking_binoculars", "holding_newspaper",
+    "holding_mug", "running", "saluting", "facepalm", "smug_wink", "pointing", "laughing_point",
+    "chopping_axe", "hammering", "lifting_overhead", "cheering", "holding_briefcase",
+    "eating_feast", "shaving_knife", "curled_hiding", "bracing_wind", "holding_gift",
+}
 VALID_MOODS = {"positive", "negative", "shocked"}
 VALID_GAGS = {"none", "anger_purple", "eye_glint", "bullet_time", "sweat_drop", "impact_sparks", "speech_wink", "decoy_prop"}
 VALID_SFX = {"shovel_dig", "metal_saw", "wood_chop", "cannon_boom", "whoosh_fast", "steam_whistle", "train_clack", "gunshot_ricochet", "xray_beep", "ding", "vine_boom", "explosion_big", "paper_flip", "cash_rustle"}
-VALID_SHOT_TYPES = {"closeup_head", "medium_action", "two_shot_connected", "lateral_track", "crane_cutaway", "whip_pan", "impact_shake", "prop_rig", "bullet_cam"}
+VALID_SHOT_TYPES = {
+    "closeup_head",
+    "closeup_prop_action",
+    "medium_action",
+    "two_shot_connected",
+    "lateral_track",
+    "crane_cutaway",
+    "whip_pan",
+    "impact_shake",
+    "prop_rig",
+    "bullet_cam",
+    "dutch_twist",
+    "vertical_dive",
+}
 VALID_LIGHTS = {"day", "golden", "indoor_warm", "office_cool", "night_moon"}
 VALID_VOICES = {"narrator", "character_boss", "character_skeptic", "character_guard"}
 
@@ -162,7 +270,7 @@ class CastRoleModel(BaseModel):
     glasses: GlassesId = "none"
     skin: str = "#f6d4b2"
     seed: int = 11
-    build: Literal["adult", "stout"] = "adult"
+    build: Literal["adult", "stout", "kid"] = "adult"
 
     @model_validator(mode="before")
     @classmethod
@@ -243,6 +351,7 @@ class RigTriggerModel(BaseModel):
         "thermal_glow",
         "explosion_climax",
         "bullet_time",
+        "diagram_card",
     ]
     start_open: Optional[float] = None
     end_open: Optional[float] = None
@@ -250,10 +359,22 @@ class RigTriggerModel(BaseModel):
     paper_name: Optional[str] = None
     headline: Optional[str] = None
     subhead: Optional[str] = None
-    illustration: Optional[Literal["prison", "vault", "bridge", "tree", "ship"]] = None
+    illustration: Optional[
+        Literal[
+            "prison", "vault", "bridge", "tree", "ship",
+            "elevator_snap", "elevator_safe", "skyscraper", "bomber_plane",
+            "warship", "tank", "eiffel_tower", "pudding_deals", "airport_vip",
+            "dam_vortex", "golf_ball", "gold_coin", "blueprint", "suburb_factory",
+        ]
+    ] = None
     cam_label: Optional[str] = None
     readout_label: Optional[str] = None
-    silhouette: Optional[Literal["inmate", "cash_bag", "guard", "crate", "empty"]] = None
+    silhouette: Optional[
+        Literal[
+            "inmate", "cash_bag", "guard", "crate", "empty",
+            "crate_person", "tank", "warship", "pudding_stack", "coin", "plane",
+        ]
+    ] = None
     start_month: Optional[str] = None
     end_month: Optional[str] = None
     temp_start: Optional[float] = None
@@ -264,6 +385,17 @@ class RigTriggerModel(BaseModel):
     anchor: Optional[list[float]] = None
     intensity: Optional[float] = None
     projectile: Optional[Literal["shell", "bolt", "coin", "crate"]] = None
+    style: Optional[Literal["blueprint", "airflow", "money_loop", "comparison"]] = None
+    title: Optional[str] = None
+    left_label: Optional[str] = None
+    right_label: Optional[str] = None
+    diagram_kind: Optional[
+        Literal[
+            "otis_brake", "tuned_mass_damper", "survivorship_bomber", "conical_wheels",
+            "airflow_dimples", "stack_effect_door", "escalator_skirt", "coin_clipping",
+            "dam_spillway", "ticket_loop", "pudding_miles",
+        ]
+    ] = None
 
 
 class GeneratedShot(BaseModel):
@@ -276,6 +408,9 @@ class GeneratedShot(BaseModel):
     target_id: str = "world_cutaway"
     secondary_target_id: Optional[str] = None
     lighting_override: Optional[LightingPreset] = None
+    camera_scale: float = Field(default=1.0, ge=0.6, le=2.2)
+    prop_state: Optional[str] = None
+    scene_mode: Optional[SceneMode] = None
     pause_before_reveal: bool = False
     world_fx: Optional[WorldFxModel] = None
     actors: list[ActorShotStateModel] = Field(default_factory=list)
@@ -306,19 +441,34 @@ class GeneratedShot(BaseModel):
 class GeneratedMetadata(BaseModel):
     youtube_title: str = Field(min_length=8, max_length=95)
     youtube_description: str = Field(min_length=20)
-    youtube_tags: list[str] = Field(min_length=3, max_length=12)
+    youtube_tags: list[str] = Field(min_length=3, max_length=15)
+    youtube_comment: Optional[str] = None
     instagram_caption: str = Field(min_length=20)
+    instagram_comment: Optional[str] = None
+    facebook_description: Optional[str] = None
+    facebook_comment: Optional[str] = None
 
 
 class GeneratedEpisode(BaseModel):
+    seed_id: Optional[str] = None
     title: str = Field(min_length=6, max_length=90)
     premise_summary: str = Field(min_length=10, max_length=220)
     punchline_summary: str = Field(min_length=6, max_length=180)
     pillar: PillarType
     world: WorldName
+    visual_theme: str = "red_canyon_day"
+    hero_prop: str = "generic_artifact"
     world_config: WorldConfigModel = Field(default_factory=WorldConfigModel)
     lighting: LightingPreset = "day"
-    music_track: Literal["heist_pizzicato", "adventure_strings"] = "heist_pizzicato"
+    camera_scale: float = Field(default=1.0, ge=0.6, le=2.2)
+    music_track: Literal[
+        "loophole_heist",
+        "engineering_pulse",
+        "wartime_tension",
+        "design_bounce",
+        "heist_pizzicato",
+        "adventure_strings",
+    ] = "loophole_heist"
     cast: list[CastRoleModel] = Field(min_length=2, max_length=5)
     shots: list[GeneratedShot] = Field(min_length=22, max_length=30)
     metadata: GeneratedMetadata
@@ -334,28 +484,30 @@ class GeneratedEpisode(BaseModel):
             if hook_low.startswith(banned):
                 raise ValueError(f"Shot 1 violates instant paradox hook rule (starts with '{banned}')")
 
-        # 2. Role-Locked Cast Mapping (auto-enforce matching uniforms & hats)
+        # 2. Role-Locked Cast Mapping (ONLY auto-assign defaults when outfit is missing or "civilian_hoodie")
         cast_by_id: dict[str, CastRoleModel] = {}
         for role in self.cast:
             sig = f"{role.id} {role.name}".lower()
-            if any(k in sig for k in ("guard", "officer", "cop", "police", "security")):
-                role.outfit = "guard_uniform"
-                role.hat = "guard_cap"
-            elif any(k in sig for k in ("inmate", "prisoner", "convict")):
-                role.outfit = "prison_jumpsuit"
-            elif any(k in sig for k in ("engineer", "conductor", "mechanic")):
-                role.outfit = "rail_engineer"
-                role.hat = "engineer_cap"
-            elif any(k in sig for k in ("soldier", "sniper", "general", "captain")):
-                if role.outfit not in ("soldier_olive", "soldier_grey"):
+            if not role.outfit or role.outfit == "civilian_hoodie":
+                if any(k in sig for k in ("guard", "officer", "cop", "police", "security")):
+                    role.outfit = "guard_uniform"
+                    if role.hat == "none":
+                        role.hat = "guard_cap"
+                elif any(k in sig for k in ("inmate", "prisoner", "convict")):
+                    role.outfit = "prison_jumpsuit"
+                elif any(k in sig for k in ("engineer", "conductor", "mechanic")):
+                    role.outfit = "rail_engineer"
+                    if role.hat == "none":
+                        role.hat = "engineer_cap"
+                elif any(k in sig for k in ("soldier", "sniper", "general", "captain")):
                     role.outfit = "soldier_olive"
-                if role.hat == "none":
-                    role.hat = "steel_helmet"
-            elif any(k in sig for k in ("warden", "tycoon", "boss", "banker", "ceo")):
-                role.outfit = "tycoon_suit"
+                    if role.hat == "none":
+                        role.hat = "steel_helmet"
+                elif any(k in sig for k in ("warden", "tycoon", "boss", "banker", "ceo")):
+                    role.outfit = "tycoon_suit"
             cast_by_id[role.id] = role
 
-        valid_anchors = set(WORLD_ANCHORS[self.world])
+        valid_anchors = set(WORLD_ANCHORS[self.world]) | PROP_DYNAMIC_ANCHORS
         default_anchor = WORLD_ANCHORS[self.world][0]
         alt_types: list[ShotType] = ["medium_action", "closeup_head", "two_shot_connected", "lateral_track", "whip_pan"]
 
@@ -387,29 +539,26 @@ class GeneratedEpisode(BaseModel):
                         shot.voice = "narrator"
 
             # Prop rig camera consistency: NEVER use shot_type="prop_rig" unless a card rig exists!
-            is_card_rig = bool(shot.rig and shot.rig.type in ("newspaper", "screen_monitor", "time_gauge"))
+            is_card_rig = bool(shot.rig and shot.rig.type in ("newspaper", "screen_monitor", "time_gauge", "diagram_card"))
             if is_card_rig:
                 shot.shot_type = "prop_rig"
                 shot.target_id = "prop_rig"
             else:
                 if shot.shot_type == "prop_rig":
-                    shot.shot_type = "medium_action" if shot.actors else "crane_cutaway"
+                    shot.shot_type = "medium_action" if shot.actors else "closeup_prop_action"
                 if shot.rig and shot.rig.type == "bullet_time":
                     shot.shot_type = "bullet_cam"
-                elif shot.rig and shot.rig.type == "cutaway_reveal":
-                    shot.shot_type = "crane_cutaway"
-                    shot.target_id = "world_cutaway"
+                elif shot.rig and shot.rig.type == "cutaway_reveal" and not shot.actors:
+                    shot.shot_type = "crane_cutaway" if shot.target_id == "world_cutaway" else "closeup_prop_action"
 
-            # Prevent character cameras from ever shooting an empty set (no actors)
-            if not shot.actors and shot.shot_type in ("closeup_head", "medium_action", "two_shot_connected", "lateral_track", "whip_pan", "impact_shake"):
-                if not (shot.rig and shot.rig.type == "explosion_climax"):
-                    hero_id = self.cast[0].id
-                    shot.actors = [ActorShotStateModel(id=hero_id, anchor=default_anchor, facing=1, expression="focused", pose="idle")]
-                    shot.target_id = hero_id
+            # Strict "actors": [] enforcement — NEVER auto-inject hero into empty-actor prop/diagram closeups!
+            if not shot.actors and shot.shot_type in ("closeup_head", "two_shot_connected", "whip_pan"):
+                shot.shot_type = "closeup_prop_action"
+                shot.target_id = "hero_prop"
 
             # Validate target_id exists in actors or anchors
             actor_ids = {a.id for a in shot.actors if a.visible}
-            if shot.target_id not in actor_ids and shot.target_id not in valid_anchors and shot.target_id not in ("prop_rig", "world_cutaway"):
+            if shot.target_id not in actor_ids and shot.target_id not in valid_anchors and shot.target_id not in ("prop_rig", "world_cutaway", "hero_prop"):
                 shot.target_id = next(iter(actor_ids), "world_cutaway")
             if shot.target_id == "world_cutaway" and actor_ids and shot.shot_type in ("closeup_head", "medium_action", "whip_pan"):
                 shot.target_id = next(iter(actor_ids))
@@ -453,7 +602,7 @@ def clean_rig_dict(rig: Optional[RigTriggerModel]) -> Optional[dict]:
     if t == "screen_monitor":
         return {
             "type": t,
-            "mode": rig.mode if rig.mode in ("cctv", "xray") else "cctv",
+            "mode": rig.mode if rig.mode in ("cctv", "xray", "periscope", "bomber_sight") else "cctv",
             "cam_label": rig.cam_label or "CAM 04",
             "readout_label": rig.readout_label or "MATCH 99%",
             "silhouette": rig.silhouette or "inmate",
@@ -478,7 +627,143 @@ def clean_rig_dict(rig: Optional[RigTriggerModel]) -> Optional[dict]:
         return {"type": t, "anchor": [float(anch[0]), float(anch[1]), float(anch[2])], "intensity": float(rig.intensity or 1.2)}
     if t == "bullet_time":
         return {"type": t, "projectile": rig.projectile or "shell"}
+    if t == "diagram_card":
+        return {
+            "type": t,
+            "style": rig.style or "blueprint",
+            "title": rig.title or "HOW IT WORKS",
+            "left_label": rig.left_label or "BEFORE",
+            "right_label": rig.right_label or "AFTER",
+            "diagram_kind": rig.diagram_kind or "otis_brake",
+        }
     return None
+
+
+def load_seeds() -> list[dict]:
+    if not SEEDS_PATH.exists():
+        return []
+    try:
+        data = json.loads(SEEDS_PATH.read_text(encoding="utf-8"))
+        return data.get("seeds", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+    except Exception:
+        return []
+
+
+def save_seeds(seeds: list[dict]) -> None:
+    SEEDS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if SEEDS_PATH.exists():
+        try:
+            raw = json.loads(SEEDS_PATH.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                raw["seeds"] = seeds
+                SEEDS_PATH.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                return
+        except Exception:
+            pass
+    SEEDS_PATH.write_text(json.dumps({"version": 1, "seeds": seeds}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def update_seed_status(seed_id: str, status: str, episode_id: Optional[str] = None) -> None:
+    if not seed_id:
+        return
+    seeds = load_seeds()
+    changed = False
+    for s in seeds:
+        if s.get("id") == seed_id:
+            s["status"] = status
+            if episode_id:
+                linked = list(s.get("linked_episodes") or [])
+                if episode_id not in linked:
+                    linked.append(episode_id)
+                s["linked_episodes"] = linked
+            changed = True
+    if changed:
+        save_seeds(seeds)
+
+
+def _content_tokens(text: str) -> set[str]:
+    return {
+        w for w in re.findall(r"[a-z0-9]{3,}", text.lower())
+        if w not in STOPWORDS
+    }
+
+
+def build_unified_blocklist() -> tuple[list[str], set[str]]:
+    titles: list[str] = []
+    tags: set[str] = set()
+    for h in load_recent_history(limit=100):
+        t = str(h.get("title", "")).strip()
+        if t:
+            titles.append(t)
+    for s in load_seeds():
+        if s.get("status") in ("rendered", "queued", "published", "discarded"):
+            t = str(s.get("title", "")).strip()
+            if t:
+                titles.append(t)
+            for tag in s.get("banned_concepts", []) or []:
+                tags.add(str(tag).strip().lower())
+    return titles, tags
+
+
+def check_similarity_conflict(
+    title: str,
+    candidate_tags: list[str],
+    blocked_titles: list[str],
+    blocked_tags: set[str],
+) -> Optional[str]:
+    low_tags = {str(t).strip().lower() for t in candidate_tags if str(t).strip()}
+    colliding_tags = low_tags & blocked_tags
+    if colliding_tags:
+        return f"collides with banned_concepts {sorted(colliding_tags)}"
+    cand_tokens = _content_tokens(title)
+    for bt in blocked_titles:
+        overlap = cand_tokens & _content_tokens(bt)
+        if len(overlap) >= 2:
+            return f"shares {len(overlap)} keywords {sorted(overlap)} with '{bt}'"
+    return None
+
+
+def select_seeds_for_batch(count: int, explicit_seed_ids: Optional[list[str]] = None) -> list[Optional[dict]]:
+    seeds = load_seeds()
+    by_id = {s.get("id"): s for s in seeds if s.get("id")}
+    chosen: list[Optional[dict]] = []
+    used_ids: set[str] = set()
+
+    for sid in (explicit_seed_ids or []):
+        if len(chosen) >= count:
+            break
+        s = by_id.get(sid)
+        if s:
+            chosen.append(s)
+            used_ids.add(sid)
+
+    unused = [s for s in seeds if s.get("status") == "unused" and s.get("id") not in used_ids]
+    last_world = chosen[-1].get("world") if chosen else None
+    last_theme = chosen[-1].get("visual_theme") if chosen else None
+    last_pillar = chosen[-1].get("pillar") if chosen else None
+
+    while len(chosen) < count and unused:
+        # Prefer rotating pillar, world, and visual_theme cleanly
+        best_idx = 0
+        best_score = -1
+        for idx, cand in enumerate(unused):
+            score = (
+                (4 if cand.get("world") != last_world else 0)
+                + (3 if cand.get("visual_theme") != last_theme else 0)
+                + (2 if cand.get("pillar") != last_pillar else 0)
+            )
+            if score > best_score:
+                best_score = score
+                best_idx = idx
+        pick = unused.pop(best_idx)
+        chosen.append(pick)
+        last_world = pick.get("world")
+        last_theme = pick.get("visual_theme")
+        last_pillar = pick.get("pillar")
+
+    while len(chosen) < count:
+        chosen.append(None)
+    return chosen
 
 
 def load_recent_history(limit: int = 35) -> list[dict]:
@@ -488,43 +773,76 @@ def load_recent_history(limit: int = 35) -> list[dict]:
     return data.get("episodes", [])[-limit:]
 
 
-def build_system_prompt(world: WorldName, pillar: PillarType, theme: str, history: list[dict], batch_premises: list[str]) -> str:
-    # Compact one-liners (latest 35 only) keep prompt under Groq's 8,000 TPM limit
-    banned_lines = []
-    for h in history[-35:]:
-        prem_words = " ".join(str(h.get("premise_summary", "")).split()[:8])
-        banned_lines.append(f"- {h.get('title', '')} — {prem_words}")
+def build_system_prompt(
+    world: WorldName,
+    pillar: PillarType,
+    theme: str,
+    history: list[dict],
+    batch_premises: list[str],
+    seed: Optional[dict] = None,
+    opening_preset: str = "closeup_prop_action",
+) -> str:
+    # Compact one-liners combining history + blocked seed concepts
+    banned_titles, blocked_tags = build_unified_blocklist()
+    banned_lines = [f"- {t}" for t in banned_titles[-35:]]
+    for h in history[-20:]:
+        ht = str(h.get("title", "")).strip()
+        if ht and ht not in banned_titles:
+            prem_words = " ".join(str(h.get("premise_summary", "")).split()[:8])
+            banned_lines.append(f"- {ht} — {prem_words}")
     banned_lines.extend(f"- {p}" for p in batch_premises)
-    banned_block = "\n".join(banned_lines) if banned_lines else "- (None yet)"
+    banned_block = "\n".join(banned_lines[-40:]) if banned_lines else "- (None yet)"
+    tags_block = ", ".join(sorted(blocked_tags)[:35]) if blocked_tags else "none"
     anchors = ", ".join(WORLD_ANCHORS[world])
+    music_track = PILLAR_MUSIC_MAP.get(pillar, "loophole_heist")
+
+    seed_block = ""
+    if seed:
+        seed_block = (
+            f"\nASSIGNED STORY SEED ({seed.get('id')}):\n"
+            f"- Title: {seed.get('title')}\n"
+            f"- Visual Theme: {seed.get('visual_theme', 'red_canyon_day')}\n"
+            f"- 3D Hero Prop: {seed.get('hero_prop', 'generic_artifact')}\n"
+            f"- Act 1 Hook Idea: {seed.get('hook')}\n"
+            f"- Act 5 Cutaway/Reveal Idea: {seed.get('reveal')}\n"
+            f"- Director Custom Notes: {seed.get('custom_notes') or 'None'}\n"
+            f"- Required Music Track: {music_track}\n"
+        )
 
     return f"""You are a viral animated micro-story director writing 55-65 second Ricks-Clips-style paradox shorts.
 
 WORLD: {world}
-VALID ANCHORS FOR THIS WORLD: {anchors}
+VALID ANCHORS FOR THIS WORLD: {anchors}, hero_prop
 CONTENT PILLAR: {pillar} ({theme})
-
+{seed_block}
 STRICT 5-ACT FORMULA & PACING:
 - Word count: STRICTLY 155 to 185 total words across 24 to 28 shots (avg 1.9-2.5s/shot at 175 WPM).
-- Act 1 (Shots 1-2, 0-4s): Instant paradox hook mid-action (digging, sawing, welding, sneaking). NEVER open with "Did you know", "Have you ever", or greetings.
+- Act 1 (Shots 1-2, 0-4s): Instant paradox hook mid-action showcasing the 3D Hero Prop! On Shot 1 (s01), set shot_type="{opening_preset}" and target_id="hero_prop" (with main hero actor active). NEVER open with "Did you know", "Have you ever", or greetings.
 - Act 2 (Shots 3-6): Conversational bridge ("You see...", "Here's the catch...") + NewspaperPropRig or world context.
 - Act 3 (Shots 7-14): Escalation, mockery, at least 1 character micro-interjection (3-7 words, voice=character_guard|character_skeptic|character_boss), at least 1 TimeGaugeRig or ScreenMonitorRig (cctv/xray).
 - Act 4 (Shots 15-19): Turning point / high-stakes raid or heat test with rapid cuts + cartoon gag FX (anger_purple, eye_glint, sweat_drop).
 - Act 5 (Shots 20-24+): pause_before_reveal=true -> cutaway_reveal or thermal_glow climax -> smash ending (explosion_climax or ironic payoff). ZERO outro, ZERO subscribe CTA!
 
 MANDATORY CINEMATOGRAPHY & STAGING RULES:
-1. ROLE-LOCKED CAST MAPPING: Every character mentioned in narration MUST match a cast slot with accurate outfit & hat:
-   - Guards/officers -> outfit="guard_uniform", hat="guard_cap" (use actors[].count=3 or 4 when narration mentions multiple guards!)
-   - Prisoners/inmates -> outfit="prison_jumpsuit"
+1. EXACT SUB-MODE MATCHING: Select matching world_config sub-mode (e.g. exhibition_shaft for Otis elevator, cargo_warehouse, mint_workshop, skyscraper_core, skyscraper_lobby, night_decoy, supermarket_aisle, airport_lounge, paris_plaza, mall_escalator, factory_rooftop, turf_shop_bank, dam_reservoir, island_cove, open_convoy, golf_fairway). NEVER default non-heist stories to bank_vault or vault newspapers!
+2. UNIVERSAL 5-BEAT PROP STATE PROGRESSION: Set shot.prop_state cleanly across Acts 1-5:
+   "hook_idle" -> "action_build" -> "tension_peak" -> "twist_reveal" -> "mechanism_closeup"
+   (or Otis aliases: "intact_idle", "axe_chop", "falling_drop", "brake_locked", "mechanism_closeup").
+3. PROP-MOUNTED ANCHORS & EMPTY ACTOR CLOSEUPS: When characters stand/ride on a hero prop, use dynamic anchors ("prop_deck", "prop_upper_beam", "prop_lift_1".."prop_lift_4", "prop_inside_crate", "prop_step"). On pure mechanical closeups or diagram_card/cutaway_reveal explanations, set "actors": [] so nobody blocks the prop!
+4. ROLE-LOCKED CAST MAPPING:
+   - Guards/officers -> outfit="guard_uniform", hat="guard_cap" (set count=3 or 4 for squads)
+   - Prisoners -> outfit="prison_jumpsuit"
    - Engineers -> outfit="rail_engineer", hat="engineer_cap"
-   - Boss/warden/tycoon -> outfit="tycoon_suit", hat="top_hat" or "bowler"
+   - Inventors/1850s -> outfit="victorian_inventor", hat="top_hat" or "flat_cap"
+   - Boss/tycoon -> outfit="tycoon_suit", hat="top_hat" or "bowler"
    - Soldiers -> outfit="soldier_olive" or "soldier_grey", hat="steel_helmet" or "pickelhaube"
-2. CAMERA-MOTION DIVERSITY: Alternate shot_type across consecutive shots (medium_action -> two_shot_connected -> prop_rig -> whip_pan -> lateral_track -> closeup_head -> crane_cutaway -> impact_shake). NEVER repeat the same shot_type on the same target_id back-to-back!
-3. STRICT SPEAKER-ONLY LIP-SYNC: When voice=="narrator", set speaker_id=null. Only set speaker_id="<cast_id>" when voice is character_boss, character_skeptic, or character_guard!
-4. MATCH POSES TO ACTION: When narration says crawling, set pose="crawling" + shot_type="lateral_track". When sprinting, set pose="running" + shot_type="lateral_track".
+   - Sailors/pilots/athletes/chefs -> sailor_navy/sailor_cap, pilot_bomber/aviator_goggles, athlete_track, chef_server/chef_toque
+5. STRICT SPEAKER-ONLY LIP-SYNC & NO HALLUCINATED CROWDS: When voice=="narrator", speaker_id=null. Never narrate objects or crowds that aren't visibly staged.
 
-BANNED PREVIOUS PREMISES (NEVER REPEAT):
+BANNED PREVIOUS PREMISES & CONCEPTS (NEVER REPEAT):
+Titles:
 {banned_block}
+Blocked Concept Tags: {tags_block}
 """
 
 
@@ -534,34 +852,56 @@ def build_json_schema_instructions() -> str:
   "title": "Short punchy title",
   "premise_summary": "1-sentence summary",
   "punchline_summary": "1-sentence twist",
-  "pillar": "engineering_loophole | historical_trick | heist_loophole | design_secret",
+  "pillar": "engineering | wartime | loophole | design_secret",
   "world": "<assigned world>",
-  "world_config": { "facility_mode": "cellblock|bank_vault|war_room|security_lane", "underground_mode": "tunnel_vault|brick_chute|hidden_bunker", "landmark": "armored_tree|watchtower|statue|crate", "banner_text": "CENTRAL TERMINAL", "hull_cutaway": true },
+  "visual_theme": "<assigned visual_theme>",
+  "hero_prop": "<assigned hero_prop>",
+  "world_config": {
+    "facility_mode": "cellblock|bank_vault|war_room|security_lane|exhibition_shaft|cargo_warehouse|mint_workshop|workshop",
+    "underground_mode": "vault_tunnel|brick_chute|hidden_bunker|turf_shop_bank|factory_rooftop",
+    "city_mode": "train_station|skyscraper_core|skyscraper_lobby|night_decoy|supermarket_aisle|airport_lounge|paris_plaza|mall_escalator",
+    "ocean_mode": "ship_deck|island_cove|open_convoy|dam_reservoir",
+    "outpost_mode": "ww1_trench|golf_fairway",
+    "landmark": "armored_tree|watchtower|statue|crate|none",
+    "banner_text": "CENTRAL TERMINAL",
+    "hull_cutaway": true
+  },
   "lighting": "day | golden | indoor_warm | office_cool | night_moon",
-  "music_track": "heist_pizzicato | adventure_strings",
+  "camera_scale": 1.0,
+  "music_track": "loophole_heist | engineering_pulse | wartime_tension | design_bounce",
   "cast": [
-    { "id": "hero", "name": "Name", "outfit": "prison_jumpsuit|guard_uniform|rail_engineer|tycoon_suit|soldier_olive|soldier_grey|lab_coat|civilian_hoodie", "hat": "none|headlamp|guard_cap|engineer_cap|top_hat|bowler|steel_helmet|pickelhaube|sniper_wrap", "facial_hair": "none|mustache|beard", "glasses": "none|round|aviators|robber_mask", "skin": "#ffe2c2", "seed": 17, "build": "adult|stout" }
+    { "id": "hero", "name": "Name", "outfit": "prison_jumpsuit|guard_uniform|rail_engineer|tycoon_suit|soldier_olive|soldier_grey|lab_coat|civilian_hoodie|victorian_inventor|pilot_bomber|sailor_navy|athlete_track|chef_server", "hat": "none|headlamp|guard_cap|engineer_cap|top_hat|bowler|steel_helmet|pickelhaube|sniper_wrap|aviator_goggles|sailor_cap|hard_hat|chef_toque|flat_cap|party_hat", "facial_hair": "none|mustache|beard", "glasses": "none|round|aviators|robber_mask", "skin": "#ffe2c2", "seed": 17, "build": "adult|stout|kid" }
   ],
   "shots": [
     {
       "id": "s01", "act": 1, "voice": "narrator|character_boss|character_skeptic|character_guard", "speaker_id": null,
       "text": "Spoken line (6-14 words)",
-      "shot_type": "closeup_head|medium_action|two_shot_connected|lateral_track|crane_cutaway|whip_pan|impact_shake|prop_rig|bullet_cam",
-      "target_id": "<actor id, prop_rig, or world_cutaway>", "secondary_target_id": null,
-      "lighting_override": null, "pause_before_reveal": false,
+      "shot_type": "closeup_head|closeup_prop_action|medium_action|two_shot_connected|lateral_track|crane_cutaway|whip_pan|impact_shake|prop_rig|bullet_cam|dutch_twist|vertical_dive",
+      "target_id": "<actor id, hero_prop, prop_rig, or world_cutaway>", "secondary_target_id": null,
+      "lighting_override": null, "camera_scale": 1.0, "prop_state": "hook_idle|action_build|tension_peak|tipped_side|twist_reveal|mechanism_closeup", "scene_mode": "default|plane_sky|plane_interior|birthday_party", "pause_before_reveal": false,
       "world_fx": { "train_move": false, "buckle_wave": 0.0, "cutaway_alpha": 1.0 },
       "actors": [
-        { "id": "hero", "anchor": "<valid anchor>", "facing": 1, "expression": "neutral|deadpan|shocked|smug|angry|laughing|eye_roll|panic|focused|proud", "pose": "idle|digging|sawing|crawling|peeking_binoculars|holding_newspaper|holding_mug|running|saluting|facepalm|smug_wink|pointing|laughing_point", "mouth_mood": "positive|negative|shocked", "gag_fx": "none|anger_purple|eye_glint|bullet_time|sweat_drop|impact_sparks|speech_wink|decoy_prop", "count": 1, "visible": true }
+        { "id": "hero", "anchor": "<valid anchor or prop_deck/prop_upper_beam>", "facing": 1, "expression": "neutral|deadpan|shocked|smug|angry|laughing|eye_roll|panic|focused|proud", "pose": "idle|digging|sawing|crawling|peeking_binoculars|holding_newspaper|holding_mug|running|saluting|facepalm|smug_wink|pointing|laughing_point|chopping_axe|hammering|lifting_overhead|cheering|holding_briefcase|eating_feast|shaving_knife|curled_hiding|bracing_wind|holding_gift", "mouth_mood": "positive|negative|shocked", "gag_fx": "none|anger_purple|eye_glint|bullet_time|sweat_drop|impact_sparks|speech_wink|decoy_prop", "count": 1, "visible": true }
       ],
       "rig": null,
       "sfx": null (or one of: shovel_dig, metal_saw, wood_chop, cannon_boom, whoosh_fast, steam_whistle, train_clack, gunshot_ricochet, xray_beep, ding, vine_boom, explosion_big, paper_flip, cash_rustle)
     }
   ],
-  "metadata": { "youtube_title": "... #Shorts", "youtube_description": "... #Shorts", "youtube_tags": ["shorts", "animated story", "plot twist"], "instagram_caption": "..." }
+  "metadata": {
+    "youtube_title": "<curiosity-gap title <=90 chars + 1 natural emoji + #Shorts>",
+    "youtube_description": "<2 punchy human sentences + question to spark comments + 4-6 hashtags including #Shorts>",
+    "youtube_tags": ["shorts", "true story", "history", "<8-12 specific topic tags>"],
+    "youtube_comment": "<casual human-written question/reaction for the creator's own comment>",
+    "instagram_caption": "<scroll-stopping 1-line hook + blank line + relatable question + 8-12 hashtags>",
+    "instagram_comment": "<playful human debate/question to reply in comments>",
+    "facebook_description": "<conversational storytelling caption + question + 4-5 clean hashtags>",
+    "facebook_comment": "<warm behind-the-scenes/discussion comment written like a real creator>"
+  }
 }
 RIG EXAMPLES (optional per shot):
-- {"type":"newspaper","paper_name":"THE CHRONICLE","headline":"BIG HEADLINE","subhead":"SUBHEAD","illustration":"prison|vault|bridge|tree|ship"}
-- {"type":"screen_monitor","mode":"cctv|xray","cam_label":"CAM 04","readout_label":"ALERT 99%","silhouette":"inmate|cash_bag|guard|crate|empty"}
+- {"type":"newspaper","paper_name":"THE CHRONICLE","headline":"BIG HEADLINE","subhead":"SUBHEAD","illustration":"prison|vault|bridge|tree|ship|elevator_snap|elevator_safe|skyscraper|bomber_plane|warship|tank|eiffel_tower|pudding_deals|airport_vip|dam_vortex|golf_ball|gold_coin|blueprint|suburb_factory"}
+- {"type":"screen_monitor","mode":"cctv|xray|periscope|bomber_sight","cam_label":"CAM 04","readout_label":"ALERT 99%","silhouette":"inmate|cash_bag|guard|crate|empty|crate_person|tank|warship|pudding_stack|coin|plane"}
+- {"type":"diagram_card","style":"blueprint|airflow|money_loop|comparison","title":"SAFETY BRAKE","left_label":"TENSIONED","right_label":"CABLE CUT","diagram_kind":"otis_brake|tuned_mass_damper|survivorship_bomber|conical_wheels|airflow_dimples|stack_effect_door|escalator_skirt|coin_clipping|dam_spillway|ticket_loop|pudding_miles"}
 - {"type":"time_gauge","start_month":"MAY","end_month":"JULY","temp_start":0.25,"temp_end":0.95,"show_caliper":true}
 - {"type":"thermal_glow","start_heat":0.1,"end_heat":1.0}
 - {"type":"cutaway_reveal","start_open":0.0,"end_open":1.0,"mode":"ground_slice|shell_peel"}
@@ -576,12 +916,23 @@ def generate_one_episode(
     history: list[dict],
     batch_premises: list[str],
     force_provider: str = "",
+    force_model: str = "",
+    seed: Optional[dict] = None,
+    opening_preset: str = "closeup_prop_action",
+    extra_instruction: str = "",
 ) -> GeneratedEpisode:
     import llm_router
 
-    sys_prompt = build_system_prompt(world, pillar, theme, history, batch_premises) + "\n\n" + build_json_schema_instructions()
+    blocked_titles, blocked_tags = build_unified_blocklist()
+    sys_prompt = (
+        build_system_prompt(world, pillar, theme, history, batch_premises, seed=seed, opening_preset=opening_preset)
+        + "\n\n"
+        + build_json_schema_instructions()
+    )
+    extra_clause = f"\nADDITIONAL DIRECTOR INSTRUCTION: {extra_instruction}" if extra_instruction else ""
+    seed_clause = f" Base the story strictly on assigned seed '{seed['title']}'." if seed else ""
     user_prompt = (
-        f"Generate 1 original 24-shot viral 5-Act paradox story in world='{world}' for pillar='{pillar}'. "
+        f"Generate 1 original 24-shot viral 5-Act paradox story in world='{world}' for pillar='{pillar}'.{seed_clause}{extra_clause} "
         "Target 165-185 total words across 24 shots. Return ONLY valid JSON."
     )
     validated, _meta = llm_router.generate_validated_json(
@@ -589,10 +940,79 @@ def generate_one_episode(
         user_prompt=user_prompt,
         model_cls=GeneratedEpisode,
         force_provider=force_provider,
+        force_model=force_model,
         temperature=0.82,
         max_tokens=8192,
     )
+
+    if seed is None:
+        conflict = check_similarity_conflict(
+            validated.title,
+            validated.metadata.youtube_tags + [validated.premise_summary],
+            blocked_titles,
+            blocked_tags,
+        )
+        if conflict:
+            retry_prompt = (
+                user_prompt
+                + f"\nSIMILARITY GATE REJECTION: Your previous concept ({validated.title}) {conflict}. "
+                "Pick a completely different domain/object and generate a brand-new story!"
+            )
+            validated, _meta = llm_router.generate_validated_json(
+                system_prompt=sys_prompt,
+                user_prompt=retry_prompt,
+                model_cls=GeneratedEpisode,
+                force_provider=force_provider,
+                force_model=force_model,
+                temperature=0.9,
+                max_tokens=8192,
+            )
+
+    if seed:
+        validated.seed_id = seed.get("id")
+        validated.world = seed.get("world", validated.world)
+        validated.pillar = seed.get("pillar", validated.pillar)
+        validated.visual_theme = seed.get("visual_theme", validated.visual_theme)
+        validated.hero_prop = seed.get("hero_prop", validated.hero_prop)
+
+    # Guarantee Frame-1 Kinetic Hook targeting hero_prop with rotated opening preset
+    if validated.shots:
+        validated.shots[0].shot_type = opening_preset  # type: ignore[assignment]
+        if opening_preset in ("closeup_prop_action", "dutch_twist", "vertical_dive"):
+            validated.shots[0].target_id = "hero_prop"
+    validated.music_track = PILLAR_MUSIC_MAP.get(validated.pillar, "loophole_heist")  # type: ignore[assignment]
     return validated
+
+
+def generate_single_episode_from_seed(
+    seed: dict,
+    force_provider: str = "",
+    force_model: str = "",
+    extra_instruction: str = "",
+    ep_id: str = "",
+    mark_scripted: bool = True,
+) -> dict:
+    today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d")
+    resolved_id = ep_id or f"ep_{today_ist}_{seed.get('id', 'custom')}"
+    idx_hint = abs(hash(seed.get("id", resolved_id))) % len(OPENING_PRESETS)
+    opening_preset = OPENING_PRESETS[idx_hint]
+    gen = generate_one_episode(
+        world=seed.get("world", "facility_interior"),
+        pillar=seed.get("pillar", "engineering"),
+        theme=seed.get("hook", "Original viral paradox story"),
+        history=load_recent_history(limit=35),
+        batch_premises=[],
+        force_provider=force_provider,
+        force_model=force_model,
+        seed=seed,
+        opening_preset=opening_preset,
+        extra_instruction=extra_instruction,
+    )
+    ep_dict = build_episode_json(gen, resolved_id)
+    ep_dict.pop("_history_meta", None)
+    if mark_scripted and seed.get("id"):
+        update_seed_status(str(seed["id"]), "scripted", episode_id=resolved_id)
+    return ep_dict
 
 
 def make_mock_underground() -> GeneratedEpisode:
@@ -1054,11 +1474,16 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
             "shot_type": s.shot_type,
             "target_id": s.target_id,
             "secondary_target_id": s.secondary_target_id,
+            "camera_scale": s.camera_scale,
             "pause_before_reveal": s.pause_before_reveal,
             "actors": [a.model_dump() for a in s.actors],
             "sfx": s.sfx,
             "words": [],
         }
+        if s.prop_state is not None:
+            d["prop_state"] = s.prop_state
+        if s.scene_mode is not None:
+            d["scene_mode"] = s.scene_mode
         if s.lighting_override:
             d["lighting_override"] = s.lighting_override
         if s.world_fx:
@@ -1072,15 +1497,19 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
 
     return {
         "episode_id": ep_id,
+        "seed_id": gen.seed_id,
         "title": gen.title,
         "pillar": gen.pillar,
         "world": gen.world,
+        "visual_theme": gen.visual_theme,
+        "hero_prop": gen.hero_prop,
         "world_config": gen.world_config.model_dump(),
         "lighting": gen.lighting,
+        "camera_scale": gen.camera_scale,
         "fps": fps,
         "duration_frames": cursor + 20,
         "audio_file": "",
-        "music_track": gen.music_track,
+        "music_track": PILLAR_MUSIC_MAP.get(gen.pillar, gen.music_track),
         "cast": [c.model_dump() for c in gen.cast],
         "shots": shots_out,
         "metadata": gen.metadata.model_dump(),
@@ -1101,7 +1530,9 @@ def main() -> None:
     parser.add_argument("--count", type=int, default=7, help="Number of episodes to generate (default: 7)")
     parser.add_argument("--out-dir", type=str, default="", help="Output directory (default: tmp/batch_YYYYMMDD)")
     parser.add_argument("--worlds", nargs="*", default=[], help="Optional explicit world list override")
+    parser.add_argument("--seed-ids", nargs="*", default=[], help="Optional explicit Story Vault seed IDs to generate first")
     parser.add_argument("--provider", type=str, default="", help="Force a single LLM provider (openrouter|groq|mistral|nvidia|deepseek|gemini|ollama)")
+    parser.add_argument("--model", type=str, default="", help="Optional exact model override for the active provider")
     parser.add_argument("--test-providers", action="store_true", help="Ping all configured LLM providers and exit")
     parser.add_argument("--dry-run", action="store_true", help="Write test JSONs to tmp/test_batch/ without touching state/")
     parser.add_argument("--mock", action="store_true", help="Generate offline validated episodes without calling any LLM API")
@@ -1121,37 +1552,64 @@ def main() -> None:
     rot_offset = len(history) % len(WEEKLY_ROTATION)
     llm_router.reset_batch_state()
 
+    seed_slots = select_seeds_for_batch(args.count, explicit_seed_ids=args.seed_ids)
     manifest_items = []
     batch_premises: list[str] = []
 
     for i in range(args.count):
-        if args.worlds and i < len(args.worlds):
+        assigned_seed = seed_slots[i] if i < len(seed_slots) else None
+        if args.worlds and i < len(args.worlds) and not args.seed_ids:
             world = args.worlds[i]
             pillar = "engineering_loophole" if world == "canyon_bridge" else "heist_loophole"
             theme = f"Original viral paradox story in {world}"
+            assigned_seed = None
+        elif assigned_seed:
+            world = assigned_seed["world"]
+            pillar = assigned_seed["pillar"]
+            theme = assigned_seed["hook"]
         else:
             world, pillar, theme = WEEKLY_ROTATION[(rot_offset + i) % len(WEEKLY_ROTATION)]
 
+        opening_preset = OPENING_PRESETS[(rot_offset + i) % len(OPENING_PRESETS)]
         ep_id = f"ep_{today_ist}_{i + 1:02d}"
-        print(f"[{i + 1}/{args.count}] Generating {ep_id} (world={world}, pillar={pillar})...")
+        seed_label = f", seed={assigned_seed['id']}" if assigned_seed else ""
+        print(f"[{i + 1}/{args.count}] Generating {ep_id} (world={world}, pillar={pillar}{seed_label}, open={opening_preset})...")
 
         if args.mock:
             gen = make_mock_canyon_bridge() if world == "canyon_bridge" else make_mock_underground()
+            if assigned_seed:
+                gen.seed_id = assigned_seed.get("id")
+                gen.visual_theme = assigned_seed.get("visual_theme", gen.visual_theme)
+                gen.hero_prop = assigned_seed.get("hero_prop", gen.hero_prop)
         else:
-            gen = generate_one_episode(world, pillar, theme, history, batch_premises, force_provider=args.provider)
+            gen = generate_one_episode(
+                world,
+                pillar,
+                theme,
+                history,
+                batch_premises,
+                force_provider=args.provider,
+                force_model=args.model,
+                seed=assigned_seed,
+                opening_preset=opening_preset,
+            )
 
         batch_premises.append(f"{gen.title} ({world}/{pillar}) — {' '.join(gen.premise_summary.split()[:8])}")
         ep_dict = build_episode_json(gen, ep_id)
         history_meta = ep_dict.pop("_history_meta")
 
+        if assigned_seed and not args.dry_run:
+            update_seed_status(str(assigned_seed["id"]), "scripted", episode_id=ep_id)
+
         ep_path = out_dir / f"{ep_id}.json"
         ep_path.write_text(json.dumps(ep_dict, indent=2) + "\n", encoding="utf-8")
         wc = sum(len(s["text"].split()) for s in ep_dict["shots"])
-        print(f"  -> \"{ep_dict['title']}\" ({len(ep_dict['shots'])} shots, {wc} words, world={ep_dict['world']})")
+        print(f"  -> \"{ep_dict['title']}\" ({len(ep_dict['shots'])} shots, {wc} words, world={ep_dict['world']}, theme={ep_dict['visual_theme']})")
 
         manifest_items.append(
             {
                 "episode_id": ep_id,
+                "seed_id": ep_dict.get("seed_id"),
                 "json_path": str(ep_path),
                 "title": ep_dict["title"],
                 "world": ep_dict["world"],

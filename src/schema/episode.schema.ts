@@ -13,6 +13,72 @@ export type WorldName = z.infer<typeof WorldNameSchema>;
 export const LightingPresetSchema = z.enum(["day", "golden", "indoor_warm", "office_cool", "night_moon"]);
 export type LightingPreset = z.infer<typeof LightingPresetSchema>;
 
+export const VisualThemeSchema = z.enum([
+  "noir_night_heist",
+  "noir_night_raid",
+  "red_canyon_day",
+  "muddy_trench_amber",
+  "vintage_brass_1854",
+  "modern_steel_storm",
+  "ocean_storm_teal",
+  "tropical_dusk_sea",
+  "war_room_blueprints",
+  "bright_pop_day",
+  "mall_neon_crisp",
+  "sunny_suburb_vs_factory",
+  "luxury_lounge_gold",
+  "cargo_industrial_blue",
+  "cobalt_lake_cutaway",
+  "emerald_morning_park",
+]);
+export type VisualThemeId = z.infer<typeof VisualThemeSchema>;
+
+export const HeroPropSchema = z.enum([
+  "elevator_shaft_cable",
+  "giant_golden_pendulum",
+  "bomber_blueprint_board",
+  "hollow_skyscraper_wind",
+  "conical_train_wheels",
+  "rooftop_fake_houses",
+  "palm_tree_warship",
+  "inflatable_rubber_tank",
+  "dazzle_zebra_ship",
+  "wooden_eiffel_decoy",
+  "turf_shop_tunnel_vault",
+  "mountain_of_pudding",
+  "vip_buffet_ticket_loop",
+  "wooden_human_crate",
+  "eiffel_scrap_contract",
+  "dam_glory_hole_funnel",
+  "dimpled_golf_airflow",
+  "revolving_door_windtunnel",
+  "escalator_brush_gears",
+  "ridged_gold_coin_press",
+  "generic_artifact",
+]);
+export type HeroPropId = z.infer<typeof HeroPropSchema>;
+
+export const PillarSchema = z.enum([
+  "engineering",
+  "wartime",
+  "loophole",
+  "design_secret",
+  "engineering_loophole",
+  "historical_trick",
+  "heist_loophole",
+]);
+export type PillarId = z.infer<typeof PillarSchema>;
+
+export const MusicTrackSchema = z.enum([
+  "loophole_heist",
+  "engineering_pulse",
+  "wartime_tension",
+  "design_bounce",
+  "heist_pizzicato",
+  "adventure_strings",
+]);
+export type MusicTrackId = z.infer<typeof MusicTrackSchema>;
+
 export const OutfitSchema = z.enum([
   "prison_jumpsuit",
   "guard_uniform",
@@ -22,6 +88,11 @@ export const OutfitSchema = z.enum([
   "soldier_grey",
   "lab_coat",
   "civilian_hoodie",
+  "victorian_inventor",
+  "pilot_bomber",
+  "sailor_navy",
+  "athlete_track",
+  "chef_server",
 ]);
 export type OutfitId = z.infer<typeof OutfitSchema>;
 
@@ -35,6 +106,12 @@ export const HatSchema = z.enum([
   "steel_helmet",
   "pickelhaube",
   "sniper_wrap",
+  "aviator_goggles",
+  "sailor_cap",
+  "hard_hat",
+  "chef_toque",
+  "flat_cap",
+  "party_hat",
 ]);
 export type HatId = z.infer<typeof HatSchema>;
 
@@ -55,6 +132,7 @@ export type VoiceRole = z.infer<typeof VoiceRoleSchema>;
 /** Subject-locked dynamic camera presets (Ricks Clips Cinematography) */
 export const ShotTypeSchema = z.enum([
   "closeup_head",
+  "closeup_prop_action",
   "medium_action",
   "two_shot_connected",
   "lateral_track",
@@ -63,6 +141,8 @@ export const ShotTypeSchema = z.enum([
   "impact_shake",
   "prop_rig",
   "bullet_cam",
+  "dutch_twist",
+  "vertical_dive",
 ]);
 export type ShotType = z.infer<typeof ShotTypeSchema>;
 
@@ -94,8 +174,21 @@ export const ActionPoseSchema = z.enum([
   "smug_wink",
   "pointing",
   "laughing_point",
+  "chopping_axe",
+  "hammering",
+  "lifting_overhead",
+  "cheering",
+  "holding_briefcase",
+  "eating_feast",
+  "shaving_knife",
+  "curled_hiding",
+  "bracing_wind",
+  "holding_gift",
 ]);
 export type ActionPose = z.infer<typeof ActionPoseSchema>;
+
+export const SceneModeSchema = z.enum(["default", "plane_sky", "plane_interior", "birthday_party"]);
+export type SceneMode = z.infer<typeof SceneModeSchema>;
 
 export const MouthMoodSchema = z.enum(["positive", "negative", "shocked"]);
 export type MouthMood = z.infer<typeof MouthMoodSchema>;
@@ -132,9 +225,36 @@ export type GagFxType = z.infer<typeof GagFxTypeSchema>;
 
 export const WorldConfigSchema = z
   .object({
-    facility_mode: z.enum(["cellblock", "bank_vault", "war_room", "security_lane"]).default("cellblock"),
-    underground_mode: z.enum(["tunnel_vault", "brick_chute", "hidden_bunker"]).default("tunnel_vault"),
-    landmark: z.enum(["armored_tree", "watchtower", "statue", "crate"]).default("armored_tree"),
+    facility_mode: z
+      .enum([
+        "cellblock",
+        "bank_vault",
+        "war_room",
+        "security_lane",
+        "exhibition_shaft",
+        "cargo_warehouse",
+        "mint_workshop",
+        "workshop",
+      ])
+      .default("cellblock"),
+    underground_mode: z
+      .enum(["tunnel_vault", "vault_tunnel", "brick_chute", "hidden_bunker", "turf_shop_bank", "factory_rooftop"])
+      .default("tunnel_vault"),
+    city_mode: z
+      .enum([
+        "train_station",
+        "skyscraper_core",
+        "skyscraper_lobby",
+        "night_decoy",
+        "supermarket_aisle",
+        "airport_lounge",
+        "paris_plaza",
+        "mall_escalator",
+      ])
+      .default("train_station"),
+    ocean_mode: z.enum(["ship_deck", "island_cove", "open_convoy", "dam_reservoir"]).default("ship_deck"),
+    outpost_mode: z.enum(["ww1_trench", "golf_fairway"]).default("ww1_trench"),
+    landmark: z.enum(["armored_tree", "watchtower", "statue", "crate", "none"]).default("armored_tree"),
     banner_text: z.string().default("CENTRAL TERMINAL"),
     hull_cutaway: z.boolean().default(true),
   })
@@ -150,7 +270,7 @@ export const CastRoleSchema = z.object({
   glasses: GlassesSchema.default("none"),
   skin: z.string().default("#f6d4b2"),
   seed: z.number().int().default(11),
-  build: z.enum(["adult", "stout"]).default("adult"),
+  build: z.enum(["adult", "stout", "kid"]).default("adult"),
 });
 export type CastRole = z.infer<typeof CastRoleSchema>;
 
@@ -168,6 +288,62 @@ export const ActorShotStateSchema = z.object({
 });
 export type ActorShotState = z.infer<typeof ActorShotStateSchema>;
 
+export const NewspaperIllustrationSchema = z.enum([
+  "prison",
+  "vault",
+  "bridge",
+  "tree",
+  "ship",
+  "elevator_snap",
+  "elevator_safe",
+  "skyscraper",
+  "bomber_plane",
+  "warship",
+  "tank",
+  "eiffel_tower",
+  "pudding_deals",
+  "airport_vip",
+  "dam_vortex",
+  "golf_ball",
+  "gold_coin",
+  "blueprint",
+  "suburb_factory",
+]);
+export type NewspaperIllustration = z.infer<typeof NewspaperIllustrationSchema>;
+
+export const ScreenMonitorModeSchema = z.enum(["cctv", "xray", "periscope", "bomber_sight"]);
+export type ScreenMonitorMode = z.infer<typeof ScreenMonitorModeSchema>;
+
+export const ScreenMonitorSilhouetteSchema = z.enum([
+  "inmate",
+  "cash_bag",
+  "guard",
+  "crate",
+  "empty",
+  "crate_person",
+  "tank",
+  "warship",
+  "pudding_stack",
+  "coin",
+  "plane",
+]);
+export type ScreenMonitorSilhouette = z.infer<typeof ScreenMonitorSilhouetteSchema>;
+
+export const DiagramKindSchema = z.enum([
+  "otis_brake",
+  "tuned_mass_damper",
+  "survivorship_bomber",
+  "conical_wheels",
+  "airflow_dimples",
+  "stack_effect_door",
+  "escalator_skirt",
+  "coin_clipping",
+  "dam_spillway",
+  "ticket_loop",
+  "pudding_miles",
+]);
+export type DiagramKind = z.infer<typeof DiagramKindSchema>;
+
 export const RigTriggerSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("cutaway_reveal"),
@@ -178,16 +354,16 @@ export const RigTriggerSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("newspaper"),
     paper_name: z.string().default("THE DAILY CHRONICLE"),
-    headline: z.string().default("ESCAPE-PROOF PRISON OPENS!"),
-    subhead: z.string().default("ZERO BREACHES GUARANTEED"),
-    illustration: z.enum(["prison", "vault", "bridge", "tree", "ship"]).default("prison"),
+    headline: z.string().default("BREAKING STORY!"),
+    subhead: z.string().default("EXPERTS STUNNED"),
+    illustration: NewspaperIllustrationSchema.default("prison"),
   }),
   z.object({
     type: z.literal("screen_monitor"),
-    mode: z.enum(["cctv", "xray"]),
+    mode: ScreenMonitorModeSchema,
     cam_label: z.string().default("CAM 04"),
-    readout_label: z.string().default("CURRENCY 87%"),
-    silhouette: z.enum(["inmate", "cash_bag", "guard", "crate", "empty"]).default("inmate"),
+    readout_label: z.string().default("MATCH 99%"),
+    silhouette: ScreenMonitorSilhouetteSchema.default("inmate"),
   }),
   z.object({
     type: z.literal("time_gauge"),
@@ -210,6 +386,14 @@ export const RigTriggerSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("bullet_time"),
     projectile: z.enum(["shell", "bolt", "coin", "crate"]).default("shell"),
+  }),
+  z.object({
+    type: z.literal("diagram_card"),
+    style: z.enum(["blueprint", "airflow", "money_loop", "comparison"]).default("blueprint"),
+    title: z.string().default("HOW IT WORKS"),
+    left_label: z.string().default("BEFORE"),
+    right_label: z.string().default("AFTER"),
+    diagram_kind: DiagramKindSchema.default("otis_brake"),
   }),
 ]);
 export type RigTrigger = z.infer<typeof RigTriggerSchema>;
@@ -236,6 +420,10 @@ export const ShotSchema = z.object({
   /** Optional second actor ID (for two_shot_connected midpoint framing or whip_pan origin) */
   secondary_target_id: z.string().nullable().optional(),
   lighting_override: LightingPresetSchema.optional(),
+  camera_scale: z.number().min(0.6).max(2.2).default(1.0),
+  camera_offset: z.tuple([z.number(), z.number(), z.number()]).optional(),
+  prop_state: z.string().nullable().optional(),
+  scene_mode: SceneModeSchema.nullable().optional(),
   pause_before_reveal: z.boolean().default(false),
   world_fx: z
     .object({
@@ -255,23 +443,29 @@ export const EpisodeMetadataSchema = z.object({
   youtube_title: z.string().min(1),
   youtube_description: z.string().min(1),
   youtube_tags: z.array(z.string()).default([]),
+  youtube_comment: z.string().optional(),
   instagram_caption: z.string().min(1),
+  instagram_comment: z.string().optional(),
+  facebook_description: z.string().optional(),
+  facebook_comment: z.string().optional(),
 });
 export type EpisodeMetadata = z.infer<typeof EpisodeMetadataSchema>;
 
 export const EpisodeSchema = z.object({
   episode_id: z.string().min(1),
+  seed_id: z.string().nullable().optional(),
   title: z.string().min(1),
-  pillar: z
-    .enum(["engineering_loophole", "historical_trick", "heist_loophole", "design_secret"])
-    .default("heist_loophole"),
+  pillar: PillarSchema.default("loophole"),
   world: WorldNameSchema,
+  visual_theme: z.union([VisualThemeSchema, z.string()]).default("red_canyon_day"),
+  hero_prop: z.union([HeroPropSchema, z.string()]).default("generic_artifact"),
   world_config: WorldConfigSchema.default({}),
   lighting: LightingPresetSchema.default("day"),
+  camera_scale: z.number().min(0.6).max(2.2).default(1.0),
   fps: z.number().int().positive().default(30),
   duration_frames: z.number().int().positive(),
   audio_file: z.string().default(""),
-  music_track: z.enum(["heist_pizzicato", "adventure_strings"]).default("heist_pizzicato"),
+  music_track: MusicTrackSchema.default("loophole_heist"),
   cast: z.array(CastRoleSchema).min(1).max(6),
   shots: z.array(ShotSchema).min(1),
   metadata: EpisodeMetadataSchema,

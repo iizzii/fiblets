@@ -164,6 +164,7 @@ def publish_youtube(item: dict[str, Any], dry_run: bool) -> None:
         # Post optional viral first comment (requires youtube.force-ssl scope; non-fatal if absent)
         if first_comment:
             try:
+                time.sleep(random.uniform(4.0, 9.0))
                 youtube.commentThreads().insert(
                     part="snippet",
                     body={
@@ -282,6 +283,7 @@ def publish_instagram(item: dict[str, Any], dry_run: bool) -> None:
 
         if first_comment:
             try:
+                time.sleep(random.uniform(4.0, 9.0))
                 c_resp = requests.post(
                     f"{GRAPH_API}/{media_id}/comments",
                     data={"message": first_comment[:2000], "access_token": access_token},
@@ -375,6 +377,7 @@ def publish_facebook(item: dict[str, Any], dry_run: bool) -> None:
 
         if first_comment:
             try:
+                time.sleep(random.uniform(4.0, 9.0))
                 c_resp = requests.post(
                     f"{GRAPH_API}/{video_id}/comments",
                     data={"message": first_comment[:2000], "access_token": fb_token},
@@ -540,11 +543,11 @@ def main() -> None:
     if args.platforms in ("all", "both", "youtube") and target.get("youtube", {}).get("status") == "queued":
         publish_youtube(target, args.dry_run)
         if not args.dry_run:
-            time.sleep(random.uniform(3.0, 7.0))
+            time.sleep(random.uniform(10.0, 25.0))
     if args.platforms in ("all", "both", "instagram") and target.get("instagram", {}).get("status") == "queued":
         publish_instagram(target, args.dry_run)
         if not args.dry_run:
-            time.sleep(random.uniform(3.0, 7.0))
+            time.sleep(random.uniform(10.0, 25.0))
     if args.platforms in ("all", "facebook") and target.get("facebook", {}).get("status") == "queued":
         publish_facebook(target, args.dry_run)
 

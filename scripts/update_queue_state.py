@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -85,12 +86,59 @@ def main() -> None:
         pub_date = (start_d + timedelta(days=day_offset)).isoformat()
         day_offset += 1
         meta = ep_json.get("metadata", {})
-        yt_tags = meta.get("youtube_tags") or ["shorts", "animated story", "true story", "viral", "fiblets"]
-        hash_str = " ".join(f"#{str(t).strip().lstrip('#').replace(' ', '')}" for t in yt_tags[:6] if str(t).strip())
-        base_hook = meta.get("youtube_comment") or "Wait until the end — would you have actually tried this? 👀👇"
-        ig_base = (meta.get("instagram_caption") or ep_json.get("title", ep_id)).strip()
+        pillar = str(ep_json.get("pillar") or ep_json.get("_history_meta", {}).get("topic_category") or "loophole")
+        raw_tags = list(meta.get("youtube_tags") or [])
+        base_tags = ["shorts", "true story", "animated story", "did you know", "mind blown", "fiblets", pillar.replace("_", " ")]
+        yt_tags = list(dict.fromkeys([str(t).strip() for t in [*raw_tags, *base_tags] if str(t).strip()]))[:14]
+        hash_str = " ".join(f"#{t.lstrip('#').replace(' ', '')}" for t in yt_tags[:9])
+
+        yt_comment_pool = {
+            "engineering": [
+                "Would you actually trust the math enough to test this yourself? 😅👇",
+                "Engineers back then really had zero chill 😂 Would you step up to test it?",
+                "Wait till you notice how simple the fix actually was — did you catch it? 👀",
+            ],
+            "wartime": [
+                "History reads like a movie script sometimes 😂 Which part surprised you most?",
+                "Imagine the enemy commander trying to explain this report later 💀👇",
+                "Real talk: genius strategy or pure luck? What do you think? 🤔",
+            ],
+            "loophole": [
+                "Wait until you realize this was 100% legal at the time 😭 Would you try it?",
+                "Zero rules broken, maximum chaos 😂 Rate this loophole 1–10👇",
+                "Be honest — if you found this loophole tomorrow, are you using it or walking away? 👀",
+            ],
+            "design_secret": [
+                "You’ve probably walked past this a hundred times without noticing 😂 Did you know why?",
+                "Once someone points this out, you literally can't unsee it 👀👇",
+                "Simple design detail, huge physics reason — did you guess it before the reveal? 🤔",
+            ],
+        }
+        ig_comment_pool = [
+            "Okay real talk — did you see that ending coming? 😅👇",
+            "Tell me I’m not the only one who just learned this today 🤯",
+            "Tag that one friend who always knows random genius facts 😂👇",
+        ]
+        fb_comment_pool = [
+            "Still wild that this actually happened in real life 😂 What would you have done?",
+            "Honestly one of my favorite weird true stories — did you guess the twist early? 👇",
+            "Share this with someone who loves wild true stories! 😅",
+        ]
+
+        ep_title = str(ep_json.get("title") or ep_id).strip()
+        yt_desc = (meta.get("youtube_description") or "").strip()
+        if "#shorts" not in yt_desc.lower():
+            yt_desc = f"{yt_desc}\n\n#Shorts #TrueStory #Fiblets".strip()
+
+        ig_base = (meta.get("instagram_caption") or ep_title).strip()
         if "#" not in ig_base and hash_str:
-            ig_base = f"{ig_base}\n\n{hash_str} #Reels #Fiblets"
+            ig_base = f"{ig_base}\n\nDrop your thoughts below 👇\n\n{hash_str} #reels #reelsinstagram #storytime"
+
+        fb_desc = (meta.get("facebook_description") or "").strip()
+        if not fb_desc:
+            fb_core = (meta.get("instagram_caption") or ep_title).split("#")[0].strip()
+            fb_short_tags = " ".join(f"#{t.lstrip('#').replace(' ', '')}" for t in yt_tags[:5])
+            fb_desc = f"{fb_core}\n\nWould you have seen this coming? Let me know below 👇\n\n{fb_short_tags} #Reels"
 
         queue_item = {
             "episode_id": ep_id,
@@ -99,14 +147,14 @@ def main() -> None:
             "release_tag": args.release_tag,
             "asset_name": asset_name,
             "asset_download_url": download_url,
-            "youtube_title": meta.get("youtube_title", ep_json.get("title", ep_id)),
-            "youtube_description": meta.get("youtube_description", ""),
+            "youtube_title": meta.get("youtube_title", ep_title),
+            "youtube_description": yt_desc,
             "youtube_tags": yt_tags,
-            "youtube_comment": base_hook,
+            "youtube_comment": meta.get("youtube_comment") or random.choice(yt_comment_pool.get(pillar, yt_comment_pool["loophole"])),
             "instagram_caption": ig_base,
-            "instagram_comment": meta.get("instagram_comment") or "Be honest, did you see that twist coming? 🤔💬",
-            "facebook_description": meta.get("facebook_description") or ig_base,
-            "facebook_comment": meta.get("facebook_comment") or "Tag someone who needs to see this story! 😂👇",
+            "instagram_comment": meta.get("instagram_comment") or random.choice(ig_comment_pool),
+            "facebook_description": fb_desc,
+            "facebook_comment": meta.get("facebook_comment") or random.choice(fb_comment_pool),
             "youtube": {"status": "queued", "video_id": None, "published_at": None, "error": None},
             "instagram": {"status": "queued", "media_id": None, "published_at": None, "error": None},
             "facebook": {"status": "queued", "video_id": None, "published_at": None, "error": None},
