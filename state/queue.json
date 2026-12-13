@@ -19,22 +19,22 @@
       ],
       "instagram_caption": "He mailed himself from London to Australia in a wooden crate\u2014and paid zero dollars! #Shorts",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "SDH3S8ZVXGw",
+        "published_at": "2026-12-13T10:16:31Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "17890603650690713",
+        "published_at": "2026-12-13T10:17:20Z",
         "error": null
       },
       "facebook": {
         "status": "queued",
         "video_id": null,
         "published_at": null,
-        "error": null
+        "error": "RuntimeError: FB Reel init failed (403): {'error': {'message': '(#200) Subject does not have permission to post videos on this target', 'type': 'OAuthException', 'code': 200, 'fbtrace_id': 'AEV89sgXJvSlxJKy602s621'}}"
       }
     },
     {
