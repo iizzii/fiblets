@@ -693,22 +693,25 @@ export function resolveVisualTheme(
   const blendedLook: WorldLook = {
     ...baseLook,
     sky: blendedSky,
-    cloud: lk.cloud ? lerpHex(baseLook.cloud, lk.cloud, skyBlend) : baseLook.cloud,
+    cloud: lk.cloud
+      ? {
+          lit: lerpHex(baseLook.cloud.lit, lk.cloud.lit, skyBlend),
+          mid: lerpHex(baseLook.cloud.mid, lk.cloud.mid, skyBlend),
+          shade: lerpHex(baseLook.cloud.shade, lk.cloud.shade, skyBlend),
+        }
+      : baseLook.cloud,
     sat: lk.sat !== undefined ? lerpNum(baseLook.sat, lk.sat, blend * 0.65) : baseLook.sat,
     bounce: lk.bounce ? lerpTuple3(baseLook.bounce, lk.bounce as C3, blend * 0.65) : baseLook.bounce,
   };
 
   const blendedGrade: GradeParams = {
-    ...baseGrade,
-    exp: go.exp !== undefined ? lerpNum(baseGrade.exp, go.exp, blend * 0.45) : baseGrade.exp,
-    con: go.con !== undefined ? lerpNum(baseGrade.con, go.con, blend * 0.6) : baseGrade.con,
-    sat: go.sat !== undefined ? lerpNum(baseGrade.sat, go.sat, blend * 0.65) : baseGrade.sat,
-    vib: go.vib !== undefined ? lerpNum(baseGrade.vib, go.vib, blend * 0.65) : baseGrade.vib,
-    lift: go.lift ? lerpTuple3(baseGrade.lift, go.lift, blend * 0.55) : baseGrade.lift,
-    gam: go.gam ? lerpTuple3(baseGrade.gam, go.gam, blend * 0.55) : baseGrade.gam,
-    gain: go.gain ? lerpTuple3(baseGrade.gain, go.gain, blend * 0.55) : baseGrade.gain,
-    shTint: go.shTint ? lerpTuple3(baseGrade.shTint, go.shTint, blend * 0.65) : baseGrade.shTint,
-    hiTint: go.hiTint ? lerpTuple3(baseGrade.hiTint, go.hiTint, blend * 0.65) : baseGrade.hiTint,
+    ky: go.ky && go.ky.length === baseGrade.ky.length
+      ? baseGrade.ky.map((v, i) => lerpNum(v, go.ky![i], blend * 0.6))
+      : baseGrade.ky,
+    sat: go.sat ? lerpTuple3(baseGrade.sat, go.sat, blend * 0.65) : baseGrade.sat,
+    tintS: go.tintS ? lerpTuple2(baseGrade.tintS, go.tintS, blend * 0.65) : baseGrade.tintS,
+    tintM: go.tintM ? lerpTuple2(baseGrade.tintM, go.tintM, blend * 0.65) : baseGrade.tintM,
+    tintH: go.tintH ? lerpTuple2(baseGrade.tintH, go.tintH, blend * 0.65) : baseGrade.tintH,
     vig: go.vig ? lerpTuple2(baseGrade.vig, go.vig, blend * 0.5) : baseGrade.vig,
   };
 

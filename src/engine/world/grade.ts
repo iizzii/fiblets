@@ -180,14 +180,24 @@ export class GradeEffect extends Effect {
           vig: [L(p.vig[0], q.vig[0]), L(p.vig[1], q.vig[1])],
         }
       : p;
+    const safe = (v: unknown, fb: number) => (typeof v === "number" && Number.isFinite(v) ? v : fb);
+    const sat: [number, number, number] = Array.isArray(r.sat)
+      ? [safe(r.sat[0], 1), safe(r.sat[1], 1), safe(r.sat[2], 1)]
+      : [1, 1, 1];
+    const tintS: [number, number] = Array.isArray(r.tintS) ? [safe(r.tintS[0], 0), safe(r.tintS[1], 0)] : [0, 0];
+    const tintM: [number, number] = Array.isArray(r.tintM) ? [safe(r.tintM[0], 0), safe(r.tintM[1], 0)] : [0, 0];
+    const tintH: [number, number] = Array.isArray(r.tintH) ? [safe(r.tintH[0], 0), safe(r.tintH[1], 0)] : [0, 0];
+    const vig: [number, number] = Array.isArray(r.vig) ? [safe(r.vig[0], 0.12), safe(r.vig[1], 0.5)] : [0.12, 0.5];
+    const ky = Array.isArray(r.ky) && r.ky.length === 7 ? r.ky.map((v, i) => safe(v, KX[i])) : KX.slice();
+
     const u = this.uniforms;
-    u.get("gradeKy")!.value = r.ky.slice();
-    u.get("gradeKm")!.value = monoTangents(r.ky);
-    (u.get("gradeSat")!.value as Vector3).set(...r.sat);
-    u.get("gradeTintS")!.value = tintRGB(...r.tintS);
-    u.get("gradeTintM")!.value = tintRGB(...r.tintM);
-    u.get("gradeTintH")!.value = tintRGB(...r.tintH);
-    (u.get("gradeVig")!.value as Vector2).set(...r.vig);
+    u.get("gradeKy")!.value = ky;
+    u.get("gradeKm")!.value = monoTangents(ky);
+    (u.get("gradeSat")!.value as Vector3).set(...sat);
+    u.get("gradeTintS")!.value = tintRGB(...tintS);
+    u.get("gradeTintM")!.value = tintRGB(...tintM);
+    u.get("gradeTintH")!.value = tintRGB(...tintH);
+    (u.get("gradeVig")!.value as Vector2).set(...vig);
   }
 
   get amount() {
