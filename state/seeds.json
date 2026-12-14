@@ -20,7 +20,7 @@
         "snapped_cable",
         "safety_brake"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -92,12 +92,10 @@
         "hollow_skyscraper",
         "432_park"
       ],
-      "status": "discarded",
+      "status": "unused",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
-      "linked_episodes": [
-        "ep_20261212_seed_04"
-      ]
+      "linked_episodes": []
     },
     {
       "id": "seed_05",
@@ -163,7 +161,7 @@
         "jungle_camouflage",
         "night_sailing"
       ],
-      "status": "queued",
+      "status": "unused",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []

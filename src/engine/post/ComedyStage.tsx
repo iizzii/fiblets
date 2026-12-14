@@ -26,6 +26,7 @@ import { ComedyWorld } from "../world/world";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur } from "./lensblur";
 import { GRADES, GRADE_STRENGTH, GradeEffect, gradeFor } from "../world/grade";
+import { resolveVisualTheme } from "../world/themes";
 import { CaptionsOverlay } from "../CaptionsOverlay";
 import type { Episode } from "../../schema/episode.schema";
 
@@ -57,22 +58,23 @@ const Inner: React.FC<{ episode: Episode }> = ({ episode }) => {
   const fx = useMemo(
     () => ({
       ink: new InkPass(scene, camera as THREE.PerspectiveCamera, {
-        concaveGain: world.isIndoor ? 0.0 : 0.55,
+        concaveGain: world.isIndoor ? 0.18 : 0.55,
       }),
       lens: new LensBlur({ maxCoC: 22, nearScale: 1.2 }),
       bloom: makeBloom(),
       tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
-      grade: new GradeEffect(GRADES[episode.lighting], GRADE_STRENGTH[episode.lighting]),
+      grade: new GradeEffect(resolveVisualTheme(episode.visual_theme, episode.lighting).grade, GRADE_STRENGTH[episode.lighting]),
     }),
-    [camera, scene, world.isIndoor, episode.lighting]
+    [camera, scene, world.isIndoor, episode.lighting, episode.visual_theme]
   );
 
   useEffect(
     () => () => {
       fx.ink.dispose();
       fx.lens.dispose();
+      world.dispose?.();
     },
-    [fx]
+    [fx, world]
   );
 
   const post = useMemo(
@@ -94,12 +96,12 @@ const Inner: React.FC<{ episode: Episode }> = ({ episode }) => {
     let cancelled = false;
 
     const cam = camera as THREE.PerspectiveCamera;
-    const { dof, activeLighting } = world.update(f, cam, scene);
+    const { dof, activeLighting, grade, gradeKey } = world.update(f, cam, scene);
     noInkFallback(world.root);
 
     fpt.set(...dof.focus);
     fx.lens.autofocusOnWorldPos(cam, fpt, dof.cInf);
-    gradeFor(fx.grade, activeLighting);
+    gradeFor(fx.grade, activeLighting, grade, gradeKey);
 
     const composer = composerRef.current;
     if (composer) {

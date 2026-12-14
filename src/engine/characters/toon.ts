@@ -41,6 +41,11 @@ const OUTFIT_PALETTES: Record<OutfitId, OutfitPalette> = {
   soldier_grey: { top: "#6f7782", pants: "#565d66", shoes: "#241e26", accent: "#c9433c", hair: "#4f443e" },
   lab_coat: { top: "#edf1f5", pants: "#3d4a5c", shoes: "#2a2530", accent: "#4399a1", hair: "#362b30" },
   civilian_hoodie: { top: "#3f7e82", pants: "#383d46", shoes: "#241726", accent: "#d9e6e4", hair: "#3e2b26" },
+  victorian_inventor: { top: "#4a332b", pants: "#332824", shoes: "#1f1818", accent: "#f5ecd8", hair: "#5e4638" },
+  pilot_bomber: { top: "#6b472d", pants: "#4f4335", shoes: "#281e18", accent: "#e8d2a6", hair: "#382822" },
+  sailor_navy: { top: "#f0f4f8", pants: "#25385c", shoes: "#1e222b", accent: "#254b8c", hair: "#4a3832" },
+  athlete_track: { top: "#2563eb", pants: "#1e3a8a", shoes: "#f8fafc", accent: "#fde047", hair: "#2b211e" },
+  chef_server: { top: "#f8fafc", pants: "#27272a", shoes: "#18181b", accent: "#e11d48", hair: "#3d2a25" },
 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -614,6 +619,28 @@ const drawHat = (p: Pen, role: CastRole, H: Blob, cx: number, hc: number, light:
   } else if (role.hat === "sniper_wrap") {
     p.ell(cx, crown + 18 * u, 54 * u, 42 * u, "#5e6e48", ow, 180, 360);
     p.stroke([[cx - 48 * u, crown + 18 * u], [cx + 48 * u, crown + 14 * u]], ow * 0.9, "#3d4a2e");
+  } else if (role.hat === "aviator_goggles") {
+    p.ell(cx, crown + 14 * u, 48 * u, 32 * u, "#6b472d", ow, 180, 360);
+    p.stroke([[cx - 48 * u, crown + 10 * u], [cx + 48 * u, crown + 10 * u]], ow * 1.1, "#2b2018");
+    for (const gx of [-15, 15]) {
+      p.ell(cx + gx * u + dir * 4 * u, crown + 8 * u, 13 * u, 10 * u, "#7dd3fc", ow * 0.7);
+    }
+  } else if (role.hat === "sailor_cap") {
+    p.ell(cx, crown + 12 * u, 44 * u, 24 * u, "#f8fafc", ow, 180, 360);
+    p.poly([[cx - 46 * u, crown + 8 * u], [cx + 46 * u, crown + 8 * u], [cx + 44 * u, crown + 18 * u], [cx - 44 * u, crown + 18 * u]], "#f1f5f9", ow);
+  } else if (role.hat === "hard_hat") {
+    p.ell(cx, crown + 14 * u, 48 * u, 34 * u, "#facc15", ow, 180, 360);
+    p.poly([[cx - 52 * u, crown + 14 * u], [cx + 52 * u + dir * 14 * u, crown + 14 * u], [cx + 48 * u, crown + 22 * u], [cx - 48 * u, crown + 22 * u]], "#eab308", ow * 0.8);
+  } else if (role.hat === "chef_toque") {
+    p.ell(cx, crown - 12 * u, 44 * u, 32 * u, "#ffffff", ow);
+    p.poly([[cx - 36 * u, crown - 2 * u], [cx + 36 * u, crown - 2 * u], [cx + 34 * u, crown + 18 * u], [cx - 34 * u, crown + 18 * u]], "#f8fafc", ow);
+  } else if (role.hat === "flat_cap") {
+    p.ell(cx - dir * 4 * u, crown + 12 * u, 46 * u, 22 * u, "#64584c", ow, 180, 360);
+    p.poly([[cx - 42 * u, crown + 10 * u], [cx + 42 * u + dir * 24 * u, crown + 10 * u], [cx + 38 * u + dir * 22 * u, crown + 20 * u], [cx - 42 * u, crown + 18 * u]], "#4d4238", ow * 0.85);
+  } else if (role.hat === "party_hat") {
+    p.poly([[cx - 28 * u, crown + 12 * u], [cx, crown - 48 * u], [cx + 28 * u, crown + 12 * u]], "#ec4899", ow);
+    p.stroke([[cx - 16 * u, crown - 10 * u], [cx + 16 * u, crown - 10 * u]], 4 * u, "#fde047");
+    p.dot(cx, crown - 52 * u, 9 * u, "#fde047");
   }
 };
 
@@ -656,9 +683,10 @@ const drawHairFront = (
 };
 
 // ---------------- character full body builder ----------------
-const BUILD: Record<"adult" | "stout", { a: number; torso: number; legs: number; tw: number }> = {
+const BUILD: Record<"adult" | "stout" | "kid", { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
   stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.9 },
+  kid: { a: 102, torso: 0.74, legs: 0.76, tw: 0.72 },
 };
 
 export type CharacterPoseOpts = {
@@ -825,6 +853,28 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   } else if (pose === "smug_wink") {
     torsoLean = -dir * 4;
     headTilt = -dir * 3;
+  } else if (pose === "chopping_axe") {
+    const cyc = Math.sin(time * 9.0 + role.seed);
+    bodyBob = 10 + cyc * 12;
+    torsoLean = dir * (10 + cyc * 8);
+  } else if (pose === "hammering") {
+    const cyc = Math.sin(time * 10.0 + role.seed);
+    bodyBob = 8 + Math.max(0, cyc) * 14;
+    torsoLean = dir * (8 + cyc * 7);
+  } else if (pose === "lifting_overhead") {
+    bodyBob = -14 + Math.sin(time * 6.0 + role.seed) * 6;
+    torsoLean = -dir * 4;
+  } else if (pose === "cheering") {
+    bodyBob = -18 * Math.abs(Math.sin(time * 10.0 + role.seed));
+    headTilt = -dir * 5;
+  } else if (pose === "curled_hiding") {
+    crouch = 0.62 * HH;
+    torsoLean = dir * 18;
+    headTilt = dir * 12;
+  } else if (pose === "bracing_wind") {
+    torsoLean = dir * 16;
+    headTilt = -dir * 6;
+    bodyBob = 8 + Math.sin(time * 16) * 4;
   } else if (speaking) {
     bodyBob = -10 * Math.abs(Math.sin(time * 9.5 + role.seed));
     torsoLean = 2.5 * dir + 1.5 * Math.sin(time * 4.5);
@@ -1007,6 +1057,149 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
         front: side === dir,
       });
     }
+  } else if (pose === "chopping_axe") {
+    const swing = Math.sin(time * 9.0 + role.seed);
+    const hand: P2 = [tcx + dir * (1.28 * T.a + 22 * u), chin + (0.15 + swing * 0.35) * HH];
+    arms.push({ pts: [sh(-dir), [tcx + dir * 0.4 * T.a, hand[1] - 12 * u], hand], front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.15 * T.a, hand[1] - 10 * u], hand], front: true });
+    propDraw = () => {
+      const tip: P2 = [hand[0] + dir * 56 * u, hand[1] - (48 - swing * 50) * u];
+      // Thick wooden handle with dark ink outline
+      p.stroke([hand, tip], 10 * u, "#241726");
+      p.stroke([hand, tip], 6.5 * u, "#7c4724");
+      // Large shiny curved steel axe blade
+      const dx = tip[0] - hand[0];
+      const dy = tip[1] - hand[1];
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const nx = (-dy / len) * dir;
+      const ny = (dx / len) * dir;
+      p.poly(
+        [
+          [tip[0] - nx * 8 * u, tip[1] - ny * 8 * u],
+          [tip[0] + nx * 24 * u - (dx / len) * 14 * u, tip[1] + ny * 24 * u - (dy / len) * 14 * u],
+          [tip[0] + nx * 32 * u + (dx / len) * 6 * u, tip[1] + ny * 32 * u + (dy / len) * 6 * u],
+          [tip[0] + nx * 22 * u + (dx / len) * 24 * u, tip[1] + ny * 22 * u + (dy / len) * 24 * u],
+          [tip[0] - nx * 4 * u + (dx / len) * 10 * u, tip[1] - ny * 4 * u + (dy / len) * 10 * u],
+        ],
+        "#cbd5e1",
+        4.5 * u
+      );
+      p.stroke(
+        [
+          [tip[0] + nx * 24 * u - (dx / len) * 4 * u, tip[1] + ny * 24 * u - (dy / len) * 4 * u],
+          [tip[0] + nx * 26 * u + (dx / len) * 14 * u, tip[1] + ny * 26 * u + (dy / len) * 14 * u],
+        ],
+        3.5 * u,
+        "#f8fafc"
+      );
+    };
+  } else if (pose === "hammering") {
+    const swing = Math.sin(time * 10.0 + role.seed);
+    const hand: P2 = [tcx + dir * (1.2 * T.a + 20 * u), chin + (0.12 + swing * 0.34) * HH];
+    arms.push({ pts: hang(-dir), front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.15 * T.a, hand[1] - 8 * u], hand], front: true });
+    propDraw = () => {
+      const tip: P2 = [hand[0] + dir * 36 * u, hand[1] - (36 - swing * 40) * u];
+      p.stroke([hand, tip], 6 * u, "#8c5832");
+      p.poly([[tip[0] - 18 * u, tip[1] - 10 * u], [tip[0] + 18 * u, tip[1] - 10 * u], [tip[0] + 18 * u, tip[1] + 12 * u], [tip[0] - 18 * u, tip[1] + 12 * u]], "#475569", 4 * u);
+    };
+  } else if (pose === "lifting_overhead") {
+    const palmY = hc - H.b - 28 * u;
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const hx = tcx + side * (0.72 * T.a);
+      arms.push({ pts: [S, [tcx + side * (1.18 * T.a), hc - 34 * u], [hx, palmY]], front: true });
+      propDraw = () => {
+        for (const ps of [-1, 1]) {
+          const px = tcx + ps * (0.72 * T.a);
+          p.poly(
+            [
+              [px - 12 * u, palmY + 4 * u],
+              [px + 12 * u, palmY + 4 * u],
+              [px + 14 * u, palmY - 6 * u],
+              [px - 14 * u, palmY - 6 * u],
+            ],
+            "#f5d0b5",
+            3.5 * u
+          );
+        }
+      };
+    }
+  } else if (pose === "cheering") {
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const wave = Math.sin(time * 12 + side) * 14 * u;
+      arms.push({ pts: [S, [tcx + side * 1.2 * T.a, hc - 10 * u], [tcx + side * 1.55 * T.a, hc - 68 * u + wave]], front: true });
+    }
+  } else if (pose === "holding_briefcase") {
+    const hand: P2 = [tcx + dir * (1.15 * T.a + 8 * u), chin + 0.92 * HH];
+    arms.push({ pts: hang(-dir), front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.15 * T.a, chin + 0.45 * HH], hand], front: true });
+    propDraw = () => {
+      p.poly([[hand[0] - 26 * u, hand[1] + 4 * u], [hand[0] + 26 * u, hand[1] + 4 * u], [hand[0] + 28 * u, hand[1] + 44 * u], [hand[0] - 28 * u, hand[1] + 44 * u]], "#7c4724", 4 * u);
+      p.stroke([[hand[0] - 12 * u, hand[1] + 12 * u], [hand[0] + 12 * u, hand[1] + 12 * u]], 4 * u, "#fbbf24");
+    };
+  } else if (pose === "eating_feast") {
+    const hand: P2 = [tcx + dir * (1.1 * T.a + 14 * u), chin + 0.35 * HH];
+    arms.push({ pts: hang(-dir), front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.15 * T.a, chin + 0.55 * HH], hand], front: true });
+    propDraw = () => {
+      const px = hand[0] + dir * 18 * u;
+      const py = hand[1] + 10 * u;
+      p.ell(px, py, 30 * u, 11 * u, "#f8fafc", 4 * u);
+      p.ell(px, py - 5 * u, 18 * u, 8 * u, "#b45309", 3 * u);
+      // Silver fork & rising steam wisps
+      p.stroke([[hand[0], hand[1] - 4 * u], [hand[0] + dir * 20 * u, hand[1] - 20 * u]], 3.5 * u, "#cbd5e1");
+      const sw = Math.sin(time * 6) * 4 * u;
+      p.stroke([[px - 8 * u, py - 18 * u], [px - 8 * u + sw, py - 34 * u]], 2.5 * u, "rgba(255,255,255,0.75)");
+      p.stroke([[px + 8 * u, py - 16 * u], [px + 8 * u - sw, py - 32 * u]], 2.5 * u, "rgba(255,255,255,0.75)");
+    };
+  } else if (pose === "shaving_knife") {
+    const hand: P2 = [tcx + dir * (1.25 * T.a + 18 * u), chin + 0.44 * HH];
+    arms.push({ pts: hang(-dir), front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.1 * T.a, chin + 0.5 * HH], hand], front: true });
+    propDraw = () => {
+      // Embossed gold coin + large shiny knife blade + falling gold curl shaving
+      const cxCoin = hand[0] + dir * 20 * u;
+      const cyCoin = hand[1] + 10 * u;
+      p.ell(cxCoin, cyCoin, 16 * u, 16 * u, "#eab308", 4 * u);
+      p.stroke([[cxCoin - 6 * u, cyCoin], [cxCoin + 6 * u, cyCoin]], 2.5 * u, "#92400e");
+      p.poly(
+        [
+          [hand[0], hand[1] - 12 * u],
+          [hand[0] + dir * 36 * u, hand[1] - 2 * u],
+          [hand[0] + dir * 28 * u, hand[1] + 10 * u],
+          [hand[0] - dir * 4 * u, hand[1] - 2 * u],
+        ],
+        "#e2e8f0",
+        3.5 * u
+      );
+      p.stroke([[cxCoin + dir * 12 * u, cyCoin + 12 * u], [cxCoin + dir * 16 * u, cyCoin + 28 * u]], 3 * u, "#fde047");
+    };
+  } else if (pose === "curled_hiding") {
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      arms.push({ pts: [S, [tcx + side * 0.78 * T.a, chin + 0.36 * HH], [tcx + side * 0.18 * T.a, chin + 0.58 * HH]], front: true });
+    }
+  } else if (pose === "bracing_wind") {
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.1 * T.a, hc], [300 + dir * 12 * u, hc - 38 * u]], front: true });
+    arms.push({ pts: [sh(-dir), [tcx - dir * 0.8 * T.a, chin + 0.25 * HH], [tcx - dir * 1.3 * T.a, chin + 0.1 * HH]], front: false });
+    propDraw = () => {
+      const wy = Math.sin(time * 12) * 8 * u;
+      p.stroke([[tcx - 95 * u, hc - 10 * u + wy], [tcx - 35 * u, hc - 10 * u + wy]], 3 * u, "rgba(186,230,253,0.85)");
+      p.stroke([[tcx - 110 * u, chin + 20 * u - wy], [tcx - 45 * u, chin + 20 * u - wy]], 3 * u, "rgba(186,230,253,0.85)");
+    };
+  } else if (pose === "holding_gift") {
+    const hand: P2 = [tcx + dir * (1.15 * T.a + 14 * u), chin + 0.42 * HH];
+    arms.push({ pts: [sh(-dir), [tcx + dir * 0.4 * T.a, hand[1] + 6 * u], [hand[0] - dir * 10 * u, hand[1] + 8 * u]], front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.1 * T.a, chin + 0.55 * HH], hand], front: true });
+    propDraw = () => {
+      const gx = hand[0] + dir * 14 * u;
+      const gy = hand[1] - 4 * u;
+      p.poly([[gx - 22 * u, gy - 18 * u], [gx + 22 * u, gy - 18 * u], [gx + 22 * u, gy + 18 * u], [gx - 22 * u, gy + 18 * u]], "#ec4899", 4 * u);
+      p.stroke([[gx, gy - 18 * u], [gx, gy + 18 * u]], 5 * u, "#fde047");
+      p.stroke([[gx - 22 * u, gy], [gx + 22 * u, gy]], 5 * u, "#fde047");
+    };
   } else if (speaking || pose === "smug_wink") {
     arms.push({ pts: hang(-dir), front: false });
     const S = sh(dir);
@@ -1079,6 +1272,18 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       p.stroke([[tcx - 22 * u, chin], [tcx + 22 * u, torsoBot - 0.24 * HH]], 3.2 * u, "#382d25");
     } else if (role.outfit === "lab_coat") {
       p.poly([[tcx - 12 * u, chin], [tcx + 12 * u, chin], [tcx + 10 * u, torsoBot], [tcx - 10 * u, torsoBot]], pal.accent, 2 * u);
+    } else if (role.outfit === "victorian_inventor") {
+      p.poly([[tcx - 20 * u, chin - 0.04 * HH], [tcx + 20 * u, chin - 0.04 * HH], [tcx, chin + 0.52 * HH]], pal.accent, 2 * u);
+      p.poly([[tcx - 10 * u, chin + 0.05 * HH], [tcx + 10 * u, chin + 0.05 * HH], [tcx, chin + 0.14 * HH]], "#8c2d2d", 1.8 * u);
+      p.dot(tcx, chin + 0.58 * HH, 5.5 * u, "#e8ba4a");
+    } else if (role.outfit === "pilot_bomber") {
+      p.poly([[tcx - 28 * u, chin - 0.05 * HH], [tcx + 28 * u, chin - 0.05 * HH], [tcx + 20 * u, chin + 0.22 * HH], [tcx - 20 * u, chin + 0.22 * HH]], pal.accent, 2 * u);
+    } else if (role.outfit === "sailor_navy") {
+      p.poly([[tcx - 32 * u, chin - 0.04 * HH], [tcx + 32 * u, chin - 0.04 * HH], [tcx, chin + 0.34 * HH]], pal.accent, 2 * u);
+    } else if (role.outfit === "athlete_track") {
+      p.stroke([[tcx, chin], [tcx, torsoBot]], 4 * u, pal.accent);
+    } else if (role.outfit === "chef_server") {
+      for (const by of [0.2, 0.42, 0.64]) p.dot(tcx + 8 * u, chin + by * HH, 4.5 * u, pal.accent);
     } else {
       // civilian_hoodie
       p.stroke([[tcx - 10 * u, chin + 0.04 * HH], [tcx - 12 * u, chin + 0.34 * HH]], 2.2 * u, pal.accent);

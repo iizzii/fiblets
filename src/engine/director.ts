@@ -24,6 +24,13 @@ export type SceneAnchorRegistry = Record<string, EntityAnchor>;
 
 const ASPECT = 9 / 16;
 
+function minDistForProp(fovDeg: number, propW: number, propH: number): number {
+  const tanHalf = Math.tan((fovDeg * Math.PI) / 360);
+  const distW = (propW * 0.5) / (0.41 * tanHalf * ASPECT);
+  const distH = (propH * 0.5) / (0.34 * tanHalf);
+  return Math.max(distW, distH);
+}
+
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
 export const smoother = (u: number) => {
@@ -112,6 +119,11 @@ export function buildAnchorRegistry(
   const cut = worldAnchors.cutaway_center ?? worldAnchors.bridge_mid ?? worldAnchors.surface_mid ?? [0, 0, 0];
   reg.world_cutaway = { id: "world_cutaway", x: cut[0], y: cut[1], z: cut[2], height: 4.5, vx: 0, squadCount: 1 };
 
+  const hp = worldAnchors.hero_prop ?? worldAnchors.surface_mid ?? [0, 0, -1.0];
+  const hpf = worldAnchors.hero_prop_focus ?? [hp[0], hp[1] + 1.15, hp[2]];
+  reg.hero_prop = { id: "hero_prop", x: hpf[0], y: hp[1], z: hpf[2], height: 2.1, vx: 0, squadCount: 1 };
+  reg.hero_prop_focus = { id: "hero_prop_focus", x: hpf[0], y: hpf[1], z: hpf[2], height: 1.0, vx: 0, squadCount: 1 };
+
   return reg;
 }
 
@@ -141,7 +153,8 @@ function lookupEntity(
 export function evaluateCamera(
   episode: Episode,
   worldAnchors: Record<string, V3>,
-  f: number
+  f: number,
+  heroPropSize?: { width: number; height: number }
 ): { cam: Cam; dof: DofTarget; shotIndex: number; shotProgress: number; registry: SceneAnchorRegistry } {
   const idx = shotIndexAt(episode, f);
   const shot = episode.shots[idx];
@@ -171,39 +184,43 @@ export function evaluateCamera(
 
   switch (shot.shot_type) {
     case "closeup_head": {
-      // Generous 9:16 headroom (handles tall top_hat + ear steam) & zero side clipping
-      const headCenterY = primary.y + Math.max(0.65, primary.height * 0.76);
-      const dist = 3.22 + squadExtra * 0.85;
-      fov = 36;
+      // Generous 9:16 headroom & shoulders (never cuts hats, ears, or hands)
+      const headCenterY = primary.y + Math.max(0.65, primary.height * 0.72);
+      const dist = 3.95 + squadExtra * 0.95;
+      fov = 38;
       const halfH = dist * Math.tan((fov * Math.PI) / 360);
-      const lookY = headCenterY - halfH * 0.11;
+      const lookY = headCenterY - halfH * 0.10;
       const orbitX = lerp(-0.10, 0.10, s);
-      pos = [primary.x + orbitX, lookY + 0.06, primary.z + dist];
+      pos = [primary.x + orbitX, lookY + 0.08, primary.z + dist];
       look = [primary.x, lookY, primary.z];
-      cInf = 9;
+      cInf = 8.5;
       pushRate = 0.0018;
       focusPos = [primary.x, headCenterY, primary.z];
       break;
     }
 
     case "medium_action": {
-      // Full upper & lower body + props (shovel/saw/binoculars) centered above caption safe zone
-      const torsoY = primary.y + Math.max(0.55, primary.height * 0.56);
-      const dist = 4.35 + squadExtra * 0.95;
-      fov = 38;
+      // Full upper & lower body + props + generous side context (zero horizontal limb slicing)
+      const torsoY = primary.y + Math.max(0.55, primary.height * 0.54);
+      fov = 40;
+      const minPropDist =
+        heroPropSize && shot.target_id === "hero_prop"
+          ? minDistForProp(fov, heroPropSize.width, heroPropSize.height)
+          : 0;
+      const dist = Math.max(5.35 + squadExtra * 1.05, minPropDist);
       const halfH = dist * Math.tan((fov * Math.PI) / 360);
-      const lookY = torsoY - halfH * 0.09;
+      const lookY = torsoY - halfH * 0.08;
       const orbitX = lerp(-0.14, 0.14, s);
-      pos = [primary.x + orbitX, lookY + 0.16, primary.z + dist];
+      pos = [primary.x + orbitX, lookY + 0.22, primary.z + dist];
       look = [primary.x, lookY, primary.z];
-      cInf = 5;
+      cInf = 4.5;
       pushRate = 0.0018;
       focusPos = [primary.x, torsoY, primary.z];
       break;
     }
 
     case "two_shot_connected": {
-      // Automatically fits BOTH subjects + any squad cleanly inside 76% of 9:16 portrait width
+      // Automatically fits BOTH subjects + props + any squad cleanly inside 72% of 9:16 portrait width
       const a = primary;
       const b = secondary ?? primary;
       const midX = (a.x + b.x) * 0.5;
@@ -211,15 +228,15 @@ export function evaluateCamera(
       const midZ = (a.z + b.z) * 0.5;
       const spreadX = Math.abs(a.x - b.x);
       const maxSquad = Math.max(a.squadCount, b.squadCount);
-      fov = 40;
-      const halfNeed = spreadX * 0.5 + 0.92 + Math.max(0, maxSquad - 1) * 0.45;
-      const dist = Math.max(4.8, Math.min(13.5, halfNeed / (0.76 * Math.tan((fov * Math.PI) / 360) * ASPECT)));
+      fov = 41;
+      const halfNeed = spreadX * 0.5 + 1.15 + Math.max(0, maxSquad - 1) * 0.52;
+      const dist = Math.max(5.6, Math.min(14.5, halfNeed / (0.72 * Math.tan((fov * Math.PI) / 360) * ASPECT)));
       const halfH = dist * Math.tan((fov * Math.PI) / 360);
-      const lookY = midY - halfH * 0.09;
+      const lookY = midY - halfH * 0.08;
       const subtleSlide = lerp(-0.18, 0.18, s);
-      pos = [midX + subtleSlide, lookY + 0.20, midZ + dist];
+      pos = [midX + subtleSlide, lookY + 0.24, midZ + dist];
       look = [midX, lookY, midZ];
-      cInf = 3.0;
+      cInf = 2.8;
       pushRate = 0.0016;
       focusPos = [midX, midY, midZ];
       break;
@@ -230,23 +247,23 @@ export function evaluateCamera(
       if (isTrainTrack) {
         const trainX = lerp(-4.5, 4.5, s);
         const centerY = primary.y + 1.15;
-        fov = 41;
-        pos = [trainX * 0.55, centerY + 1.35, primary.z + 7.6];
+        fov = 42;
+        pos = [trainX * 0.55, centerY + 1.45, primary.z + 8.4];
         look = [trainX * 0.72, centerY, primary.z];
         cInf = 2.0;
         pushRate = 0.0010;
         focusPos = look;
       } else {
-        const dist = (primary.height < 1.0 ? 3.55 : 4.55) + squadExtra * 0.85;
-        fov = 38;
+        const dist = (primary.height < 1.0 ? 4.35 : 5.45) + squadExtra * 0.95;
+        fov = 40;
         const halfW = dist * Math.tan((fov * Math.PI) / 360) * ASPECT;
         const dirSign = primary.vx !== 0 ? Math.sign(primary.vx) : 1;
-        const leadX = primary.vx !== 0 ? dirSign * halfW * 0.14 : 0;
-        const driftX = primary.vx === 0 ? lerp(-0.35, 0.35, s) : 0;
+        const leadX = primary.vx !== 0 ? dirSign * halfW * 0.12 : 0;
+        const driftX = primary.vx === 0 ? lerp(-0.32, 0.32, s) : 0;
         const centerY = primary.y + Math.max(0.42, primary.height * 0.54);
-        pos = [primary.x + leadX + driftX, centerY + 0.18, primary.z + dist];
+        pos = [primary.x + leadX + driftX, centerY + 0.22, primary.z + dist];
         look = [primary.x + leadX + driftX, centerY, primary.z];
-        cInf = 4.5;
+        cInf = 4.0;
         pushRate = 0.0012;
         focusPos = [primary.x, centerY, primary.z];
       }
@@ -283,17 +300,17 @@ export function evaluateCamera(
       const fromRef = shot.secondary_target_id ?? prevShot?.target_id;
       const fromEnt = fromRef && registry[fromRef] ? registry[fromRef] : { ...primary, x: primary.x - 1.6, squadCount: 1 };
       const panU = smoother(clamp01(localF / 14));
-      const dist = 3.85 + squadExtra * 0.95;
-      fov = 38;
+      const dist = 4.75 + squadExtra * 1.05;
+      fov = 40;
       const fromY = fromEnt.y + fromEnt.height * 0.62;
       const toY = primary.y + primary.height * 0.62;
       const curX = lerp(fromEnt.x, primary.x, panU);
       const curY = lerp(fromY, toY, panU);
       const curZ = lerp(fromEnt.z, primary.z, panU);
-      pos = [curX + 0.10, curY + 0.10, curZ + dist];
+      pos = [curX + 0.10, curY + 0.12, curZ + dist];
       look = [curX, curY, curZ];
       roll = Math.sin(Math.PI * panU) * (primary.x >= fromEnt.x ? -0.035 : 0.035);
-      cInf = 6;
+      cInf = 5.5;
       pushRate = 0.0018;
       focusPos = [curX, curY, curZ];
       break;
@@ -301,9 +318,9 @@ export function evaluateCamera(
 
     case "impact_shake": {
       const targetY = primary.y + Math.max(0.55, primary.height * 0.62);
-      const dist = 3.75 + squadExtra * 0.9;
-      fov = 38;
-      pos = [primary.x - 0.10, targetY + 0.12, primary.z + dist];
+      const dist = 4.65 + squadExtra * 1.0;
+      fov = 40;
+      pos = [primary.x - 0.10, targetY + 0.14, primary.z + dist];
       look = [primary.x, targetY, primary.z];
       roll = 0.022;
       cInf = 5;
@@ -325,15 +342,104 @@ export function evaluateCamera(
 
     case "bullet_cam": {
       const centerY = primary.y + primary.height * 0.65;
-      fov = 38;
-      pos = [primary.x - 0.35, centerY + 0.1, primary.z + 3.8];
+      fov = 39;
+      const minPropDist =
+        heroPropSize && shot.target_id === "hero_prop"
+          ? minDistForProp(fov, heroPropSize.width, heroPropSize.height)
+          : 0;
+      const dist = Math.max(4.45, minPropDist);
+      pos = [primary.x - 0.35, centerY + 0.12, primary.z + dist];
       look = [primary.x + 0.15, centerY, primary.z];
       roll = -0.028;
-      cInf = 9;
+      cInf = 8.5;
       pushRate = 0.0022;
       focusPos = [primary.x, centerY, primary.z];
       break;
     }
+
+    case "closeup_prop_action": {
+      const hpFocus = registry.hero_prop_focus ?? registry.hero_prop ?? primary;
+      const isMech = shot.prop_state === "mechanism_closeup";
+      const centerY = registry.hero_prop_focus ? hpFocus.y : (hpFocus.y + Math.max(0.8, hpFocus.height * 0.56));
+      // Offset look slightly downward so mechanism stays centered ABOVE bottom 19% captions!
+      const lookY = centerY - (isMech ? 0.14 : 0.10);
+      fov = isMech ? 36 : 39;
+      const minPropDist = heroPropSize ? minDistForProp(fov, heroPropSize.width, heroPropSize.height) : 0;
+      const dist = Math.max(isMech ? 3.55 : 4.45, minPropDist);
+      const sweepX = lerp(-0.26, 0.24, s);
+      pos = [hpFocus.x + sweepX, centerY + 0.16, hpFocus.z + dist];
+      look = [hpFocus.x, lookY, hpFocus.z];
+      cInf = isMech ? 10.5 : 9.0;
+      pushRate = 0.0022;
+      focusPos = [hpFocus.x, centerY, hpFocus.z];
+      break;
+    }
+
+    case "dutch_twist": {
+      const hp = registry.hero_prop ?? primary;
+      const centerY = hp.y + Math.max(0.75, hp.height * 0.55);
+      fov = 41;
+      const minPropDist = heroPropSize ? minDistForProp(fov, heroPropSize.width, heroPropSize.height) : 0;
+      const dist = Math.max(5.1, minPropDist);
+      const orbitX = lerp(-0.48, 0.36, s);
+      pos = [hp.x + orbitX, centerY + 0.35, hp.z + dist];
+      look = [hp.x, centerY - 0.05, hp.z];
+      roll = lerp(-0.085, 0.045, s);
+      cInf = 6.0;
+      pushRate = 0.0020;
+      focusPos = [hp.x, centerY, hp.z];
+      break;
+    }
+
+    case "vertical_dive": {
+      const hp = registry.hero_prop ?? primary;
+      const isAbyss =
+        episode.world_config?.facility_mode === "exhibition_shaft" ||
+        episode.world_config?.ocean_mode === "dam_reservoir" ||
+        episode.world_config?.city_mode === "skyscraper_core" ||
+        episode.world === "canyon_bridge";
+      if (isAbyss) {
+        // Dramatic -45 to -60 deg downward plunge from shaft/edge overlooking abyss below!
+        const edge = worldAnchors.cliff_edge ?? [hp.x - 0.8, 3.2, hp.z + 2.6];
+        fov = 45;
+        pos = [edge[0] + lerp(-0.2, 0.25, s), lerp(3.4, 2.2, s), hp.z + lerp(3.4, 2.5, s)];
+        look = [hp.x, lerp(-1.2, -5.8, s), hp.z - 0.4];
+        cInf = 2.5;
+        pushRate = 0.0010;
+        focusPos = [hp.x, 0.2, hp.z];
+      } else if (episode.world_config?.city_mode === "skyscraper_lobby") {
+        // Vertical tilt down towering 7m lobby & elevator wall to show stack-effect height!
+        const centerY = hp.y + Math.max(0.8, hp.height * 0.55);
+        fov = 44;
+        pos = [hp.x + lerp(0.3, -0.15, s), lerp(centerY + 4.5, centerY + 0.35, s), hp.z + lerp(6.8, 5.2, s)];
+        look = [hp.x, lerp(centerY + 1.4, centerY, s), hp.z];
+        cInf = 5.0;
+        pushRate = 0.0014;
+        focusPos = [hp.x, centerY, hp.z];
+      } else {
+        const centerY = hp.y + Math.max(0.7, hp.height * 0.52);
+        fov = 42;
+        pos = [hp.x + lerp(0.35, -0.15, s), lerp(centerY + 2.6, centerY + 0.22, s), hp.z + lerp(6.2, 4.65, s)];
+        look = [hp.x, lerp(centerY + 0.5, centerY, s), hp.z];
+        cInf = 5.0;
+        pushRate = 0.0014;
+        focusPos = [hp.x, centerY, hp.z];
+      }
+      break;
+    }
+  }
+
+  // Apply user-controlled / AI-directed camera distance pull-back multiplier (episode + shot level)
+  const scaleFactor = Math.max(0.6, Math.min(2.2, (episode.camera_scale ?? 1.0) * (shot.camera_scale ?? 1.0)));
+  if (Math.abs(scaleFactor - 1.0) > 0.001 && shot.shot_type !== "prop_rig") {
+    pos = [
+      look[0] + (pos[0] - look[0]) * scaleFactor,
+      look[1] + (pos[1] - look[1]) * scaleFactor,
+      look[2] + (pos[2] - look[2]) * scaleFactor,
+    ];
+  }
+  if (shot.camera_offset && shot.camera_offset.length === 3) {
+    pos = [pos[0] + shot.camera_offset[0], pos[1] + shot.camera_offset[1], pos[2] + shot.camera_offset[2]];
   }
 
   const k = Math.exp(-pushRate * localF);

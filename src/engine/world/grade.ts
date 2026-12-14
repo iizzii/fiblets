@@ -198,11 +198,12 @@ export class GradeEffect extends Effect {
   }
 }
 
-export function gradeFor(fx: GradeEffect, light: LightingPreset) {
+export function gradeFor(fx: GradeEffect, light: LightingPreset, custom?: GradeParams, cacheKey?: string) {
   const tag = fx as unknown as { _light?: string };
-  if (tag._light !== light) {
-    fx.set(GRADES[light]);
-    tag._light = light;
+  const key = cacheKey || light;
+  if (tag._light !== key) {
+    fx.set(custom ?? GRADES[light]);
+    tag._light = key;
   }
   fx.amount = GRADE_STRENGTH[light];
 }

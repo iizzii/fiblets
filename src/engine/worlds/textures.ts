@@ -226,14 +226,14 @@ export const oceanWavesHD = () =>
   });
 
 /** Custom station / street hanging banner rendered via Canvas2D */
-export const stationBannerTex = (text: string) =>
-  ctex("banner_" + text, 1024, 256, (g) => {
-    g.fillStyle = "#2b4a78";
+export const stationBannerTex = (text: string, bg = "#2b4a78", fg = "#faf6ec") =>
+  ctex(`banner_${text}_${bg}_${fg}`, 1024, 256, (g) => {
+    g.fillStyle = bg;
     g.fillRect(0, 0, 1024, 256);
     g.strokeStyle = "#f2cf72";
     g.lineWidth = 14;
     g.strokeRect(18, 18, 988, 220);
-    g.fillStyle = "#faf6ec";
+    g.fillStyle = fg;
     g.font = "900 76px 'Arial Black', sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";

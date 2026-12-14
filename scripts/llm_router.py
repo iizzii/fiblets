@@ -83,7 +83,7 @@ def get_provider_configs() -> dict[str, ProviderConfig]:
             models=_split_csv(
                 os.getenv(
                     "OPENROUTER_MODELS",
-                    "openrouter/free,google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free",
+                    "openrouter/free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-lightning:free",
                 )
             ),
             headers={"HTTP-Referer": "https://github.com/iizzii/fiblets", "X-Title": "Fiblets Pipeline"},
@@ -95,7 +95,7 @@ def get_provider_configs() -> dict[str, ProviderConfig]:
             name="groq",
             base_url="https://api.groq.com/openai/v1",
             api_key=groq_key,
-            models=_split_csv(os.getenv("GROQ_MODELS", "llama-3.3-70b-versatile,openai/gpt-oss-120b")),
+            models=_split_csv(os.getenv("GROQ_MODELS", "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b")),
             headers={},
             cooldown_s=max(0.0, cooldown),
         )
@@ -152,19 +152,33 @@ def get_provider_configs() -> dict[str, ProviderConfig]:
     return cfgs
 
 
-def resolve_provider_order(force_provider: str = "") -> list[ProviderConfig]:
+def resolve_provider_order(force_provider: str = "", strict_provider: bool = False) -> list[ProviderConfig]:
     cfgs = get_provider_configs()
-    if force_provider:
-        fp = force_provider.strip().lower()
+    order = _split_csv(os.getenv("LLM_PROVIDER_ORDER", DEFAULT_ORDER).lower())
+    # Include any configured provider even if not listed in custom LLM_PROVIDER_ORDER
+    for k in cfgs:
+        if k not in order:
+            order.append(k)
+
+    fp = force_provider.strip().lower() if force_provider else ""
+    if fp and strict_provider:
         if fp not in cfgs:
             raise RuntimeError(f"Forced provider '{fp}' is not configured or unavailable in .env.")
         return [cfgs[fp]]
 
-    order = _split_csv(os.getenv("LLM_PROVIDER_ORDER", DEFAULT_ORDER).lower())
     out: list[ProviderConfig] = []
+    # Put preferred provider first (if configured & healthy), then ALWAYS fall back across ALL remaining healthy providers!
+    if fp and fp in cfgs and fp not in _BATCH_STATE.exhausted_providers:
+        out.append(cfgs[fp])
     for name in order:
-        if name in cfgs and name not in _BATCH_STATE.exhausted_providers:
+        if name in cfgs and name not in _BATCH_STATE.exhausted_providers and cfgs[name] not in out:
             out.append(cfgs[name])
+    # If all providers were marked exhausted in a long batch, reset & retry once
+    if not out and cfgs:
+        _BATCH_STATE.exhausted_providers.clear()
+        for name in order:
+            if name in cfgs:
+                out.append(cfgs[name])
     return out
 
 
@@ -222,9 +236,7 @@ def _call_chat_completion(
     try:
         resp = client.chat.completions.create(**kwargs)
     except APIStatusError as exc:
-        if use_json_format and exc.status_code == 400 and any(
-            k in str(exc).lower() for k in ("response_format", "json_object", "json mode")
-        ):
+        if use_json_format and exc.status_code == 400:
             kwargs.pop("response_format", None)
             resp = client.chat.completions.create(**kwargs)
         else:
@@ -237,12 +249,13 @@ def _call_chat_completion(
 
 def _mark_error(cfg: ProviderConfig, exc: Exception, next_provider: Optional[str]) -> None:
     nxt = f" -> failing over to {next_provider}" if next_provider else ""
-    if isinstance(exc, RateLimitError) or (isinstance(exc, APIStatusError) and exc.status_code == 429):
+    if isinstance(exc, RateLimitError) or (isinstance(exc, APIStatusError) and exc.status_code in (429, 503)):
+        code = getattr(exc, "status_code", 429)
         hits = _BATCH_STATE.rate_limit_hits.get(cfg.name, 0) + 1
         _BATCH_STATE.rate_limit_hits[cfg.name] = hits
         if hits >= 2:
             _BATCH_STATE.exhausted_providers.add(cfg.name)
-        print(f"[LLM] {cfg.name} rate-limited (429){nxt}")
+        print(f"[LLM] {cfg.name} rate-limited/unavailable ({code}){nxt}")
     elif isinstance(exc, APIStatusError):
         if exc.status_code in (401, 402, 403):
             _BATCH_STATE.exhausted_providers.add(cfg.name)
@@ -258,6 +271,7 @@ def generate_validated_json(
     user_prompt: str,
     model_cls: Type[T],
     force_provider: str = "",
+    force_model: str = "",
     temperature: float = 0.8,
     max_tokens: int = 8192,
 ) -> tuple[T, dict[str, Any]]:
@@ -272,7 +286,10 @@ def generate_validated_json(
     last_err: Optional[Exception] = None
     for p_idx, cfg in enumerate(providers):
         next_prov = providers[p_idx + 1].name if p_idx + 1 < len(providers) else None
-        for model in cfg.models:
+        models_to_try = list(cfg.models)
+        if force_model and (not force_provider or cfg.name == force_provider.strip().lower()):
+            models_to_try = list(dict.fromkeys([force_model.strip(), *models_to_try]))
+        for model in models_to_try:
             t0 = time.time()
             try:
                 messages = [
@@ -339,7 +356,7 @@ def test_providers() -> int:
                     {"role": "user", "content": 'Return JSON {"ok": true}.'},
                 ],
                 temperature=0.0,
-                max_tokens=30,
+                max_tokens=250,
                 use_json_format=True,
             )
             data = extract_json(raw)

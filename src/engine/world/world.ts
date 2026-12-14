@@ -4,13 +4,16 @@
 //   - Real-time Scene Anchor Registry + moving actors (crawling / running) + multi-character squads (count 1..5)
 //   - Strict speaker-only lip-sync (ZERO ghost mouth movement when voice === "narrator")
 import * as THREE from "three";
-import { LIGHTS, LOOK, type LightPreset } from "./lights";
+import { type LightPreset } from "./lights";
+import { resolveVisualTheme } from "./themes";
+import type { GradeParams } from "./grade";
 import { CHAR, TONE, untone } from "./shade";
 import { NOINK } from "../post/ink";
 import { cloudHD } from "../sets/paint";
 import { V } from "../sets/build";
 import { buildStoryWorld } from "../worlds";
 import type { BuiltWorld } from "../worlds/types";
+import { buildHeroProp, type HeroPropInstance } from "../props/HeroPropRegistry";
 import { StoryRigsManager } from "../rigs";
 import { Actor, Fx, Pool, buildCastStage, isBurstSfx, type ActorFrameInput } from "../characters/cast";
 import {
@@ -18,23 +21,29 @@ import {
   evaluateCamera,
   evaluateStrictMouth,
   getActorSwapFrames,
+  shotIndexAt,
   type DofTarget,
 } from "../director";
 import type { CastRole, Episode, LightingPreset } from "../../schema/episode.schema";
 
-// Clean formation offsets when an actor spawns as a synchronized squad (count: 2..5)
-const SQUAD_OFFSETS: [number, number][] = [
-  [0, 0],
-  [-0.65, -0.35],
-  [0.65, -0.45],
-  [-1.2, -0.75],
-  [1.15, -0.82],
-];
+// Symmetric, non-overlapping formation offsets when an actor spawns as a synchronized squad (count: 1..5)
+function getSquadOffset(si: number, count: number): [number, number] {
+  const tables: Record<number, [number, number][]> = {
+    1: [[0, 0]],
+    2: [[-0.58, 0], [0.58, -0.05]],
+    3: [[0, 0], [-0.95, -0.22], [0.95, -0.22]],
+    4: [[-0.58, 0], [0.58, 0], [-1.22, -0.38], [1.22, -0.38]],
+    5: [[0, 0], [-0.82, -0.22], [0.82, -0.22], [-1.52, -0.48], [1.52, -0.48]],
+  };
+  const row = tables[Math.max(1, Math.min(5, count))] ?? tables[5];
+  return row[si] ?? [0, 0];
+}
 
 export class ComedyWorld {
   root = new THREE.Group();
   private episode: Episode;
   private storyWorld: BuiltWorld;
+  private heroProp: HeroPropInstance;
   private rigs: StoryRigsManager;
   private castMap = new Map<string, CastRole>();
   private pool = new Pool();
@@ -52,8 +61,9 @@ export class ComedyWorld {
   constructor(episode: Episode) {
     this.episode = episode;
     const R = this.root;
-    const L = LIGHTS[episode.lighting];
-    const K = LOOK[episode.lighting];
+    const theme = resolveVisualTheme(episode.visual_theme, episode.lighting);
+    const L = theme.light;
+    const K = theme.look;
 
     for (const c of episode.cast) this.castMap.set(c.id, c);
 
@@ -115,8 +125,55 @@ export class ComedyWorld {
     R.add(this.hemi, this.sun, this.sun.target);
 
     this.storyWorld = buildStoryWorld(episode.world, episode.world_config, R);
+    // Apply subtle 35% theme palette tint to world shell geometry only (never heroProp)
+    const wallC = new THREE.Color(theme.wallTint);
+    const ugC = theme.undergroundTint ? new THREE.Color(theme.undergroundTint) : null;
+    R.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const mat = obj.material;
+      if (mat instanceof THREE.MeshLambertMaterial) {
+        const box = new THREE.Box3().setFromObject(obj);
+        const tint = ugC && box.max.y < -0.5 ? ugC : wallC;
+        mat.color.lerp(mat.color.clone().multiply(tint), 0.35);
+      }
+    });
+
+    this.heroProp = buildHeroProp(episode.hero_prop, episode.world, R, theme.accentColor);
+    if (this.heroProp.cutawayPanels?.length) {
+      this.storyWorld.cutawayPanels.push(...this.heroProp.cutawayPanels);
+    }
+    this.storyWorld.anchors.hero_prop = [
+      this.heroProp.basePos.x,
+      this.heroProp.basePos.y,
+      this.heroProp.basePos.z,
+    ];
+
     this.rigs = new StoryRigsManager(R, this.storyWorld);
     this.swapFramesByActor = getActorSwapFrames(episode);
+  }
+
+  private mergedAnchors(): Record<string, [number, number, number]> {
+    const out: Record<string, [number, number, number]> = { ...this.storyWorld.anchors };
+    if (this.heroProp.dynamicAnchors) {
+      for (const [k, v] of Object.entries(this.heroProp.dynamicAnchors)) {
+        out[k] = [v.x, v.y, v.z];
+      }
+    }
+    const ft = this.heroProp.focusTarget;
+    out.hero_prop_focus = [ft.x, ft.y, ft.z];
+    return out;
+  }
+
+  dispose(): void {
+    this.root.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry?.dispose?.();
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m && typeof m.dispose === "function") m.dispose();
+        }
+      }
+    });
   }
 
   get isIndoor(): boolean {
@@ -157,14 +214,36 @@ export class ComedyWorld {
     f: number,
     cam: THREE.PerspectiveCamera,
     scene: THREE.Scene
-  ): { dof: DofTarget; activeLighting: LightingPreset } {
+  ): { dof: DofTarget; activeLighting: LightingPreset; grade: GradeParams; gradeKey: string } {
     const ep = this.episode;
-    const { cam: c, dof, shotIndex, shotProgress } = evaluateCamera(ep, this.storyWorld.anchors, f);
+    const preIdx = shotIndexAt(ep, f);
+    const preShot = ep.shots[preIdx];
+    const preDur = Math.max(1, preShot.end_frame - preShot.start_frame);
+    const preProg = Math.max(0, Math.min(1, (f - preShot.start_frame) / preDur));
+    const timeSec = f / ep.fps;
+
+    // Update 3D world + Hero Prop FIRST so live dynamicAnchors (prop_deck, prop_upper_beam, etc.) & focusTarget feed camera!
+    this.storyWorld.update(timeSec, preShot, preProg);
+    this.heroProp.update(timeSec, preShot, preProg);
+    const usesPropAnchor = preShot.actors.some(
+      (a) => a.visible !== false && typeof a.anchor === "string" && a.anchor.startsWith("prop_")
+    );
+    this.heroProp.group.visible = !(
+      preShot.shot_type === "closeup_head" &&
+      preShot.target_id !== "hero_prop" &&
+      !usesPropAnchor
+    );
+    const liveAnchors = this.mergedAnchors();
+
+    const { cam: c, dof, shotIndex, shotProgress } = evaluateCamera(ep, liveAnchors, f, {
+      width: this.heroProp.propWidth,
+      height: this.heroProp.height,
+    });
     const shot = ep.shots[shotIndex];
     const activeLighting: LightingPreset = shot.lighting_override ?? ep.lighting;
-    const L = LIGHTS[activeLighting];
-    const K = LOOK[activeLighting];
-    const timeSec = f / ep.fps;
+    const theme = resolveVisualTheme(ep.visual_theme, activeLighting);
+    const L = theme.light;
+    const K = theme.look;
 
     cam.position.set(...c.pos);
     cam.up.set(0, 1, 0);
@@ -229,35 +308,49 @@ export class ComedyWorld {
       cm.lookAt(cam.position.x, cm.position.y, cam.position.z);
     }
 
-    // Update 3D world animations + JSON storytelling rigs
-    this.storyWorld.update(timeSec, shot, shotProgress);
     const activePropWorldPos = this.rigs.update(timeSec, shot, shotProgress, cam);
 
-    // DYNAMIC FOREGROUND PROP AUTOFOCUS:
-    // Whenever Newspaper, CCTV, X-Ray, Calendar/Gauge, Explosion, or BulletTime is active,
-    // snap LensBlur focal distance directly onto that prop's world coordinates!
+    // DYNAMIC FOREGROUND & MECHANISM AUTOFOCUS:
+    // Snap LensBlur focal distance onto active card prop OR HeroProp focusTarget during closeup_prop_action / mechanism_closeup!
+    const mechFocus =
+      !activePropWorldPos && (shot.shot_type === "closeup_prop_action" || shot.prop_state === "mechanism_closeup");
     const finalDof: DofTarget = activePropWorldPos
       ? {
           focus: [activePropWorldPos.x, activePropWorldPos.y, activePropWorldPos.z],
           cInf: shot.rig?.type === "explosion_climax" ? 4 : 11,
         }
-      : dof;
+      : mechFocus
+        ? {
+            focus: [this.heroProp.focusTarget.x, this.heroProp.focusTarget.y, this.heroProp.focusTarget.z],
+            cInf: 10.5,
+          }
+        : dof;
 
-    // Stage active 2D cast members (with real-time movement + squad count 1..5 + strict speaker-only lip-sync)
+    // Stage active 2D cast members strictly from shot.actors (with dynamicAnchors + real multi-actor count support)
     const shotTime = Math.max(0, (f - shot.start_frame) / ep.fps);
     const actorInputs: ActorFrameInput[] = [];
     for (const a of shot.actors) {
-      if (!a.visible) continue;
+      if (a.visible === false) continue;
       const baseRole = this.castMap.get(a.id);
       if (!baseRole) continue;
-      const live = computeActorLivePos(a, this.storyWorld.anchors, shotProgress);
+      const live = computeActorLivePos(a, liveAnchors, shotProgress);
       const { mouth, speaking } = evaluateStrictMouth(shot, a.id, f);
       const squadCount = Math.max(1, Math.min(5, a.count ?? 1));
 
       for (let si = 0; si < squadCount; si++) {
-        const [ox, oz] = SQUAD_OFFSETS[si] ?? [0, 0];
+        let ax = live.pos[0];
+        let ay = live.pos[1];
+        let az = live.pos[2];
+        const liftKey = `prop_lift_${si + 1}`;
+        if (squadCount > 1 && liveAnchors[liftKey]) {
+          [ax, ay, az] = liveAnchors[liftKey];
+        } else {
+          const [ox, oz] = getSquadOffset(si, squadCount);
+          ax += ox;
+          az += oz;
+        }
         const role: CastRole =
-          si === 0 ? baseRole : { ...baseRole, id: `${baseRole.id}_${si}`, seed: baseRole.seed + si * 19 };
+          si === 0 ? baseRole : { ...baseRole, id: `${baseRole.id}_${si}`, seed: baseRole.seed + si * 17 };
         let sfxBurstU: number | undefined;
         if (si === 0 && isBurstSfx(shot.sfx) && (speaking || a.gag_fx === "anger_purple")) {
           const u = (f - shot.start_frame) / 8;
@@ -265,7 +358,7 @@ export class ComedyWorld {
         }
         actorInputs.push({
           role,
-          pos: [live.pos[0] + ox, live.pos[1], live.pos[2] + oz],
+          pos: [ax, ay, az],
           facing: a.facing,
           expr: a.expression,
           pose: a.pose,
@@ -321,6 +414,11 @@ export class ComedyWorld {
     for (const a of used) a.bind();
     for (const e of fused) e.bind();
 
-    return { dof: finalDof, activeLighting };
+    return {
+      dof: finalDof,
+      activeLighting,
+      grade: theme.grade,
+      gradeKey: `${activeLighting}|${theme.id}`,
+    };
   }
 }

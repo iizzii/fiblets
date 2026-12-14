@@ -1,490 +1,1524 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>fiblets Studio</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiblets Studio v2</title>
   <style>
     :root {
       --bg: #0b0e14;
       --panel: #131823;
-      --panel2: #1a2130;
-      --border: #263147;
-      --text: #eef2f9;
-      --muted: #8b9bb4;
-      --accent: #6c8cff;
-      --accent2: #48d597;
-      --warn: #ffb454;
-      --danger: #ff6b6b;
+      --panel-2: #1a2130;
+      --border: #283246;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --log-bg: #07090e;
+      --log-fg: #cbd5e1;
+    }
+    [data-theme="emerald"] {
+      --bg: #051210;
+      --panel: #0a1d1a;
+      --panel-2: #102a25;
+      --border: #1b423b;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --accent: #10b981;
+      --accent-2: #34d399;
+      --log-bg: #030c0a;
+    }
+    [data-theme="cyberpunk"] {
+      --bg: #090514;
+      --panel: #130b24;
+      --panel-2: #1d1236;
+      --border: #3d226b;
+      --text: #fdf4ff;
+      --muted: #d8b4fe;
+      --accent: #ec4899;
+      --accent-2: #06b6d4;
+      --log-bg: #06030d;
+    }
+    [data-theme="parchment"] {
+      --bg: #f4efe4;
+      --panel: #fffdf8;
+      --panel-2: #efe6d5;
+      --border: #d5c5ab;
+      --text: #1f1912;
+      --muted: #6b5d4b;
+      --accent: #b45309;
+      --accent-2: #15803d;
+      --log-bg: #231d17;
+      --log-fg: #f3eadb;
+    }
+    [data-theme="obsidian"] {
+      --bg: #08080a;
+      --panel: #111115;
+      --panel-2: #191920;
+      --border: #2c2c36;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --log-bg: #050507;
+    }
+    [data-theme="crimson"] {
+      --bg: #12060a;
+      --panel: #1d0a11;
+      --panel-2: #290f18;
+      --border: #4c1d2d;
+      --text: #fff1f2;
+      --muted: #fda4af;
+      --accent: #f43f5e;
+      --accent-2: #fb923c;
+      --log-bg: #0b0306;
+    }
+    [data-theme="arctic"] {
+      --bg: #eef4fa;
+      --panel: #ffffff;
+      --panel-2: #e2ecf6;
+      --border: #c5d6e8;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-2: #059669;
+      --log-bg: #0f172a;
+      --log-fg: #e2e8f0;
+    }
+    [data-theme="aurora"] {
+      --bg: #060f1c;
+      --panel: #0b192c;
+      --panel-2: #10243d;
+      --border: #1e3a5f;
+      --text: #f0f9ff;
+      --muted: #7dd3fc;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --log-bg: #040a14;
+    }
+    [data-theme="sakura"] {
+      --bg: #130914;
+      --panel: #1e0f21;
+      --panel-2: #2b1630;
+      --border: #4a2554;
+      --text: #fdf2f8;
+      --muted: #f9a8d4;
+      --accent: #ec4899;
+      --accent-2: #a855f7;
+      --log-bg: #0b050c;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top right, #161f33 0%, var(--bg) 55%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
     }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 22px 60px; }
     header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 16px; margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-    .pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand span.badge { font-size: 11px; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); display: inline-block; }
+    .status-dot.busy { background: var(--warn); animation: pulse 1.1s infinite; }
+    .status-dot.err { background: var(--danger); }
+    .state-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .state-badge.processing { background: rgba(245,158,11,0.18); border-color: var(--warn); color: var(--warn); }
+    .state-badge.done { background: rgba(34,197,94,0.16); border-color: var(--accent-2); color: var(--accent-2); }
+    .state-badge.failed { background: rgba(239,68,68,0.16); border-color: var(--danger); color: var(--danger); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select, input, textarea {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+    button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.08s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #000));
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .seed-card, .video-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .seed-card:hover, .video-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    }
+    button.success { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    button.danger { background: rgba(239,68,68,0.14); border-color: var(--danger); color: var(--danger); }
+    button.small { padding: 4px 9px; font-size: 12px; }
     .pill {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
-      padding: 7px 14px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--panel-2); border: 1px solid var(--border); cursor: pointer;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
-    .dot.warn { background: var(--warn); }
-
-    .card {
-      background: rgba(19, 24, 35, 0.9); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px; margin-bottom: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    main { max-width: 1580px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 1060px) {
+      main { grid-template-columns: 355px minmax(0, 1fr); }
+      .finalized-pane { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
     }
-    .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-
-    .launch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .btn-batch {
-      background: linear-gradient(145deg, #1d2638, #141a27);
-      border: 1px solid var(--border); border-radius: 14px; padding: 18px; text-align: left;
-      color: var(--text); cursor: pointer; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    .studio-main { display: grid; gap: 20px; min-width: 0; }
+    .finalized-item {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: grid; gap: 6px;
     }
-    .btn-batch:hover:not(:disabled) {
-      transform: translateY(-2px); border-color: var(--accent);
-      box-shadow: 0 8px 24px rgba(108, 140, 255, 0.18);
+    section.card, aside.card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px;
     }
-    .btn-batch:disabled { opacity: 0.48; cursor: not-allowed; }
-    .btn-batch .num { font-size: 28px; font-weight: 800; color: var(--accent); line-height: 1; }
-    .btn-batch.featured .num { color: var(--accent2); }
-    .btn-batch .title { font-size: 15px; font-weight: 700; margin-top: 8px; }
-    .btn-batch .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    .opts { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--muted); }
-    .opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-
-    .status-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 14px; margin-bottom: 10px; font-size: 13px; font-weight: 600;
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;
     }
-    .logs {
-      background: #070a0f; border: 1px solid #1e2636; border-radius: 10px;
-      padding: 12px; height: 180px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px; line-height: 1.5; color: #b9c7dc; white-space: pre-wrap;
+    .section-head h2 { margin: 0; font-size: 16px; }
+    .idea-drop-box {
+      background: color-mix(in srgb, var(--accent) 8%, var(--panel-2));
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      gap: 8px;
     }
-
-    .studio-split { display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
-    @media (max-width: 920px) { .studio-split { grid-template-columns: 1fr; } }
-
-    .video-list { display: flex; flex-direction: column; gap: 8px; max-height: 540px; overflow-y: auto; }
-    .vid-item {
-      background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; cursor: pointer; transition: border-color 0.12s;
+    .grid-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px;
     }
-    .vid-item.active { border-color: var(--accent); background: #1e2940; }
-    .vid-item .ep { font-size: 12px; font-weight: 700; color: var(--accent); }
-    .vid-item .ttl { font-size: 13px; font-weight: 600; margin-top: 3px; }
-    .vid-item .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
-
-    .player-row { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 720px) { .player-row { grid-template-columns: 1fr; } }
-    video {
-      width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 14px;
-      border: 1px solid var(--border); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    .seed-card.selected, .video-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 6px;
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
     }
-
-    textarea, select, input[type="text"] {
-      width: 100%; background: #0b0f17; color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+    .muted { color: var(--muted); font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { justify-content: space-between; }
+    video { width: 100%; border-radius: 8px; background: #000; max-height: 360px; }
+    .log-box {
+      background: var(--log-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
+      max-height: 180px; overflow-y: auto; white-space: pre-wrap; color: var(--log-fg);
     }
-    textarea { min-height: 82px; resize: vertical; }
-
-    .btn {
-      background: var(--accent); color: #fff; border: none; border-radius: 9px;
-      padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    .director-panel {
+      border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px;
+      display: grid; gap: 6px;
     }
-    .btn.green { background: #269f6c; }
-    .btn.secondary { background: #253045; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-
-    .shots-table { margin-top: 16px; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
-    .sug-panel { margin-top: 16px; background: #0e1420; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .sug-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .sug-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-    .sug-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .sug-cat { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px; background: rgba(108,140,255,0.18); color: var(--accent); margin-bottom: 4px; }
-    .sug-title { font-size: 13px; font-weight: 700; }
-    .sug-reason { font-size: 11px; color: var(--muted); line-height: 1.4; }
-    .sug-actions { display: flex; gap: 6px; margin-top: 4px; }
-    .sug-actions button { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { background: var(--panel2); position: sticky; top: 0; color: var(--muted); font-weight: 700; z-index: 1; }
-    td select, td input { padding: 5px 7px; font-size: 12px; }
+    .sug-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+      display: grid; gap: 4px;
+    }
+    .sug-item.checked { border-color: var(--accent); }
+    .toast-wrap {
+      position: fixed; bottom: 18px; right: 18px; z-index: 80;
+      display: grid; gap: 8px; max-width: 360px;
+    }
+    .toast {
+      background: var(--panel); color: var(--text); border: 1px solid var(--accent);
+      border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .toast.err { border-color: var(--danger); border-left-color: var(--danger); }
+    dialog {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; max-width: 720px; width: 92vw;
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.65); }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 95vw;
+      background: var(--panel); border-left: 1px solid var(--border); z-index: 60;
+      padding: 18px; overflow-y: auto; display: none; flex-direction: column; gap: 12px;
+    }
+    .drawer.open { display: flex; }
   </style>
 </head>
 <body>
-<div class="wrap">
   <header>
     <div class="brand">
-      <h1>fiblets Studio</h1>
-      <p>Ricks-Clips Viral Storytelling Engine • M4 Metal GPU • 1080×1920 Shorts & Reels</p>
+      Fiblets Studio <span class="badge">v2</span>
+      <span id="statusDot" class="status-dot"></span>
+      <span id="statusText" class="muted">Ready</span>
     </div>
-    <div class="pills">
-      <div class="pill"><span id="gemDot" class="dot warn"></span><span id="gemText">Checking .env...</span></div>
-      <div class="pill"><span class="dot"></span><span id="queueText">0 Queued</span></div>
+    <div class="topbar-controls">
+      <select id="themeSelect" title="Portal Theme">
+        <option value="obsidian">Obsidian Gold</option>
+        <option value="aurora">Aurora Synth</option>
+        <option value="crimson">Crimson Velvet</option>
+        <option value="sakura">Tokyo Sakura</option>
+        <option value="midnight">Midnight Studio</option>
+        <option value="emerald">Emerald Glass</option>
+        <option value="cyberpunk">Cyberpunk Neon</option>
+        <option value="arctic">Arctic Frost (Light)</option>
+        <option value="parchment">Warm Parchment (Light)</option>
+      </select>
+      <select id="providerSelect" title="LLM Provider"></select>
+      <select id="modelSelect" title="Model"></select>
+      <input id="customModelInput" placeholder="Custom model (optional)" style="width:170px" />
+      <button id="testModelBtn" class="small">Test Model</button>
+      <button id="apiKeysBtn" class="small">API Keys</button>
+      <span id="queuePill" class="pill" title="Open Publishing Queue">Queued: <strong id="queueCount">0</strong></span>
     </div>
   </header>
 
-  <section class="card">
-    <h2>1. Create Videos in 1 Click</h2>
-    <div class="launch-grid">
-      <button class="btn-batch" onclick="startBatch(1)" id="btn1">
-        <div class="num">1 Video</div>
-        <div class="title">Quick Single Short</div>
-        <div class="sub">~3 min on M4 GPU • Great for testing an idea</div>
-      </button>
-      <button class="btn-batch" onclick="startBatch(3)" id="btn3">
-        <div class="num">3 Videos</div>
-        <div class="title">Mini 3-Day Pack</div>
-        <div class="sub">~9 min on M4 GPU • 3 distinct worlds & stories</div>
-      </button>
-      <button class="btn-batch featured" onclick="startBatch(7)" id="btn7">
-        <div class="num">7 Videos</div>
-        <div class="title">Full Weekly Batch</div>
-        <div class="sub">~21 min on M4 GPU • Fills next 7 days at 7 PM IST</div>
-      </button>
-    </div>
-    <div class="opts">
-      <label><input type="checkbox" id="optMock" /> Offline Demo Mode (use built-in test scripts without Gemini API)</label>
-      <label><input type="checkbox" id="optAutoPub" /> Auto-upload passed videos to GitHub Release & Queue when finished</label>
-    </div>
-  </section>
+  <main>
+    <!-- LEFT SIDE PANE: FINALISED & UPLOADED TO GIT -->
+    <aside class="card finalized-pane">
+      <div class="section-head" style="margin-bottom:10px">
+        <h2 style="margin:0; font-size:15px">Finalised and uploaded to git</h2>
+        <span class="tag" id="finalizedCount">0</span>
+      </div>
+      <div class="muted" style="font-size:11px; margin-bottom:10px">
+        Videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
+      </div>
+      <div id="finalizedList" style="display:grid; gap:10px">
+        <div class="muted">No uploaded videos on GitHub.</div>
+      </div>
+    </aside>
 
-  <section class="card">
-    <h2>2. Live Render Progress</h2>
-    <div class="status-bar">
-      <span id="progText">Idle — ready to create</span>
-      <span id="jobBadge" style="color: var(--muted)">IDLE</span>
-    </div>
-    <div class="logs" id="logBox">Waiting for job...</div>
-  </section>
-
-  <section class="card">
-    <h2>3. Preview, Tweak Camera / Story & Remake</h2>
-    <div class="studio-split">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong style="font-size:13px; color:var(--muted);">RENDERED BATCHES</strong>
-          <button class="btn green" id="pubBtn" onclick="publishSelectedBatch()" style="padding:6px 11px; font-size:12px;">Upload Batch to GitHub</button>
+    <div class="studio-main">
+    <!-- 1. STORY VAULT & IDEA COMPOSER -->
+    <section class="card">
+      <div class="section-head">
+        <div class="row">
+          <h2>1. Story Vault &amp; Quick Idea Composer</h2>
+          <button id="toggleVaultBtn" class="small">Expand</button>
         </div>
-        <div class="video-list" id="videoList">
-          <div style="color:var(--muted); font-size:13px;">No rendered batches found yet.</div>
+        <div class="row">
+          <button id="brainstormBtn" class="small">Brainstorm +10 Fresh Ideas</button>
+          <label class="row muted" style="gap:4px; cursor:pointer">
+            <input type="checkbox" id="scriptOnlyToggle" /> Script-Only Review First
+          </label>
+          <button id="generateSelectedBtn" class="primary small">Generate Selected (0)</button>
         </div>
       </div>
 
-      <div id="inspector" style="display:none;">
-        <div class="player-row">
-          <video id="vidPlayer" controls playsinline></video>
-          <div>
-            <h3 id="epTitle" style="margin:0 0 6px; font-size:18px;"></h3>
-            <div id="epMeta" style="font-size:12px; color:var(--muted); margin-bottom:14px;"></div>
-
-            <label style="font-size:12px; font-weight:700; color:var(--accent); display:block; margin-bottom:6px;">
-              AI DIRECTOR FEEDBACK (Suggest Improvements & Remake)
-            </label>
-            <textarea id="aiSuggestion" placeholder="Examples:&#10;• Make shot 3 a crane_cutaway and shot 8 a whip_pan&#10;• Change lighting on shot 10 to night_moon&#10;• Make the ending line punchier and add anger_purple on the boss"></textarea>
-            <div class="btn-row">
-              <button class="btn" id="aiRemakeBtn" onclick="remakeWithAI()">Apply Suggestion & Remake Video</button>
-              <button class="btn secondary" id="patchRemakeBtn" onclick="remakeWithPatch()">Remake with Direct Shot Edits</button>
+      <div id="vaultCollapseWrap" style="display:none">
+        <!-- PROMINENT INLINE IDEA DROP BOX -->
+        <div class="idea-drop-box">
+          <div class="row between">
+            <strong style="font-size:13px">Drop Your Own Idea</strong>
+            <span class="muted">Type a 1-line idea — AI expands it into world, theme, 3D hero prop, hook &amp; reveal automatically.</span>
+          </div>
+          <div class="row" style="align-items:stretch">
+            <textarea id="quickIdeaInput" rows="2" style="flex:1; min-width:260px" placeholder="e.g. 'Why banks put a fake turf grass shop next door to hide a 3-month vault tunnel' or any crazy true trick..."></textarea>
+            <div style="display:grid; gap:6px">
+              <button id="quickAutofillAddBtn" class="primary small">AI Auto-Fill &amp; Add to Vault</button>
+              <button id="addIdeaBtn" class="small">Manual Add / Custom Fields...</button>
             </div>
-            <p style="font-size:11px; color:var(--muted); margin:8px 0 0;">
-              Tip: If you only change camera <code>shot_type</code>, <code>target_id</code>, or <code>lighting</code> in the table below, Remake reuses existing audio and only re-renders video (~2.5 min).
-            </p>
           </div>
         </div>
 
-        <div class="sug-panel">
-          <div class="sug-head">
-            <strong style="font-size:12px; color:var(--accent2); letter-spacing:0.03em;">AI DIRECTOR SUGGESTIONS (AUTO-GENERATED AFTER SCENE RENDER)</strong>
-            <button class="btn secondary" id="refreshSugBtn" onclick="refreshSuggestions()" style="padding:5px 10px; font-size:11px;">Ask Gemini for Fresh Suggestions</button>
+        <div id="vaultBody">
+          <div class="row between" style="margin-bottom:12px">
+            <div class="row" id="seedFilters">
+              <span class="pill active" data-filter="unused">Unused (<span id="cnt-unused">0</span>)</span>
+              <span class="pill" data-filter="used">Used (<span id="cnt-used">0</span>)</span>
+              <span class="pill" data-filter="discarded">Discarded (<span id="cnt-discarded">0</span>)</span>
+              <span class="pill" data-filter="all">All (<span id="cnt-all">0</span>)</span>
+            </div>
+            <div class="row">
+              <input id="seedSearchInput" placeholder="Search ideas (title, prop, hook)..." style="width:220px" />
+              <button class="small" onclick="toggleAllIdeas(true)">Expand All</button>
+              <button class="small" onclick="toggleAllIdeas(false)">Collapse All</button>
+              <button class="small" onclick="clearSeedSelection()">Clear Checked</button>
+            </div>
           </div>
-          <div class="sug-grid" id="sugGrid"></div>
-        </div>
-
-        <div class="shots-table">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:48px;">Shot</th>
-                <th style="width:155px;">Camera</th>
-                <th style="width:120px;">Target</th>
-                <th style="width:115px;">Lighting</th>
-                <th>Narration / Line</th>
-              </tr>
-            </thead>
-            <tbody id="shotsBody"></tbody>
-          </table>
+          <div id="seedsGrid" class="grid-cards"></div>
         </div>
       </div>
-    </div>
-  </section>
-</div>
+    </section>
 
-<script>
-const SHOT_TYPES = ["closeup_head","medium_action","two_shot_connected","lateral_track","crane_cutaway","whip_pan","impact_shake","prop_rig","bullet_cam"];
-const LIGHTS = ["", "day", "golden", "indoor_warm", "office_cool", "night_moon"];
-
-let state = { batches: [], job: { running: false, logs: [] } };
-let selected = null; // { batch, episode_id, episode, url }
-
-async function fetchState() {
-  const res = await fetch("/api/state");
-  state = await res.json();
-  renderHeader();
-  renderJob();
-  renderBatches();
-}
-
-function renderHeader() {
-  const dot = document.getElementById("gemDot");
-  const txt = document.getElementById("gemText");
-  if (state.has_gemini) {
-    dot.classList.remove("warn");
-    txt.textContent = "GEMINI_API_KEY Ready";
-  } else {
-    dot.classList.add("warn");
-    txt.textContent = "No GEMINI_API_KEY in .env (use Offline Demo)";
-    document.getElementById("optMock").checked = true;
-  }
-  document.getElementById("queueText").textContent = `${state.queue_count || 0} Queued`;
-}
-
-function renderJob() {
-  const running = !!state.job?.running;
-  document.getElementById("progText").textContent = state.job?.progress || "Idle — ready to create";
-  const badge = document.getElementById("jobBadge");
-  badge.textContent = running ? "RUNNING" : (state.job?.last_error ? "ERROR" : "IDLE");
-  badge.style.color = running ? "var(--accent2)" : (state.job?.last_error ? "var(--danger)" : "var(--muted)");
-
-  for (const id of ["btn1","btn3","btn7","aiRemakeBtn","patchRemakeBtn","pubBtn"]) {
-    const el = document.getElementById(id);
-    if (el) el.disabled = running;
-  }
-  const box = document.getElementById("logBox");
-  const logs = state.job?.logs || [];
-  if (logs.length) {
-    box.textContent = logs.join("\n");
-    box.scrollTop = box.scrollHeight;
-  }
-}
-
-function renderBatches() {
-  const list = document.getElementById("videoList");
-  if (!state.batches || state.batches.length === 0) {
-    list.innerHTML = '<div style="color:var(--muted); font-size:13px;">No rendered batches found in out/ yet.</div>';
-    return;
-  }
-  const html = [];
-  for (const b of state.batches) {
-    html.push(`<div style="font-size:11px; color:var(--muted); font-weight:700; margin:8px 0 4px;">${b.batch}</div>`);
-    for (const v of b.videos) {
-      const isAct = selected && selected.batch === b.batch && selected.episode_id === v.episode_id;
-      const title = v.episode?.title || v.episode_id;
-      const world = v.episode?.world || "unknown";
-      html.push(`
-        <div class="vid-item ${isAct ? "active" : ""}" onclick="selectVideo('${b.batch}','${v.episode_id}')">
-          <div class="ep">${v.episode_id} • ${v.size_mb} MB</div>
-          <div class="ttl">${escapeHtml(title)}</div>
-          <div class="meta">${world} ${v.has_json ? "• Editable" : "• MP4 only"}</div>
+    <!-- 2. QUICK BATCH & LIVE PROGRESS -->
+    <section class="card">
+      <div class="section-head">
+        <div class="row">
+          <h2>2. Quick Generate &amp; Live Render Progress</h2>
+          <span id="jobStateBadge" class="state-badge">Idle</span>
         </div>
-      `);
+        <div class="row">
+          <button class="small" onclick="openImportScriptModal()">Paste Script JSON &amp; Render</button>
+          <button class="small" onclick="openImportBatchModal()">Paste Multiple Scripts &amp; Render</button>
+          <button class="small" onclick="runQuickBatch(1)">Render 1 Video</button>
+          <button class="small" onclick="runQuickBatch(3)">Render 3 Videos</button>
+          <button class="primary small" onclick="runQuickBatch(7)">Render 7 Videos</button>
+        </div>
+      </div>
+      <div id="jobProgress" class="muted" style="margin-bottom:8px">Idle</div>
+      <div id="jobErrorBanner" style="display:none; background:rgba(239,68,68,0.14); border:1px solid var(--danger); color:#fca5a5; border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:13px; font-weight:600"></div>
+      <div id="logBox" class="log-box">Waiting for job...</div>
+    </section>
+
+    <!-- 3. RENDERED BATCHES & PREVIEW CONTROLS -->
+    <section class="card">
+      <div class="section-head">
+        <h2>3. Rendered Batches, Multi-Suggestion Remake &amp; Upload</h2>
+        <div class="row">
+          <button id="uploadSelectedBtn" class="success small">Upload Selected to GitHub (0)</button>
+        </div>
+      </div>
+      <div id="batchesContainer" style="display:grid; gap:16px"></div>
+    </section>
+    </div>
+  </main>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- PASTE / IMPORT FULL SCRIPT JSON MODAL -->
+  <dialog id="importScriptModal">
+    <div class="row between" style="margin-bottom:8px">
+      <h3 style="margin:0">Paste Gemini Script JSON &amp; Render</h3>
+      <button class="small" onclick="copyGeminiPrompt()">Copy Gemini Prompt</button>
+    </div>
+    <p class="muted" style="margin-top:0">Paste the JSON generated by Gemini below. Studio will synthesize voices, SFX, pillar music, captions, and render the 1080x1920 MP4.</p>
+    <details style="margin-bottom:8px">
+      <summary class="muted" style="cursor:pointer; font-size:12px">Supported Assets Reference (World Sub-Modes, 20 Hero Props, Diagram Cards, Outfits &amp; Poses)</summary>
+      <div id="assetRefSingle" class="log-box" style="max-height:150px; margin-top:6px; font-size:11px; white-space:normal">Loading assets...</div>
+    </details>
+    <textarea id="importJsonInput" rows="12" style="width:100%; font-family:ui-monospace, monospace; font-size:12px" placeholder='{"title": "...", "pillar": "engineering", "world": "facility_interior", "shots": [...]}'></textarea>
+    <div class="row" style="justify-content:flex-end; margin-top:12px">
+      <button onclick="document.getElementById('importScriptModal').close()">Cancel</button>
+      <button class="primary" onclick="submitImportScript()">Validate &amp; Render Video</button>
+    </div>
+  </dialog>
+
+  <!-- PASTE / IMPORT MULTIPLE SCRIPTS JSON MODAL -->
+  <dialog id="importBatchModal">
+    <div class="row between" style="margin-bottom:8px">
+      <h3 style="margin:0">Paste Multiple Scripts JSON &amp; Render Batch</h3>
+      <button class="small" onclick="copyGeminiBatchPrompt()">Copy Gemini Batch Prompt</button>
+    </div>
+    <p class="muted" style="margin-top:0">Upload a <code>.json</code> file or paste a JSON array <code>[ {...}, {...} ]</code> / <code>{"episodes": [...]}</code> containing multiple 22–30 shot scripts. Studio will validate and render all of them sequentially.</p>
+    <div class="row" style="margin-bottom:8px; gap:8px; align-items:center">
+      <input type="file" id="importBatchFileInput" accept=".json,application/json" onchange="handleBatchFileUpload(event)" style="font-size:12px" />
+      <span id="importBatchFileName" class="muted" style="font-size:12px"></span>
+    </div>
+    <details style="margin-bottom:8px">
+      <summary class="muted" style="cursor:pointer; font-size:12px">Supported Assets Reference (World Sub-Modes, 20 Hero Props, Diagram Cards, Outfits &amp; Poses)</summary>
+      <div id="assetRefBatch" class="log-box" style="max-height:150px; margin-top:6px; font-size:11px; white-space:normal">Loading assets...</div>
+    </details>
+    <textarea id="importBatchJsonInput" rows="12" style="width:100%; font-family:ui-monospace, monospace; font-size:12px" placeholder='[ {"title": "Story 1", ...}, {"title": "Story 2", ...} ]'></textarea>
+    <div class="row" style="justify-content:flex-end; margin-top:12px">
+      <button onclick="document.getElementById('importBatchModal').close()">Cancel</button>
+      <button class="primary" onclick="submitImportBatch()">Validate &amp; Render All</button>
+    </div>
+  </dialog>
+
+  <!-- API KEYS MODAL -->
+  <dialog id="apiKeysModal">
+    <h3 style="margin-top:0">Configure LLM Provider API Keys (.env)</h3>
+    <div id="apiKeysForm" style="display:grid; gap:10px"></div>
+    <div class="row" style="justify-content:flex-end; margin-top:14px">
+      <button onclick="document.getElementById('apiKeysModal').close()">Cancel</button>
+      <button class="primary" onclick="saveApiKeys()">Save to .env</button>
+    </div>
+  </dialog>
+
+  <!-- ADD / EDIT IDEA MODAL -->
+  <dialog id="ideaModal">
+    <h3 id="ideaModalTitle" style="margin-top:0">Add Custom Idea</h3>
+    <div style="display:grid; gap:8px">
+      <div class="row">
+        <input id="aiAutofillInput" placeholder="One-line idea for AI Auto-Fill..." style="flex:1" />
+        <button id="modalAutofillBtn" class="small" onclick="autofillIdea()">AI Auto-Fill</button>
+      </div>
+      <input id="seedTitle" placeholder="Title" />
+      <div class="row">
+        <select id="seedPillar" style="flex:1">
+          <option value="engineering">engineering</option>
+          <option value="wartime">wartime</option>
+          <option value="loophole">loophole</option>
+          <option value="design_secret">design_secret</option>
+        </select>
+        <select id="seedWorld" style="flex:1">
+          <option value="facility_interior">facility_interior</option>
+          <option value="city_station">city_station</option>
+          <option value="canyon_bridge">canyon_bridge</option>
+          <option value="underground_cutaway">underground_cutaway</option>
+          <option value="ocean_vessel">ocean_vessel</option>
+          <option value="battlefield_outpost">battlefield_outpost</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="seedTheme" list="visualThemeList" placeholder="visual_theme (pick or type)" style="flex:1" />
+        <input id="seedProp" list="heroPropList" placeholder="hero_prop (pick or type)" style="flex:1" />
+      </div>
+      <datalist id="visualThemeList"></datalist>
+      <datalist id="heroPropList"></datalist>
+      <textarea id="seedHook" rows="2" placeholder="Hook (Act 1)"></textarea>
+      <textarea id="seedReveal" rows="2" placeholder="Reveal (Act 5)"></textarea>
+      <input id="seedBanned" placeholder="banned_concepts (comma-separated)" />
+      <textarea id="seedNotes" rows="2" placeholder="custom_notes (instructions respected during script generation)"></textarea>
+    </div>
+    <div class="row" style="justify-content:flex-end; margin-top:14px">
+      <button onclick="document.getElementById('ideaModal').close()">Cancel</button>
+      <button class="primary" onclick="saveIdeaModal()">Save Idea</button>
+    </div>
+  </dialog>
+
+  <!-- SCRIPT PREVIEW MODAL -->
+  <dialog id="scriptModal">
+    <div class="row between" style="margin-bottom:8px">
+      <h3 id="scriptModalTitle" style="margin:0">Script Preview</h3>
+      <div class="row">
+        <button id="toggleRawJsonBtn" class="small" onclick="toggleScriptRawJson()">Show Raw JSON</button>
+        <button class="small" onclick="copyPreviewScriptJson()">Copy JSON</button>
+        <button id="renderPreviewSeedBtn" class="primary small">Render Video Now</button>
+      </div>
+    </div>
+    <div id="scriptBeatsView" class="log-box" style="max-height:420px; font-family:inherit; white-space:normal"></div>
+    <pre id="scriptPreviewPre" class="log-box" style="max-height:420px; display:none"></pre>
+    <div class="row" style="justify-content:flex-end; margin-top:12px">
+      <button onclick="document.getElementById('scriptModal').close()">Close</button>
+    </div>
+  </dialog>
+
+  <!-- DELETE VIDEO CONFIRM DIALOG -->
+  <dialog id="deleteVideoModal">
+    <h3 style="margin-top:0">Delete Rendered Video</h3>
+    <p id="deleteVideoMsg" class="muted"></p>
+    <label class="row" style="gap:8px; margin:10px 0; cursor:pointer">
+      <input type="checkbox" id="discardSeedCheckbox" />
+      <span>Also mark this story idea as <strong>DISCARDED</strong> (never auto-pick again)</span>
+    </label>
+    <div class="row" style="justify-content:flex-end; margin-top:14px">
+      <button onclick="document.getElementById('deleteVideoModal').close()">Cancel</button>
+      <button class="danger" onclick="confirmDeleteVideo()">Delete Video</button>
+    </div>
+  </dialog>
+
+  <!-- REGENERATE STORY DIALOG -->
+  <dialog id="regenModal">
+    <h3 id="regenModalTitle" style="margin-top:0">Regenerate Story</h3>
+    <div style="display:grid; gap:10px">
+      <label class="row" style="gap:6px; cursor:pointer">
+        <input type="radio" name="regenMode" value="rewrite" checked />
+        <span><strong>Rewrite Same Idea</strong> (apply custom prompt below)</span>
+      </label>
+      <label class="row" style="gap:6px; cursor:pointer">
+        <input type="radio" name="regenMode" value="swap" />
+        <span><strong>Swap to New Unused Idea</strong> (picks next fresh Story Vault seed &amp; replaces render)</span>
+      </label>
+      <textarea id="regenNoteInput" rows="3" placeholder="Director note (e.g. Make the hook 10 words and add a crane_cutaway reveal in Act 5)"></textarea>
+    </div>
+    <div class="row" style="justify-content:flex-end; margin-top:14px">
+      <button onclick="document.getElementById('regenModal').close()">Cancel</button>
+      <button class="primary" onclick="confirmRegenerate()">Start Regeneration</button>
+    </div>
+  </dialog>
+
+  <!-- PUBLISHING QUEUE DRAWER -->
+  <aside id="queueDrawer" class="drawer">
+    <div class="row between">
+      <h3 style="margin:0">Publishing Queue</h3>
+      <div class="row">
+        <button class="small primary" onclick="syncQueueGit()">Sync to GitHub</button>
+        <button class="small" onclick="toggleQueueDrawer(false)">Close</button>
+      </div>
+    </div>
+    <div id="queueList" style="display:grid; gap:10px"></div>
+  </aside>
+
+  <script>
+    let llmProviders = [];
+    let currentFilter = "unused";
+    let seedsCache = [];
+    let selectedSeeds = new Set();
+    let selectedVideos = new Set(); // "batch::episode_id"
+    let editingSeedId = null;
+    let pendingDelete = null;
+    let pendingRegen = null;
+    let lastBatchesSig = "";
+    let lastLogLen = 0;
+    let lastSeenError = "";
+    let wasRunning = false;
+    let previewedSeedId = null;
+
+    // Preserved per-video Director selections & custom notes across polling ticks
+    const checkedSuggestions = {}; // key -> Set(index)
+    const customDirectorNotes = {}; // key -> string
+    const videoSuggestionsCache = {}; // key -> array
+    const videoEpisodesCache = {}; // key -> episode object
+    const expandedIdeas = new Set(); // seed IDs currently expanded
+
+    const LS_PROVIDER = "fiblets_provider";
+    const LS_MODEL = "fiblets_model";
+    const LS_CUSTOM_MODEL = "fiblets_custom_model";
+    const LS_THEME = "fiblets_theme";
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
-  }
-  list.innerHTML = html.join("");
-  if (!selected && state.batches[0]?.videos[0]) {
-    selectVideo(state.batches[0].batch, state.batches[0].videos[0].episode_id);
-  } else if (selected) {
-    // Refresh player URL after remake
-    const b = state.batches.find(x => x.batch === selected.batch);
-    const v = b?.videos.find(x => x.episode_id === selected.episode_id);
-    if (v && v.url !== selected.url) selectVideo(selected.batch, selected.episode_id);
-  }
-}
 
-function selectVideo(batchName, epId) {
-  const b = state.batches.find(x => x.batch === batchName);
-  const v = b?.videos.find(x => x.episode_id === epId);
-  if (!v) return;
-  selected = { batch: batchName, episode_id: epId, episode: v.episode, url: v.url, suggestions: v.suggestions || [] };
-  renderBatches();
-  renderSuggestions(v.suggestions || []);
+    function toast(msg, isError = false) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast" + (isError ? " err" : "");
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
 
-  document.getElementById("inspector").style.display = "block";
-  const player = document.getElementById("vidPlayer");
-  player.src = v.url;
-  document.getElementById("epTitle").textContent = v.episode?.title || epId;
-  document.getElementById("epMeta").textContent = v.episode
-    ? `World: ${v.episode.world} • ${v.episode.shots.length} shots • ${(v.episode.duration_frames / v.episode.fps).toFixed(1)}s • Batch: ${batchName}`
-    : `Batch: ${batchName} (no JSON metadata alongside MP4)`;
+    function applyTheme(theme) {
+      if (theme === "midnight") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(LS_THEME, theme);
+    }
+    const savedTheme = localStorage.getItem(LS_THEME) || "obsidian";
+    document.getElementById("themeSelect").value = savedTheme;
+    applyTheme(savedTheme);
+    document.getElementById("themeSelect").addEventListener("change", (e) => applyTheme(e.target.value));
 
-  const tbody = document.getElementById("shotsBody");
-  tbody.innerHTML = "";
-  if (!v.episode) {
-    document.getElementById("aiRemakeBtn").disabled = true;
-    document.getElementById("patchRemakeBtn").disabled = true;
-    return;
-  }
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...opts,
+      });
+      return res.json();
+    }
 
-  const targets = ["world_cutaway", "prop_rig", ...(v.episode.cast || []).map(c => c.id)];
-  for (const s of v.episode.shots) {
-    const tr = document.createElement("tr");
-    tr.dataset.shotId = s.id;
-    const tOpts = [...new Set([...targets, s.target_id])].map(t => `<option value="${t}" ${t===s.target_id?"selected":""}>${t}</option>`).join("");
-    const cOpts = SHOT_TYPES.map(c => `<option value="${c}" ${c===s.shot_type?"selected":""}>${c}</option>`).join("");
-    const lOpts = LIGHTS.map(l => `<option value="${l}" ${l===(s.lighting_override||"")?"selected":""}>${l || "(default)"}</option>`).join("");
-    tr.innerHTML = `
-      <td><strong>${s.id}</strong><br><span style="color:var(--muted);font-size:10px;">Act ${s.act}</span></td>
-      <td><select class="f-cam">${cOpts}</select></td>
-      <td><select class="f-tgt">${tOpts}</select></td>
-      <td><select class="f-lgt">${lOpts}</select></td>
-      <td><input type="text" class="f-txt" value="${escapeHtml(s.text)}" /></td>
-    `;
-    tbody.appendChild(tr);
-  }
-}
+    async function loadLLMConfig() {
+      const data = await api("/api/llm/config");
+      llmProviders = data.providers || [];
+      const pSel = document.getElementById("providerSelect");
+      pSel.innerHTML = "";
+      llmProviders.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.id} ${p.configured ? "✓" : "(no key)"}`;
+        pSel.appendChild(opt);
+      });
+      const savedP = localStorage.getItem(LS_PROVIDER);
+      if (savedP && llmProviders.some(p => p.id === savedP)) pSel.value = savedP;
+      document.getElementById("customModelInput").value = localStorage.getItem(LS_CUSTOM_MODEL) || "";
+      updateModelDropdown();
+    }
 
-function renderSuggestions(suggestions) {
-  const grid = document.getElementById("sugGrid");
-  if (!suggestions || !suggestions.length) {
-    grid.innerHTML = '<div style="font-size:12px; color:var(--muted);">Click "Ask Gemini for Fresh Suggestions" to analyze this episode.</div>';
-    return;
-  }
-  grid.innerHTML = suggestions.map((s, idx) => `
-    <div class="sug-card">
-      <div>
-        <span class="sug-cat">${escapeHtml(s.category || "Director")}</span>
-        <div class="sug-title">${escapeHtml(s.title)}</div>
-        <div class="sug-reason">${escapeHtml(s.reason)}</div>
-      </div>
-      <div class="sug-actions">
-        <button class="btn secondary" onclick="addSuggestion(${idx})">+ Add to Box</button>
-        <button class="btn green" onclick="applySuggestionNow(${idx})">Apply & Remake</button>
-      </div>
-    </div>
-  `).join("");
-}
+    function updateModelDropdown() {
+      const pId = document.getElementById("providerSelect").value;
+      localStorage.setItem(LS_PROVIDER, pId);
+      const p = llmProviders.find(x => x.id === pId);
+      const mSel = document.getElementById("modelSelect");
+      mSel.innerHTML = "";
+      (p?.models || []).forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        mSel.appendChild(opt);
+      });
+      const savedM = localStorage.getItem(LS_MODEL);
+      if (savedM && (p?.models || []).includes(savedM)) mSel.value = savedM;
+    }
 
-function addSuggestion(idx) {
-  const s = selected?.suggestions?.[idx];
-  if (!s) return;
-  const ta = document.getElementById("aiSuggestion");
-  ta.value = ta.value.trim() ? `${ta.value.trim()}\n• ${s.prompt}` : s.prompt;
-  ta.focus();
-}
+    function activeProvider() { return document.getElementById("providerSelect").value; }
+    function activeModel() {
+      return document.getElementById("customModelInput").value.trim() || document.getElementById("modelSelect").value;
+    }
 
-async function applySuggestionNow(idx) {
-  const s = selected?.suggestions?.[idx];
-  if (!s || !selected) return;
-  document.getElementById("aiSuggestion").value = s.prompt;
-  await remakeWithAI();
-}
-
-async function refreshSuggestions() {
-  if (!selected) return;
-  const btn = document.getElementById("refreshSugBtn");
-  btn.disabled = true;
-  btn.textContent = "Analyzing with Gemini...";
-  try {
-    const res = await fetch("/api/suggest", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ batch: selected.batch, episode_id: selected.episode_id }),
+    document.getElementById("providerSelect").addEventListener("change", updateModelDropdown);
+    document.getElementById("modelSelect").addEventListener("change", () => {
+      localStorage.setItem(LS_MODEL, document.getElementById("modelSelect").value);
     });
-    const data = await res.json();
-    if (!res.ok) alert(data.error || "Failed to generate suggestions");
-    else {
-      selected.suggestions = data.suggestions || [];
-      renderSuggestions(selected.suggestions);
+    document.getElementById("customModelInput").addEventListener("input", (e) => {
+      localStorage.setItem(LS_CUSTOM_MODEL, e.target.value);
+    });
+
+    document.getElementById("testModelBtn").addEventListener("click", async () => {
+      document.getElementById("statusText").textContent = "Testing model...";
+      const res = await api("/api/llm/test", {
+        method: "POST",
+        body: JSON.stringify({ provider: activeProvider(), model: activeModel() }),
+      });
+      if (res.ok) {
+        document.getElementById("statusText").textContent = `OK (${res.latency_ms}ms)`;
+        toast(`Model OK: ${res.provider} / ${res.model} (${res.latency_ms}ms)`);
+      } else {
+        document.getElementById("statusText").textContent = "Model test failed";
+        toast(`Model test failed: ${res.error}`, true);
+      }
+    });
+
+    document.getElementById("apiKeysBtn").addEventListener("click", () => {
+      const form = document.getElementById("apiKeysForm");
+      form.innerHTML = llmProviders.map(p => `
+        <label style="display:grid; gap:4px; font-size:12px">
+          <span>${escHtml(p.env_var)} (${p.configured ? "configured" : "empty"})</span>
+          <input data-env="${escHtml(p.env_var)}" type="password" placeholder="Leave blank to keep existing" />
+        </label>
+      `).join("");
+      document.getElementById("apiKeysModal").showModal();
+    });
+
+    async function saveApiKeys() {
+      const keys = {};
+      document.querySelectorAll("#apiKeysForm input[data-env]").forEach(inp => {
+        if (inp.value.trim()) keys[inp.dataset.env] = inp.value.trim();
+      });
+      await api("/api/llm/keys", { method: "POST", body: JSON.stringify({ keys }) });
+      document.getElementById("apiKeysModal").close();
+      toast("API keys saved to .env");
+      await loadLLMConfig();
     }
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Ask Gemini for Fresh Suggestions";
-  }
-}
 
-async function startBatch(count) {
-  const mock = document.getElementById("optMock").checked;
-  const auto_publish = document.getElementById("optAutoPub").checked;
-  const res = await fetch("/api/generate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ count, mock, auto_publish }),
-  });
-  const data = await res.json();
-  if (!res.ok) alert(data.error || "Failed to start batch");
-  fetchState();
-}
+    async function loadSeeds() {
+      const data = await api(`/api/seeds?status=${currentFilter}`);
+      seedsCache = data.seeds || [];
+      const c = data.counts || {};
+      ["unused", "used", "discarded", "all"].forEach(k => {
+        const el = document.getElementById(`cnt-${k}`);
+        if (el) el.textContent = c[k] ?? 0;
+      });
+      renderSeedsGrid();
+    }
 
-async function remakeWithAI() {
-  if (!selected) return;
-  const suggestion = document.getElementById("aiSuggestion").value.trim();
-  if (!suggestion) { alert("Write a suggestion first (or edit the shot dropdowns and click 'Remake with Direct Shot Edits')."); return; }
-  const res = await fetch("/api/remake", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ batch: selected.batch, episode_id: selected.episode_id, suggestion }),
-  });
-  const data = await res.json();
-  if (!res.ok) alert(data.error || "Failed to start AI remake");
-  fetchState();
-}
+    function renderSeedsGrid() {
+      const q = (document.getElementById("seedSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = q
+        ? seedsCache.filter(s => `${s.title} ${s.hook} ${s.hero_prop} ${s.pillar}`.toLowerCase().includes(q))
+        : seedsCache;
+      const grid = document.getElementById("seedsGrid");
+      grid.innerHTML = filtered.map(s => {
+        const isSel = selectedSeeds.has(s.id);
+        const isExp = expandedIdeas.has(s.id);
+        return `
+          <div class="seed-card ${isSel ? "selected" : ""}">
+            <div class="row between">
+              <label class="row" style="gap:6px; font-weight:600; font-size:13px; cursor:pointer; flex:1">
+                <input type="checkbox" ${isSel ? "checked" : ""} onchange="toggleSeed('${escHtml(s.id)}', this.checked)" />
+                <span>${escHtml(s.title)}</span>
+              </label>
+              <div class="row" style="gap:4px">
+                <span class="tag">${escHtml(s.status)}</span>
+                <button class="small" title="Expand/Collapse Idea" onclick="toggleIdeaCard('${escHtml(s.id)}')">${isExp ? "▾" : "▸"}</button>
+              </div>
+            </div>
+            <div class="tag-row">
+              <span class="tag">${escHtml(s.pillar)}</span>
+              <span class="tag">${escHtml(s.world)}</span>
+              ${isExp ? `<span class="tag">${escHtml(s.visual_theme)}</span><span class="tag">${escHtml(s.hero_prop)}</span>` : ""}
+            </div>
+            ${isExp ? `
+              <div class="muted">${escHtml(s.hook)}</div>
+              <div class="row" style="margin-top:auto">
+                <button class="small" onclick="openEditSeed('${escHtml(s.id)}')">Edit</button>
+                <button class="small" onclick="previewScript('${escHtml(s.id)}')">Preview Script</button>
+                ${s.status === "unused"
+                  ? `<button class="small" onclick="setSeedStatus('${escHtml(s.id)}', 'published')">Mark Used</button>`
+                  : (s.status !== "discarded"
+                    ? `<button class="small" onclick="setSeedStatus('${escHtml(s.id)}', 'unused')">Mark Unused</button>`
+                    : "")}
+                ${s.status !== "discarded"
+                  ? `<button class="small danger" onclick="setSeedStatus('${escHtml(s.id)}', 'discarded')">Discard</button>`
+                  : `<button class="small" onclick="setSeedStatus('${escHtml(s.id)}', 'unused')">Restore</button>
+                     <button class="small danger" onclick="deleteSeedForever('${escHtml(s.id)}')">Delete Forever</button>`}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("") || `<div class="muted">No ideas match your current filter.</div>`;
+      document.getElementById("generateSelectedBtn").textContent = `Generate Selected (${selectedSeeds.size})`;
+    }
 
-async function remakeWithPatch() {
-  if (!selected) return;
-  const rows = [...document.querySelectorAll("#shotsBody tr")];
-  const shots_patch = rows.map(r => ({
-    id: r.dataset.shotId,
-    shot_type: r.querySelector(".f-cam").value,
-    target_id: r.querySelector(".f-tgt").value,
-    lighting_override: r.querySelector(".f-lgt").value,
-    text: r.querySelector(".f-txt").value,
-  }));
-  const res = await fetch("/api/remake", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ batch: selected.batch, episode_id: selected.episode_id, shots_patch }),
-  });
-  const data = await res.json();
-  if (!res.ok) alert(data.error || "Failed to start remake");
-  fetchState();
-}
+    function toggleIdeaCard(id) {
+      if (expandedIdeas.has(id)) expandedIdeas.delete(id);
+      else expandedIdeas.add(id);
+      renderSeedsGrid();
+    }
+    function toggleAllIdeas(expand) {
+      if (expand) seedsCache.forEach(s => expandedIdeas.add(s.id));
+      else expandedIdeas.clear();
+      renderSeedsGrid();
+    }
 
-async function publishSelectedBatch() {
-  if (!selected) { alert("Select a batch video first."); return; }
-  if (!confirm(`Upload all MP4s in out/${selected.batch} to a GitHub Release and schedule them in state/queue.json?`)) return;
-  const res = await fetch("/api/publish", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ batch: selected.batch }),
-  });
-  const data = await res.json();
-  if (!res.ok) alert(data.error || "Publish failed");
-  fetchState();
-}
+    document.getElementById("seedSearchInput").addEventListener("input", renderSeedsGrid);
 
-function escapeHtml(s) {
-  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-}
+    function toggleSeed(id, checked) {
+      if (checked) selectedSeeds.add(id); else selectedSeeds.delete(id);
+      renderSeedsGrid();
+    }
+    function clearSeedSelection() {
+      selectedSeeds.clear();
+      renderSeedsGrid();
+    }
 
-fetchState();
-setInterval(() => {
-  if (state.job?.running) fetchState();
-}, 2000);
-</script>
+    document.querySelectorAll("#seedFilters .pill").forEach(p => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#seedFilters .pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        currentFilter = p.dataset.filter;
+        loadSeeds();
+      });
+    });
+
+    document.getElementById("toggleVaultBtn").addEventListener("click", () => {
+      const b = document.getElementById("vaultCollapseWrap");
+      const hidden = b.style.display === "none";
+      b.style.display = hidden ? "block" : "none";
+      document.getElementById("toggleVaultBtn").textContent = hidden ? "Collapse" : "Expand";
+    });
+
+    // INLINE QUICK IDEA COMPOSER -> AI AUTOFILL + SAVE DIRECTLY TO VAULT
+    document.getElementById("quickAutofillAddBtn").addEventListener("click", async () => {
+      const idea = document.getElementById("quickIdeaInput").value.trim();
+      if (!idea) return toast("Type your idea in the box first!", true);
+      const btn = document.getElementById("quickAutofillAddBtn");
+      btn.disabled = true;
+      btn.textContent = "Expanding with AI...";
+      try {
+        const res = await api("/api/seeds/autofill", {
+          method: "POST",
+          body: JSON.stringify({ idea, provider: activeProvider(), model: activeModel() }),
+        });
+        if (!res.ok) return toast(res.error || "Autofill failed", true);
+        const saveRes = await api("/api/seeds", {
+          method: "POST",
+          body: JSON.stringify({ ...res.seed, custom_notes: `Original prompt: ${idea}` }),
+        });
+        if (!saveRes.ok) return toast(saveRes.error || "Failed to save seed", true);
+        document.getElementById("quickIdeaInput").value = "";
+        selectedSeeds.add(saveRes.seed.id);
+        toast(`Added "${saveRes.seed.title}" to Story Vault!`);
+        currentFilter = "unused";
+        document.querySelectorAll("#seedFilters .pill").forEach(x => x.classList.toggle("active", x.dataset.filter === "unused"));
+        await loadSeeds();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "AI Auto-Fill & Add to Vault";
+      }
+    });
+
+    document.getElementById("addIdeaBtn").addEventListener("click", () => {
+      editingSeedId = null;
+      document.getElementById("ideaModalTitle").textContent = "Add Custom Idea";
+      ["aiAutofillInput","seedTitle","seedTheme","seedProp","seedHook","seedReveal","seedBanned","seedNotes"].forEach(id => document.getElementById(id).value = "");
+      const quickVal = document.getElementById("quickIdeaInput").value.trim();
+      if (quickVal) document.getElementById("aiAutofillInput").value = quickVal;
+      document.getElementById("ideaModal").showModal();
+    });
+
+    function openEditSeed(id) {
+      const s = seedsCache.find(x => x.id === id);
+      if (!s) return;
+      editingSeedId = id;
+      document.getElementById("ideaModalTitle").textContent = `Edit ${id}`;
+      document.getElementById("seedTitle").value = s.title || "";
+      document.getElementById("seedPillar").value = s.pillar || "engineering";
+      document.getElementById("seedWorld").value = s.world || "facility_interior";
+      document.getElementById("seedTheme").value = s.visual_theme || "";
+      document.getElementById("seedProp").value = s.hero_prop || "";
+      document.getElementById("seedHook").value = s.hook || "";
+      document.getElementById("seedReveal").value = s.reveal || "";
+      document.getElementById("seedBanned").value = (s.banned_concepts || []).join(", ");
+      document.getElementById("seedNotes").value = s.custom_notes || "";
+      document.getElementById("ideaModal").showModal();
+    }
+
+    async function autofillIdea() {
+      const idea = document.getElementById("aiAutofillInput").value.trim();
+      if (!idea) return;
+      const btn = document.getElementById("modalAutofillBtn");
+      btn.disabled = true;
+      btn.textContent = "Filling...";
+      try {
+        const res = await api("/api/seeds/autofill", {
+          method: "POST",
+          body: JSON.stringify({ idea, provider: activeProvider(), model: activeModel() }),
+        });
+        if (!res.ok) return toast(res.error, true);
+        const s = res.seed;
+        document.getElementById("seedTitle").value = s.title || "";
+        document.getElementById("seedPillar").value = s.pillar || "engineering";
+        document.getElementById("seedWorld").value = s.world || "facility_interior";
+        document.getElementById("seedTheme").value = s.visual_theme || "";
+        document.getElementById("seedProp").value = s.hero_prop || "";
+        document.getElementById("seedHook").value = s.hook || "";
+        document.getElementById("seedReveal").value = s.reveal || "";
+        document.getElementById("seedBanned").value = (s.banned_concepts || []).join(", ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "AI Auto-Fill";
+      }
+    }
+
+    async function saveIdeaModal() {
+      const payload = {
+        title: document.getElementById("seedTitle").value.trim(),
+        pillar: document.getElementById("seedPillar").value,
+        world: document.getElementById("seedWorld").value,
+        visual_theme: document.getElementById("seedTheme").value.trim(),
+        hero_prop: document.getElementById("seedProp").value.trim(),
+        hook: document.getElementById("seedHook").value.trim(),
+        reveal: document.getElementById("seedReveal").value.trim(),
+        banned_concepts: document.getElementById("seedBanned").value.split(",").map(x => x.trim()).filter(Boolean),
+        custom_notes: document.getElementById("seedNotes").value.trim(),
+      };
+      if (!payload.title) return toast("Title is required", true);
+      if (editingSeedId) {
+        await api(`/api/seeds/${editingSeedId}`, { method: "PATCH", body: JSON.stringify(payload) });
+        toast(`Updated ${editingSeedId}`);
+      } else {
+        const res = await api("/api/seeds", { method: "POST", body: JSON.stringify(payload) });
+        if (res.seed?.id) selectedSeeds.add(res.seed.id);
+        toast(`Added custom idea "${payload.title}"`);
+      }
+      document.getElementById("ideaModal").close();
+      loadSeeds();
+    }
+
+    async function setSeedStatus(id, status) {
+      await api(`/api/seeds/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      selectedSeeds.delete(id);
+      toast(`Marked ${id} as ${status}`);
+      loadSeeds();
+    }
+
+    async function deleteSeedForever(id) {
+      if (!confirm(`Permanently delete ${id}?`)) return;
+      await api(`/api/seeds/${id}`, { method: "DELETE" });
+      selectedSeeds.delete(id);
+      loadSeeds();
+    }
+
+    document.getElementById("brainstormBtn").addEventListener("click", async () => {
+      document.getElementById("statusText").textContent = "Brainstorming 10 ideas...";
+      const res = await api("/api/seeds/brainstorm", {
+        method: "POST",
+        body: JSON.stringify({ provider: activeProvider(), model: activeModel() }),
+      });
+      document.getElementById("statusText").textContent = res.ok ? `Added ${res.added} ideas` : "Brainstorm failed";
+      if (!res.ok) toast(res.error, true);
+      else toast(`Brainstormed & added ${res.added} unique ideas!`);
+      loadSeeds();
+    });
+
+    function toggleScriptRawJson() {
+      const beats = document.getElementById("scriptBeatsView");
+      const pre = document.getElementById("scriptPreviewPre");
+      const showRaw = pre.style.display === "none";
+      pre.style.display = showRaw ? "block" : "none";
+      beats.style.display = showRaw ? "none" : "block";
+      document.getElementById("toggleRawJsonBtn").textContent = showRaw ? "Show Readable Acts" : "Show Raw JSON";
+    }
+
+    async function previewScript(seedId) {
+      document.getElementById("statusText").textContent = `Generating script preview for ${seedId}...`;
+      const seed = seedsCache.find(x => x.id === seedId);
+      const res = await api("/api/episodes/preview-script", {
+        method: "POST",
+        body: JSON.stringify({
+          seed_id: seedId,
+          provider: activeProvider(),
+          model: activeModel(),
+          custom_notes: seed?.custom_notes || "",
+        }),
+      });
+      document.getElementById("statusText").textContent = "Ready";
+      if (!res.ok) return toast(res.error, true);
+      const ep = res.episode;
+      previewedSeedId = seedId;
+      document.getElementById("scriptModalTitle").textContent = `${ep.title} (${ep.shots?.length || 0} shots)`;
+      document.getElementById("scriptPreviewPre").textContent = JSON.stringify(ep, null, 2);
+      document.getElementById("scriptBeatsView").innerHTML = (ep.shots || []).map(s => {
+        const rigBadge = s.rig ? ` · ${s.rig.type}${s.rig.mode ? `:${s.rig.mode}` : (s.rig.diagram_kind ? `:${s.rig.diagram_kind}` : "")}` : "";
+        const propBadge = s.prop_state ? ` · ${s.prop_state}` : "";
+        return `
+        <div style="border-bottom:1px solid var(--border); padding:6px 0">
+          <div class="row between">
+            <strong>${escHtml(s.id)} · Act ${s.act} · ${escHtml(s.shot_type)}${escHtml(propBadge)}</strong>
+            <span class="tag">${escHtml(s.voice)}${s.sfx ? ` · ${escHtml(s.sfx)}` : ""}${escHtml(rigBadge)}</span>
+          </div>
+          <div style="margin-top:3px">${escHtml(s.text)}</div>
+        </div>
+      `;
+      }).join("");
+      document.getElementById("scriptModal").showModal();
+      loadSeeds();
+    }
+
+    document.getElementById("renderPreviewSeedBtn").addEventListener("click", async () => {
+      if (!previewedSeedId) return;
+      document.getElementById("scriptModal").close();
+      const res = await api("/api/generate", {
+        method: "POST",
+        body: JSON.stringify({
+          count: 1,
+          seed_ids: [previewedSeedId],
+          provider: activeProvider(),
+          model: activeModel(),
+        }),
+      });
+      if (!res.ok) toast(res.error, true);
+      else toast("Started rendering previewed idea!");
+      pollState();
+    });
+
+    document.getElementById("generateSelectedBtn").addEventListener("click", async () => {
+      const ids = Array.from(selectedSeeds);
+      if (!ids.length) return toast("Select at least 1 idea first.", true);
+      if (document.getElementById("scriptOnlyToggle").checked) {
+        return previewScript(ids[0]);
+      }
+      const res = await api("/api/generate", {
+        method: "POST",
+        body: JSON.stringify({
+          count: ids.length,
+          seed_ids: ids,
+          provider: activeProvider(),
+          model: activeModel(),
+        }),
+      });
+      if (!res.ok) toast(res.error, true);
+      else toast(`Started batch for ${ids.length} selected idea(s)`);
+      pollState();
+    });
+
+    function copyPreviewScriptJson() {
+      const txt = document.getElementById("scriptPreviewPre").textContent || "";
+      if (!txt) return toast("No script to copy", true);
+      navigator.clipboard.writeText(txt).then(() => toast("Copied script JSON to clipboard!"));
+    }
+
+    function copyVideoScriptJson(batch, epId) {
+      const ep = videoEpisodesCache[`${batch}::${epId}`];
+      if (!ep) return toast("Episode JSON not available for this video", true);
+      navigator.clipboard.writeText(JSON.stringify(ep, null, 2)).then(() => toast(`Copied ${epId} script JSON!`));
+    }
+
+    function openImportBatchModal() {
+      document.getElementById("importBatchJsonInput").value = "";
+      document.getElementById("importBatchFileInput").value = "";
+      document.getElementById("importBatchFileName").textContent = "";
+      document.getElementById("importBatchModal").showModal();
+    }
+
+    function handleBatchFileUpload(ev) {
+      const file = ev.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        document.getElementById("importBatchJsonInput").value = text;
+        let countMsg = "";
+        try {
+          const parsed = JSON.parse(text);
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.episodes) ? parsed.episodes : [parsed]);
+          countMsg = ` (${arr.length} story${arr.length === 1 ? "" : "s"})`;
+        } catch (e) {}
+        document.getElementById("importBatchFileName").textContent = `Loaded ${file.name}${countMsg}`;
+        toast(`Loaded ${file.name}${countMsg}`);
+      };
+      reader.readAsText(file);
+    }
+
+    async function copyGeminiBatchPrompt() {
+      const res = await api("/api/episodes/prompt-template");
+      if (!res.ok) return toast("Could not load prompt template", true);
+      const batchPrompt = "Generate a JSON ARRAY [ ... ] of 3 (or 7) distinct viral 5-Act paradox stories using this exact per-episode schema:\n\n" + res.prompt;
+      await navigator.clipboard.writeText(batchPrompt);
+      toast("Copied Gemini Batch JSON prompt to clipboard!");
+    }
+
+    async function submitImportBatch() {
+      const raw = document.getElementById("importBatchJsonInput").value.trim();
+      if (!raw) return toast("Paste your batch JSON array first.", true);
+      const res = await api("/api/episodes/import-batch", {
+        method: "POST",
+        body: JSON.stringify({ episodes_json: raw }),
+      });
+      if (!res.ok) return toast(res.error || "Invalid batch JSON", true);
+      document.getElementById("importBatchModal").close();
+      toast(`Started rendering ${res.count} imported script(s)...`);
+      pollState();
+    }
+
+    function openImportScriptModal() {
+      document.getElementById("importJsonInput").value = "";
+      document.getElementById("importScriptModal").showModal();
+    }
+
+    async function copyGeminiPrompt() {
+      const res = await api("/api/episodes/prompt-template");
+      if (!res.ok) return toast("Could not load prompt template", true);
+      await navigator.clipboard.writeText(res.prompt);
+      toast("Copied Gemini JSON prompt to clipboard!");
+    }
+
+    async function submitImportScript() {
+      const raw = document.getElementById("importJsonInput").value.trim();
+      if (!raw) return toast("Paste your Gemini JSON first.", true);
+      const res = await api("/api/episodes/import-render", {
+        method: "POST",
+        body: JSON.stringify({ episode_json: raw }),
+      });
+      if (!res.ok) return toast(res.error || "Invalid JSON", true);
+      document.getElementById("importScriptModal").close();
+      toast(`Started rendering ${res.episode_id}...`);
+      pollState();
+    }
+
+    async function runQuickBatch(count) {
+      const res = await api("/api/generate", {
+        method: "POST",
+        body: JSON.stringify({ count, provider: activeProvider(), model: activeModel() }),
+      });
+      if (!res.ok) toast(res.error, true);
+      else toast(`Started rendering ${count} video(s)`);
+      pollState();
+    }
+
+    function toggleVideo(batch, epId, checked) {
+      const key = `${batch}::${epId}`;
+      if (checked) selectedVideos.add(key); else selectedVideos.delete(key);
+      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selectedVideos.size})`;
+    }
+
+    function openDeleteVideo(batch, epId) {
+      pendingDelete = { batch, epId };
+      document.getElementById("deleteVideoMsg").textContent = `Delete ${epId} from batch ${batch}?`;
+      document.getElementById("discardSeedCheckbox").checked = false;
+      document.getElementById("deleteVideoModal").showModal();
+    }
+
+    async function confirmDeleteVideo() {
+      if (!pendingDelete) return;
+      const { batch, epId } = pendingDelete;
+      const discard = document.getElementById("discardSeedCheckbox").checked ? "1" : "0";
+      document.getElementById("deleteVideoModal").close();
+      await api(`/api/videos/${encodeURIComponent(batch)}/${encodeURIComponent(epId)}?discard_seed=${discard}`, { method: "DELETE" });
+      selectedVideos.delete(`${batch}::${epId}`);
+      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selectedVideos.size})`;
+      pendingDelete = null;
+      lastBatchesSig = "";
+      toast(`Deleted ${epId}`);
+      pollState();
+      loadSeeds();
+    }
+
+    async function deleteBatch(batch) {
+      if (!confirm(`Delete entire batch ${batch}?`)) return;
+      await api(`/api/batches/${encodeURIComponent(batch)}`, { method: "DELETE" });
+      lastBatchesSig = "";
+      toast(`Deleted batch ${batch}`);
+      pollState();
+    }
+
+    function toggleSuggestionCheck(key, idx, checked) {
+      if (!checkedSuggestions[key]) checkedSuggestions[key] = new Set();
+      if (checked) checkedSuggestions[key].add(idx);
+      else checkedSuggestions[key].delete(idx);
+      updateCombinedButton(key);
+    }
+
+    function onCustomNoteInput(key, val) {
+      customDirectorNotes[key] = val;
+      updateCombinedButton(key);
+    }
+
+    function updateCombinedButton(key) {
+      const btn = document.getElementById(`apply-multi-${key}`);
+      if (!btn) return;
+      const cnt = checkedSuggestions[key]?.size || 0;
+      const hasNote = !!(customDirectorNotes[key] || "").trim();
+      btn.textContent = cnt > 0
+        ? `Apply Combined Remake (${cnt}${hasNote ? " + note" : ""})`
+        : (hasNote ? "Apply Written Changes & Remake" : "Write Changes or Check Suggestions Above");
+      btn.disabled = cnt === 0 && !hasNote;
+    }
+
+    function renderSuggestionsHtml(batch, epId, sugs) {
+      const key = `${batch}::${epId}`;
+      videoSuggestionsCache[key] = Array.isArray(sugs) ? sugs : [];
+      if (!checkedSuggestions[key]) checkedSuggestions[key] = new Set();
+      const selSet = checkedSuggestions[key];
+      const listHtml = videoSuggestionsCache[key].length
+        ? videoSuggestionsCache[key].map((s, idx) => {
+            if (typeof s === "string") return `<div class="muted">• ${escHtml(s)}</div>`;
+            const isChecked = selSet.has(idx);
+            return `
+              <div class="sug-item ${isChecked ? "checked" : ""}">
+                <div class="row between">
+                  <label class="row" style="gap:6px; cursor:pointer; font-size:12px; font-weight:600">
+                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleSuggestionCheck('${escHtml(key)}', ${idx}, this.checked)" />
+                    <span class="tag">${escHtml(s.category || "Director")}</span>
+                    <span>${escHtml(s.title || "")}</span>
+                  </label>
+                  <button class="small" onclick="applySingleSuggestion('${escHtml(batch)}','${escHtml(epId)}',${idx})">Quick Apply</button>
+                </div>
+                <div class="muted" style="padding-left:22px">${escHtml(s.reason || "")}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="muted">Click "Ask AI Director" to generate tailored camera/pacing suggestions.</div>`;
+
+      const noteVal = customDirectorNotes[key] || "";
+      const cnt = selSet.size;
+      const hasNote = !!noteVal.trim();
+      return `
+        <div class="director-panel">
+          ${listHtml}
+          <label style="font-size:12px; font-weight:600; margin-top:4px">Write Changes to Remake This Video</label>
+          <textarea rows="2" placeholder="Describe any camera, lighting, pacing, or script changes you want (combines automatically with any checked suggestions above)..." oninput="onCustomNoteInput('${escHtml(key)}', this.value)">${escHtml(noteVal)}</textarea>
+          <button id="apply-multi-${escHtml(key)}" class="primary small" ${(cnt === 0 && !hasNote) ? "disabled" : ""} onclick="applyCombinedRemake('${escHtml(batch)}','${escHtml(epId)}')">
+            ${cnt > 0 ? `Apply Combined Remake (${cnt}${hasNote ? " + note" : ""})` : (hasNote ? "Apply Written Changes & Remake" : "Write Changes or Check Suggestions Above")}
+          </button>
+        </div>
+      `;
+    }
+
+    async function askDirector(batch, epId) {
+      const box = document.getElementById(`dir-${batch}-${epId}`);
+      if (box) box.innerHTML = `<div class="muted">Asking AI Director (${escHtml(activeProvider())})...</div>`;
+      const res = await api("/api/episodes/director-suggest", {
+        method: "POST",
+        body: JSON.stringify({ batch, episode_id: epId, provider: activeProvider(), model: activeModel() }),
+      });
+      if (!res.ok) return toast(res.error, true);
+      if (box) box.innerHTML = renderSuggestionsHtml(batch, epId, res.suggestions);
+      toast(`Loaded ${res.suggestions?.length || 0} Director suggestions for ${epId}`);
+    }
+
+    async function applySingleSuggestion(batch, epId, idx) {
+      const key = `${batch}::${epId}`;
+      const s = videoSuggestionsCache[key]?.[idx];
+      if (!s) return;
+      await triggerRemake(batch, epId, s.prompt || s.title || "");
+    }
+
+    async function applyCombinedRemake(batch, epId) {
+      const key = `${batch}::${epId}`;
+      const list = videoSuggestionsCache[key] || [];
+      const chosen = Array.from(checkedSuggestions[key] || []).sort().map((idx, n) => {
+        const s = list[idx];
+        return s ? `${n + 1}. [${s.category || "Director"}] ${s.prompt || s.reason || s.title}` : "";
+      }).filter(Boolean);
+      const custom = (customDirectorNotes[key] || "").trim();
+      if (custom) chosen.push(`${chosen.length + 1}. [User Custom Feedback] ${custom}`);
+      if (!chosen.length) return toast("Check at least one suggestion or enter custom feedback.", true);
+      await triggerRemake(batch, epId, "Apply ALL of the following improvements together:\n" + chosen.join("\n"));
+    }
+
+    async function triggerRemake(batch, epId, suggestion) {
+      const res = await api("/api/remake", {
+        method: "POST",
+        body: JSON.stringify({ batch, episode_id: epId, suggestion, provider: activeProvider(), model: activeModel() }),
+      });
+      if (!res.ok) toast(res.error, true);
+      else toast(`Started multi-change remake for ${epId}`);
+      pollState();
+    }
+
+    function applyCameraScaleRemake(batch, epId) {
+      const sel = document.getElementById(`cam-scale-${batch}-${epId}`);
+      if (!sel) return;
+      const scale = parseFloat(sel.value || "1.2");
+      api("/api/remake", {
+        method: "POST",
+        body: JSON.stringify({ batch, episode_id: epId, camera_scale: scale }),
+      }).then(res => {
+        if (!res.ok) toast(res.error, true);
+        else toast(`Backing camera to ${scale}x for ${epId} (audio reused)...`);
+        pollState();
+      });
+    }
+
+    function regenerateStory(batch, epId) {
+      pendingRegen = { batch, epId };
+      document.getElementById("regenModalTitle").textContent = `Regenerate ${epId}`;
+      document.getElementById("regenNoteInput").value = "Tighten pacing and sharpen the final twist.";
+      document.getElementById("regenModal").showModal();
+    }
+
+    async function confirmRegenerate() {
+      if (!pendingRegen) return;
+      const { batch, epId } = pendingRegen;
+      const mode = document.querySelector('input[name="regenMode"]:checked')?.value || "rewrite";
+      const note = document.getElementById("regenNoteInput").value.trim();
+      document.getElementById("regenModal").close();
+      const res = await api("/api/episodes/regenerate", {
+        method: "POST",
+        body: JSON.stringify({ batch, episode_id: epId, mode, note, provider: activeProvider(), model: activeModel() }),
+      });
+      pendingRegen = null;
+      if (!res.ok) toast(res.error, true);
+      else toast(`Started ${mode} regeneration for ${epId}`);
+      pollState();
+    }
+
+    document.getElementById("uploadSelectedBtn").addEventListener("click", async () => {
+      if (!selectedVideos.size) return toast("Select at least 1 rendered video.", true);
+      const items = Array.from(selectedVideos).map(k => {
+        const [batch, episode_id] = k.split("::");
+        return { batch, episode_id };
+      });
+      const res = await api("/api/github/upload-selected", { method: "POST", body: JSON.stringify({ items }) });
+      if (!res.ok) toast(`Upload failed: ${res.error}`, true);
+      else toast(`Uploading ${items.length} selected video(s) to GitHub...`);
+      pollState();
+    });
+
+    function selectBatchVideos(batch, checked) {
+      document.querySelectorAll(`input[data-batch-cb="${batch}"]`).forEach(cb => {
+        cb.checked = checked;
+        toggleVideo(batch, cb.dataset.ep, checked);
+      });
+    }
+
+    function renderBatches(batches) {
+      const sig = JSON.stringify((batches || []).map(b => [b.batch, (b.videos || []).map(v => [v.episode_id, v.url, v.suggestions?.length])]));
+      if (sig === lastBatchesSig) return;
+      lastBatchesSig = sig;
+      const container = document.getElementById("batchesContainer");
+      container.innerHTML = (batches || []).map(b => `
+        <div style="border:1px solid var(--border); border-radius:10px; padding:12px">
+          <div class="row between" style="margin-bottom:10px">
+            <strong>${escHtml(b.batch)} (${(b.videos || []).length} video${(b.videos || []).length === 1 ? "" : "s"})</strong>
+            <div class="row">
+              <button class="small" onclick="selectBatchVideos('${escHtml(b.batch)}', true)">Select All</button>
+              <button class="small danger" onclick="deleteBatch('${escHtml(b.batch)}')">Delete Batch</button>
+            </div>
+          </div>
+          <div class="grid-cards">
+            ${(b.videos || []).map(v => {
+              const ep = v.episode || {};
+              const key = `${b.batch}::${v.episode_id}`;
+              if (v.episode) videoEpisodesCache[key] = v.episode;
+              return `
+                <div class="video-card">
+                  <div class="row between">
+                    <label class="row" style="gap:6px; font-weight:600; font-size:13px; cursor:pointer; flex:1">
+                      <input type="checkbox" data-batch-cb="${escHtml(b.batch)}" data-ep="${escHtml(v.episode_id)}" ${selectedVideos.has(key) ? "checked" : ""} onchange="toggleVideo('${escHtml(b.batch)}','${escHtml(v.episode_id)}',this.checked)" />
+                      <span>${escHtml(ep.title || v.episode_id)}</span>
+                    </label>
+                    <button class="small danger" onclick="openDeleteVideo('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Delete</button>
+                  </div>
+                  <div class="tag-row">
+                    ${ep.world ? `<span class="tag">${escHtml(ep.world)}</span>` : ""}
+                    ${ep.world_config ? Object.entries(ep.world_config).filter(([k,v]) => k.endsWith("_mode") && v).map(([,v]) => `<span class="tag">${escHtml(v)}</span>`).join("") : ""}
+                    ${ep.visual_theme ? `<span class="tag">${escHtml(ep.visual_theme)}</span>` : ""}
+                    ${ep.hero_prop ? `<span class="tag">${escHtml(ep.hero_prop)}</span>` : ""}
+                    <span class="tag">${escHtml(v.size_mb ?? "?")} MB</span>
+                  </div>
+                  ${v.url ? `<video controls preload="metadata" src="${escHtml(v.url)}"></video>` : `<div class="muted">No MP4</div>`}
+                  <div class="row">
+                    <button class="small" onclick="askDirector('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Ask AI Director</button>
+                    <button class="small" onclick="regenerateStory('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Regenerate Story</button>
+                    ${v.has_json ? `<button class="small" onclick="copyVideoScriptJson('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Copy Script JSON</button>` : ""}
+                  </div>
+                  <div class="row" style="gap:6px">
+                    <select id="cam-scale-${escHtml(b.batch)}-${escHtml(v.episode_id)}" style="flex:1; font-size:12px; padding:4px 8px" title="Camera Pull-Back Distance">
+                      <option value="1.0" ${(!ep.camera_scale || ep.camera_scale === 1.0) ? "selected" : ""}>Camera: 1.0x Normal</option>
+                      <option value="1.2" ${ep.camera_scale === 1.2 ? "selected" : ""}>Camera: 1.2x Back a Bit</option>
+                      <option value="1.35" ${ep.camera_scale === 1.35 ? "selected" : ""}>Camera: 1.35x Wide Scene</option>
+                      <option value="1.5" ${ep.camera_scale === 1.5 ? "selected" : ""}>Camera: 1.5x Extra Wide</option>
+                      <option value="1.75" ${ep.camera_scale === 1.75 ? "selected" : ""}>Camera: 1.75x Panoramic</option>
+                    </select>
+                    <button class="small" onclick="applyCameraScaleRemake('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Apply Camera</button>
+                  </div>
+                  <div id="dir-${escHtml(b.batch)}-${escHtml(v.episode_id)}">${renderSuggestionsHtml(b.batch, v.episode_id, v.suggestions)}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("") || `<div class="muted">No rendered batches yet.</div>`;
+    }
+
+    function toggleQueueDrawer(open) {
+      document.getElementById("queueDrawer").classList.toggle("open", open);
+      if (open) loadQueue();
+    }
+    document.getElementById("queuePill").addEventListener("click", () => toggleQueueDrawer(true));
+
+    async function loadQueue() {
+      const data = await api("/api/queue");
+      const list = document.getElementById("queueList");
+      list.innerHTML = (data.items || []).map(item => `
+        <div class="seed-card">
+          <div class="row between">
+            <strong>${escHtml(item.episode_id)}</strong>
+            <button class="small danger" onclick="removeQueueItem('${escHtml(item.episode_id)}')">Remove</button>
+          </div>
+          <div class="muted">${escHtml(item.youtube_title || item.title || "")}</div>
+          <div class="row">
+            <input type="date" value="${escHtml(item.publish_date || item.scheduled_date || "")}" onchange="updateQueueDate('${escHtml(item.episode_id)}', this.value)" />
+            <span class="tag">${escHtml(item.youtube?.status || "queued")}</span>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">Queue is empty.</div>`;
+    }
+
+    async function updateQueueDate(epId, dateVal) {
+      await api(`/api/queue/${encodeURIComponent(epId)}`, { method: "PATCH", body: JSON.stringify({ publish_date: dateVal }) });
+      toast(`Updated publish date for ${epId}`);
+    }
+    async function removeQueueItem(epId) {
+      await api(`/api/queue/${encodeURIComponent(epId)}`, { method: "DELETE" });
+      loadQueue();
+      pollState();
+    }
+    async function syncQueueGit() {
+      const res = await api("/api/queue/sync", { method: "POST", body: "{}" });
+      if (res.ok) toast("Synced state/ to GitHub!");
+      else toast(`Sync failed: ${res.stderr}`, true);
+    }
+
+    let lastFinalizedSig = "";
+    function fmtDateTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function renderFinalizedPane(items) {
+      const list = items || [];
+      document.getElementById("finalizedCount").textContent = String(list.length);
+      const sig = JSON.stringify(list);
+      if (sig === lastFinalizedSig) return;
+      lastFinalizedSig = sig;
+      const box = document.getElementById("finalizedList");
+      if (!list.length) {
+        box.innerHTML = `<div class="muted">No uploaded videos on GitHub.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(it => {
+        const plats = ["youtube", "instagram", "facebook"].map(p => {
+          const st = it[p] || {};
+          const status = st.status || "queued";
+          const pubTime = st.published_at ? ` (${fmtDateTime(st.published_at)})` : "";
+          const badgeCol = status === "published" ? "color:var(--accent-2);border-color:var(--accent-2)" : "";
+          return `<span class="tag" style="${badgeCol}">${p.toUpperCase().slice(0,2)}: ${escHtml(status)}${escHtml(pubTime)}</span>`;
+        }).join("");
+        return `
+          <div class="finalized-item">
+            <div style="font-weight:600; font-size:13px">${escHtml(it.youtube_title || it.episode_id)}</div>
+            <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
+            <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
+            <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
+            <div class="tag-row">${plats}</div>
+            <button class="small" style="margin-top:4px" onclick="returnToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function returnToLocal(epId, btn) {
+      if (!confirm(`Remove ${epId} from GitHub Release & queue.json and move it back to Rendered Batches for local refinement?`)) return;
+      if (btn) { btn.disabled = true; btn.textContent = "Returning..."; }
+      const res = await api("/api/queue/unpublish", {
+        method: "POST",
+        body: JSON.stringify({ episode_id: epId }),
+      });
+      if (!res.ok) {
+        toast(res.error || "Failed to return video to local", true);
+        if (btn) { btn.disabled = false; btn.textContent = "Return to Local & Remove from GitHub"; }
+        return;
+      }
+      lastBatchesSig = "";
+      lastFinalizedSig = "";
+      toast(`${epId} removed from GitHub and restored to Rendered Batches!`);
+      await pollState();
+    }
+
+    async function pollState() {
+      try {
+        const s = await api("/api/state");
+        document.getElementById("queueCount").textContent = s.queue_count ?? 0;
+        renderFinalizedPane(s.finalized || []);
+        const busy = !!s.job?.running;
+        const lastErr = s.job?.last_error || "";
+        const progText = s.job?.progress || "";
+        const isDone = !busy && !lastErr && progText && progText !== "Idle";
+
+        const dot = document.getElementById("statusDot");
+        dot.classList.toggle("busy", busy);
+        dot.classList.toggle("err", !busy && !!lastErr);
+
+        const stText = document.getElementById("statusText");
+        stText.textContent = busy ? "Processing..." : (lastErr ? "Failed" : (isDone ? "Done" : "Ready"));
+
+        const badge = document.getElementById("jobStateBadge");
+        badge.className = "state-badge " + (busy ? "processing" : (lastErr ? "failed" : (isDone ? "done" : "")));
+        badge.textContent = busy ? "Processing" : (lastErr ? "Failed" : (isDone ? "Done" : "Idle"));
+
+        document.getElementById("jobProgress").textContent = busy ? `Processing: ${progText}` : (progText || "Idle");
+        const errBanner = document.getElementById("jobErrorBanner");
+        if (lastErr) {
+          errBanner.textContent = "Run Failed: " + lastErr;
+          errBanner.style.display = "block";
+          if ((wasRunning && !busy) || lastErr !== lastSeenError) {
+            lastSeenError = lastErr;
+            toast("Run failed: " + lastErr, true);
+          }
+        } else {
+          errBanner.style.display = "none";
+          lastSeenError = "";
+        }
+        wasRunning = busy;
+        if (s.job?.logs?.length && s.job.logs.length !== lastLogLen) {
+          lastLogLen = s.job.logs.length;
+          const box = document.getElementById("logBox");
+          box.textContent = s.job.logs.join("\n");
+          box.scrollTop = box.scrollHeight;
+        }
+        renderBatches(s.batches);
+      } catch (e) {}
+    }
+
+    async function loadAssetCatalog() {
+      try {
+        const res = await api("/api/assets");
+        if (!res.ok) return;
+        const themeDl = document.getElementById("visualThemeList");
+        const propDl = document.getElementById("heroPropList");
+        if (themeDl) themeDl.innerHTML = (res.visual_themes || []).map(t => `<option value="${escHtml(t)}">`).join("");
+        if (propDl) propDl.innerHTML = (res.hero_props || []).map(p => `<option value="${escHtml(p)}">`).join("");
+        const summaryHtml = [
+          `<div><strong>World Sub-Modes:</strong> ${Object.entries(res.world_config_modes || {}).map(([k, vals]) => `<code>${escHtml(k)}</code>: ${vals.map(escHtml).join(", ")}`).join(" | ")}</div>`,
+          `<div><strong>Prop States:</strong> ${(res.prop_states || []).map(escHtml).join(", ")}</div>`,
+          `<div><strong>Hero Props (20+):</strong> ${(res.hero_props || []).map(escHtml).join(", ")}</div>`,
+          `<div><strong>Diagram Kinds:</strong> ${(res.diagram_kinds || []).map(escHtml).join(", ")}</div>`,
+          `<div><strong>Monitor Modes:</strong> ${(res.screen_monitor_modes || []).map(escHtml).join(", ")} | <strong>Silhouettes:</strong> ${(res.screen_monitor_silhouettes || []).map(escHtml).join(", ")}</div>`,
+          `<div><strong>Outfits:</strong> ${(res.outfits || []).map(escHtml).join(", ")}</div>`,
+          `<div><strong>Hats:</strong> ${(res.hats || []).map(escHtml).join(", ")}</div>`,
+          `<div><strong>Poses:</strong> ${(res.poses || []).map(escHtml).join(", ")}</div>`,
+        ].join("<hr style='border:0;border-top:1px solid var(--border);margin:4px 0'>");
+        ["assetRefSingle", "assetRefBatch"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = summaryHtml;
+        });
+      } catch (e) {}
+    }
+
+    loadAssetCatalog();
+    loadLLMConfig();
+    loadSeeds();
+    pollState();
+    setInterval(pollState, 3000);
+  </script>
 </body>
 </html>

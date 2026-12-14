@@ -408,6 +408,144 @@ def gen_adventure_strings_16bar() -> list[float]:
     return buf
 
 
+def add_marimba(buf: list[float], start_s: float, freq: float, amp: float, pan: float = 0.0) -> None:
+    """Warm wooden marimba strike + crisp mallet transient."""
+    s0 = int(start_s * SR)
+    dur_n = int(0.32 * SR)
+    gl = amp * math.cos((pan + 1) * math.pi / 4)
+    gr = amp * math.sin((pan + 1) * math.pi / 4)
+    for j in range(dur_n):
+        idx = (s0 + j) * 2
+        if idx + 1 >= len(buf):
+            break
+        t = j / SR
+        env = min(1.0, t / 0.002) * math.exp(-t * 14.0)
+        val = (
+            math.sin(2 * math.pi * freq * t) * 0.78
+            + math.sin(2 * math.pi * freq * 4.0 * t) * 0.18 * math.exp(-t * 36.0)
+        ) * env
+        buf[idx] += val * gl
+        buf[idx + 1] += val * gr
+
+
+def add_brass_pulse(buf: list[float], start_s: float, freq: float, amp: float, dur_s: float = 0.28) -> None:
+    """Low brass / horn staccato pulse for wartime intrigue."""
+    s0 = int(start_s * SR)
+    dur_n = int(dur_s * SR)
+    for j in range(dur_n):
+        idx = (s0 + j) * 2
+        if idx + 1 >= len(buf):
+            break
+        t = j / SR
+        env = min(1.0, t / 0.015) * math.exp(-t * 5.2)
+        val = (
+            math.sin(2 * math.pi * freq * t) * 0.55
+            + math.sin(2 * math.pi * freq * 2.0 * t) * 0.30
+            + math.sin(2 * math.pi * freq * 3.0 * t) * 0.15
+        ) * env * amp
+        buf[idx] += val * 0.85
+        buf[idx + 1] += val * 0.85
+
+
+def add_snare_tick(buf: list[float], start_s: float, amp: float, seed: int) -> None:
+    rng = random.Random(seed)
+    s0 = int(start_s * SR)
+    dur_n = int(0.085 * SR)
+    for j in range(dur_n):
+        idx = (s0 + j) * 2
+        if idx + 1 >= len(buf):
+            break
+        t = j / SR
+        env = math.exp(-t * 48.0)
+        body = math.sin(2 * math.pi * 185 * t) * math.exp(-t * 32.0) * 0.45
+        wire = rng.uniform(-1, 1) * env * 0.55
+        v = (body + wire) * amp
+        buf[idx] += v * 0.9
+        buf[idx + 1] += v * 0.9
+
+
+def gen_engineering_pulse_16bar() -> list[float]:
+    """16-bar crisp curious marimba + plucked synth pulse (G major / E minor, 138 BPM)."""
+    bpm = 138.0
+    beat_s = 60.0 / bpm
+    total_beats = 64
+    total_n = int(total_beats * beat_s * SR)
+    buf = [0.0] * (total_n * 2)
+
+    roots = ["E2", "C3", "G2", "D2"]
+    arps = [
+        ["E4", "G4", "B4", "E5", "B4", "G4", "E4", "G4"],
+        ["C4", "E4", "G4", "C5", "G4", "E4", "C4", "E4"],
+        ["G4", "B4", "D5", "G5" if "G5" in NOTE_HZ else "D5", "D5", "B4", "G4", "B4"],
+        ["D4", "F#4", "A4", "D5", "A4", "F#4", "D4", "A4"],
+    ]
+    for bar_i in range(16):
+        bar_t = bar_i * 4 * beat_s
+        r_note = roots[bar_i % 4]
+        pat = arps[(bar_i + (bar_i // 4)) % 4]
+        for b in range(4):
+            add_pizz(buf, bar_t + b * beat_s, NOTE_HZ[r_note], 0.30, 8.5, pan=-0.12)
+            add_brush_tick(buf, bar_t + (b + 0.5) * beat_s, 0.08, 400 + bar_i * 8 + b)
+        for s_i, n in enumerate(pat):
+            add_marimba(buf, bar_t + s_i * 0.5 * beat_s, NOTE_HZ[n], 0.26, pan=0.22 if s_i % 2 else -0.18)
+    return buf
+
+
+def gen_wartime_tension_16bar() -> list[float]:
+    """16-bar tense rhythmic military snare + low brass intrigue pulse (D minor, 132 BPM)."""
+    bpm = 132.0
+    beat_s = 60.0 / bpm
+    total_beats = 64
+    total_n = int(total_beats * beat_s * SR)
+    buf = [0.0] * (total_n * 2)
+
+    brass_seq = ["D2", "D2", "F2", "E2", "Bb2", "A2", "G2", "A2"]
+    for bar_i in range(16):
+        bar_t = bar_i * 4 * beat_s
+        b_note = brass_seq[bar_i % len(brass_seq)]
+        add_brass_pulse(buf, bar_t, NOTE_HZ[b_note], 0.36, 0.38)
+        add_brass_pulse(buf, bar_t + 2.0 * beat_s, NOTE_HZ[b_note], 0.28, 0.30)
+        # Crisp military snare ostinato
+        for step in (0.0, 1.0, 1.5, 2.0, 2.75, 3.0, 3.5):
+            add_snare_tick(buf, bar_t + step * beat_s, 0.14 if step in (0.0, 2.0) else 0.09, 700 + bar_i * 12 + int(step * 4))
+        # High clock tick accent
+        add_pizz(buf, bar_t + 3.5 * beat_s, NOTE_HZ["A4" if bar_i % 2 == 0 else "D5"], 0.14, 15.0, pan=0.2)
+    return buf
+
+
+def gen_design_bounce_16bar() -> list[float]:
+    """16-bar upbeat quirky playful bounce (F major, 148 BPM)."""
+    bpm = 148.0
+    beat_s = 60.0 / bpm
+    total_beats = 64
+    total_n = int(total_beats * beat_s * SR)
+    buf = [0.0] * (total_n * 2)
+
+    bass_walk = [
+        ["F2", "A2", "C3", "A2"],
+        ["Bb2", "D3" if "D3" in NOTE_HZ else "Bb2", "F2", "D2"],
+        ["C3", "G2", "E2", "G2"],
+        ["F2", "C3", "F2", "C3"],
+    ]
+    mel_bounce = [
+        ["F4", None, "A4", "C5", None, "D5", "C5", None],
+        ["Bb4", "C5", "D5", None, "F5", None, "D5", None],
+        ["E4", "G4", "C5", None, "Bb4", "G4", "E4", None],
+        ["F4", None, "A4", "F4", "C5", None, None, None],
+    ]
+    for bar_i in range(16):
+        bar_t = bar_i * 4 * beat_s
+        bw = bass_walk[bar_i % 4]
+        mb = mel_bounce[(bar_i + (bar_i // 4)) % 4]
+        for b in range(4):
+            add_pizz(buf, bar_t + b * beat_s, NOTE_HZ[bw[b]], 0.34, 8.0, pan=-0.15)
+            add_brush_tick(buf, bar_t + (b + 0.5) * beat_s, 0.10, 900 + bar_i * 8 + b)
+        for s_i, n in enumerate(mb):
+            if n:
+                add_marimba(buf, bar_t + s_i * 0.5 * beat_s, NOTE_HZ[n], 0.25, pan=0.18 if s_i % 2 else -0.08)
+    return buf
+
+
 def main() -> None:
     sfx_map = {
         "shovel_dig.wav": gen_shovel_dig,
@@ -434,11 +572,17 @@ def main() -> None:
         if p.exists():
             p.unlink()
 
-    write_wav(MUSIC_DIR / "heist_pizzicato.wav", gen_heist_pizzicato_16bar(), stereo=True)
+    heist_buf = gen_heist_pizzicato_16bar()
+    write_wav(MUSIC_DIR / "loophole_heist.wav", heist_buf, stereo=True)
+    write_wav(MUSIC_DIR / "engineering_pulse.wav", gen_engineering_pulse_16bar(), stereo=True)
+    write_wav(MUSIC_DIR / "wartime_tension.wav", gen_wartime_tension_16bar(), stereo=True)
+    write_wav(MUSIC_DIR / "design_bounce.wav", gen_design_bounce_16bar(), stereo=True)
+    # Backward-compatible aliases for legacy episodes
+    write_wav(MUSIC_DIR / "heist_pizzicato.wav", heist_buf, stereo=True)
     write_wav(MUSIC_DIR / "adventure_strings.wav", gen_adventure_strings_16bar(), stereo=True)
 
     total_kb = sum(p.stat().st_size for p in (ROOT / "public").rglob("*") if p.is_file()) / 1024
-    print(f"Generated {len(sfx_map)} SFX + 2 full 16-bar music loops. public/ total = {total_kb:.1f} KB")
+    print(f"Generated {len(sfx_map)} SFX + 4 pillar music loops (+2 legacy). public/ total = {total_kb:.1f} KB")
 
 
 if __name__ == "__main__":

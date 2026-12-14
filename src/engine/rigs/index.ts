@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { NOINK } from "../post/ink";
 import {
+  drawDiagramCardCanvas,
   drawNewspaperCanvas,
   drawScreenMonitorCanvas,
   drawSpeedLinesCanvas,
@@ -44,9 +45,10 @@ export class StoryRigsManager {
   private root: THREE.Group;
   private world: BuiltWorld;
 
-  private newspaper = makePropCard(1.06, 1.32, 768, 960);
-  private screen = makePropCard(1.22, 0.92, 860, 650);
-  private gauge = makePropCard(1.18, 0.96, 840, 680);
+  private newspaper = makePropCard(0.76, 0.96, 768, 960);
+  private screen = makePropCard(0.84, 0.64, 900, 680);
+  private gauge = makePropCard(0.84, 0.68, 860, 700);
+  private diagram = makePropCard(0.86, 0.72, 920, 760);
   private lastNewsKey = "";
 
   // ExplosionClimaxRig group
@@ -69,7 +71,7 @@ export class StoryRigsManager {
     this.world = world;
     parent.add(this.root);
 
-    this.root.add(this.newspaper.mesh, this.screen.mesh, this.gauge.mesh);
+    this.root.add(this.newspaper.mesh, this.screen.mesh, this.gauge.mesh, this.diagram.mesh);
 
     // ---- ExplosionClimaxRig ----
     this.expCore = new THREE.Mesh(
@@ -196,6 +198,7 @@ export class StoryRigsManager {
     this.newspaper.mesh.visible = false;
     this.screen.mesh.visible = false;
     this.gauge.mesh.visible = false;
+    this.diagram.mesh.visible = false;
     this.expGroup.visible = false;
     this.bulletGroup.visible = false;
     this.speedLines.mesh.visible = false;
@@ -228,11 +231,11 @@ export class StoryRigsManager {
         this.lastNewsKey = key;
       }
       this.newspaper.mesh.visible = true;
-      const pop = 0.90 + 0.10 * smoother(Math.min(1, shotProgress * 4.0));
+      const pop = 0.92 + 0.08 * smoother(Math.min(1, shotProgress * 4.0));
       this.newspaper.mesh.scale.setScalar(pop);
-      const dist = 2.38 - shotProgress * 0.22;
-      const tilt = -0.045 + shotProgress * 0.035;
-      this.placeInFrontOfCam(this.newspaper.mesh, cam, dist, 0.14, tilt);
+      const dist = 2.55 - shotProgress * 0.10;
+      const tilt = -0.035 + shotProgress * 0.025;
+      this.placeInFrontOfCam(this.newspaper.mesh, cam, dist, 0.16, tilt);
       return this.newspaper.mesh.position.clone();
     }
 
@@ -248,8 +251,8 @@ export class StoryRigsManager {
       );
       this.screen.tex.needsUpdate = true;
       this.screen.mesh.visible = true;
-      const dist = 2.42 - shotProgress * 0.20;
-      this.placeInFrontOfCam(this.screen.mesh, cam, dist, 0.14, 0.015 * Math.sin(shotProgress * 3));
+      const dist = 2.55 - shotProgress * 0.10;
+      this.placeInFrontOfCam(this.screen.mesh, cam, dist, 0.18, 0.012 * Math.sin(shotProgress * 3));
       return this.screen.mesh.position.clone();
     }
 
@@ -265,8 +268,8 @@ export class StoryRigsManager {
       );
       this.gauge.tex.needsUpdate = true;
       this.gauge.mesh.visible = true;
-      const dist = 2.44 - shotProgress * 0.20;
-      this.placeInFrontOfCam(this.gauge.mesh, cam, dist, 0.14, -0.02 + shotProgress * 0.03);
+      const dist = 2.55 - shotProgress * 0.10;
+      this.placeInFrontOfCam(this.gauge.mesh, cam, dist, 0.18, -0.015 + shotProgress * 0.02);
       return this.gauge.mesh.position.clone();
     }
 
@@ -314,6 +317,24 @@ export class StoryRigsManager {
         r.scale.setScalar(s);
       });
       return this.bulletGroup.position.clone();
+    }
+
+    if (rig.type === "diagram_card") {
+      drawDiagramCardCanvas(
+        this.diagram.cv,
+        rig.style,
+        rig.title,
+        rig.left_label,
+        rig.right_label,
+        rig.diagram_kind,
+        timeSec,
+        shotProgress
+      );
+      this.diagram.tex.needsUpdate = true;
+      this.diagram.mesh.visible = true;
+      const dist = 2.55 - shotProgress * 0.10;
+      this.placeInFrontOfCam(this.diagram.mesh, cam, dist, 0.18, 0);
+      return this.diagram.mesh.position.clone();
     }
 
     return null;

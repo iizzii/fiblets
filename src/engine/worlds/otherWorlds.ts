@@ -1,7 +1,8 @@
 // Worlds 3, 4, 5, 6: facility_interior, battlefield_outpost, city_station, ocean_vessel.
+// Every world supports rich bespoke WorldConfig sub-modes with safe backward-compatible defaults.
 import * as THREE from "three";
 import { Batch, V, boxGeo, lam, quad } from "../sets/build";
-import { facadeHD, plasterWallHD, sidewalkHD, woodFloorHD } from "../sets/paint";
+import { plasterWallHD, sidewalkHD, woodFloorHD } from "../sets/paint";
 import {
   brickWallHD,
   concreteBlockHD,
@@ -12,91 +13,306 @@ import {
   treeBarkHD,
 } from "./textures";
 import { NOINK } from "../post/ink";
-import type { WorldConfig } from "../../schema/episode.schema";
+import { addAirlinerModel, addBirthdayDecorSet, addEiffelTower, addHaussmannBuilding, addPropPlane, buildWarshipModel } from "../props/bespokeBuilders";
+import type { Shot, WorldConfig } from "../../schema/episode.schema";
 import type { BuiltWorld, CutawayPanel, V3 } from "./types";
 
 // ==================== 3. FACILITY INTERIOR ====================
 export function buildFacilityInterior(root: THREE.Object3D, config: WorldConfig): BuiltWorld {
+  const defaultGroup = new THREE.Group();
+  root.add(defaultGroup);
   const shell = new Batch();
   const props = new Batch();
   const thermalTargets: THREE.Mesh[] = [];
+  const cutawayPanels: CutawayPanel[] = [];
 
   const concreteM = lam("facConcrete", () => ({ map: concreteBlockHD() }));
+  const brickM = lam("facBrick", () => ({ map: brickWallHD() }));
   const floorM = lam("facFloor", () => ({ map: steelPlateHD() }));
   const ironM = lam("facIron", () => ({ color: "#3a404f" }));
+  const brassM = lam("facBrass", () => ({ color: "#d6a442" }));
   const goldM = lam("facGold", () => ({ color: "#e5b84b" }));
   const woodM = lam("facWood", () => ({ map: woodFloorHD() }));
 
-  shell.add(quad(V(-6, 0, 9), V(6, 0, 9), V(6, 0, -4), V(-6, 0, -4), 6, 6.5), floorM);
-  shell.add(quad(V(-6, 0, -4), V(6, 0, -4), V(6, 4.6, -4), V(-6, 4.6, -4), 6, 2.3), concreteM);
-  shell.add(quad(V(-6, 0, 9), V(-6, 0, -4), V(-6, 4.6, -4), V(-6, 4.6, 9), 6.5, 2.3), concreteM);
-  shell.add(quad(V(6, 0, -4), V(6, 0, 9), V(6, 4.6, 9), V(6, 4.6, -4), 6.5, 2.3), concreteM);
-
   const mode = config.facility_mode;
-  let beltMesh: THREE.Mesh | null = null;
+  let extraAnchors: Record<string, V3> = {};
 
-  if (mode === "bank_vault") {
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.34, 28).rotateX(Math.PI / 2), goldM);
-    disc.position.set(0, 1.65, -3.7);
-    disc.castShadow = true;
-    root.add(disc);
-    thermalTargets.push(disc);
-    props.add(new THREE.TorusGeometry(0.52, 0.06, 10, 20).translate(0, 1.65, -3.48), ironM);
-    // Stacked gold bullion bars on side cart
-    props.add(boxGeo(V(1.75, 0, -2.5), V(2.95, 0.72, -1.7)), ironM);
-    for (let i = 0; i < 4; i++) {
-      props.add(boxGeo(V(1.88 + i * 0.24, 0.72, -2.35), V(2.08 + i * 0.24, 0.92, -1.85)), goldM);
+  if (mode === "exhibition_shaft") {
+    // 1854 Crystal Palace / Great Exhibition Hall:
+    // Deep open center shaft plunging down to y = -11.5 (NO floor directly beneath elevator!)
+    // Side balconies + catwalks at x = +-3.2, y = 0; floor tiers at y = -3, -6, -9; distant floor at y = -11.5.
+    shell.add(quad(V(-7.5, -11.5, 9), V(7.5, -11.5, 9), V(7.5, -11.5, -6), V(-7.5, -11.5, -6), 7, 7), floorM);
+    // Deep side perimeter walls down into shaft (tall 8.5m upper exhibition ceiling down to -11.5)
+    shell.add(quad(V(-7.2, -11.5, -5.2), V(7.2, -11.5, -5.2), V(7.2, 8.5, -5.2), V(-7.2, 8.5, -5.2), 6, 8), brickM);
+    shell.add(quad(V(-7.2, -11.5, 9), V(-7.2, -11.5, -5.2), V(-7.2, 8.5, -5.2), V(-7.2, 8.5, 9), 6, 8), brickM);
+    shell.add(quad(V(7.2, -11.5, -5.2), V(7.2, -11.5, 9), V(7.2, 8.5, 9), V(7.2, 8.5, -5.2), 6, 8), brickM);
+
+    // Upper left/right observation decks flanking open shaft void (-1.5 .. +1.5 left OPEN!)
+    shell.add(boxGeo(V(-7.2, -0.35, -5.0), V(-1.65, 0.0, 5.5), 2.5), woodM);
+    shell.add(boxGeo(V(1.65, -0.35, -5.0), V(7.2, 0.0, 5.5), 2.5), woodM);
+
+    // Ornate vintage exhibition iron arch columns & clerestory sunlit windows high on y = 4.2..7.5
+    for (const ax of [-5.2, -2.0, 2.0, 5.2]) {
+      props.add(boxGeo(V(ax - 0.14, 0, -5.05), V(ax + 0.14, 8.4, -4.75)), ironM);
     }
-  } else if (mode === "war_room") {
-    props.add(boxGeo(V(-1.7, 0.72, -2.3), V(1.7, 0.84, -0.9)), woodM);
-    for (const lx of [-1.5, 1.5]) {
-      for (const lz of [-2.15, -1.05]) props.add(boxGeo(V(lx - 0.06, 0, lz - 0.06), V(lx + 0.06, 0.72, lz + 0.06)), woodM);
+    for (const wx of [-4.6, 0.0, 4.6]) {
+      props.add(boxGeo(V(wx - 1.35, 4.4, -5.15), V(wx + 1.35, 7.6, -4.95)), lam("exhClerestory", () => ({ color: "#cce6ff" })));
     }
-    props.add(boxGeo(V(-1.35, 0.84, -2.05), V(1.35, 0.88, -1.15)), lam("mapPaper", () => ({ color: "#efe3c2" })));
-  } else if (mode === "security_lane") {
-    // Conveyor belt + glowing security scanner tunnel
-    props.add(boxGeo(V(-4.5, 0, -1.8), V(4.5, 0.68, -0.9)), ironM);
-    beltMesh = new THREE.Mesh(
-      boxGeo(V(-4.5, 0.68, -1.78), V(4.5, 0.74, -0.92)),
-      lam("beltMat", () => ({ color: "#2d323b" }))
-    );
-    root.add(beltMesh);
-    // Scanner hood
-    props.add(boxGeo(V(-0.9, 0.68, -1.9), V(0.9, 1.85, -0.8)), lam("scannerBody", () => ({ color: "#d6dce6" })));
+
+    // Balcony/floor tier ledges with iron railings every 3.0 units down (-3, -6, -9) for vertigo depth!
+    for (const ty of [-3.0, -6.0, -9.0]) {
+      props.add(boxGeo(V(-7.0, ty - 0.16, -4.8), V(-1.7, ty, 3.2)), woodM);
+      props.add(boxGeo(V(1.7, ty - 0.16, -4.8), V(7.0, ty, 3.2)), woodM);
+      props.add(boxGeo(V(-1.72, ty + 0.72, -4.5), V(-1.64, ty + 0.82, 2.8)), ironM);
+      props.add(boxGeo(V(1.64, ty + 0.72, -4.5), V(1.72, ty + 0.82, 2.8)), ironM);
+    }
+    // Side viewing catwalk safety railings on main y = 0 floor
+    for (const rx of [-1.72, 1.72]) {
+      props.add(boxGeo(V(rx - 0.04, 0.85, -4.6), V(rx + 0.04, 0.94, 4.8)), brassM);
+      for (let rz = -4.2; rz <= 4.2; rz += 1.4) {
+        props.add(boxGeo(V(rx - 0.04, 0, rz - 0.04), V(rx + 0.04, 0.94, rz + 0.04)), ironM);
+      }
+    }
+
+    // Overhead dramatic exhibition spotlight beams
+    for (const lx of [-2.2, 0, 2.2]) {
+      const lamp = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.34, 0.42, 12),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.0, 1.35) })
+      );
+      lamp.position.set(lx, 7.8, -0.8);
+      lamp.layers.set(NOINK);
+      defaultGroup.add(lamp);
+    }
+    extraAnchors = {
+      surface_left: [-2.85, 0, 0.35],
+      surface_mid: [0.0, 0, -1.05],
+      surface_right: [2.85, 0, 0.35],
+      vault_front: [2.85, 0, 0.25],
+      cliff_edge: [-2.1, 0, 0.4],
+      cutaway_center: [0.0, -3.5, -0.5],
+    };
   } else {
-    // Default: barred cellblock corridor
-    for (let bx = -4.2; bx <= 4.2; bx += 0.34) {
-      props.add(boxGeo(V(bx - 0.035, 0, -2.65), V(bx + 0.035, 3.2, -2.55)), ironM);
+    shell.add(quad(V(-6, 0, 9), V(6, 0, 9), V(6, 0, -4.5), V(-6, 0, -4.5), 6, 6.5), floorM);
+    shell.add(quad(V(-6, 0, -4.5), V(6, 0, -4.5), V(6, 4.8, -4.5), V(-6, 4.8, -4.5), 6, 2.4), concreteM);
+    shell.add(quad(V(-6, 0, 9), V(-6, 0, -4.5), V(-6, 4.8, -4.5), V(-6, 4.8, 9), 6.5, 2.4), concreteM);
+    shell.add(quad(V(6, 0, -4.5), V(6, 0, 9), V(6, 4.8, 9), V(6, 4.8, -4.5), 6.5, 2.4), concreteM);
+
+    if (mode === "bank_vault") {
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.34, 28).rotateX(Math.PI / 2), goldM);
+      disc.position.set(0, 1.65, -4.1);
+      disc.castShadow = true;
+      defaultGroup.add(disc);
+      thermalTargets.push(disc);
+      props.add(new THREE.TorusGeometry(0.52, 0.06, 10, 20).translate(0, 1.65, -3.88), ironM);
+      props.add(boxGeo(V(1.75, 0, -2.5), V(2.95, 0.72, -1.7)), ironM);
+      for (let i = 0; i < 4; i++) {
+        props.add(boxGeo(V(1.88 + i * 0.24, 0.72, -2.35), V(2.08 + i * 0.24, 0.92, -1.85)), goldM);
+      }
+    } else if (mode === "war_room") {
+      // Shifted wooden war-room briefing table so hero_prop (bomber_blueprint_board) sits unobstructed center-back
+      props.add(boxGeo(V(-4.1, 0.72, -2.6), V(-1.6, 0.84, -1.2)), woodM);
+      for (const lx of [-3.9, -1.8]) {
+        for (const lz of [-2.45, -1.35]) props.add(boxGeo(V(lx - 0.06, 0, lz - 0.06), V(lx + 0.06, 0.72, lz + 0.06)), woodM);
+      }
+      props.add(boxGeo(V(-3.8, 0.84, -2.35), V(-1.9, 0.88, -1.45)), lam("mapPaper", () => ({ color: "#efe3c2" })));
+      // Green shaded banker/war-room lamp + side chart board
+      props.add(new THREE.CylinderGeometry(0.12, 0.24, 0.22, 10).translate(-2.7, 1.25, -1.85), lam("greenLamp", () => ({ color: "#15803d" })));
+      props.add(boxGeo(V(2.1, 1.1, -4.35), V(4.6, 2.8, -4.2)), lam("warChalk", () => ({ color: "#1e3a3a" })));
+    } else if (mode === "cargo_warehouse") {
+      // Air-freight hangar: stacked wooden crates, steel roller conveyor, hazard stripes, hanging AIR CARGO sign
+      for (const cx of [-4.2, -3.0, 3.2, 4.3]) {
+        props.add(boxGeo(V(cx - 0.52, 0, -3.5), V(cx + 0.52, 1.04, -2.5)), woodM);
+      }
+      props.add(boxGeo(V(-3.9, 1.04, -3.4), V(-3.0, 1.85, -2.6)), woodM);
+      // Steel roller conveyor along back floor
+      props.add(boxGeo(V(-2.4, 0.28, -3.6), V(2.6, 0.38, -2.95)), ironM);
+      for (let rx = -2.2; rx <= 2.4; rx += 0.38) {
+        props.add(new THREE.CylinderGeometry(0.055, 0.055, 0.62, 8).rotateX(Math.PI / 2).translate(rx, 0.41, -3.28), lam(`roll_${rx}`, () => ({ color: "#cbd5e1" })));
+      }
+      props.add(boxGeo(V(-4.6, 0.01, -0.8), V(4.6, 0.03, -0.62)), lam("hazYellow", () => ({ color: "#eab308" })));
+      props.add(boxGeo(V(-4.6, 0.015, -0.62), V(4.6, 0.035, -0.52)), ironM);
+      // Open hangar bay doors & sky panel
+      props.add(boxGeo(V(-1.6, 0.2, -4.45), V(1.6, 3.3, -4.35)), lam("runwaySky", () => ({ color: "#87ceeb" })));
+      const cargoBanner = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.4, 0.82),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex("AIR CARGO TERMINAL", "#1e3a8a", "#fde047") })
+      );
+      cargoBanner.position.set(0, 3.7, -4.15);
+      cargoBanner.layers.set(NOINK);
+      defaultGroup.add(cargoBanner);
+    } else if (mode === "mint_workshop") {
+      // 17th-century Royal Mint: brick walls, glowing forge hearth left, oak workbench + brass scale + coin trays
+      props.add(boxGeo(V(-4.8, 0, -4.2), V(-2.4, 2.4, -2.8)), brickM);
+      const forgeGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.85, 0.2),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 1.15, 0.35) })
+      );
+      forgeGlow.position.set(-3.6, 0.75, -2.72);
+      forgeGlow.layers.set(NOINK);
+      defaultGroup.add(forgeGlow);
+      props.add(boxGeo(V(1.8, 0, -3.4), V(4.4, 0.85, -2.2)), woodM);
+      for (const tx of [2.3, 3.9]) {
+        props.add(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 14).translate(tx, 0.98, -2.75), goldM);
+      }
+      // Brass balance scale on workbench center
+      props.add(new THREE.CylinderGeometry(0.03, 0.05, 0.65, 8).translate(3.1, 1.18, -2.75), brassM);
+      props.add(boxGeo(V(2.75, 1.48, -2.77), V(3.45, 1.52, -2.73)), brassM);
+      props.add(new THREE.CylinderGeometry(0.15, 0.12, 0.04, 12).translate(2.76, 1.24, -2.75), goldM);
+      props.add(new THREE.CylinderGeometry(0.15, 0.12, 0.04, 12).translate(3.44, 1.24, -2.75), goldM);
+      for (const lx of [-2.6, 2.6]) {
+        const bLamp = new THREE.Mesh(
+          new THREE.ConeGeometry(0.28, 0.24, 12),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.8, 1.0) })
+        );
+        bLamp.position.set(lx, 3.85, -2.2);
+        bLamp.layers.set(NOINK);
+        defaultGroup.add(bLamp);
+      }
+    } else if (mode === "workshop") {
+      props.add(boxGeo(V(-4.4, 0, -3.4), V(-2.0, 0.85, -2.2)), woodM);
+      props.add(boxGeo(V(2.0, 0.9, -4.35), V(4.6, 2.9, -4.2)), lam("draftBoard", () => ({ color: "#1d3557" })));
+    } else if (mode === "security_lane") {
+      props.add(boxGeo(V(-4.5, 0, -1.8), V(4.5, 0.68, -0.9)), ironM);
+      props.add(boxGeo(V(-0.9, 0.68, -1.9), V(0.9, 1.85, -0.8)), lam("scannerBody", () => ({ color: "#d6dce6" })));
+    } else {
+      for (let bx = -4.2; bx <= 4.2; bx += 0.34) {
+        props.add(boxGeo(V(bx - 0.035, 0, -2.65), V(bx + 0.035, 3.2, -2.55)), ironM);
+      }
+      props.add(boxGeo(V(-4.4, 3.1, -2.7), V(4.4, 3.3, -2.5)), ironM);
+      props.add(boxGeo(V(-4.4, 1.5, -2.68), V(4.4, 1.62, -2.52)), ironM);
     }
-    props.add(boxGeo(V(-4.4, 3.1, -2.7), V(4.4, 3.3, -2.5)), ironM);
-    props.add(boxGeo(V(-4.4, 1.5, -2.68), V(4.4, 1.62, -2.52)), ironM);
+
+    const lamp = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.4, 0.5),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.35), side: THREE.DoubleSide })
+    );
+    lamp.rotation.x = Math.PI / 2;
+    lamp.position.set(0, 4.3, -1.2);
+    lamp.layers.set(NOINK);
+    defaultGroup.add(lamp);
   }
 
-  // Overhead industrial lamp strip
-  const lamp = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.4, 0.5),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.35), side: THREE.DoubleSide })
-  );
-  lamp.rotation.x = Math.PI / 2;
-  lamp.position.set(0, 4.1, -1.2);
-  lamp.layers.set(NOINK);
-  root.add(lamp);
+  shell.build(defaultGroup, false, true);
+  props.build(defaultGroup, true, true);
 
-  shell.build(root, false, true);
-  props.build(root, true, true);
+  // ---- REUSABLE SUB-SCENE 1: PLANE SKY FLIGHT (for scene_mode="plane_sky") ----
+  const planeSkyGroup = new THREE.Group();
+  planeSkyGroup.visible = false;
+  const skyDome = new THREE.Mesh(
+    new THREE.PlaneGeometry(42, 26),
+    new THREE.MeshBasicMaterial({ color: "#38bdf8", side: THREE.DoubleSide })
+  );
+  skyDome.position.set(0, 4.5, -14);
+  skyDome.layers.set(NOINK);
+  planeSkyGroup.add(skyDome);
+  const clouds: THREE.Group[] = [];
+  const cloudMat = lam("skyCloudMat", () => ({ color: "#ffffff" }));
+  for (let ci = 0; ci < 5; ci++) {
+    const cg = new THREE.Group();
+    cg.position.set(-4 + ci * 2.2, 0.4 + (ci % 3) * 1.4, -4.5 - (ci % 2) * 2.5);
+    for (const [ox, oy, r] of [[0, 0, 0.65], [-0.55, -0.1, 0.48], [0.55, -0.08, 0.5]] as const) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), cloudMat);
+      puff.position.set(ox, oy, 0);
+      cg.add(puff);
+    }
+    planeSkyGroup.add(cg);
+    clouds.push(cg);
+  }
+  const airliner = addAirlinerModel(planeSkyGroup, "#f8fafc", "#dc2626", 1.18);
+  airliner.root.position.set(0, 1.55, -1.2);
+  root.add(planeSkyGroup);
+
+  // ---- REUSABLE SUB-SCENE 2: AIRCRAFT CARGO HOLD INTERIOR (for scene_mode="plane_interior") ----
+  const planeInteriorGroup = new THREE.Group();
+  planeInteriorGroup.visible = false;
+  const holdFloor = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.16, 11), floorM);
+  holdFloor.position.set(0, -0.08, 0.5);
+  holdFloor.receiveShadow = true;
+  // Curved ribbed fuselage walls & overhead arch (y >= 0, z along hold)
+  const hullShell = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.6, 3.6, 10, 20, 1, true, -Math.PI * 0.5, Math.PI).rotateX(-Math.PI / 2),
+    lam("cargoSkin", () => ({ color: "#94a3b8", side: THREE.DoubleSide }))
+  );
+  hullShell.position.set(0, 0.0, -0.2);
+  planeInteriorGroup.add(holdFloor, hullShell);
+  for (let rz = -4.2; rz <= 2.4; rz += 1.6) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(3.48, 0.12, 8, 22, Math.PI), ironM);
+    rib.position.set(0, 0.0, rz);
+    planeInteriorGroup.add(rib);
+  }
+  const bulkhead = new THREE.Mesh(new THREE.CircleGeometry(3.55, 22, 0, Math.PI), ironM);
+  bulkhead.position.set(0, 0.0, -4.8);
+  planeInteriorGroup.add(bulkhead);
+  // Side tied-down aluminum cargo containers & glowing red/amber bay beacons
+  for (const cx of [-2.4, 2.45]) {
+    const pallet = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 1.4), lam(`aluCrate_${cx}`, () => ({ color: "#64748b" })));
+    pallet.position.set(cx, 0.68, -2.5);
+    planeInteriorGroup.add(pallet);
+  }
+  const bayBeacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 10, 8),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 0.45, 0.35) })
+  );
+  bayBeacon.position.set(0, 3.32, -1.6);
+  bayBeacon.layers.set(NOINK);
+  planeInteriorGroup.add(bayBeacon);
+  root.add(planeInteriorGroup);
+
+  // ---- REUSABLE SUB-SCENE 3: BIRTHDAY PARTY CELEBRATION (for scene_mode="birthday_party") ----
+  const birthdayGroup = new THREE.Group();
+  birthdayGroup.visible = false;
+  const partyFloor = new THREE.Mesh(new THREE.BoxGeometry(14, 0.14, 14), lam("partyFloor", () => ({ color: "#fef3c7" })));
+  partyFloor.position.set(0, -0.07, 1.0);
+  partyFloor.receiveShadow = true;
+  const partyWall = new THREE.Mesh(new THREE.BoxGeometry(14, 6.5, 0.2), lam("partyWall", () => ({ color: "#fde68a" })));
+  partyWall.position.set(0, 3.2, -3.5);
+  birthdayGroup.add(partyFloor, partyWall);
+  const partyDecor = addBirthdayDecorSet(birthdayGroup);
+  root.add(birthdayGroup);
 
   return {
     name: "facility_interior",
     isIndoor: true,
     anchors: {
-      surface_left: [-1.15, 0, 0.1],
-      surface_mid: [0.0, 0, 0.1],
-      surface_right: [1.15, 0, 0.1],
+      surface_left: [-1.45, 0, 0.2],
+      surface_mid: [0.0, 0, 0.2],
+      surface_right: [1.45, 0, 0.2],
+      room_left: [-1.45, 0, 0.2],
+      room_mid: [0.0, 0, 0.2],
+      room_right: [1.45, 0, 0.2],
       vault_front: [0.0, 0, -1.1],
+      ...extraAnchors,
     },
     thermalTargets,
-    cutawayPanels: [],
-    update: () => {},
+    cutawayPanels,
+    update: (timeSec, shot, shotProg = 0) => {
+      const sm = shot?.scene_mode ?? "default";
+      defaultGroup.visible = sm === "default";
+      planeSkyGroup.visible = sm === "plane_sky";
+      planeInteriorGroup.visible = sm === "plane_interior";
+      birthdayGroup.visible = sm === "birthday_party";
+
+      if (sm === "plane_sky") {
+        clouds.forEach((c, idx) => {
+          c.position.x = -(((timeSec * 3.5 + idx * 2.4) % 14) - 7);
+        });
+        const isTilting = shot?.prop_state === "tension_peak" || shot?.id === "s12";
+        airliner.root.position.set(-0.6 + shotProg * 1.2, 1.55 + Math.sin(timeSec * 2.5) * 0.14, -1.2);
+        airliner.root.rotation.z = isTilting ? -0.45 * Math.sin(Math.min(1, shotProg * 1.15) * Math.PI * 0.5) : 0.08 + Math.sin(timeSec * 1.6) * 0.06;
+        airliner.root.rotation.x = isTilting ? -0.18 : 0.04;
+        airliner.spinners.forEach((sp) => { sp.rotation.x = timeSec * 28; });
+      } else if (sm === "plane_interior") {
+        planeInteriorGroup.rotation.z = Math.sin(timeSec * 4.5) * (shot?.prop_state === "tension_peak" ? 0.11 : 0.03);
+      } else if (sm === "birthday_party") {
+        partyDecor.balloons.forEach((b, idx) => {
+          b.position.y += Math.sin(timeSec * 3 + idx) * 0.002;
+        });
+        partyDecor.flames.forEach((fl, idx) => {
+          fl.scale.setScalar(0.88 + Math.sin(timeSec * 14 + idx * 1.7) * 0.22);
+        });
+      }
+    },
   };
 }
 
@@ -113,54 +329,63 @@ export function buildBattlefieldOutpost(root: THREE.Object3D, config: WorldConfi
   const steelM = lam("armorSteel", () => ({ map: steelPlateHD() }));
   const barkM = lam("treeBark", () => ({ map: treeBarkHD() }));
 
-  // Mud/field terrain + sunken foreground trench rim
-  ground.add(quad(V(-45, 0, 20), V(45, 0, 20), V(45, 0, -50), V(-45, 0, -50), 16, 16), mudM);
+  const outMode = config.outpost_mode ?? "ww1_trench";
+  let flagMesh: THREE.Mesh | null = null;
 
-  // Stacked sandbag trench wall
-  for (let row = 0; row < 3; row++) {
-    for (let x = -4.5; x <= 4.5; x += 0.72) {
-      props.add(
-        new THREE.BoxGeometry(0.66, 0.24, 0.36).translate(x + (row % 2) * 0.25, 0.12 + row * 0.22, -2.2),
-        bagM
-      );
+  if (outMode === "golf_fairway") {
+    // Vibrant sunlit emerald golf fairway, tee box, tee markers, rolling horizon hills, sand bunker & fluttering red flag
+    ground.add(quad(V(-45, 0, 20), V(45, 0, 20), V(45, 0, -50), V(-45, 0, -50), 16, 16), lam("fairwayGreen", () => ({ color: "#44a64a" })));
+    ground.add(quad(V(-3.2, 0.015, 2.2), V(3.2, 0.015, 2.2), V(3.2, 0.015, -1.8), V(-3.2, 0.015, -1.8), 2, 2), lam("teeGreen", () => ({ color: "#58c456" })));
+    for (const tx of [-1.5, 1.5]) {
+      props.add(new THREE.SphereGeometry(0.1, 8, 8).translate(tx, 0.08, 0.4), lam("teeMarker", () => ({ color: "#f8fafc" })));
     }
-  }
-  // Barbed wire X-posts in mid-ground
-  for (const px of [-3.4, -1.9, 2.2, 3.8]) {
-    props.add(boxGeo(V(px - 0.05, 0, -4.4), V(px + 0.05, 1.15, -4.3)), woodM);
-  }
-
-  // Swappable focal landmark at center-back (0, 0, -1.2)
-  if (config.landmark === "armored_tree") {
-    // Inner riveted steel sniper core (revealed when bark peels away!)
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 3.6, 16).translate(0, 1.8, -1.2), steelM);
-    core.castShadow = true;
-    root.add(core);
-    thermalTargets.push(core);
-
-    // Viewing slit inside core
-    props.add(boxGeo(V(-0.24, 2.25, -0.62), V(0.24, 2.42, -0.52)), lam("slit", () => ({ color: "#141820" })));
-
-    // 3 curved outer bark shell panels that peel away radially on CutawayRevealRig!
-    for (let i = 0; i < 3; i++) {
-      const a0 = -Math.PI * 0.35 + i * ((Math.PI * 2) / 3);
-      const panelGeo = new THREE.CylinderGeometry(0.76, 0.88, 3.85, 10, 1, false, a0, (Math.PI * 2) / 3 - 0.06);
-      const panel = new THREE.Mesh(panelGeo, barkM);
-      panel.position.set(0, 1.9, -1.2);
-      panel.castShadow = true;
-      root.add(panel);
-      const midA = a0 + Math.PI / 3;
-      cutawayPanels.push({
-        mesh: panel,
-        closedPos: new THREE.Vector3(0, 1.9, -1.2),
-        openOffset: new THREE.Vector3(Math.sin(midA) * 1.45, 0.35, Math.cos(midA) * 1.45),
-        closedRot: new THREE.Euler(0, 0, 0),
-        openRot: new THREE.Euler(0.15 * Math.cos(midA), 0, -0.15 * Math.sin(midA)),
-      });
+    // Rolling green hills on distant horizon
+    for (const [hx, hz, hr, hh] of [[-12, -28, 10, 5.5], [11, -30, 11, 6.0], [0, -36, 14, 5.0]] as const) {
+      props.add(new THREE.SphereGeometry(hr, 16, 10).translate(hx, hh * 0.25 - hr * 0.55, hz), lam(`hill_${hx}`, () => ({ color: "#348a3a" })));
     }
+    // White sand bunker mid-right
+    props.add(new THREE.CylinderGeometry(2.4, 2.6, 0.06, 18).translate(3.8, 0.03, -6.5), lam("golfSand", () => ({ color: "#f5e6c4" })));
+    // Distant green + fluttering red flagstick
+    props.add(new THREE.CylinderGeometry(3.2, 3.4, 0.08, 22).translate(-2.2, 0.04, -14), lam("distGreen", () => ({ color: "#3b9641" })));
+    props.add(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 8).translate(-2.2, 1.3, -14), lam("flagPole", () => ({ color: "#f8fafc" })));
+    flagMesh = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.38, 0.04), lam("flagRed", () => ({ color: "#e11d48" })));
+    flagMesh.position.set(-1.86, 2.38, -14);
+    root.add(flagMesh);
   } else {
-    // Watchtower / statue / supply crate fallback
-    props.add(boxGeo(V(-0.85, 0, -2.0), V(0.85, 3.2, -0.6)), woodM);
+    ground.add(quad(V(-45, 0, 20), V(45, 0, 20), V(45, 0, -50), V(-45, 0, -50), 16, 16), mudM);
+    for (let row = 0; row < 3; row++) {
+      for (let x = -4.5; x <= 4.5; x += 0.72) {
+        props.add(new THREE.BoxGeometry(0.66, 0.24, 0.36).translate(x + (row % 2) * 0.25, 0.12 + row * 0.22, -2.6), bagM);
+      }
+    }
+    for (const px of [-3.4, -1.9, 2.2, 3.8]) {
+      props.add(boxGeo(V(px - 0.05, 0, -4.8), V(px + 0.05, 1.15, -4.7)), woodM);
+    }
+
+    if (config.landmark === "armored_tree") {
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 3.6, 16).translate(0, 1.8, -2.0), steelM);
+      core.castShadow = true;
+      root.add(core);
+      thermalTargets.push(core);
+      for (let i = 0; i < 3; i++) {
+        const a0 = -Math.PI * 0.35 + i * ((Math.PI * 2) / 3);
+        const panelGeo = new THREE.CylinderGeometry(0.76, 0.88, 3.85, 10, 1, false, a0, (Math.PI * 2) / 3 - 0.06);
+        const panel = new THREE.Mesh(panelGeo, barkM);
+        panel.position.set(0, 1.9, -2.0);
+        panel.castShadow = true;
+        root.add(panel);
+        const midA = a0 + Math.PI / 3;
+        cutawayPanels.push({
+          mesh: panel,
+          closedPos: new THREE.Vector3(0, 1.9, -2.0),
+          openOffset: new THREE.Vector3(Math.sin(midA) * 1.45, 0.35, Math.cos(midA) * 1.45),
+          closedRot: new THREE.Euler(0, 0, 0),
+          openRot: new THREE.Euler(0.15 * Math.cos(midA), 0, -0.15 * Math.sin(midA)),
+        });
+      }
+    } else if (config.landmark !== "none") {
+      props.add(boxGeo(V(-0.85, 0, -2.8), V(0.85, 3.2, -1.4)), woodM);
+    }
   }
 
   ground.build(root, false, true);
@@ -173,11 +398,18 @@ export function buildBattlefieldOutpost(root: THREE.Object3D, config: WorldConfi
       surface_left: [-1.45, 0, 0.35],
       surface_mid: [0.0, 0, 0.35],
       surface_right: [1.45, 0, 0.35],
+      trench_left: [-1.5, 0, 0.3],
+      trench_right: [1.5, 0, 0.3],
+      landmark_base: [0.0, 0, -0.9],
       landmark_center: [0.0, 1.8, -1.2],
     },
     thermalTargets,
     cutawayPanels,
-    update: () => {},
+    update: (timeSec) => {
+      if (flagMesh) {
+        flagMesh.rotation.y = Math.sin(timeSec * 6.5) * 0.25;
+      }
+    },
   };
 }
 
@@ -185,61 +417,226 @@ export function buildBattlefieldOutpost(root: THREE.Object3D, config: WorldConfi
 export function buildCityStation(root: THREE.Object3D, config: WorldConfig): BuiltWorld {
   const ground = new Batch();
   const props = new Batch();
-
   const floorM = lam("stationFloor", () => ({ map: sidewalkHD() }));
   const brickM = lam("stationBrick", () => ({ map: brickWallHD() }));
   const ironM = lam("stationIron", () => ({ color: "#343b4a" }));
+  const steelM = lam("citySteel", () => ({ map: steelPlateHD() }));
 
-  ground.add(quad(V(-24, 0, 14), V(24, 0, 14), V(24, 0, -16), V(-24, 0, -16), 12, 8), floorM);
+  const cm = config.city_mode ?? "train_station";
+  let updateFn: (timeSec: number) => void = () => {};
+  let isIndoor = false;
 
-  // Arched brick station facade behind platform
-  props.add(boxGeo(V(-14, 0, -7.2), V(14, 7.2, -5.8), 3), brickM);
-  for (const ax of [-8, -2.7, 2.7, 8]) {
-    props.add(boxGeo(V(ax - 1.5, 0.2, -5.9), V(ax + 1.5, 4.6, -5.7)), lam("archGlass", () => ({ color: "#6c8cc4" })));
+  if (cm === "skyscraper_core") {
+    isIndoor = true;
+    // Glass & steel upper observation floor overlooking distant miniature towers & storm wind streaks!
+    ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -5), V(-8, 0, -5), 6, 6), floorM);
+    for (const sx of [-5.2, -2.6, 2.6, 5.2]) {
+      props.add(boxGeo(V(sx - 0.18, 0, -4.8), V(sx + 0.18, 8.5, -4.5)), ironM);
+    }
+    props.add(boxGeo(V(-7.8, 0, -4.75), V(7.8, 8.2, -4.7)), lam("glassPane", () => ({ color: "#6898c4" })));
+    // Distant miniature city skyline below horizon
+    for (const [bx, bh] of [[-12, -2], [-6, 1.5], [6, 2.2], [11, -1]]) {
+      props.add(boxGeo(V(bx - 1.4, -14, -18), V(bx + 1.4, bh, -14)), ironM);
+    }
+  } else if (cm === "skyscraper_lobby") {
+    isIndoor = true;
+    ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -5), V(-8, 0, -5), 6, 6), lam("marbleFloor", () => ({ color: "#e8e3d9" })));
+    props.add(boxGeo(V(-7.5, 0, -5.2), V(-2.2, 7.2, -4.6)), lam("lobbyStone", () => ({ color: "#cbd5e1" })));
+    props.add(boxGeo(V(2.2, 0, -5.2), V(7.5, 7.2, -4.6)), lam("lobbyStoneR", () => ({ color: "#cbd5e1" })));
+    // Indoor brass elevator bank doors on left
+    props.add(boxGeo(V(-4.8, 0, -4.58), V(-3.2, 2.8, -4.5)), lam("elevBronze", () => ({ color: "#d6a442" })));
+    // Towering front glass facade with steel mullions
+    props.add(boxGeo(V(-2.2, 3.0, -5.0), V(2.2, 7.2, -4.85)), lam("lobbyGlass", () => ({ color: "#93c5fd" })));
+    for (const mx of [-2.2, 0, 2.2]) {
+      props.add(boxGeo(V(mx - 0.08, 0, -5.05), V(mx + 0.08, 7.2, -4.75)), ironM);
+    }
+    const towerBanner = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 0.72),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("TOWER LOBBY", "#1e293b", "#f8fafc") })
+    );
+    towerBanner.position.set(0, 3.6, -4.45);
+    towerBanner.layers.set(NOINK);
+    root.add(towerBanner);
+    const windStreaks: THREE.Mesh[] = [];
+    const streakMat = new THREE.MeshBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.7 });
+    for (let wi = 0; wi < 6; wi++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.05, 0.05), streakMat);
+      st.position.set(-4 + wi * 1.4, 4.0 + (wi % 3) * 0.8, -6.2);
+      st.layers.set(NOINK);
+      root.add(st);
+      windStreaks.push(st);
+    }
+    updateFn = (t) => {
+      windStreaks.forEach((st, i) => {
+        st.position.x = ((t * 5.5 + i * 1.6) % 10) - 5;
+      });
+    };
+  } else if (cm === "night_decoy") {
+    // Dark nocturnal clearing with miniature Haussmann fake city avenue, Seine glow, searchlight beams & circling bomber
+    ground.add(quad(V(-35, 0, 16), V(35, 0, 16), V(35, 0, -35), V(-35, 0, -35), 14, 14), lam("nightDirt", () => ({ color: "#1e2230" })));
+    // Glowing fake Seine curve in background
+    ground.add(quad(V(-24, 0.03, -15), V(24, 0.03, -15), V(24, 0.03, -21), V(-24, 0.03, -21), 6, 2), lam("fakeSeine", () => ({ color: "#0f294a" })));
+    for (let z = -6; z >= -24; z -= 4.5) {
+      for (const lx of [-3.2, 3.2]) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.1, 0.85) }));
+        dot.position.set(lx, 0.25, z);
+        dot.layers.set(NOINK);
+        root.add(dot);
+      }
+      if (z >= -18) {
+        addHaussmannBuilding(root, 1.8, 2.1, 1.4, -6.2, 0, z, true, `decoy_hl_${z}`);
+        addHaussmannBuilding(root, 1.8, 2.3, 1.4, 6.2, 0, z, true, `decoy_hr_${z}`);
+      }
+    }
+    const beamL = new THREE.Mesh(
+      new THREE.ConeGeometry(1.8, 12, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: "#fef08a", transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+    );
+    beamL.position.set(-4.5, 6, -8);
+    beamL.rotation.z = -0.35;
+    beamL.layers.set(NOINK);
+    root.add(beamL);
+    const beamR = new THREE.Mesh(
+      new THREE.ConeGeometry(1.6, 12, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: "#fef08a", transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+    );
+    beamR.position.set(4.5, 6, -10);
+    beamR.rotation.z = 0.32;
+    beamR.layers.set(NOINK);
+    root.add(beamR);
+    const bomber = addPropPlane(root, "#334155", "#f59e0b", 1.35);
+    bomber.root.position.set(-10, 6.8, -10);
+    updateFn = (t) => {
+      beamL.rotation.z = Math.sin(t * 1.4) * 0.45;
+      beamR.rotation.z = -Math.sin(t * 1.1 + 1) * 0.4;
+      bomber.root.position.x = ((t * 3.5 + 12) % 26) - 13;
+      bomber.prop.rotation.x = t * 24;
+    };
+  } else if (cm === "supermarket_aisle") {
+    isIndoor = true;
+    ground.add(quad(V(-7, 0, 8), V(7, 0, 8), V(7, 0, -8), V(-7, 0, -8), 6, 6), lam("aisleTile", () => ({ color: "#f1f5f9" })));
+    for (const sx of [-3.8, 3.8]) {
+      props.add(boxGeo(V(sx - 0.55, 0, -6.5), V(sx + 0.55, 2.7, 2.5)), lam(`shelf_${sx}`, () => ({ color: "#475569" })));
+      for (let sy = 0.5; sy <= 2.3; sy += 0.6) {
+        props.add(boxGeo(V(sx - 0.6, sy, -6.2), V(sx + 0.6, sy + 0.28, 2.2)), lam(`prod_${sx}_${sy}`, () => ({ color: sy > 1.5 ? "#f43f5e" : "#fbbf24" })));
+      }
+    }
+    // Overhead fluorescent ceiling tubes + rear checkout counter
+    props.add(boxGeo(V(-2.4, 0, -6.9), V(2.4, 0.92, -6.1)), lam("chkCounter", () => ({ color: "#334155" })));
+    for (const lz of [-1.2, -4.2]) {
+      const tube = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 0.24), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 2.0, 1.9) }));
+      tube.position.set(0, 4.3, lz);
+      tube.layers.set(NOINK);
+      root.add(tube);
+    }
+    const saleSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 0.8),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("SALE 25¢ PUDDING!", "#dc2626", "#fef08a") })
+    );
+    saleSign.position.set(0, 3.4, -3.5);
+    saleSign.layers.set(NOINK);
+    root.add(saleSign);
+  } else if (cm === "airport_lounge") {
+    isIndoor = true;
+    ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -5), V(-8, 0, -5), 6, 6), lam("loungeCarpet", () => ({ color: "#312e4a" })));
+    props.add(boxGeo(V(-7.5, 0.9, -4.8), V(7.5, 4.8, -4.7)), lam("runwayGlass", () => ({ color: "#bae6fd" })));
+    // Velvet stanchion posts + banquet counter + departure board + warm pendant lamps
+    for (const px of [-2.4, -0.8, 0.8, 2.4]) {
+      props.add(new THREE.CylinderGeometry(0.05, 0.08, 0.95, 8).translate(px, 0.48, -2.3), lam(`stPost_${px}`, () => ({ color: "#eab308" })));
+    }
+    props.add(boxGeo(V(-2.4, 0.72, -2.32), V(2.4, 0.78, -2.28)), lam("velvetRope", () => ({ color: "#be123c" })));
+    props.add(boxGeo(V(-4.2, 0, -4.3), V(-1.2, 0.95, -3.5)), lam("banquetBar", () => ({ color: "#78350f" })));
+    const depBoard = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.4, 0.7),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("FLIGHT 101 // ON TIME", "#0f172a", "#4ade80") })
+    );
+    depBoard.position.set(2.9, 2.6, -4.55);
+    depBoard.layers.set(NOINK);
+    root.add(depBoard);
+    // Stylized jet tailfin outside runway window
+    props.add(new THREE.ConeGeometry(1.1, 2.4, 3).translate(4.5, 2.2, -8.5), lam("jetTail", () => ({ color: "#2563eb" })));
+    const vipSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 0.85),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("FIRST CLASS VIP LOUNGE", "#1e1b4b", "#fbbf24") })
+    );
+    vipSign.position.set(0, 3.8, -3.6);
+    vipSign.layers.set(NOINK);
+    root.add(vipSign);
+  } else if (cm === "paris_plaza") {
+    ground.add(quad(V(-24, 0, 14), V(24, 0, 14), V(24, 0, -16), V(-24, 0, -16), 12, 8), floorM);
+    addHaussmannBuilding(root, 6.2, 5.2, 2.6, -7.2, 0, -6.2, false, "plaza_haus_l");
+    addHaussmannBuilding(root, 6.2, 5.4, 2.6, 7.2, 0, -6.2, false, "plaza_haus_r");
+    // Sculpted parabolic open-lattice iron Eiffel Tower rising over Champ de Mars
+    const plazaTower = new THREE.Group();
+    plazaTower.position.set(0, 0, -13.5);
+    addEiffelTower(plazaTower, {
+      height: 10.5,
+      baseRadius: 2.5,
+      mainMat: ironM,
+      trimMat: steelM,
+    });
+    root.add(plazaTower);
+    for (const lx of [-3.6, 3.6]) {
+      props.add(new THREE.CylinderGeometry(0.05, 0.08, 3.4, 10).translate(lx, 1.7, -3.2), lam("parisLamp", () => ({ color: "#14532d" })));
+    }
+  } else if (cm === "mall_escalator") {
+    isIndoor = true;
+    ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -6), V(-8, 0, -6), 6, 6), lam("mallTile", () => ({ color: "#f8fafc" })));
+    props.add(boxGeo(V(-6.5, 0, -4.8), V(6.5, 5.5, -4.6)), steelM);
+    // Upper atrium glass balcony railing & warm ceiling strip lights
+    props.add(boxGeo(V(-6.2, 2.95, -4.5), V(6.2, 3.12, -3.95)), ironM);
+    props.add(boxGeo(V(-6.2, 3.12, -4.35), V(6.2, 3.9, -4.28)), lam("atriumGlass", () => ({ color: "#bae6fd" })));
+    const mallSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.8, 0.8),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("METRO MALL", "#0f172a", "#38bdf8") })
+    );
+    mallSign.position.set(0, 4.25, -3.4);
+    mallSign.layers.set(NOINK);
+    root.add(mallSign);
+  } else {
+    // Default train_station
+    ground.add(quad(V(-24, 0, 14), V(24, 0, 14), V(24, 0, -16), V(-24, 0, -16), 12, 8), floorM);
+    props.add(boxGeo(V(-14, 0, -7.2), V(14, 7.2, -5.8), 3), brickM);
+    for (const ax of [-8, -2.7, 2.7, 8]) {
+      props.add(boxGeo(V(ax - 1.5, 0.2, -5.9), V(ax + 1.5, 4.6, -5.7)), lam("archGlass", () => ({ color: "#6c8cc4" })));
+    }
+    const bannerMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.2, 1.3),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text), side: THREE.DoubleSide })
+    );
+    bannerMesh.position.set(0, 3.85, -2.8);
+    bannerMesh.layers.set(NOINK);
+    root.add(bannerMesh);
+    for (const bx of [-2.4, 2.4]) {
+      props.add(boxGeo(V(bx - 0.04, 3.85, -2.84), V(bx + 0.04, 6.2, -2.76)), ironM);
+    }
+    for (const lx of [-3.6, 3.6]) {
+      props.add(new THREE.CylinderGeometry(0.055, 0.08, 3.6, 10).translate(lx, 1.8, -2.4), ironM);
+    }
+    const trolley = new THREE.Mesh(boxGeo(V(-2.4, 0.2, -0.9), V(2.4, 2.2, 0.9)), lam("trolleyCol", () => ({ color: "#d45a46" })));
+    trolley.position.set(-10, 0, -4.2);
+    trolley.castShadow = true;
+    root.add(trolley);
+    updateFn = (timeSec) => {
+      trolley.position.x = ((timeSec * 2.2 + 12) % 28) - 14;
+    };
   }
-
-  // Custom Canvas2D hanging banner overhead
-  const bannerMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.2, 1.3),
-    new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text), side: THREE.DoubleSide })
-  );
-  bannerMesh.position.set(0, 3.85, -2.8);
-  bannerMesh.layers.set(NOINK);
-  root.add(bannerMesh);
-  for (const bx of [-2.4, 2.4]) {
-    props.add(boxGeo(V(bx - 0.04, 3.85, -2.84), V(bx + 0.04, 6.2, -2.76)), ironM);
-  }
-
-  // Classic station lampposts
-  for (const lx of [-3.6, 3.6]) {
-    props.add(new THREE.CylinderGeometry(0.055, 0.08, 3.6, 10).translate(lx, 1.8, -2.4), ironM);
-  }
-
-  // Background passing painted trolley prop
-  const trolley = new THREE.Mesh(
-    boxGeo(V(-2.4, 0.2, -0.9), V(2.4, 2.2, 0.9)),
-    lam("trolleyCol", () => ({ color: "#d45a46" }))
-  );
-  trolley.position.set(-10, 0, -4.2);
-  trolley.castShadow = true;
-  root.add(trolley);
 
   ground.build(root, false, true);
   props.build(root, true, true);
 
   return {
     name: "city_station",
-    isIndoor: false,
+    isIndoor,
     anchors: {
-      surface_left: [-1.15, 0, 0.2],
+      surface_left: [-1.45, 0, 0.2],
       surface_mid: [0.0, 0, 0.2],
-      surface_right: [1.15, 0, 0.2],
+      surface_right: [1.45, 0, 0.2],
+      station_mid: [0.0, 0, 0.2],
     },
     thermalTargets: [],
     cutawayPanels: [],
-    update: (timeSec) => {
-      trolley.position.x = ((timeSec * 2.2 + 12) % 28) - 14;
-    },
+    update: updateFn,
   };
 }
 
@@ -255,31 +652,76 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
   const cabinM = lam("shipCabin", () => ({ color: "#f2eadc" }));
   const redM = lam("lighthouseRed", () => ({ color: "#cc453b" }));
 
-  // Rolling stylized ocean surface
-  const oceanMesh = new THREE.Mesh(quad(V(-60, -1.6, 40), V(60, -1.6, 40), V(60, -1.6, -60), V(-60, -1.6, -60), 12, 12), oceanM);
+  const om = config.ocean_mode ?? "ship_deck";
+  const oceanMesh = new THREE.Mesh(quad(V(-60, om === "dam_reservoir" ? -0.1 : -1.6, 40), V(60, om === "dam_reservoir" ? -0.1 : -1.6, 40), V(60, om === "dam_reservoir" ? -0.1 : -1.6, -60), V(-60, om === "dam_reservoir" ? -0.1 : -1.6, -60), 12, 12), oceanM);
   oceanMesh.receiveShadow = true;
   root.add(oceanMesh);
 
-  // Stylized ship deck (y = 0) & lower cutaway hull (y = -2.2 .. 0)
-  props.add(boxGeo(V(-5.5, -0.25, -2.4), V(5.5, 0.0, 2.2), 2), deckM);
-  props.add(boxGeo(V(-5.6, 0.0, -2.45), V(5.6, 0.85, -2.25)), hullM);
-  props.add(boxGeo(V(-4.8, 0.0, -2.2), V(-2.0, 2.4, -0.4)), cabinM); // bridge cabin
-  props.add(boxGeo(V(-5.4, -2.2, -2.3), V(5.4, -0.25, -1.9)), hullM); // rear hull wall
+  let scoutPlane: THREE.Group | null = null;
+  let scoutProp: THREE.Mesh | null = null;
+  let damCatwalkGroup: THREE.Group | null = null;
+  let extraAnchors: Record<string, V3> = {};
 
-  // Removable front hull side panel for CutawayRevealRig
-  if (config.hull_cutaway) {
-    const hullFront = new THREE.Mesh(boxGeo(V(-5.2, -2.1, 1.85), V(5.2, -0.2, 2.15)), hullM);
-    root.add(hullFront);
-    cutawayPanels.push({
-      mesh: hullFront,
-      closedPos: new THREE.Vector3(0, 0, 0),
-      openOffset: new THREE.Vector3(0, -2.6, 0.6),
-    });
+  if (om === "dam_reservoir") {
+    // Sweeping concrete dam wall + lush hills + deep vertical spillway shaft below y=0 + actor-only observation catwalk
+    const damWall = lam("damConcrete", () => ({ color: "#cbd5e1" }));
+    props.add(boxGeo(V(-18, -10, -7.5), V(18, 2.2, -5.2)), damWall);
+    props.add(new THREE.ConeGeometry(12, 9, 6).translate(-14, 2.5, -18), lam("hillL", () => ({ color: "#3f7d4e" })));
+    props.add(new THREE.ConeGeometry(14, 11, 6).translate(15, 3.0, -20), lam("hillR", () => ({ color: "#356e43" })));
+    // Deep concrete shaft rings below y = 0 for vertical_dive
+    props.add(new THREE.CylinderGeometry(0.95, 0.82, 8.8, 18, 1, true).translate(0, -4.5, -0.6), lam("damShaftWall", () => ({ color: "#334155", side: THREE.DoubleSide })));
+    // Actor-only foreground concrete observation catwalk (hidden cleanly when shot.actors.length === 0!)
+    damCatwalkGroup = new THREE.Group();
+    const walkDeck = new THREE.Mesh(boxGeo(V(-4.8, -0.25, 0.25), V(-1.5, 0.0, 1.9)), damWall);
+    const walkRail = new THREE.Mesh(boxGeo(V(-1.6, 0, 0.35), V(-1.5, 0.85, 1.8)), hullM);
+    damCatwalkGroup.add(walkDeck, walkRail);
+    root.add(damCatwalkGroup);
+    extraAnchors = {
+      surface_left: [-3.1, 0, 0.75],
+      surface_mid: [-2.35, 0, 0.75],
+      cutaway_center: [0.0, -2.5, -0.5],
+    };
+  } else if (om === "island_cove") {
+    // Jagged green cliffs + circling detailed scout monoplane + foreground wooden observation pier (y=0, z=+0.2..+1.8)
+    props.add(new THREE.ConeGeometry(8, 12, 5).translate(-12, 4, -18), lam("coveCliffL", () => ({ color: "#2d5a3b" })));
+    props.add(new THREE.ConeGeometry(9, 14, 5).translate(13, 5, -22), lam("coveCliffR", () => ({ color: "#264d32" })));
+    props.add(boxGeo(V(-2.8, -0.22, 0.2), V(2.8, 0.0, 1.8), 2), deckM);
+    for (const px of [-2.4, 0, 2.4]) {
+      props.add(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -0.95, 1.65), hullM);
+    }
+    const builtScout = addPropPlane(root, "#475569", "#ef4444", 1.15);
+    scoutPlane = builtScout.root;
+    scoutProp = builtScout.prop;
+    scoutPlane.position.set(0, 6.2, -8.5);
+  } else if (om === "open_convoy") {
+    // Clean Atlantic horizon + detailed distant convoy escort ships + foreground wooden observation pier (y=0, z=+0.2..+1.8)
+    for (const [cx, cz] of [[-8.5, -15], [9.5, -18]]) {
+      const convoy = buildWarshipModel(root, { style: "minesweeper_camo", scale: 0.72 });
+      if (convoy.camoGroup) convoy.camoGroup.visible = false;
+      convoy.root.position.set(cx, -1.6, cz);
+    }
+    props.add(boxGeo(V(-2.8, -0.22, 0.2), V(2.8, 0.0, 1.8), 2), deckM);
+    for (const px of [-2.4, 0, 2.4]) {
+      props.add(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -0.95, 1.65), hullM);
+    }
+  } else {
+    // Default ship_deck
+    props.add(boxGeo(V(-5.5, -0.25, -2.4), V(5.5, 0.0, 2.2), 2), deckM);
+    props.add(boxGeo(V(-5.6, 0.0, -2.45), V(5.6, 0.85, -2.25)), hullM);
+    props.add(boxGeo(V(-4.8, 0.0, -2.2), V(-2.0, 2.4, -0.4)), cabinM);
+    props.add(boxGeo(V(-5.4, -2.2, -2.3), V(5.4, -0.25, -1.9)), hullM);
+    if (config.hull_cutaway) {
+      const hullFront = new THREE.Mesh(boxGeo(V(-5.2, -2.1, 1.85), V(5.2, -0.2, 2.15)), hullM);
+      root.add(hullFront);
+      cutawayPanels.push({
+        mesh: hullFront,
+        closedPos: new THREE.Vector3(0, 0, 0),
+        openOffset: new THREE.Vector3(0, -2.6, 0.6),
+      });
+    }
+    props.add(new THREE.CylinderGeometry(0.9, 1.3, 8.5, 14).translate(11, 2.5, -18), cabinM);
+    props.add(new THREE.CylinderGeometry(1.05, 1.15, 2.2, 14).translate(11, 4.2, -18), redM);
   }
-
-  // Distant red-and-white cliff lighthouse
-  props.add(new THREE.CylinderGeometry(0.9, 1.3, 8.5, 14).translate(11, 2.5, -18), cabinM);
-  props.add(new THREE.CylinderGeometry(1.05, 1.15, 2.2, 14).translate(11, 4.2, -18), redM);
 
   props.build(root, true, true);
 
@@ -290,14 +732,19 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
       surface_left: [-1.1, 0, 0.3],
       surface_mid: [0.3, 0, 0.3],
       surface_right: [1.8, 0, 0.3],
+      deck_mid: [0.3, 0, 0.3],
       hull_mid: [0.0, -2.0, 0.0],
+      ...extraAnchors,
     },
     thermalTargets,
     cutawayPanels,
-    update: (timeSec) => {
+    update: (timeSec, shot) => {
       oceanMesh.position.y = Math.sin(timeSec * 1.8) * 0.14;
-      if (oceanM.map) {
-        oceanM.map.offset.x = (timeSec * 0.04) % 1;
+      if (oceanM.map) oceanM.map.offset.x = (timeSec * 0.04) % 1;
+      if (scoutPlane) scoutPlane.position.x = Math.sin(timeSec * 1.2) * 8.5;
+      if (scoutProp) scoutProp.rotation.x = timeSec * 24;
+      if (damCatwalkGroup && shot) {
+        damCatwalkGroup.visible = (shot.actors || []).some((a) => a.visible !== false);
       }
     },
   };

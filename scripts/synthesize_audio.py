@@ -391,8 +391,24 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
         # Extend final shot cleanly through the 0.65s visual climax hold
         shots[-1]["end_frame"] = duration_frames - 1
 
-        track_name = ep.get("music_track", "heist_pizzicato")
+        pillar_music_map = {
+            "loophole": "loophole_heist",
+            "heist_loophole": "loophole_heist",
+            "engineering": "engineering_pulse",
+            "engineering_loophole": "engineering_pulse",
+            "wartime": "wartime_tension",
+            "historical_trick": "wartime_tension",
+            "design_secret": "design_bounce",
+        }
+        pillar = ep.get("pillar", "")
+        default_track = pillar_music_map.get(pillar, "loophole_heist")
+        track_name = ep.get("music_track") or default_track
+        if track_name in ("heist_pizzicato", "adventure_strings") and pillar in pillar_music_map:
+            track_name = pillar_music_map[pillar]
+        ep["music_track"] = track_name
         music_file = MUSIC_DIR / f"{track_name}.wav"
+        if not music_file.exists():
+            music_file = MUSIC_DIR / f"{default_track}.wav"
         if not music_file.exists():
             music_file = next(MUSIC_DIR.glob("*.wav"))
 

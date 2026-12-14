@@ -90,6 +90,18 @@ export function buildCanyonBridge(root: THREE.Object3D, _config: WorldConfig): B
   train.visible = false;
   root.add(train);
 
+  // Subtle curved inspection rail spur near z = -0.45 for conical_train_wheels storytelling + distant trestle piers
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7;
+    const cx = -3.5 + t * 7.0;
+    const cz = -0.45 + Math.sin(t * Math.PI) * 0.32;
+    staticBatch.add(boxGeo(V(cx - 0.5, 0.08, cz - 0.52), V(cx + 0.5, 0.14, cz - 0.44)), steelM);
+    staticBatch.add(boxGeo(V(cx - 0.5, 0.08, cz + 0.44), V(cx + 0.5, 0.14, cz + 0.52)), steelM);
+  }
+  for (const dx of [-16, 16]) {
+    staticBatch.add(boxGeo(V(dx - 0.35, -18, -16), V(dx + 0.35, 0.0, -14.8)), steelM);
+  }
+
   staticBatch.build(root, true, true);
 
   const anchors: Record<string, V3> = {
