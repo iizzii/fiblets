@@ -118,16 +118,16 @@
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
-        "error": "RuntimeError: Create container failed (500): {'error': {'message': 'An unknown error has occurred.', 'type': 'OAuthException', 'code': 1, 'fbtrace_id': 'AmE7W93PYkectB69BgpE3Rk'}}"
+        "status": "published",
+        "media_id": "17870504934677844",
+        "published_at": "2026-12-14T09:03:51Z",
+        "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": "ReadTimeout: HTTPSConnectionPool(host='rupload.facebook.com', port=443): Read timed out. (read timeout=90)"
+        "status": "published",
+        "video_id": "1664700045148130",
+        "published_at": "2026-12-14T09:04:19Z",
+        "error": null
       }
     },
     {
