@@ -6,6 +6,7 @@ import { twoTone } from "../world/shade";
 import { ctex } from "../sets/paint";
 import { NOINK } from "../post/ink";
 import { addEiffelTower, addHaussmannBuilding, buildWarshipModel } from "./bespokeBuilders";
+import { skyscraperGlassHD } from "../worlds/textures";
 import type { HeroPropId, Shot, WorldName } from "../../schema/episode.schema";
 import type { CutawayPanel } from "../worlds/types";
 
@@ -28,7 +29,7 @@ function normPropState(raw: string | null | undefined, shot: Shot): CanonicalSta
   const s = (raw || "").trim().toLowerCase();
   if (s === "intact_idle" || s === "hook_idle") return "hook_idle";
   if (s === "axe_chop" || s === "action_build") return "action_build";
-  if (s === "falling_drop" || s === "tension_peak") return "tension_peak";
+  if (s === "falling_drop" || s === "tension_peak" || s === "tipped_side") return "tension_peak";
   if (s === "brake_locked" || s === "twist_reveal") return "twist_reveal";
   if (s === "mechanism_closeup") return "mechanism_closeup";
   // Infer sensible progression from act if prop_state omitted
@@ -354,49 +355,163 @@ export function buildHeroProp(
       break;
     }
 
-    // 2. 660-TON GOLDEN PENDULUM (anti-phase typhoon sway canceling)
+    // 2. 660-TON GOLDEN PENDULUM INSIDE CUTAWAY SKYSCRAPER (Taipei 101 tuned mass damper)
     case "giant_golden_pendulum": {
-      height = 3.0;
+      height = 3.85;
+      propWidth = 2.6;
       const frame = new THREE.Group();
-      for (const fx of [-0.95, 0.95]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.0, 0.16), darkIron);
-        col.position.set(fx, 1.5, 0);
-        frame.add(col);
-      }
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.2, 0.38), darkIron);
-      beam.position.set(0, 3.0, 0);
-      frame.add(beam);
+      const glassFacadeMat = new THREE.MeshLambertMaterial({
+        map: skyscraperGlassHD("propSkyscraperFacade", "#1d4e72", "#fde68a", "#7dd3fc"),
+      });
 
+      // Base structural podium & catcher ring pedestal
+      const podium = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.24, 1.55), darkIron);
+      podium.position.set(0, 0.12, 0);
+      frame.add(podium);
+
+      // Tapered Taipei 101-style skyscraper side walls & back glass facade (open front cutaway!)
+      for (const sx of [-1.08, 1.08]) {
+        // Lower flared pagoda tier
+        const tier1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.55, 1.38), glassFacadeMat);
+        tier1.position.set(sx, 0.98, -0.05);
+        tier1.rotation.z = sx < 0 ? 0.06 : -0.06;
+        // Upper flared pagoda tier
+        const tier2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.55, 1.32), glassFacadeMat);
+        tier2.position.set(sx * 0.94, 2.52, -0.05);
+        tier2.rotation.z = sx < 0 ? 0.06 : -0.06;
+        // Structural corner steel columns
+        const colF = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.35, 0.14), darkIron);
+        colF.position.set(sx * 0.96, 1.82, 0.56);
+        const colB = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.35, 0.14), darkIron);
+        colB.position.set(sx * 0.96, 1.82, -0.64);
+        frame.add(tier1, tier2, colF, colB);
+      }
+
+      // Rear glass window wall (translucent so outer city skyline still shows through!)
+      const backGlass = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.9, 3.1),
+        new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide })
+      );
+      backGlass.position.set(0, 1.82, -0.62);
+      backGlass.layers.set(NOINK);
+      frame.add(backGlass);
+
+      // Horizontal steel floor spandrel rings & observation balcony rail
+      for (const fy of [1.68, 3.36]) {
+        const spandrel = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.18, 1.48), steel);
+        spandrel.position.set(0, fy, -0.05);
+        frame.add(spandrel);
+      }
+
+      // Stepped skyscraper crown + tall antenna spire + pulsing red aviation beacon
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.42, 1.1), glassFacadeMat);
+      crown.position.set(0, 3.66, -0.05);
+      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.09, 0.95, 10), steel);
+      spire.position.set(0, 4.32, -0.05);
+      const beacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 10, 10),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 0.25, 0.25) })
+      );
+      beacon.position.set(0, 4.82, -0.05);
+      beacon.layers.set(NOINK);
+      frame.add(crown, spire, beacon);
+
+      // Header plaque on top beam
+      const headerTex = makeCanvasLabelTex("88F — 660 TON DAMPER", "#0f2744", "#fde68a", "#38bdf8", "TAIPEI SKYSCRAPER CORE");
+      const headerSign = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.42), new THREE.MeshBasicMaterial({ map: headerTex }));
+      headerSign.position.set(0, 3.38, 0.7);
+      headerSign.layers.set(NOINK);
+      frame.add(headerSign);
+
+      // Peelable front translucent glass cutaway curtain wall (slides/fades cleanly on cutaway_reveal)
+      const frontGlassMat = new THREE.MeshBasicMaterial({
+        color: "#93c5fd",
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const frontGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 3.0), frontGlassMat);
+      frontGlass.position.set(0, 1.78, 0.66);
+      frontGlass.layers.set(NOINK);
+      frame.add(frontGlass);
+      cutawayPanels.push({
+        mesh: frontGlass,
+        closedPos: new THREE.Vector3(0, 1.78, 0.66),
+        openOffset: new THREE.Vector3(0, 2.2, 0.4),
+      });
+
+      // Lower steel bumper catcher ring & 8 hydraulic damper pistons around the pendulum base
+      const catcherRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.06, 10, 24).rotateX(Math.PI / 2), darkIron);
+      catcherRing.position.set(0, 0.56, 0);
+      frame.add(catcherRing);
+      const pistonMat = toneMat("#f97316");
+      for (let pi = 0; pi < 8; pi++) {
+        const ang = (pi / 8) * Math.PI * 2;
+        const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.52, 8), pistonMat);
+        piston.position.set(Math.cos(ang) * 0.72, 0.42, Math.sin(ang) * 0.52);
+        piston.rotation.z = Math.cos(ang) * 0.55;
+        piston.rotation.x = -Math.sin(ang) * 0.45;
+        frame.add(piston);
+      }
+
+      // Massive 660-ton Golden Steel Sphere suspended on 4 angled steel cables!
       const pivot = new THREE.Group();
-      pivot.position.set(0, 2.95, 0);
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.75, 10), steel);
-      rod.position.y = -0.88;
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), gold);
-      sphere.position.y = -1.82;
+      pivot.position.set(0, 3.26, 0);
+      const cableGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.82, 8);
+      for (const [cx, cz, rz, rx] of [
+        [-0.36, 0.22, 0.16, -0.09],
+        [0.36, 0.22, -0.16, -0.09],
+        [-0.36, -0.22, 0.16, 0.09],
+        [0.36, -0.22, -0.16, 0.09],
+      ]) {
+        const cab = new THREE.Mesh(cableGeo, steel);
+        cab.position.set(cx, -0.9, cz);
+        cab.rotation.set(rx, 0, rz);
+        pivot.add(cab);
+      }
+      // Top suspension yoke collar
+      const yoke = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.18, 16), darkIron);
+      yoke.position.y = -1.26;
+      // Stacked-plate gleaming gold sphere + horizontal steel plate seam rings
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.66, 28, 20), gold);
+      sphere.position.y = -1.96;
       sphere.castShadow = true;
-      pivot.add(rod, sphere);
+      pivot.add(yoke, sphere);
+      for (const ry of [-2.32, -2.14, -1.96, -1.78, -1.6]) {
+        const dy = Math.abs(ry - -1.96);
+        const rad = Math.sqrt(Math.max(0.04, 0.66 * 0.66 - dy * dy)) + 0.015;
+        const seam = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.016, 6, 24).rotateX(Math.PI / 2), toneMat("#b45309"));
+        seam.position.y = ry;
+        pivot.add(seam);
+      }
       frame.add(pivot);
       animated.add(frame);
 
-      const wind = createWindRibbons(animated, 4, "#67e8f9", 3.2);
+      const wind = createWindRibbons(animated, 6, "#67e8f9", 3.6);
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
+        beacon.scale.setScalar(0.8 + 0.45 * Math.sin(t * 5.0));
         if (st === "hook_idle") {
-          frame.rotation.z = 0;
+          frame.rotation.z = Math.sin(t * 1.1) * 0.015;
           pivot.rotation.z = Math.sin(t * 1.4) * 0.05;
-          wind.update(false, t);
-        } else if (st === "action_build" || st === "tension_peak") {
-          wind.update(true, t, 4.8, 1.2, 0.45);
-          frame.rotation.z = Math.sin(t * 3.6) * 0.12;
-          pivot.rotation.z = Math.sin(t * 3.6) * 0.06;
+          wind.update(true, t, 2.2, 1.8, 0.42);
+        } else if (st === "action_build") {
+          wind.update(true, t, 4.8, 1.5, 0.48);
+          frame.rotation.z = Math.sin(t * 3.2) * 0.09;
+          pivot.rotation.z = Math.sin(t * 3.2) * 0.04;
+        } else if (st === "tension_peak") {
+          wind.update(true, t, 6.2, 1.4, 0.52);
+          frame.rotation.z = Math.sin(t * 4.2) * 0.14;
+          pivot.rotation.z = Math.sin(t * 4.2) * 0.07;
         } else {
-          // Exact anti-phase damping steadies outer tower!
-          wind.update(true, t, 4.2, 1.2, 0.45);
-          const sway = Math.sin(t * 3.0);
-          pivot.rotation.z = -sway * 0.34;
-          frame.rotation.z = sway * (0.04 * (1 - prog * 0.65));
+          // Exact anti-phase damping steadies outer skyscraper while golden ball counter-swings!
+          wind.update(true, t, 5.2, 1.4, 0.48);
+          const sway = Math.sin(t * 3.2);
+          pivot.rotation.z = -sway * 0.38;
+          frame.rotation.z = sway * (0.045 * (1 - prog * 0.72));
         }
-        focusTarget.set(basePos.x, basePos.y + 1.35, basePos.z);
+        focusTarget.set(basePos.x, basePos.y + 1.85, basePos.z);
       };
       break;
     }
@@ -434,29 +549,47 @@ export function buildHeroProp(
       break;
     }
 
-    // 4. HOLLOW SKYSCRAPER WIND
+    // 4. HOLLOW SKYSCRAPER WIND (Supertall with 2 open blow-through floors)
     case "hollow_skyscraper_wind": {
-      height = 3.0;
+      height = 3.7;
+      propWidth = 2.0;
       const tower = new THREE.Group();
-      const bot = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.0, 1.0), steel);
-      bot.position.y = 0.5;
-      const top = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.15, 1.0), steel);
-      top.position.y = 2.35;
-      for (const px of [-0.5, 0.5]) {
-        for (const pz of [-0.38, 0.38]) {
-          const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 0.14), darkIron);
-          col.position.set(px, 1.42, pz);
+      const glassTowerMat = new THREE.MeshLambertMaterial({
+        map: skyscraperGlassHD("propHollowTower", "#1e3a5f", "#fde68a", "#7dd3fc"),
+      });
+      const bot = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.25, 1.15), glassTowerMat);
+      bot.position.y = 0.625;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.35, 1.15), glassTowerMat);
+      top.position.y = 2.8;
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.32, 0.85), glassTowerMat);
+      crown.position.y = 3.62;
+      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.07, 0.72, 8), steel);
+      spire.position.y = 4.12;
+      const beacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 8, 8),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 0.25, 0.25) })
+      );
+      beacon.position.y = 4.52;
+      beacon.layers.set(NOINK);
+      for (const px of [-0.58, 0.58]) {
+        for (const pz of [-0.46, 0.46]) {
+          const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 0.14), darkIron);
+          col.position.set(px, 1.68, pz);
           tower.add(col);
         }
       }
-      tower.add(bot, top);
+      // Mid-gap floor slab splitting the 2 open blow-through floors
+      const midSlab = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.08, 1.06), steel);
+      midSlab.position.y = 1.68;
+      tower.add(bot, top, crown, spire, beacon, midSlab);
       animated.add(tower);
-      const wind = createWindRibbons(animated, 4, "#67e8f9", 2.8);
+      const wind = createWindRibbons(animated, 6, "#67e8f9", 3.4);
       customUpdate = (t, shot) => {
         const st = normPropState(shot.prop_state, shot);
-        wind.update(true, t, st === "hook_idle" ? 2.0 : 4.5, 1.05, 0.22);
-        tower.rotation.z = st === "tension_peak" ? Math.sin(t * 6.5) * 0.07 : 0.0;
-        focusTarget.set(basePos.x, basePos.y + 1.45, basePos.z);
+        beacon.scale.setScalar(0.8 + 0.45 * Math.sin(t * 4.5));
+        wind.update(true, t, st === "hook_idle" ? 2.4 : 5.2, 1.45, 0.14);
+        tower.rotation.z = st === "tension_peak" ? Math.sin(t * 6.5) * 0.08 : 0.0;
+        focusTarget.set(basePos.x, basePos.y + 1.8, basePos.z);
       };
       break;
     }

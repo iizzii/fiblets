@@ -1,71 +1,60 @@
 {
-  "episode_id": "ep_20261213_seed_14",
-  "seed_id": "seed_14",
-  "title": "The Athlete Who Mailed Himself Across the Ocean",
-  "pillar": "loophole",
-  "world": "facility_interior",
-  "visual_theme": "cargo_industrial_blue",
-  "hero_prop": "wooden_human_crate",
+  "episode_id": "ep_20261214_01",
+  "seed_id": "seed_02",
+  "title": "The 660-Ton Golden Ball Hanging Inside a Skyscraper",
+  "pillar": "engineering",
+  "world": "city_station",
+  "visual_theme": "modern_steel_storm",
+  "hero_prop": "giant_golden_pendulum",
   "world_config": {
-    "facility_mode": "cargo_warehouse",
-    "underground_mode": "brick_chute",
-    "city_mode": "train_station",
+    "facility_mode": "workshop",
+    "underground_mode": "factory_rooftop",
+    "city_mode": "skyscraper_core",
     "ocean_mode": "ship_deck",
     "outpost_mode": "ww1_trench",
-    "landmark": "none",
-    "banner_text": "AIR CARGO",
+    "landmark": "watchtower",
+    "banner_text": "TOWER DYNAMICS",
     "hull_cutaway": true
   },
   "lighting": "office_cool",
   "camera_scale": 1.0,
   "fps": 30,
-  "duration_frames": 1710,
-  "audio_file": "tmp/showcase_20261213/ep_20261213_seed_14_mix.wav",
-  "music_track": "loophole_heist",
+  "duration_frames": 1686,
+  "audio_file": "tmp/batch_20261214/ep_20261214_01_mix.wav",
+  "music_track": "engineering_pulse",
   "cast": [
     {
-      "id": "reg",
-      "name": "Reg Spiers",
-      "outfit": "athlete_track",
+      "id": "hero",
+      "name": "Boss",
+      "outfit": "tycoon_suit",
+      "hat": "bowler",
+      "facial_hair": "none",
+      "glasses": "none",
+      "skin": "#ffe2c2",
+      "seed": 10,
+      "build": "adult"
+    },
+    {
+      "id": "skeptic",
+      "name": "Skeptic",
+      "outfit": "lab_coat",
       "hat": "none",
-      "facial_hair": "none",
-      "glasses": "none",
-      "skin": "#ffe2c2",
-      "seed": 141,
-      "build": "adult"
-    },
-    {
-      "id": "friend",
-      "name": "John",
-      "outfit": "civilian_hoodie",
-      "hat": "flat_cap",
-      "facial_hair": "none",
-      "glasses": "none",
-      "skin": "#f6d4b2",
-      "seed": 142,
-      "build": "adult"
-    },
-    {
-      "id": "handler",
-      "name": "Cargo Worker",
-      "outfit": "rail_engineer",
-      "hat": "hard_hat",
       "facial_hair": "mustache",
-      "glasses": "none",
-      "skin": "#f3c8a2",
-      "seed": 143,
-      "build": "stout"
+      "glasses": "round",
+      "skin": "#f5d0b1",
+      "seed": 22,
+      "build": "adult"
     },
     {
-      "id": "daughter",
-      "name": "Daughter",
-      "outfit": "civilian_hoodie",
-      "hat": "party_hat",
+      "id": "guard",
+      "name": "Guard",
+      "outfit": "guard_uniform",
+      "hat": "guard_cap",
       "facial_hair": "none",
       "glasses": "none",
-      "skin": "#ffe2c2",
-      "seed": 144,
-      "build": "kid"
+      "skin": "#e0ac69",
+      "seed": 33,
+      "build": "stout"
     }
   ],
   "shots": [
@@ -74,171 +63,216 @@
       "act": 1,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "He built a wooden box and mailed himself home.",
+      "text": "They hung a 660-ton solid steel sphere near the top of a skyscraper\u2014and refused to bolt it down.",
       "start_frame": 2,
-      "end_frame": 64,
-      "shot_type": "dutch_twist",
+      "end_frame": 163,
+      "shot_type": "crane_cutaway",
       "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 0.9,
+      "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "hook_idle",
-      "actors": [],
-      "sfx": "wood_chop",
+      "actors": [
+        {
+          "id": "hero",
+          "anchor": "station_mid",
+          "facing": 1,
+          "expression": "smug",
+          "pose": "pointing",
+          "mouth_mood": "positive",
+          "gag_fx": "none",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": "dramatic_sting",
       "words": [
         {
-          "word": "He",
+          "word": "They",
           "start_frame": 2,
           "end_frame": 3
         },
         {
-          "word": "built",
+          "word": "hung",
           "start_frame": 4,
-          "end_frame": 9
+          "end_frame": 8
         },
         {
           "word": "a",
+          "start_frame": 9,
+          "end_frame": 10
+        },
+        {
+          "word": "660-ton",
           "start_frame": 10,
-          "end_frame": 11
+          "end_frame": 45
         },
         {
-          "word": "wooden",
-          "start_frame": 11,
-          "end_frame": 18
+          "word": "solid",
+          "start_frame": 46,
+          "end_frame": 57
         },
         {
-          "word": "box",
-          "start_frame": 18,
-          "end_frame": 32
+          "word": "steel",
+          "start_frame": 57,
+          "end_frame": 66
+        },
+        {
+          "word": "sphere",
+          "start_frame": 67,
+          "end_frame": 76
+        },
+        {
+          "word": "near",
+          "start_frame": 77,
+          "end_frame": 81
+        },
+        {
+          "word": "the",
+          "start_frame": 81,
+          "end_frame": 83
+        },
+        {
+          "word": "top",
+          "start_frame": 83,
+          "end_frame": 90
+        },
+        {
+          "word": "of",
+          "start_frame": 91,
+          "end_frame": 92
+        },
+        {
+          "word": "a",
+          "start_frame": 93,
+          "end_frame": 94
+        },
+        {
+          "word": "skyscraper",
+          "start_frame": 94,
+          "end_frame": 116
         },
         {
           "word": "and",
-          "start_frame": 32,
-          "end_frame": 37
+          "start_frame": 124,
+          "end_frame": 126
         },
         {
-          "word": "mailed",
-          "start_frame": 37,
-          "end_frame": 44
+          "word": "refused",
+          "start_frame": 126,
+          "end_frame": 139
         },
         {
-          "word": "himself",
-          "start_frame": 44,
-          "end_frame": 55
+          "word": "to",
+          "start_frame": 140,
+          "end_frame": 142
         },
         {
-          "word": "home.",
-          "start_frame": 55,
-          "end_frame": 63
+          "word": "bolt",
+          "start_frame": 142,
+          "end_frame": 149
+        },
+        {
+          "word": "it",
+          "start_frame": 149,
+          "end_frame": 151
+        },
+        {
+          "word": "down",
+          "start_frame": 151,
+          "end_frame": 161
         }
       ],
+      "emphasis_words": [
+        "660-ton"
+      ],
+      "prop_state": "hook_idle",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool"
+        "cutaway_alpha": 1.0
+      }
     },
     {
       "id": "s02",
       "act": 1,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "From London straight to Australia, paying zero cents.",
-      "start_frame": 66,
-      "end_frame": 142,
-      "shot_type": "closeup_head",
-      "target_id": "reg",
+      "text": "It's an aggressive interior design choice.",
+      "start_frame": 165,
+      "end_frame": 222,
+      "shot_type": "medium_action",
+      "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 0.95,
+      "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "hook_idle",
-      "actors": [
-        {
-          "id": "reg",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "smug",
-          "pose": "pointing",
-          "mouth_mood": "positive",
-          "gag_fx": "eye_glint",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "ding",
+      "actors": [],
+      "sfx": null,
       "words": [
         {
-          "word": "From",
-          "start_frame": 66,
-          "end_frame": 69
+          "word": "It's",
+          "start_frame": 165,
+          "end_frame": 167
         },
         {
-          "word": "London",
-          "start_frame": 69,
-          "end_frame": 76
+          "word": "an",
+          "start_frame": 168,
+          "end_frame": 170
         },
         {
-          "word": "straight",
-          "start_frame": 77,
-          "end_frame": 85
+          "word": "aggressive",
+          "start_frame": 170,
+          "end_frame": 182
         },
         {
-          "word": "to",
-          "start_frame": 85,
-          "end_frame": 87
+          "word": "interior",
+          "start_frame": 183,
+          "end_frame": 195
         },
         {
-          "word": "Australia,",
-          "start_frame": 88,
-          "end_frame": 106
+          "word": "design",
+          "start_frame": 195,
+          "end_frame": 205
         },
         {
-          "word": "paying",
-          "start_frame": 109,
-          "end_frame": 117
-        },
-        {
-          "word": "zero",
-          "start_frame": 118,
-          "end_frame": 126
-        },
-        {
-          "word": "cents.",
-          "start_frame": 127,
-          "end_frame": 140
+          "word": "choice.",
+          "start_frame": 205,
+          "end_frame": 220
         }
       ],
+      "emphasis_words": [
+        "aggressive"
+      ],
+      "prop_state": "hook_idle",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool"
+        "cutaway_alpha": 1.0
+      }
     },
     {
       "id": "s03",
-      "act": 1,
-      "voice": "character_skeptic",
-      "speaker_id": "friend",
-      "text": "Reg, shipping yourself in a crate is insane!",
-      "start_frame": 147,
-      "end_frame": 212,
+      "act": 2,
+      "voice": "character_boss",
+      "speaker_id": "hero",
+      "text": "Just slap a Do Not Touch note on it!",
+      "start_frame": 227,
+      "end_frame": 283,
       "shot_type": "closeup_head",
-      "target_id": "friend",
+      "target_id": "hero",
       "secondary_target_id": null,
-      "camera_scale": 0.95,
+      "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "hook_idle",
       "actors": [
         {
-          "id": "friend",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "panic",
-          "pose": "facepalm",
-          "mouth_mood": "negative",
-          "gag_fx": "sweat_drop",
+          "id": "hero",
+          "anchor": "surface_left",
+          "facing": 1,
+          "expression": "smug",
+          "pose": "idle",
+          "mouth_mood": "positive",
+          "gag_fx": "none",
           "count": 1,
           "visible": true
         }
@@ -246,167 +280,795 @@
       "sfx": null,
       "words": [
         {
-          "word": "Reg,",
-          "start_frame": 147,
-          "end_frame": 155
+          "word": "Just",
+          "start_frame": 227,
+          "end_frame": 233
         },
         {
-          "word": "shipping",
-          "start_frame": 157,
-          "end_frame": 165
-        },
-        {
-          "word": "yourself",
-          "start_frame": 166,
-          "end_frame": 177
-        },
-        {
-          "word": "in",
-          "start_frame": 178,
-          "end_frame": 180
+          "word": "slap",
+          "start_frame": 233,
+          "end_frame": 243
         },
         {
           "word": "a",
-          "start_frame": 180,
-          "end_frame": 182
+          "start_frame": 243,
+          "end_frame": 246
         },
         {
-          "word": "crate",
-          "start_frame": 182,
-          "end_frame": 193
+          "word": "Do",
+          "start_frame": 246,
+          "end_frame": 250
         },
         {
-          "word": "is",
-          "start_frame": 193,
-          "end_frame": 196
+          "word": "Not",
+          "start_frame": 250,
+          "end_frame": 257
         },
         {
-          "word": "insane!",
-          "start_frame": 196,
-          "end_frame": 210
+          "word": "Touch",
+          "start_frame": 258,
+          "end_frame": 266
+        },
+        {
+          "word": "note",
+          "start_frame": 266,
+          "end_frame": 273
+        },
+        {
+          "word": "on",
+          "start_frame": 274,
+          "end_frame": 278
+        },
+        {
+          "word": "it!",
+          "start_frame": 279,
+          "end_frame": 283
         }
       ],
+      "emphasis_words": [
+        "Do",
+        "Not",
+        "Touch"
+      ],
+      "prop_state": "action_build",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool"
+        "cutaway_alpha": 1.0
+      }
     },
     {
       "id": "s04",
       "act": 2,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "In nineteen sixty four, Australian athlete Reg got stranded.",
-      "start_frame": 216,
-      "end_frame": 310,
-      "shot_type": "two_shot_connected",
-      "target_id": "reg",
-      "secondary_target_id": "friend",
+      "voice": "character_skeptic",
+      "speaker_id": "skeptic",
+      "text": "Ah yes, nothing calms tenants like an unbolted sphere swinging overhead.",
+      "start_frame": 294,
+      "end_frame": 427,
+      "shot_type": "closeup_head",
+      "target_id": "skeptic",
+      "secondary_target_id": null,
       "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "hook_idle",
       "actors": [
         {
-          "id": "reg",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "deadpan",
-          "pose": "idle",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "friend",
+          "id": "skeptic",
           "anchor": "surface_right",
           "facing": -1,
-          "expression": "focused",
-          "pose": "idle",
-          "mouth_mood": "positive",
+          "expression": "eye_roll",
+          "pose": "facepalm",
+          "mouth_mood": "negative",
           "gag_fx": "none",
           "count": 1,
           "visible": true
         }
       ],
-      "sfx": null,
+      "sfx": "crickets",
       "words": [
         {
-          "word": "In",
-          "start_frame": 216,
-          "end_frame": 218
+          "word": "Ah",
+          "start_frame": 294,
+          "end_frame": 296
         },
         {
-          "word": "nineteen",
-          "start_frame": 219,
-          "end_frame": 230
+          "word": "yes,",
+          "start_frame": 297,
+          "end_frame": 310
         },
         {
-          "word": "sixty",
-          "start_frame": 230,
-          "end_frame": 241
+          "word": "nothing",
+          "start_frame": 311,
+          "end_frame": 320
         },
         {
-          "word": "four,",
-          "start_frame": 241,
-          "end_frame": 253
+          "word": "calms",
+          "start_frame": 320,
+          "end_frame": 329
         },
         {
-          "word": "Australian",
-          "start_frame": 258,
-          "end_frame": 272
+          "word": "tenants",
+          "start_frame": 330,
+          "end_frame": 341
         },
         {
-          "word": "athlete",
-          "start_frame": 273,
-          "end_frame": 284
+          "word": "like",
+          "start_frame": 341,
+          "end_frame": 347
         },
         {
-          "word": "Reg",
-          "start_frame": 284,
-          "end_frame": 291
+          "word": "an",
+          "start_frame": 347,
+          "end_frame": 352
         },
         {
-          "word": "got",
-          "start_frame": 291,
-          "end_frame": 295
+          "word": "unbolted",
+          "start_frame": 352,
+          "end_frame": 366
         },
         {
-          "word": "stranded.",
-          "start_frame": 296,
-          "end_frame": 309
+          "word": "sphere",
+          "start_frame": 367,
+          "end_frame": 377
+        },
+        {
+          "word": "swinging",
+          "start_frame": 377,
+          "end_frame": 390
+        },
+        {
+          "word": "overhead.",
+          "start_frame": 390,
+          "end_frame": 403
         }
       ],
+      "beat_pause_ms": 300,
+      "emphasis_words": [
+        "unbolted",
+        "swinging"
+      ],
+      "prop_state": "action_build",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool"
+        "cutaway_alpha": 1.0
+      }
     },
     {
       "id": "s05",
       "act": 2,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "He was dead broke and missed his daughter's birthday.",
-      "start_frame": 313,
-      "end_frame": 375,
-      "shot_type": "medium_action",
-      "target_id": "reg",
+      "text": "They spent billions on glass and steel.",
+      "start_frame": 432,
+      "end_frame": 483,
+      "shot_type": "lateral_track",
+      "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 0.95,
+      "camera_scale": 1.0,
       "pause_before_reveal": false,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "They",
+          "start_frame": 432,
+          "end_frame": 433
+        },
+        {
+          "word": "spent",
+          "start_frame": 434,
+          "end_frame": 442
+        },
+        {
+          "word": "billions",
+          "start_frame": 442,
+          "end_frame": 452
+        },
+        {
+          "word": "on",
+          "start_frame": 452,
+          "end_frame": 455
+        },
+        {
+          "word": "glass",
+          "start_frame": 456,
+          "end_frame": 467
+        },
+        {
+          "word": "and",
+          "start_frame": 467,
+          "end_frame": 469
+        },
+        {
+          "word": "steel.",
+          "start_frame": 469,
+          "end_frame": 481
+        }
+      ],
+      "emphasis_words": [
+        "billions"
+      ],
       "prop_state": "action_build",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s06",
+      "act": 2,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "And the main safety feature is a giant hanging rock.",
+      "start_frame": 485,
+      "end_frame": 555,
+      "shot_type": "medium_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "And",
+          "start_frame": 485,
+          "end_frame": 487
+        },
+        {
+          "word": "the",
+          "start_frame": 487,
+          "end_frame": 489
+        },
+        {
+          "word": "main",
+          "start_frame": 489,
+          "end_frame": 495
+        },
+        {
+          "word": "safety",
+          "start_frame": 495,
+          "end_frame": 506
+        },
+        {
+          "word": "feature",
+          "start_frame": 506,
+          "end_frame": 517
+        },
+        {
+          "word": "is",
+          "start_frame": 517,
+          "end_frame": 521
+        },
+        {
+          "word": "a",
+          "start_frame": 521,
+          "end_frame": 523
+        },
+        {
+          "word": "giant",
+          "start_frame": 523,
+          "end_frame": 533
+        },
+        {
+          "word": "hanging",
+          "start_frame": 533,
+          "end_frame": 543
+        },
+        {
+          "word": "rock.",
+          "start_frame": 543,
+          "end_frame": 554
+        }
+      ],
+      "emphasis_words": [
+        "giant",
+        "hanging"
+      ],
+      "prop_state": "action_build",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s07",
+      "act": 3,
+      "voice": "character_boss",
+      "speaker_id": "hero",
+      "text": "We need to anchor this ball down with industrial tape.",
+      "start_frame": 560,
+      "end_frame": 634,
+      "shot_type": "closeup_head",
+      "target_id": "hero",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
       "actors": [
         {
-          "id": "reg",
+          "id": "hero",
+          "anchor": "surface_left",
+          "facing": 1,
+          "expression": "proud",
+          "pose": "holding_briefcase",
+          "mouth_mood": "positive",
+          "gag_fx": "none",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": null,
+      "words": [
+        {
+          "word": "We",
+          "start_frame": 560,
+          "end_frame": 562
+        },
+        {
+          "word": "need",
+          "start_frame": 562,
+          "end_frame": 568
+        },
+        {
+          "word": "to",
+          "start_frame": 568,
+          "end_frame": 571
+        },
+        {
+          "word": "anchor",
+          "start_frame": 571,
+          "end_frame": 581
+        },
+        {
+          "word": "this",
+          "start_frame": 581,
+          "end_frame": 586
+        },
+        {
+          "word": "ball",
+          "start_frame": 587,
+          "end_frame": 595
+        },
+        {
+          "word": "down",
+          "start_frame": 595,
+          "end_frame": 605
+        },
+        {
+          "word": "with",
+          "start_frame": 605,
+          "end_frame": 609
+        },
+        {
+          "word": "industrial",
+          "start_frame": 609,
+          "end_frame": 625
+        },
+        {
+          "word": "tape.",
+          "start_frame": 625,
+          "end_frame": 634
+        }
+      ],
+      "emphasis_words": [
+        "industrial",
+        "tape"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s08",
+      "act": 3,
+      "voice": "character_skeptic",
+      "speaker_id": "skeptic",
+      "text": "Ah yes, Scotch tape against a hurricane. Flawless.",
+      "start_frame": 637,
+      "end_frame": 746,
+      "shot_type": "closeup_head",
+      "target_id": "skeptic",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "skeptic",
+          "anchor": "surface_right",
+          "facing": -1,
+          "expression": "deadpan",
+          "pose": "idle",
+          "mouth_mood": "negative",
+          "gag_fx": "none",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": "rimshot",
+      "words": [
+        {
+          "word": "Ah",
+          "start_frame": 637,
+          "end_frame": 639
+        },
+        {
+          "word": "yes,",
+          "start_frame": 639,
+          "end_frame": 651
+        },
+        {
+          "word": "Scotch",
+          "start_frame": 651,
+          "end_frame": 663
+        },
+        {
+          "word": "tape",
+          "start_frame": 663,
+          "end_frame": 669
+        },
+        {
+          "word": "against",
+          "start_frame": 669,
+          "end_frame": 678
+        },
+        {
+          "word": "a",
+          "start_frame": 679,
+          "end_frame": 680
+        },
+        {
+          "word": "hurricane.",
+          "start_frame": 680,
+          "end_frame": 696
+        },
+        {
+          "word": "Flawless.",
+          "start_frame": 707,
+          "end_frame": 727
+        }
+      ],
+      "emphasis_words": [
+        "Scotch",
+        "tape",
+        "hurricane"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s09",
+      "act": 3,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "And that's not even the scary part.",
+      "start_frame": 751,
+      "end_frame": 792,
+      "shot_type": "closeup_prop_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": "whoosh",
+      "words": [
+        {
+          "word": "And",
+          "start_frame": 751,
+          "end_frame": 752
+        },
+        {
+          "word": "that's",
+          "start_frame": 753,
+          "end_frame": 758
+        },
+        {
+          "word": "not",
+          "start_frame": 758,
+          "end_frame": 764
+        },
+        {
+          "word": "even",
+          "start_frame": 765,
+          "end_frame": 770
+        },
+        {
+          "word": "the",
+          "start_frame": 770,
+          "end_frame": 772
+        },
+        {
+          "word": "scary",
+          "start_frame": 772,
+          "end_frame": 781
+        },
+        {
+          "word": "part.",
+          "start_frame": 781,
+          "end_frame": 790
+        }
+      ],
+      "emphasis_words": [
+        "scary",
+        "part"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s10",
+      "act": 3,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "It swings directly over the executive cafeteria.",
+      "start_frame": 794,
+      "end_frame": 869,
+      "shot_type": "medium_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "It",
+          "start_frame": 794,
+          "end_frame": 796
+        },
+        {
+          "word": "swings",
+          "start_frame": 796,
+          "end_frame": 807
+        },
+        {
+          "word": "directly",
+          "start_frame": 807,
+          "end_frame": 821
+        },
+        {
+          "word": "over",
+          "start_frame": 822,
+          "end_frame": 826
+        },
+        {
+          "word": "the",
+          "start_frame": 827,
+          "end_frame": 829
+        },
+        {
+          "word": "executive",
+          "start_frame": 829,
+          "end_frame": 845
+        },
+        {
+          "word": "cafeteria.",
+          "start_frame": 845,
+          "end_frame": 866
+        }
+      ],
+      "emphasis_words": [
+        "cafeteria"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s11",
+      "act": 3,
+      "voice": "character_guard",
+      "speaker_id": "guard",
+      "text": "I tried to feed it a pretzel, but it ignored me.",
+      "start_frame": 874,
+      "end_frame": 943,
+      "shot_type": "closeup_head",
+      "target_id": "guard",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "guard",
           "anchor": "surface_mid",
           "facing": 1,
-          "expression": "panic",
-          "pose": "facepalm",
+          "expression": "neutral",
+          "pose": "saluting",
+          "mouth_mood": "positive",
+          "gag_fx": "none",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": null,
+      "words": [
+        {
+          "word": "I",
+          "start_frame": 874,
+          "end_frame": 874
+        },
+        {
+          "word": "tried",
+          "start_frame": 875,
+          "end_frame": 883
+        },
+        {
+          "word": "to",
+          "start_frame": 883,
+          "end_frame": 886
+        },
+        {
+          "word": "feed",
+          "start_frame": 886,
+          "end_frame": 893
+        },
+        {
+          "word": "it",
+          "start_frame": 893,
+          "end_frame": 896
+        },
+        {
+          "word": "a",
+          "start_frame": 897,
+          "end_frame": 898
+        },
+        {
+          "word": "pretzel,",
+          "start_frame": 899,
+          "end_frame": 912
+        },
+        {
+          "word": "but",
+          "start_frame": 916,
+          "end_frame": 921
+        },
+        {
+          "word": "it",
+          "start_frame": 921,
+          "end_frame": 924
+        },
+        {
+          "word": "ignored",
+          "start_frame": 924,
+          "end_frame": 935
+        },
+        {
+          "word": "me.",
+          "start_frame": 935,
+          "end_frame": 942
+        }
+      ],
+      "emphasis_words": [
+        "pretzel",
+        "ignored"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s12",
+      "act": 3,
+      "voice": "character_boss",
+      "speaker_id": "hero",
+      "text": "If it starts swinging, just yell stop.",
+      "start_frame": 946,
+      "end_frame": 1010,
+      "shot_type": "closeup_head",
+      "target_id": "hero",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "hero",
+          "anchor": "surface_left",
+          "facing": 1,
+          "expression": "smug",
+          "pose": "pointing",
+          "mouth_mood": "positive",
+          "gag_fx": "none",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": null,
+      "words": [
+        {
+          "word": "If",
+          "start_frame": 946,
+          "end_frame": 948
+        },
+        {
+          "word": "it",
+          "start_frame": 949,
+          "end_frame": 952
+        },
+        {
+          "word": "starts",
+          "start_frame": 952,
+          "end_frame": 963
+        },
+        {
+          "word": "swinging,",
+          "start_frame": 963,
+          "end_frame": 976
+        },
+        {
+          "word": "just",
+          "start_frame": 983,
+          "end_frame": 991
+        },
+        {
+          "word": "yell",
+          "start_frame": 991,
+          "end_frame": 998
+        },
+        {
+          "word": "stop.",
+          "start_frame": 998,
+          "end_frame": 1010
+        }
+      ],
+      "emphasis_words": [
+        "yell",
+        "stop"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s13",
+      "act": 3,
+      "voice": "character_guard",
+      "speaker_id": "guard",
+      "text": "And does it listen?",
+      "start_frame": 1013,
+      "end_frame": 1039,
+      "shot_type": "closeup_head",
+      "target_id": "guard",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "guard",
+          "anchor": "surface_mid",
+          "facing": 1,
+          "expression": "shocked",
+          "pose": "idle",
           "mouth_mood": "negative",
           "gag_fx": "none",
           "count": 1,
@@ -416,325 +1078,353 @@
       "sfx": null,
       "words": [
         {
-          "word": "He",
-          "start_frame": 313,
-          "end_frame": 314
+          "word": "And",
+          "start_frame": 1013,
+          "end_frame": 1016
         },
         {
-          "word": "was",
-          "start_frame": 314,
-          "end_frame": 318
+          "word": "does",
+          "start_frame": 1016,
+          "end_frame": 1022
         },
         {
-          "word": "dead",
-          "start_frame": 319,
-          "end_frame": 324
+          "word": "it",
+          "start_frame": 1023,
+          "end_frame": 1026
         },
         {
-          "word": "broke",
-          "start_frame": 324,
-          "end_frame": 334
-        },
-        {
-          "word": "and",
-          "start_frame": 335,
-          "end_frame": 337
-        },
-        {
-          "word": "missed",
-          "start_frame": 338,
-          "end_frame": 345
-        },
-        {
-          "word": "his",
-          "start_frame": 345,
-          "end_frame": 348
-        },
-        {
-          "word": "daughter's",
-          "start_frame": 349,
-          "end_frame": 359
-        },
-        {
-          "word": "birthday.",
-          "start_frame": 359,
-          "end_frame": 373
+          "word": "listen?",
+          "start_frame": 1026,
+          "end_frame": 1038
         }
       ],
+      "emphasis_words": [
+        "listen"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "indoor_warm"
+        "cutaway_alpha": 1.0
+      }
     },
     {
-      "id": "s06",
-      "act": 2,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Working at the airport, he noticed one wild rule.",
-      "start_frame": 378,
-      "end_frame": 448,
-      "shot_type": "closeup_head",
-      "target_id": "reg",
+      "id": "s14",
+      "act": 3,
+      "voice": "character_guard",
+      "speaker_id": "guard",
+      "text": "It is very stubborn, sir.",
+      "start_frame": 1041,
+      "end_frame": 1092,
+      "shot_type": "medium_action",
+      "target_id": "guard",
       "secondary_target_id": null,
-      "camera_scale": 0.95,
+      "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "action_build",
       "actors": [
         {
-          "id": "reg",
-          "anchor": "surface_left",
+          "id": "guard",
+          "anchor": "surface_mid",
           "facing": 1,
-          "expression": "smug",
-          "pose": "smug_wink",
-          "mouth_mood": "positive",
-          "gag_fx": "speech_wink",
+          "expression": "deadpan",
+          "pose": "idle",
+          "mouth_mood": "negative",
+          "gag_fx": "none",
           "count": 1,
           "visible": true
         }
       ],
-      "sfx": "ding",
+      "sfx": null,
       "words": [
         {
-          "word": "Working",
-          "start_frame": 378,
-          "end_frame": 386
+          "word": "It",
+          "start_frame": 1041,
+          "end_frame": 1044
         },
         {
-          "word": "at",
-          "start_frame": 386,
-          "end_frame": 388
+          "word": "is",
+          "start_frame": 1045,
+          "end_frame": 1048
         },
         {
-          "word": "the",
-          "start_frame": 388,
-          "end_frame": 390
+          "word": "very",
+          "start_frame": 1049,
+          "end_frame": 1058
         },
         {
-          "word": "airport,",
-          "start_frame": 391,
-          "end_frame": 404
+          "word": "stubborn,",
+          "start_frame": 1059,
+          "end_frame": 1072
         },
         {
-          "word": "he",
-          "start_frame": 410,
-          "end_frame": 412
-        },
-        {
-          "word": "noticed",
-          "start_frame": 412,
-          "end_frame": 422
-        },
-        {
-          "word": "one",
-          "start_frame": 422,
-          "end_frame": 426
-        },
-        {
-          "word": "wild",
-          "start_frame": 427,
-          "end_frame": 436
-        },
-        {
-          "word": "rule.",
-          "start_frame": 437,
-          "end_frame": 446
+          "word": "sir.",
+          "start_frame": 1077,
+          "end_frame": 1091
         }
       ],
+      "emphasis_words": [
+        "stubborn"
+      ],
+      "prop_state": "tension_peak",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool"
+        "cutaway_alpha": 1.0
+      }
     },
     {
-      "id": "s07",
-      "act": 2,
+      "id": "s15",
+      "act": 4,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Air freight accepted Cash on Delivery for heavy crates.",
-      "start_frame": 450,
-      "end_frame": 523,
-      "shot_type": "closeup_prop_action",
+      "text": "And then category 5 winds hit.",
+      "start_frame": 1097,
+      "end_frame": 1145,
+      "shot_type": "impact_shake",
       "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 0.88,
+      "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "action_build",
+      "actors": [],
+      "sfx": "vine_boom",
+      "words": [
+        {
+          "word": "And",
+          "start_frame": 1097,
+          "end_frame": 1098
+        },
+        {
+          "word": "then",
+          "start_frame": 1099,
+          "end_frame": 1104
+        },
+        {
+          "word": "category",
+          "start_frame": 1104,
+          "end_frame": 1119
+        },
+        {
+          "word": "5",
+          "start_frame": 1119,
+          "end_frame": 1130
+        },
+        {
+          "word": "winds",
+          "start_frame": 1131,
+          "end_frame": 1138
+        },
+        {
+          "word": "hit.",
+          "start_frame": 1138,
+          "end_frame": 1144
+        }
+      ],
+      "emphasis_words": [
+        "category",
+        "5"
+      ],
+      "prop_state": "tipped_side",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.2,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s16",
+      "act": 4,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "Nobody evacuated.",
+      "start_frame": 1148,
+      "end_frame": 1178,
+      "shot_type": "medium_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
       "actors": [],
       "sfx": null,
       "words": [
         {
-          "word": "Air",
-          "start_frame": 450,
-          "end_frame": 453
+          "word": "Nobody",
+          "start_frame": 1148,
+          "end_frame": 1157
         },
         {
-          "word": "freight",
-          "start_frame": 453,
-          "end_frame": 459
+          "word": "evacuated.",
+          "start_frame": 1157,
+          "end_frame": 1176
+        }
+      ],
+      "emphasis_words": [
+        "Nobody",
+        "evacuated"
+      ],
+      "prop_state": "tipped_side",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s17",
+      "act": 4,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "They just watched the ball do this.",
+      "start_frame": 1180,
+      "end_frame": 1220,
+      "shot_type": "closeup_prop_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": "whoosh",
+      "words": [
+        {
+          "word": "They",
+          "start_frame": 1180,
+          "end_frame": 1181
         },
         {
-          "word": "accepted",
-          "start_frame": 460,
-          "end_frame": 472
+          "word": "just",
+          "start_frame": 1182,
+          "end_frame": 1188
         },
         {
-          "word": "Cash",
-          "start_frame": 472,
-          "end_frame": 482
+          "word": "watched",
+          "start_frame": 1188,
+          "end_frame": 1195
+        },
+        {
+          "word": "the",
+          "start_frame": 1195,
+          "end_frame": 1197
+        },
+        {
+          "word": "ball",
+          "start_frame": 1198,
+          "end_frame": 1204
+        },
+        {
+          "word": "do",
+          "start_frame": 1204,
+          "end_frame": 1209
+        },
+        {
+          "word": "this.",
+          "start_frame": 1209,
+          "end_frame": 1219
+        }
+      ],
+      "emphasis_words": [
+        "watched"
+      ],
+      "prop_state": "tipped_side",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s18",
+      "act": 4,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "A rogue coffee mug sat right on the edge.",
+      "start_frame": 1222,
+      "end_frame": 1282,
+      "shot_type": "medium_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "A",
+          "start_frame": 1222,
+          "end_frame": 1223
+        },
+        {
+          "word": "rogue",
+          "start_frame": 1223,
+          "end_frame": 1232
+        },
+        {
+          "word": "coffee",
+          "start_frame": 1232,
+          "end_frame": 1241
+        },
+        {
+          "word": "mug",
+          "start_frame": 1242,
+          "end_frame": 1249
+        },
+        {
+          "word": "sat",
+          "start_frame": 1249,
+          "end_frame": 1257
+        },
+        {
+          "word": "right",
+          "start_frame": 1258,
+          "end_frame": 1263
         },
         {
           "word": "on",
-          "start_frame": 482,
-          "end_frame": 485
+          "start_frame": 1263,
+          "end_frame": 1266
         },
         {
-          "word": "Delivery",
-          "start_frame": 485,
-          "end_frame": 496
+          "word": "the",
+          "start_frame": 1266,
+          "end_frame": 1269
         },
         {
-          "word": "for",
-          "start_frame": 496,
-          "end_frame": 500
-        },
-        {
-          "word": "heavy",
-          "start_frame": 500,
-          "end_frame": 507
-        },
-        {
-          "word": "crates.",
-          "start_frame": 507,
-          "end_frame": 521
+          "word": "edge.",
+          "start_frame": 1269,
+          "end_frame": 1280
         }
       ],
+      "emphasis_words": [
+        "coffee",
+        "mug"
+      ],
+      "prop_state": "tipped_side",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool"
+        "cutaway_alpha": 1.0
+      }
     },
     {
-      "id": "s08",
-      "act": 3,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "So his friend nailed together a five foot wooden box.",
-      "start_frame": 525,
-      "end_frame": 595,
-      "shot_type": "medium_action",
-      "target_id": "friend",
+      "id": "s19",
+      "act": 4,
+      "voice": "character_skeptic",
+      "speaker_id": "skeptic",
+      "text": "That mug is our only hope.",
+      "start_frame": 1287,
+      "end_frame": 1317,
+      "shot_type": "closeup_head",
+      "target_id": "skeptic",
       "secondary_target_id": null,
-      "camera_scale": 0.95,
-      "pause_before_reveal": false,
-      "prop_state": "action_build",
-      "actors": [
-        {
-          "id": "friend",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "focused",
-          "pose": "hammering",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "wood_chop",
-      "words": [
-        {
-          "word": "So",
-          "start_frame": 525,
-          "end_frame": 527
-        },
-        {
-          "word": "his",
-          "start_frame": 528,
-          "end_frame": 531
-        },
-        {
-          "word": "friend",
-          "start_frame": 531,
-          "end_frame": 538
-        },
-        {
-          "word": "nailed",
-          "start_frame": 538,
-          "end_frame": 544
-        },
-        {
-          "word": "together",
-          "start_frame": 544,
-          "end_frame": 555
-        },
-        {
-          "word": "a",
-          "start_frame": 555,
-          "end_frame": 556
-        },
-        {
-          "word": "five",
-          "start_frame": 557,
-          "end_frame": 567
-        },
-        {
-          "word": "foot",
-          "start_frame": 568,
-          "end_frame": 573
-        },
-        {
-          "word": "wooden",
-          "start_frame": 573,
-          "end_frame": 579
-        },
-        {
-          "word": "box.",
-          "start_frame": 579,
-          "end_frame": 593
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "indoor_warm"
-    },
-    {
-      "id": "s09",
-      "act": 3,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Reg packed two cans of food, water, and a flashlight.",
-      "start_frame": 597,
-      "end_frame": 686,
-      "shot_type": "two_shot_connected",
-      "target_id": "reg",
-      "secondary_target_id": "friend",
       "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "action_build",
       "actors": [
         {
-          "id": "reg",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "focused",
-          "pose": "holding_mug",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "friend",
+          "id": "skeptic",
           "anchor": "surface_right",
           "facing": -1,
           "expression": "panic",
@@ -748,729 +1438,167 @@
       "sfx": null,
       "words": [
         {
-          "word": "Reg",
-          "start_frame": 597,
-          "end_frame": 602
+          "word": "That",
+          "start_frame": 1287,
+          "end_frame": 1289
         },
         {
-          "word": "packed",
-          "start_frame": 603,
-          "end_frame": 610
+          "word": "mug",
+          "start_frame": 1290,
+          "end_frame": 1295
         },
         {
-          "word": "two",
-          "start_frame": 611,
-          "end_frame": 614
+          "word": "is",
+          "start_frame": 1295,
+          "end_frame": 1298
         },
         {
-          "word": "cans",
-          "start_frame": 615,
-          "end_frame": 622
+          "word": "our",
+          "start_frame": 1298,
+          "end_frame": 1302
         },
         {
-          "word": "of",
-          "start_frame": 623,
-          "end_frame": 625
+          "word": "only",
+          "start_frame": 1302,
+          "end_frame": 1307
         },
         {
-          "word": "food,",
-          "start_frame": 625,
-          "end_frame": 636
-        },
-        {
-          "word": "water,",
-          "start_frame": 645,
-          "end_frame": 655
-        },
-        {
-          "word": "and",
-          "start_frame": 663,
-          "end_frame": 665
-        },
-        {
-          "word": "a",
-          "start_frame": 665,
-          "end_frame": 667
-        },
-        {
-          "word": "flashlight.",
-          "start_frame": 667,
-          "end_frame": 684
+          "word": "hope.",
+          "start_frame": 1307,
+          "end_frame": 1316
         }
       ],
+      "emphasis_words": [
+        "only",
+        "hope"
+      ],
+      "prop_state": "tipped_side",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "indoor_warm"
+        "cutaway_alpha": 1.0
+      }
     },
     {
-      "id": "s10",
-      "act": 3,
+      "id": "s20",
+      "act": 5,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "They addressed the box to a fake Aussie shoe company.",
-      "start_frame": 688,
-      "end_frame": 755,
+      "text": "When typhoon winds push the skyscraper right...",
+      "start_frame": 1325,
+      "end_frame": 1386,
+      "shot_type": "lateral_track",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": true,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "When",
+          "start_frame": 1325,
+          "end_frame": 1327
+        },
+        {
+          "word": "typhoon",
+          "start_frame": 1328,
+          "end_frame": 1339
+        },
+        {
+          "word": "winds",
+          "start_frame": 1339,
+          "end_frame": 1348
+        },
+        {
+          "word": "push",
+          "start_frame": 1348,
+          "end_frame": 1354
+        },
+        {
+          "word": "the",
+          "start_frame": 1355,
+          "end_frame": 1357
+        },
+        {
+          "word": "skyscraper",
+          "start_frame": 1357,
+          "end_frame": 1377
+        },
+        {
+          "word": "right...",
+          "start_frame": 1377,
+          "end_frame": 1385
+        }
+      ],
+      "emphasis_words": [
+        "push",
+        "the",
+        "skyscraper"
+      ],
+      "prop_state": "twist_reveal",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
+    },
+    {
+      "id": "s21",
+      "act": 5,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "The unbolted pendulum swings left.",
+      "start_frame": 1398,
+      "end_frame": 1446,
       "shot_type": "closeup_prop_action",
       "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 0.86,
-      "pause_before_reveal": false,
-      "prop_state": "action_build",
-      "actors": [],
-      "sfx": "paper_flip",
-      "words": [
-        {
-          "word": "They",
-          "start_frame": 688,
-          "end_frame": 690
-        },
-        {
-          "word": "addressed",
-          "start_frame": 691,
-          "end_frame": 700
-        },
-        {
-          "word": "the",
-          "start_frame": 701,
-          "end_frame": 703
-        },
-        {
-          "word": "box",
-          "start_frame": 703,
-          "end_frame": 712
-        },
-        {
-          "word": "to",
-          "start_frame": 712,
-          "end_frame": 716
-        },
-        {
-          "word": "a",
-          "start_frame": 716,
-          "end_frame": 718
-        },
-        {
-          "word": "fake",
-          "start_frame": 718,
-          "end_frame": 727
-        },
-        {
-          "word": "Aussie",
-          "start_frame": 728,
-          "end_frame": 736
-        },
-        {
-          "word": "shoe",
-          "start_frame": 736,
-          "end_frame": 742
-        },
-        {
-          "word": "company.",
-          "start_frame": 742,
-          "end_frame": 754
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool"
-    },
-    {
-      "id": "s11",
-      "act": 3,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Cargo loaders tossed him straight onto an Air India jet.",
-      "start_frame": 758,
-      "end_frame": 837,
-      "shot_type": "lateral_track",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 0.92,
-      "pause_before_reveal": false,
-      "prop_state": "action_build",
-      "actors": [],
-      "sfx": "whoosh_fast",
-      "words": [
-        {
-          "word": "Cargo",
-          "start_frame": 758,
-          "end_frame": 766
-        },
-        {
-          "word": "loaders",
-          "start_frame": 766,
-          "end_frame": 776
-        },
-        {
-          "word": "tossed",
-          "start_frame": 777,
-          "end_frame": 785
-        },
-        {
-          "word": "him",
-          "start_frame": 786,
-          "end_frame": 788
-        },
-        {
-          "word": "straight",
-          "start_frame": 789,
-          "end_frame": 799
-        },
-        {
-          "word": "onto",
-          "start_frame": 799,
-          "end_frame": 808
-        },
-        {
-          "word": "an",
-          "start_frame": 808,
-          "end_frame": 812
-        },
-        {
-          "word": "Air",
-          "start_frame": 812,
-          "end_frame": 817
-        },
-        {
-          "word": "India",
-          "start_frame": 817,
-          "end_frame": 827
-        },
-        {
-          "word": "jet.",
-          "start_frame": 827,
-          "end_frame": 836
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "office_cool",
-      "scene_mode": "plane_sky"
-    },
-    {
-      "id": "s12",
-      "act": 4,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Mid-flight turbulence slammed the cargo plane tilting through storms!",
-      "start_frame": 840,
-      "end_frame": 931,
-      "shot_type": "dutch_twist",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 0.88,
-      "pause_before_reveal": false,
-      "prop_state": "tension_peak",
-      "actors": [],
-      "sfx": "cannon_boom",
-      "words": [
-        {
-          "word": "Mid-flight",
-          "start_frame": 840,
-          "end_frame": 850
-        },
-        {
-          "word": "turbulence",
-          "start_frame": 850,
-          "end_frame": 866
-        },
-        {
-          "word": "slammed",
-          "start_frame": 868,
-          "end_frame": 876
-        },
-        {
-          "word": "the",
-          "start_frame": 877,
-          "end_frame": 879
-        },
-        {
-          "word": "cargo",
-          "start_frame": 879,
-          "end_frame": 891
-        },
-        {
-          "word": "plane",
-          "start_frame": 891,
-          "end_frame": 900
-        },
-        {
-          "word": "tilting",
-          "start_frame": 901,
-          "end_frame": 910
-        },
-        {
-          "word": "through",
-          "start_frame": 910,
-          "end_frame": 914
-        },
-        {
-          "word": "storms!",
-          "start_frame": 914,
-          "end_frame": 929
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "golden",
-      "scene_mode": "plane_sky"
-    },
-    {
-      "id": "s13",
-      "act": 4,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Inside the cargo hold, his wooden crate tipped sideways!",
-      "start_frame": 933,
-      "end_frame": 1018,
-      "shot_type": "impact_shake",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 0.86,
-      "pause_before_reveal": false,
-      "prop_state": "tension_peak",
-      "actors": [],
-      "sfx": "vine_boom",
-      "words": [
-        {
-          "word": "Inside",
-          "start_frame": 933,
-          "end_frame": 941
-        },
-        {
-          "word": "the",
-          "start_frame": 942,
-          "end_frame": 944
-        },
-        {
-          "word": "cargo",
-          "start_frame": 944,
-          "end_frame": 953
-        },
-        {
-          "word": "hold,",
-          "start_frame": 954,
-          "end_frame": 964
-        },
-        {
-          "word": "his",
-          "start_frame": 969,
-          "end_frame": 972
-        },
-        {
-          "word": "wooden",
-          "start_frame": 973,
-          "end_frame": 980
-        },
-        {
-          "word": "crate",
-          "start_frame": 980,
-          "end_frame": 989
-        },
-        {
-          "word": "tipped",
-          "start_frame": 989,
-          "end_frame": 996
-        },
-        {
-          "word": "sideways!",
-          "start_frame": 996,
-          "end_frame": 1016
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "golden",
-      "scene_mode": "plane_interior"
-    },
-    {
-      "id": "s14",
-      "act": 4,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Reg hung trapped in blistering heat for four hours.",
-      "start_frame": 1020,
-      "end_frame": 1089,
-      "shot_type": "prop_rig",
-      "target_id": "prop_rig",
-      "secondary_target_id": null,
       "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "tipped_side",
-      "actors": [],
-      "sfx": "xray_beep",
-      "words": [
-        {
-          "word": "Reg",
-          "start_frame": 1020,
-          "end_frame": 1026
-        },
-        {
-          "word": "hung",
-          "start_frame": 1026,
-          "end_frame": 1031
-        },
-        {
-          "word": "trapped",
-          "start_frame": 1032,
-          "end_frame": 1040
-        },
-        {
-          "word": "in",
-          "start_frame": 1041,
-          "end_frame": 1043
-        },
-        {
-          "word": "blistering",
-          "start_frame": 1043,
-          "end_frame": 1056
-        },
-        {
-          "word": "heat",
-          "start_frame": 1057,
-          "end_frame": 1063
-        },
-        {
-          "word": "for",
-          "start_frame": 1063,
-          "end_frame": 1067
-        },
-        {
-          "word": "four",
-          "start_frame": 1067,
-          "end_frame": 1074
-        },
-        {
-          "word": "hours.",
-          "start_frame": 1075,
-          "end_frame": 1087
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "golden",
-      "rig": {
-        "type": "screen_monitor",
-        "mode": "xray",
-        "cam_label": "CARGO BAY",
-        "readout_label": "HUMAN INSIDE",
-        "silhouette": "crate_person"
-      },
-      "scene_mode": "plane_interior"
-    },
-    {
-      "id": "s15",
-      "act": 4,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Sixty three brutal hours dragged by inside the dark hold.",
-      "start_frame": 1091,
-      "end_frame": 1175,
-      "shot_type": "prop_rig",
-      "target_id": "prop_rig",
-      "secondary_target_id": null,
-      "camera_scale": 1.0,
-      "pause_before_reveal": false,
-      "prop_state": "tipped_side",
-      "actors": [],
-      "sfx": "paper_flip",
-      "words": [
-        {
-          "word": "Sixty",
-          "start_frame": 1091,
-          "end_frame": 1101
-        },
-        {
-          "word": "three",
-          "start_frame": 1101,
-          "end_frame": 1108
-        },
-        {
-          "word": "brutal",
-          "start_frame": 1108,
-          "end_frame": 1119
-        },
-        {
-          "word": "hours",
-          "start_frame": 1119,
-          "end_frame": 1127
-        },
-        {
-          "word": "dragged",
-          "start_frame": 1128,
-          "end_frame": 1139
-        },
-        {
-          "word": "by",
-          "start_frame": 1139,
-          "end_frame": 1143
-        },
-        {
-          "word": "inside",
-          "start_frame": 1143,
-          "end_frame": 1154
-        },
-        {
-          "word": "the",
-          "start_frame": 1154,
-          "end_frame": 1156
-        },
-        {
-          "word": "dark",
-          "start_frame": 1156,
-          "end_frame": 1163
-        },
-        {
-          "word": "hold.",
-          "start_frame": 1164,
-          "end_frame": 1173
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "night_moon",
-      "rig": {
-        "type": "time_gauge",
-        "start_month": "HOUR 1",
-        "end_month": "HOUR 63",
-        "temp_start": 0.3,
-        "temp_end": 0.98,
-        "show_caliper": false
-      },
-      "scene_mode": "plane_interior"
-    },
-    {
-      "id": "s16",
-      "act": 4,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "At last, the plane touched down safely in Perth.",
-      "start_frame": 1177,
-      "end_frame": 1252,
-      "shot_type": "lateral_track",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 0.94,
-      "pause_before_reveal": false,
-      "prop_state": "action_build",
       "actors": [],
       "sfx": "ding",
       "words": [
         {
-          "word": "At",
-          "start_frame": 1177,
-          "end_frame": 1179
+          "word": "The",
+          "start_frame": 1398,
+          "end_frame": 1400
         },
         {
-          "word": "last,",
-          "start_frame": 1179,
-          "end_frame": 1192
+          "word": "unbolted",
+          "start_frame": 1400,
+          "end_frame": 1412
         },
         {
-          "word": "the",
-          "start_frame": 1197,
-          "end_frame": 1199
+          "word": "pendulum",
+          "start_frame": 1413,
+          "end_frame": 1424
         },
         {
-          "word": "plane",
-          "start_frame": 1199,
-          "end_frame": 1208
+          "word": "swings",
+          "start_frame": 1424,
+          "end_frame": 1434
         },
         {
-          "word": "touched",
-          "start_frame": 1208,
-          "end_frame": 1215
-        },
-        {
-          "word": "down",
-          "start_frame": 1216,
-          "end_frame": 1222
-        },
-        {
-          "word": "safely",
-          "start_frame": 1222,
-          "end_frame": 1235
-        },
-        {
-          "word": "in",
-          "start_frame": 1236,
-          "end_frame": 1239
-        },
-        {
-          "word": "Perth.",
-          "start_frame": 1239,
-          "end_frame": 1251
+          "word": "left.",
+          "start_frame": 1434,
+          "end_frame": 1444
         }
       ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "day"
-    },
-    {
-      "id": "s17",
-      "act": 4,
-      "voice": "character_guard",
-      "speaker_id": "handler",
-      "text": "Hey, did that paint crate just sneeze?!",
-      "start_frame": 1257,
-      "end_frame": 1314,
-      "shot_type": "whip_pan",
-      "target_id": "handler",
-      "secondary_target_id": "hero_prop",
-      "camera_scale": 1.0,
-      "pause_before_reveal": false,
-      "prop_state": "action_build",
-      "actors": [
-        {
-          "id": "handler",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "shocked",
-          "pose": "pointing",
-          "mouth_mood": "shocked",
-          "gag_fx": "sweat_drop",
-          "count": 1,
-          "visible": true
-        }
+      "beat_pause_ms": 300,
+      "emphasis_words": [
+        "swings",
+        "left"
       ],
-      "sfx": null,
-      "words": [
-        {
-          "word": "Hey,",
-          "start_frame": 1257,
-          "end_frame": 1262
-        },
-        {
-          "word": "did",
-          "start_frame": 1267,
-          "end_frame": 1272
-        },
-        {
-          "word": "that",
-          "start_frame": 1273,
-          "end_frame": 1278
-        },
-        {
-          "word": "paint",
-          "start_frame": 1278,
-          "end_frame": 1284
-        },
-        {
-          "word": "crate",
-          "start_frame": 1285,
-          "end_frame": 1292
-        },
-        {
-          "word": "just",
-          "start_frame": 1292,
-          "end_frame": 1299
-        },
-        {
-          "word": "sneeze?!",
-          "start_frame": 1299,
-          "end_frame": 1314
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 0.0
-      },
-      "lighting_override": "day"
-    },
-    {
-      "id": "s18",
-      "act": 5,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Now peel open the front planks of that crate.",
-      "start_frame": 1322,
-      "end_frame": 1378,
-      "shot_type": "crane_cutaway",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 0.85,
-      "pause_before_reveal": true,
       "prop_state": "mechanism_closeup",
-      "actors": [],
-      "sfx": "whoosh_fast",
-      "words": [
-        {
-          "word": "Now",
-          "start_frame": 1322,
-          "end_frame": 1326
-        },
-        {
-          "word": "peel",
-          "start_frame": 1326,
-          "end_frame": 1334
-        },
-        {
-          "word": "open",
-          "start_frame": 1334,
-          "end_frame": 1340
-        },
-        {
-          "word": "the",
-          "start_frame": 1340,
-          "end_frame": 1342
-        },
-        {
-          "word": "front",
-          "start_frame": 1343,
-          "end_frame": 1350
-        },
-        {
-          "word": "planks",
-          "start_frame": 1350,
-          "end_frame": 1360
-        },
-        {
-          "word": "of",
-          "start_frame": 1360,
-          "end_frame": 1362
-        },
-        {
-          "word": "that",
-          "start_frame": 1362,
-          "end_frame": 1367
-        },
-        {
-          "word": "crate.",
-          "start_frame": 1367,
-          "end_frame": 1377
-        }
-      ],
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
         "cutaway_alpha": 1.0
       },
-      "lighting_override": "golden",
       "rig": {
         "type": "cutaway_reveal",
         "start_open": 0.0,
@@ -1479,445 +1607,245 @@
       }
     },
     {
-      "id": "s19",
-      "act": 5,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Reg had built secret hinges on the inside wall.",
-      "start_frame": 1381,
-      "end_frame": 1445,
-      "shot_type": "closeup_prop_action",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 0.86,
-      "pause_before_reveal": false,
-      "prop_state": "mechanism_closeup",
-      "actors": [
-        {
-          "id": "reg",
-          "anchor": "prop_inside_crate",
-          "facing": 1,
-          "expression": "smug",
-          "pose": "curled_hiding",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": null,
-      "words": [
-        {
-          "word": "Reg",
-          "start_frame": 1381,
-          "end_frame": 1387
-        },
-        {
-          "word": "had",
-          "start_frame": 1387,
-          "end_frame": 1391
-        },
-        {
-          "word": "built",
-          "start_frame": 1391,
-          "end_frame": 1397
-        },
-        {
-          "word": "secret",
-          "start_frame": 1397,
-          "end_frame": 1407
-        },
-        {
-          "word": "hinges",
-          "start_frame": 1408,
-          "end_frame": 1418
-        },
-        {
-          "word": "on",
-          "start_frame": 1418,
-          "end_frame": 1420
-        },
-        {
-          "word": "the",
-          "start_frame": 1420,
-          "end_frame": 1422
-        },
-        {
-          "word": "inside",
-          "start_frame": 1423,
-          "end_frame": 1435
-        },
-        {
-          "word": "wall.",
-          "start_frame": 1436,
-          "end_frame": 1443
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 1.0
-      },
-      "lighting_override": "golden"
-    },
-    {
-      "id": "s20",
-      "act": 5,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "When handlers stepped out, he popped the door open.",
-      "start_frame": 1447,
-      "end_frame": 1510,
-      "shot_type": "medium_action",
-      "target_id": "reg",
-      "secondary_target_id": null,
-      "camera_scale": 0.95,
-      "pause_before_reveal": false,
-      "prop_state": "twist_reveal",
-      "actors": [
-        {
-          "id": "reg",
-          "anchor": "surface_mid",
-          "facing": 1,
-          "expression": "proud",
-          "pose": "cheering",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "wood_chop",
-      "words": [
-        {
-          "word": "When",
-          "start_frame": 1447,
-          "end_frame": 1450
-        },
-        {
-          "word": "handlers",
-          "start_frame": 1450,
-          "end_frame": 1461
-        },
-        {
-          "word": "stepped",
-          "start_frame": 1461,
-          "end_frame": 1469
-        },
-        {
-          "word": "out,",
-          "start_frame": 1470,
-          "end_frame": 1474
-        },
-        {
-          "word": "he",
-          "start_frame": 1481,
-          "end_frame": 1483
-        },
-        {
-          "word": "popped",
-          "start_frame": 1483,
-          "end_frame": 1492
-        },
-        {
-          "word": "the",
-          "start_frame": 1492,
-          "end_frame": 1494
-        },
-        {
-          "word": "door",
-          "start_frame": 1494,
-          "end_frame": 1500
-        },
-        {
-          "word": "open.",
-          "start_frame": 1500,
-          "end_frame": 1509
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 1.0
-      },
-      "lighting_override": "golden"
-    },
-    {
-      "id": "s21",
-      "act": 5,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "He put on his suit and walked straight out.",
-      "start_frame": 1512,
-      "end_frame": 1563,
-      "shot_type": "lateral_track",
-      "target_id": "reg",
-      "secondary_target_id": null,
-      "camera_scale": 0.95,
-      "pause_before_reveal": false,
-      "prop_state": "twist_reveal",
-      "actors": [
-        {
-          "id": "reg",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "smug",
-          "pose": "running",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": null,
-      "words": [
-        {
-          "word": "He",
-          "start_frame": 1512,
-          "end_frame": 1513
-        },
-        {
-          "word": "put",
-          "start_frame": 1513,
-          "end_frame": 1517
-        },
-        {
-          "word": "on",
-          "start_frame": 1518,
-          "end_frame": 1521
-        },
-        {
-          "word": "his",
-          "start_frame": 1521,
-          "end_frame": 1524
-        },
-        {
-          "word": "suit",
-          "start_frame": 1524,
-          "end_frame": 1533
-        },
-        {
-          "word": "and",
-          "start_frame": 1536,
-          "end_frame": 1539
-        },
-        {
-          "word": "walked",
-          "start_frame": 1539,
-          "end_frame": 1547
-        },
-        {
-          "word": "straight",
-          "start_frame": 1547,
-          "end_frame": 1556
-        },
-        {
-          "word": "out.",
-          "start_frame": 1556,
-          "end_frame": 1562
-        }
-      ],
-      "world_fx": {
-        "train_move": false,
-        "buckle_wave": 0.0,
-        "cutaway_alpha": 1.0
-      },
-      "lighting_override": "golden"
-    },
-    {
       "id": "s22",
       "act": 5,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "He made his daughter's birthday without paying a cent.",
-      "start_frame": 1566,
-      "end_frame": 1630,
-      "shot_type": "two_shot_connected",
-      "target_id": "reg",
-      "secondary_target_id": "daughter",
+      "text": "Canceling out forty percent of the sway before the glass shatters.",
+      "start_frame": 1448,
+      "end_frame": 1531,
+      "shot_type": "impact_shake",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
       "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "twist_reveal",
-      "actors": [
-        {
-          "id": "reg",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "laughing",
-          "pose": "cheering",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "daughter",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "laughing",
-          "pose": "holding_gift",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
+      "actors": [],
       "sfx": null,
       "words": [
         {
-          "word": "He",
-          "start_frame": 1566,
-          "end_frame": 1567
+          "word": "Canceling",
+          "start_frame": 1448,
+          "end_frame": 1458
         },
         {
-          "word": "made",
-          "start_frame": 1567,
-          "end_frame": 1572
+          "word": "out",
+          "start_frame": 1458,
+          "end_frame": 1462
         },
         {
-          "word": "his",
-          "start_frame": 1573,
-          "end_frame": 1575
+          "word": "forty",
+          "start_frame": 1462,
+          "end_frame": 1471
         },
         {
-          "word": "daughter's",
-          "start_frame": 1576,
-          "end_frame": 1587
+          "word": "percent",
+          "start_frame": 1472,
+          "end_frame": 1482
         },
         {
-          "word": "birthday",
-          "start_frame": 1587,
-          "end_frame": 1598
+          "word": "of",
+          "start_frame": 1482,
+          "end_frame": 1485
         },
         {
-          "word": "without",
-          "start_frame": 1599,
-          "end_frame": 1608
+          "word": "the",
+          "start_frame": 1485,
+          "end_frame": 1487
         },
         {
-          "word": "paying",
-          "start_frame": 1609,
-          "end_frame": 1617
+          "word": "sway",
+          "start_frame": 1487,
+          "end_frame": 1495
         },
         {
-          "word": "a",
-          "start_frame": 1617,
-          "end_frame": 1619
+          "word": "before",
+          "start_frame": 1495,
+          "end_frame": 1504
         },
         {
-          "word": "cent.",
-          "start_frame": 1619,
-          "end_frame": 1629
+          "word": "the",
+          "start_frame": 1505,
+          "end_frame": 1506
+        },
+        {
+          "word": "glass",
+          "start_frame": 1507,
+          "end_frame": 1515
+        },
+        {
+          "word": "shatters.",
+          "start_frame": 1515,
+          "end_frame": 1530
         }
       ],
+      "emphasis_words": [
+        "forty",
+        "percent"
+      ],
+      "prop_state": "mechanism_closeup",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
         "cutaway_alpha": 1.0
-      },
-      "lighting_override": "golden",
-      "scene_mode": "birthday_party"
+      }
     },
     {
       "id": "s23",
       "act": 5,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "The only package that ever walked itself home.",
-      "start_frame": 1632,
-      "end_frame": 1709,
-      "shot_type": "two_shot_connected",
-      "target_id": "reg",
-      "secondary_target_id": "daughter",
-      "camera_scale": 0.95,
+      "text": "The coffee mug finally slides off and shatters.",
+      "start_frame": 1534,
+      "end_frame": 1623,
+      "shot_type": "closeup_prop_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
       "pause_before_reveal": false,
-      "prop_state": "twist_reveal",
-      "actors": [
-        {
-          "id": "reg",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "smug",
-          "pose": "smug_wink",
-          "mouth_mood": "positive",
-          "gag_fx": "eye_glint",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "daughter",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "laughing",
-          "pose": "cheering",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "ding",
+      "actors": [],
+      "sfx": "rimshot",
       "words": [
         {
           "word": "The",
-          "start_frame": 1632,
-          "end_frame": 1635
+          "start_frame": 1534,
+          "end_frame": 1535
         },
         {
-          "word": "only",
-          "start_frame": 1635,
-          "end_frame": 1641
+          "word": "coffee",
+          "start_frame": 1535,
+          "end_frame": 1545
         },
         {
-          "word": "package",
-          "start_frame": 1641,
-          "end_frame": 1654
+          "word": "mug",
+          "start_frame": 1545,
+          "end_frame": 1552
         },
         {
-          "word": "that",
-          "start_frame": 1655,
-          "end_frame": 1659
+          "word": "finally",
+          "start_frame": 1553,
+          "end_frame": 1564
         },
         {
-          "word": "ever",
-          "start_frame": 1660,
-          "end_frame": 1665
+          "word": "slides",
+          "start_frame": 1565,
+          "end_frame": 1577
         },
         {
-          "word": "walked",
-          "start_frame": 1665,
-          "end_frame": 1671
+          "word": "off",
+          "start_frame": 1578,
+          "end_frame": 1584
         },
         {
-          "word": "itself",
-          "start_frame": 1672,
-          "end_frame": 1681
+          "word": "and",
+          "start_frame": 1584,
+          "end_frame": 1586
         },
         {
-          "word": "home.",
-          "start_frame": 1681,
-          "end_frame": 1689
+          "word": "shatters.",
+          "start_frame": 1586,
+          "end_frame": 1603
         }
       ],
+      "emphasis_words": [
+        "coffee",
+        "mug",
+        "shatters"
+      ],
+      "prop_state": "mechanism_closeup",
+      "scene_mode": "default",
       "world_fx": {
         "train_move": false,
         "buckle_wave": 0.0,
         "cutaway_alpha": 1.0
-      },
-      "lighting_override": "golden",
-      "scene_mode": "birthday_party"
+      }
+    },
+    {
+      "id": "s24",
+      "act": 5,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "Which brings us right back to why...",
+      "start_frame": 1626,
+      "end_frame": 1685,
+      "shot_type": "medium_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.0,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Which",
+          "start_frame": 1626,
+          "end_frame": 1629
+        },
+        {
+          "word": "brings",
+          "start_frame": 1629,
+          "end_frame": 1637
+        },
+        {
+          "word": "us",
+          "start_frame": 1637,
+          "end_frame": 1640
+        },
+        {
+          "word": "right",
+          "start_frame": 1641,
+          "end_frame": 1647
+        },
+        {
+          "word": "back",
+          "start_frame": 1647,
+          "end_frame": 1653
+        },
+        {
+          "word": "to",
+          "start_frame": 1653,
+          "end_frame": 1655
+        },
+        {
+          "word": "why...",
+          "start_frame": 1656,
+          "end_frame": 1664
+        }
+      ],
+      "emphasis_words": [
+        "right",
+        "back"
+      ],
+      "prop_state": "mechanism_closeup",
+      "scene_mode": "default",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      }
     }
   ],
   "metadata": {
-    "youtube_title": "The Athlete Who Mailed Himself Across the Ocean #Shorts",
-    "youtube_description": "In 1964, stranded Australian javelin thrower Reg Spiers shipped himself Cash on Delivery in a wooden air-freight crate from London to Perth. #Shorts #Loophole #History",
+    "youtube_title": "Why This Skyscraper Hung a 660-Ton Ball Unbolted! \ud83c\udfe2 #Shorts",
+    "youtube_description": "Engineers suspended a massive golden sphere at the top of a skyscraper without bolting it down. Genius or madness? Watch till the end!\n\nWould you work right under this? Let us know below! #Shorts #Engineering #Architecture #Physics #TrueStory",
     "youtube_tags": [
       "shorts",
-      "animated story",
-      "loophole",
-      "crazy history",
-      "true story"
+      "true story",
+      "history",
+      "engineering",
+      "skyscraper",
+      "physics",
+      "architecture",
+      "typhoon",
+      "pendulum",
+      "science"
     ],
-    "instagram_caption": "He mailed himself from London to Australia in a wooden crate\u2014and paid zero dollars! #Shorts"
+    "youtube_comment": "\ud83e\udd25 Fact or Fib: The 660-ton ball is painted gold because the architect was superstitious. Guess before you peek \ud83d\udc40\n\n.\n.\n.\nAnswer: FIB! It's painted gold purely for aesthetics inside the open shaft, but its heavy steel cables are entirely functional.",
+    "instagram_caption": "They hung a 660-ton golden ball inside a skyscraper and refused to bolt it down...\n\nTag a friend who would panic instantly! \ud83c\udfe2\n\n#Shorts #Engineering #Physics #Architecture #Design #Skyscraper #Typhoon #MindBlowing",
+    "instagram_comment": "Tag someone who would quit their job on day one!",
+    "facebook_description": "When engineers built a skyscraper, they decided to hang a massive 660-ton unbolted sphere right near the top. Here is why it actually saves the building during hurricanes!\n\nWhat is the wildest engineering feat you have ever seen? #Shorts #Engineering #Architecture",
+    "facebook_comment": "Physics never ceases to amaze! Did you expect this ending?",
+    "fact_or_fib_question": "Fact or Fib: The 660-ton ball is painted gold because the architect was superstitious.",
+    "fact_or_fib_answer": "FIB! It's painted gold purely for aesthetics inside the open shaft, but its heavy steel cables are entirely functional."
   }
 }

@@ -44,10 +44,12 @@
         "pendulum_ball",
         "typhoon_sway"
       ],
-      "status": "unused",
+      "status": "queued",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
-      "linked_episodes": []
+      "linked_episodes": [
+        "ep_20261214_01"
+      ]
     },
     {
       "id": "seed_03",

@@ -8,6 +8,7 @@ import {
   concreteBlockHD,
   mudFieldHD,
   oceanWavesHD,
+  skyscraperGlassHD,
   stationBannerTex,
   steelPlateHD,
   treeBarkHD,
@@ -428,27 +429,147 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
 
   if (cm === "skyscraper_core") {
     isIndoor = true;
-    // Glass & steel upper observation floor overlooking distant miniature towers & storm wind streaks!
-    ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -5), V(-8, 0, -5), 6, 6), floorM);
-    for (const sx of [-5.2, -2.6, 2.6, 5.2]) {
-      props.add(boxGeo(V(sx - 0.18, 0, -4.8), V(sx + 0.18, 8.5, -4.5)), ironM);
+    // Open high-altitude 88th-floor observation deck overlooking a dramatic 3D illuminated skyscraper skyline!
+    const steelDeckM = lam("skySteelDeck", () => ({ map: steelPlateHD(), color: "#94a3b8" }));
+    ground.add(quad(V(-8.5, 0, 8), V(8.5, 0, 8), V(8.5, 0, -4.6), V(-8.5, 0, -4.6), 6, 6), steelDeckM);
+    // Safety edge curb & low waist-high handrail framing the panoramic glass drop-off
+    props.add(boxGeo(V(-8.4, 0, -4.75), V(8.4, 0.16, -4.45)), lam("skyCurb", () => ({ color: "#f59e0b" })));
+    props.add(boxGeo(V(-8.4, 1.05, -4.66), V(8.4, 1.13, -4.56)), ironM);
+    // Slim vertical steel mullions & overhead observation-deck truss beam (ZERO opaque blocking glass wall!)
+    for (const sx of [-6.8, -4.0, 4.0, 6.8]) {
+      props.add(boxGeo(V(sx - 0.16, 0, -4.75), V(sx + 0.16, 8.2, -4.48)), ironM);
     }
-    props.add(boxGeo(V(-7.8, 0, -4.75), V(7.8, 8.2, -4.7)), lam("glassPane", () => ({ color: "#6898c4" })));
-    // Distant miniature city skyline below horizon
-    for (const [bx, bh] of [[-12, -2], [-6, 1.5], [6, 2.2], [11, -1]]) {
-      props.add(boxGeo(V(bx - 1.4, -14, -18), V(bx + 1.4, bh, -14)), ironM);
+    props.add(boxGeo(V(-8.4, 6.6, -4.85), V(8.4, 7.1, -4.4)), ironM);
+    // Translucent panoramic glass window (lets the entire city skyline shine cleanly through)
+    const panoGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(16.4, 6.4),
+      new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })
+    );
+    panoGlass.position.set(0, 3.35, -4.62);
+    panoGlass.layers.set(NOINK);
+    root.add(panoGlass);
+
+    // Overhead observation floor banner
+    const deckBanner = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.8, 0.72),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "FLOOR 88 — OBSERVATION", "#0f2744", "#fde68a") })
+    );
+    deckBanner.position.set(0, 5.75, -4.35);
+    deckBanner.layers.set(NOINK);
+    root.add(deckBanner);
+
+    // Dramatic 12-building illuminated 3D Skyscraper Skyline outside (rising ABOVE horizon so towers are unmistakable in every shot!)
+    const towerTexA = skyscraperGlassHD("skyTowerA", "#1e3a5f", "#fde68a", "#7dd3fc");
+    const towerTexB = skyscraperGlassHD("skyTowerB", "#263850", "#fef08a", "#bae6fd");
+    const towerTexC = skyscraperGlassHD("skyTowerC", "#1b2e46", "#fcd34d", "#93c5fd");
+    const towerMats = [
+      new THREE.MeshLambertMaterial({ map: towerTexA }),
+      new THREE.MeshLambertMaterial({ map: towerTexB }),
+      new THREE.MeshLambertMaterial({ map: towerTexC }),
+    ];
+    const beaconMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 0.25, 0.25) });
+    const spireMat = new THREE.MeshLambertMaterial({ color: "#cbd5e1" });
+    const skylineSpecs: Array<[number, number, number, number, number, boolean, number]> = [
+      // [x, z, width, depth, topY, hasSpire, matIdx]
+      [-13.5, -16, 3.2, 3.0, 7.8, true, 0],
+      [-9.2, -13.5, 2.7, 2.6, 5.8, true, 1],
+      [-5.6, -15.5, 2.5, 2.4, 8.6, true, 2],
+      [-2.8, -19.5, 2.8, 2.6, 6.2, false, 0],
+      [2.9, -19.0, 2.9, 2.6, 7.4, true, 1],
+      [5.8, -15.0, 2.6, 2.5, 9.2, true, 0],
+      [9.4, -13.8, 2.8, 2.6, 6.4, true, 2],
+      [13.8, -16.5, 3.4, 3.0, 8.2, false, 1],
+      [-7.4, -22.5, 3.6, 3.0, 10.5, true, 0],
+      [0.2, -25.0, 3.8, 3.2, 9.8, true, 2],
+      [7.8, -23.0, 3.5, 3.0, 11.0, true, 1],
+      [-15.5, -23.0, 3.8, 3.2, 9.4, false, 2],
+    ];
+    const beacons: THREE.Mesh[] = [];
+    for (const [bx, bz, bw, bd, topY, hasSpire, mIdx] of skylineSpecs) {
+      const baseY = -18;
+      const bh = topY - baseY;
+      const bMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), towerMats[mIdx % towerMats.length]);
+      bMesh.position.set(bx, baseY + bh * 0.5, bz);
+      root.add(bMesh);
+      // Stepped crown setback for unmistakable skyscraper silhouette
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.68, 1.35, bd * 0.68), towerMats[(mIdx + 1) % towerMats.length]);
+      crown.position.set(bx, topY + 0.65, bz);
+      root.add(crown);
+      if (hasSpire) {
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.14, 2.4, 8), spireMat);
+        spire.position.set(bx, topY + 2.45, bz);
+        root.add(spire);
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), beaconMat);
+        beacon.position.set(bx, topY + 3.65, bz);
+        beacon.layers.set(NOINK);
+        root.add(beacon);
+        beacons.push(beacon);
+      }
     }
+
+    // Low storm clouds & high-altitude typhoon wind streaks whipping past outside the windows
+    const cloudMat = new THREE.MeshBasicMaterial({ color: "#cbd5e1", transparent: true, opacity: 0.34, depthWrite: false });
+    const clouds: THREE.Group[] = [];
+    for (let ci = 0; ci < 6; ci++) {
+      const cg = new THREE.Group();
+      for (const [ox, oy, r] of [[-0.9, 0, 0.85], [0, 0.25, 1.15], [1.0, -0.05, 0.8]]) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), cloudMat);
+        puff.scale.set(1.8, 0.55, 0.7);
+        puff.position.set(ox, oy, 0);
+        puff.layers.set(NOINK);
+        cg.add(puff);
+      }
+      cg.position.set(-14 + ci * 5.6, -2.5 + (ci % 3) * 3.1, -10.5 - (ci % 2) * 3.0);
+      root.add(cg);
+      clouds.push(cg);
+    }
+
+    const stormStreaks: THREE.Mesh[] = [];
+    const streakMat = new THREE.MeshBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.68 });
+    for (let wi = 0; wi < 10; wi++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.045, 0.045), streakMat);
+      st.position.set(-7 + wi * 1.5, 0.8 + (wi % 5) * 1.15, -6.4 - (wi % 3) * 1.2);
+      st.layers.set(NOINK);
+      root.add(st);
+      stormStreaks.push(st);
+    }
+
+    updateFn = (t) => {
+      stormStreaks.forEach((st, i) => {
+        st.position.x = ((t * 7.5 + i * 2.1) % 16) - 8;
+      });
+      clouds.forEach((cg, i) => {
+        cg.position.x = (((t * 0.9 + i * 5.2) % 30) - 15);
+      });
+      beacons.forEach((b, i) => {
+        const pulse = 0.75 + 0.45 * Math.sin(t * 4.0 + i * 1.3);
+        b.scale.setScalar(pulse);
+      });
+    };
   } else if (cm === "skyscraper_lobby") {
     isIndoor = true;
     ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -5), V(-8, 0, -5), 6, 6), lam("marbleFloor", () => ({ color: "#e8e3d9" })));
-    props.add(boxGeo(V(-7.5, 0, -5.2), V(-2.2, 7.2, -4.6)), lam("lobbyStone", () => ({ color: "#cbd5e1" })));
-    props.add(boxGeo(V(2.2, 0, -5.2), V(7.5, 7.2, -4.6)), lam("lobbyStoneR", () => ({ color: "#cbd5e1" })));
+    props.add(boxGeo(V(-7.5, 0, -5.2), V(-2.4, 7.2, -4.6)), lam("lobbyStone", () => ({ color: "#cbd5e1" })));
+    props.add(boxGeo(V(2.4, 0, -5.2), V(7.5, 7.2, -4.6)), lam("lobbyStoneR", () => ({ color: "#cbd5e1" })));
     // Indoor brass elevator bank doors on left
     props.add(boxGeo(V(-4.8, 0, -4.58), V(-3.2, 2.8, -4.5)), lam("elevBronze", () => ({ color: "#d6a442" })));
-    // Towering front glass facade with steel mullions
-    props.add(boxGeo(V(-2.2, 3.0, -5.0), V(2.2, 7.2, -4.85)), lam("lobbyGlass", () => ({ color: "#93c5fd" })));
-    for (const mx of [-2.2, 0, 2.2]) {
+    // Translucent glass facade looking out onto real neighboring skyscrapers!
+    const lobbyGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.8, 4.2),
+      new THREE.MeshBasicMaterial({ color: "#93c5fd", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })
+    );
+    lobbyGlass.position.set(0, 5.1, -4.92);
+    lobbyGlass.layers.set(NOINK);
+    root.add(lobbyGlass);
+    for (const mx of [-2.4, 0, 2.4]) {
       props.add(boxGeo(V(mx - 0.08, 0, -5.05), V(mx + 0.08, 7.2, -4.75)), ironM);
+    }
+    // Outside skyscrapers visible through lobby glass
+    const outSkyMat = new THREE.MeshLambertMaterial({ map: skyscraperGlassHD("lobbyOutSky", "#1e3a5f", "#fde68a", "#bae6fd") });
+    for (const [ox, oz, ow, oh] of [[-5.2, -14, 3.0, 14], [-1.2, -16, 2.8, 16], [2.4, -15, 3.2, 15], [6.2, -14, 2.9, 13]]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(ow, oh, 2.6), outSkyMat);
+      m.position.set(ox, oh * 0.5 - 1.0, oz);
+      root.add(m);
     }
     const towerBanner = new THREE.Mesh(
       new THREE.PlaneGeometry(3.2, 0.72),

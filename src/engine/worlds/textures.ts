@@ -314,3 +314,72 @@ export const darkEarthTunnelHD = () =>
       g.stroke();
     }
   });
+
+/** Illuminated glass skyscraper curtain-wall with steel mullions, diagonal sky sheen & lit office windows */
+export const skyscraperGlassHD = (
+  key = "skyscraperGlassHD",
+  base = "#253b56",
+  litA = "#fde68a",
+  litB = "#bae6fd"
+) =>
+  ctex(key, 512, 512, (g, r) => {
+    const S = 512;
+    const bg = g.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, base);
+    bg.addColorStop(0.55, "#1b2c44");
+    bg.addColorStop(1, "#132033");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, S, S);
+
+    // Subtle diagonal glass sky-reflection sheen
+    g.fillStyle = "rgba(186, 230, 253, 0.12)";
+    g.beginPath();
+    g.moveTo(0, 140);
+    g.lineTo(240, 0);
+    g.lineTo(350, 0);
+    g.lineTo(0, 260);
+    g.closePath();
+    g.fill();
+
+    // Window grid (8 cols x 12 rows) with dark mullions and warm/cool lit offices
+    const cols = 8;
+    const rows = 12;
+    const cw = S / cols;
+    const rh = S / rows;
+    for (let row = 0; row < rows; row++) {
+      // Dark steel spandrel floor band
+      g.fillStyle = "#0f172a";
+      g.fillRect(0, row * rh, S, 7);
+      for (let col = 0; col < cols; col++) {
+        const wx = col * cw + 6;
+        const wy = row * rh + 10;
+        const ww = cw - 12;
+        const wh = rh - 14;
+        const roll = r();
+        if (roll < 0.24) {
+          g.fillStyle = litA;
+          g.globalAlpha = 0.85;
+        } else if (roll < 0.42) {
+          g.fillStyle = litB;
+          g.globalAlpha = 0.58;
+        } else {
+          g.fillStyle = "#334e6e";
+          g.globalAlpha = 0.65;
+        }
+        g.fillRect(wx, wy, ww, wh);
+        g.globalAlpha = 1.0;
+        g.strokeStyle = "#0f172a";
+        g.lineWidth = 3;
+        g.strokeRect(wx, wy, ww, wh);
+      }
+    }
+    // Crisp outer steel frame mullions
+    g.strokeStyle = "#1e293b";
+    g.lineWidth = 6;
+    for (let col = 0; col <= cols; col++) {
+      g.beginPath();
+      g.moveTo(col * cw, 0);
+      g.lineTo(col * cw, S);
+      g.stroke();
+    }
+  });
