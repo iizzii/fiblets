@@ -176,25 +176,13 @@
         "start_frame": 338,
         "end_frame": 436,
         "shot_type": "lateral_track",
-        "target_id": "pilot",
+        "target_id": "sky_crash",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 1.0,
+        "camera_scale": 1.25,
         "pause_before_reveal": false,
         "prop_state": "action_build",
-        "actors": [
-          {
-            "id": "pilot",
-            "anchor": "room_mid",
-            "facing": 1,
-            "expression": "panic",
-            "pose": "bracing_wind",
-            "mouth_mood": "negative",
-            "gag_fx": "sweat_drop",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "cannon_boom",
         "words": [],

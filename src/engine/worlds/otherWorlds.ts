@@ -214,15 +214,18 @@ export function buildFacilityInterior(root: THREE.Object3D, config: WorldConfig)
   // ---- REUSABLE SUB-SCENE 1: PLANE SKY FLIGHT (for scene_mode="plane_sky") ----
   const planeSkyGroup = new THREE.Group();
   planeSkyGroup.visible = false;
+  const isWarRoomSky = config.facility_mode === "war_room";
   const skyDome = new THREE.Mesh(
     new THREE.PlaneGeometry(42, 26),
-    new THREE.MeshBasicMaterial({ color: "#38bdf8", side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: isWarRoomSky ? "#2c394b" : "#38bdf8", side: THREE.DoubleSide })
   );
   skyDome.position.set(0, 4.5, -14);
   skyDome.layers.set(NOINK);
   planeSkyGroup.add(skyDome);
   const clouds: THREE.Group[] = [];
-  const cloudMat = lam("skyCloudMat", () => ({ color: "#ffffff" }));
+  const cloudMat = lam(isWarRoomSky ? "warSkyCloudMat" : "skyCloudMat", () => ({
+    color: isWarRoomSky ? "#64748b" : "#ffffff",
+  }));
   for (let ci = 0; ci < 5; ci++) {
     const cg = new THREE.Group();
     cg.position.set(-4 + ci * 2.2, 0.4 + (ci % 3) * 1.4, -4.5 - (ci % 2) * 2.5);
@@ -234,8 +237,170 @@ export function buildFacilityInterior(root: THREE.Object3D, config: WorldConfig)
     planeSkyGroup.add(cg);
     clouds.push(cg);
   }
-  const airliner = addAirlinerModel(planeSkyGroup, "#f8fafc", "#dc2626", 1.18);
-  airliner.root.position.set(0, 1.55, -1.2);
+  const airliner = isWarRoomSky ? null : addAirlinerModel(planeSkyGroup, "#f8fafc", "#dc2626", 1.18);
+  if (airliner) {
+    airliner.root.position.set(0, 1.55, -1.2);
+  }
+
+  // WW2 Allied Bombers Crashing Down with Thick Black Smoke & Flak Bursts (for war_room + plane_sky)
+  type CrashingBomber = {
+    root: THREE.Group;
+    prop: THREE.Mesh;
+    flames: THREE.Mesh[];
+    smokePuffs: THREE.Mesh[];
+    startPos: [number, number, number];
+    endPos: [number, number, number];
+    diveDir: 1 | -1;
+    basePitch: number;
+    rollRate: number;
+    phase: number;
+  };
+  const crashingBombers: CrashingBomber[] = [];
+  const flakBursts: Array<{ group: THREE.Group; flash: THREE.Mesh; phase: number }> = [];
+  if (isWarRoomSky) {
+    const smokeMatDark = new THREE.MeshLambertMaterial({ color: "#111827" });
+    const smokeMatMid = new THREE.MeshLambertMaterial({ color: "#1f2937" });
+    const fireCoreMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.9, 1.05, 0.18) });
+    const fireOuterMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 0.45, 0.08) });
+
+    const bomberSpecs: Array<{
+      color: string;
+      accent: string;
+      scale: number;
+      startPos: [number, number, number];
+      endPos: [number, number, number];
+      diveDir: 1 | -1;
+      basePitch: number;
+      rollRate: number;
+      phase: number;
+    }> = [
+      // Hero crashing bomber foreground-center diving left-to-right
+      {
+        color: "#4b5a4d",
+        accent: "#cbd5e1",
+        scale: 1.02,
+        startPos: [-1.45, 3.35, -1.35],
+        endPos: [0.95, 0.55, -1.1],
+        diveDir: 1,
+        basePitch: -0.68,
+        rollRate: 1.3,
+        phase: 0.0,
+      },
+      // Second crashing bomber upper-right diving right-to-left
+      {
+        color: "#525d69",
+        accent: "#eab308",
+        scale: 0.86,
+        startPos: [1.65, 3.85, -2.55],
+        endPos: [-0.75, 1.05, -2.35],
+        diveDir: -1,
+        basePitch: -0.74,
+        rollRate: -1.6,
+        phase: 1.4,
+      },
+      // Third distant crashing bomber upper-left diving steeply
+      {
+        color: "#3f4b44",
+        accent: "#94a3b8",
+        scale: 0.72,
+        startPos: [-1.7, 4.25, -4.1],
+        endPos: [-0.05, 1.55, -3.9],
+        diveDir: 1,
+        basePitch: -0.82,
+        rollRate: 2.0,
+        phase: 2.6,
+      },
+      // Fourth damaged bomber background-right trailing heavy black smoke
+      {
+        color: "#475569",
+        accent: "#cbd5e1",
+        scale: 0.62,
+        startPos: [1.9, 2.95, -4.8],
+        endPos: [0.25, 0.65, -4.6],
+        diveDir: -1,
+        basePitch: -0.62,
+        rollRate: -1.1,
+        phase: 3.7,
+      },
+    ];
+
+    for (const sp of bomberSpecs) {
+      const plane = addPropPlane(planeSkyGroup, sp.color, sp.accent, sp.scale);
+      // Add twin bomber wing engine pods + burning orange flames on damaged engines
+      const flames: THREE.Mesh[] = [];
+      for (const ez of [-0.46, 0.46]) {
+        const pod = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.075, 0.36, 8).rotateZ(Math.PI / 2),
+          ironM
+        );
+        pod.position.set(0.24, -0.02, ez);
+        plane.root.add(pod);
+        if (ez > 0) {
+          const flOuter = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 8).rotateZ(Math.PI / 2), fireOuterMat);
+          flOuter.position.set(-0.08, -0.01, ez);
+          flOuter.layers.set(NOINK);
+          const flCore = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 8).rotateZ(Math.PI / 2), fireCoreMat);
+          flCore.position.set(-0.02, -0.01, ez);
+          flCore.layers.set(NOINK);
+          plane.root.add(flOuter, flCore);
+          flames.push(flOuter, flCore);
+        }
+      }
+      // Billowing black smoke trail (11 dark volumetric puffs streaming behind each crashing bomber)
+      const smokePuffs: THREE.Mesh[] = [];
+      for (let si = 0; si < 11; si++) {
+        const rad = (0.14 + si * 0.042) * sp.scale;
+        const puff = new THREE.Mesh(
+          new THREE.SphereGeometry(rad, 9, 8),
+          si % 2 === 0 ? smokeMatDark : smokeMatMid
+        );
+        puff.layers.set(NOINK);
+        planeSkyGroup.add(puff);
+        smokePuffs.push(puff);
+      }
+      crashingBombers.push({
+        root: plane.root,
+        prop: plane.prop,
+        flames,
+        smokePuffs,
+        startPos: sp.startPos,
+        endPos: sp.endPos,
+        diveDir: sp.diveDir,
+        basePitch: sp.basePitch,
+        rollRate: sp.rollRate,
+        phase: sp.phase,
+      });
+    }
+
+    // Anti-aircraft flak black smoke bursts popping around the falling bombers
+    const flakPos: Array<[number, number, number, number]> = [
+      [-1.1, 2.6, -2.2, 0.0],
+      [0.95, 3.1, -3.0, 1.3],
+      [-0.25, 1.65, -2.8, 2.5],
+      [1.35, 1.9, -3.5, 3.8],
+      [-0.85, 3.6, -3.8, 5.1],
+    ];
+    for (const [fx, fy, fz, fphase] of flakPos) {
+      const fg = new THREE.Group();
+      fg.position.set(fx, fy, fz);
+      for (const [ox, oy, oz, r] of [
+        [0, 0, 0, 0.28],
+        [-0.18, 0.1, 0.06, 0.21],
+        [0.19, -0.08, -0.04, 0.22],
+        [0.05, 0.18, 0.05, 0.17],
+      ] as const) {
+        const fp = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 7), smokeMatDark);
+        fp.position.set(ox, oy, oz);
+        fp.layers.set(NOINK);
+        fg.add(fp);
+      }
+      const flash = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 7), fireCoreMat);
+      flash.layers.set(NOINK);
+      fg.add(flash);
+      planeSkyGroup.add(fg);
+      flakBursts.push({ group: fg, flash, phase: fphase });
+    }
+  }
   root.add(planeSkyGroup);
 
   // ---- REUSABLE SUB-SCENE 2: AIRCRAFT CARGO HOLD INTERIOR (for scene_mode="plane_interior") ----
@@ -297,6 +462,7 @@ export function buildFacilityInterior(root: THREE.Object3D, config: WorldConfig)
       room_mid: [0.0, 0, 0.2],
       room_right: [1.45, 0, 0.2],
       vault_front: [0.0, 0, -1.1],
+      sky_crash: [0.0, 1.75, -1.6],
       ...extraAnchors,
     },
     thermalTargets,
@@ -310,13 +476,63 @@ export function buildFacilityInterior(root: THREE.Object3D, config: WorldConfig)
 
       if (sm === "plane_sky") {
         clouds.forEach((c, idx) => {
-          c.position.x = -(((timeSec * 3.5 + idx * 2.4) % 14) - 7);
+          c.position.x = -(((timeSec * (isWarRoomSky ? 1.8 : 3.5) + idx * 2.4) % 14) - 7);
         });
-        const isTilting = shot?.prop_state === "tension_peak" || shot?.id === "s12";
-        airliner.root.position.set(-0.6 + shotProg * 1.2, 1.55 + Math.sin(timeSec * 2.5) * 0.14, -1.2);
-        airliner.root.rotation.z = isTilting ? -0.45 * Math.sin(Math.min(1, shotProg * 1.15) * Math.PI * 0.5) : 0.08 + Math.sin(timeSec * 1.6) * 0.06;
-        airliner.root.rotation.x = isTilting ? -0.18 : 0.04;
-        airliner.spinners.forEach((sp) => { sp.rotation.x = timeSec * 28; });
+        if (isWarRoomSky) {
+          // Animate all 4 crashing WW2 bombers diving downward with billowing black smoke trails & flak bursts
+          const p = Math.max(0, Math.min(1, shotProg));
+          for (const b of crashingBombers) {
+            const x = b.startPos[0] + (b.endPos[0] - b.startPos[0]) * p;
+            const y = b.startPos[1] + (b.endPos[1] - b.startPos[1]) * (p * 0.92 + p * p * 0.08);
+            const z = b.startPos[2] + (b.endPos[2] - b.startPos[2]) * p;
+            b.root.position.set(x, y, z);
+            // Point nose along diveDir (+X or -X), pitch nose steeply downward, and spiral-bank while falling
+            b.root.rotation.order = "YXZ";
+            b.root.rotation.y = b.diveDir > 0 ? -0.18 : Math.PI + 0.18;
+            b.root.rotation.z = b.basePitch - p * 0.22;
+            b.root.rotation.x = Math.sin(timeSec * 3.8 + b.phase) * 0.35 + p * b.rollRate * 0.6;
+            b.prop.rotation.x = timeSec * 24;
+            b.flames.forEach((fl, fi) => {
+              fl.scale.set(
+                0.85 + Math.sin(timeSec * 26 + b.phase + fi) * 0.28,
+                0.85 + Math.cos(timeSec * 22 + b.phase) * 0.22,
+                0.85 + Math.sin(timeSec * 24 + b.phase) * 0.22
+              );
+            });
+            // Trail billowing dark black smoke puffs behind each crashing bomber up along its flight path
+            const dx = b.startPos[0] - b.endPos[0];
+            const dy = b.startPos[1] - b.endPos[1];
+            const dz = b.startPos[2] - b.endPos[2];
+            const len = Math.hypot(dx, dy, dz) || 1;
+            const ux = dx / len;
+            const uy = dy / len;
+            const uz = dz / len;
+            b.smokePuffs.forEach((puff, si) => {
+              const dist = 0.32 + si * 0.24 + ((timeSec * 1.4 + si * 0.13) % 0.18);
+              const wobble = Math.sin(timeSec * 5.0 + si * 0.9 + b.phase) * (0.04 + si * 0.015);
+              puff.position.set(
+                x + ux * dist + wobble,
+                y + uy * dist + si * 0.035,
+                z + uz * dist - 0.05
+              );
+              const s = 0.85 + si * 0.09 + Math.sin(timeSec * 6 + si) * 0.08;
+              puff.scale.setScalar(s);
+            });
+          }
+          for (const fb of flakBursts) {
+            const cycle = (timeSec * 1.15 + fb.phase) % 2.4;
+            const burstGrow = Math.min(1, cycle / 0.35);
+            fb.group.scale.setScalar(0.45 + burstGrow * 0.85);
+            fb.flash.visible = cycle < 0.28;
+            fb.flash.scale.setScalar(1.3 - cycle * 3.2);
+          }
+        } else if (airliner) {
+          const isTilting = shot?.prop_state === "tension_peak" || shot?.id === "s12";
+          airliner.root.position.set(-0.6 + shotProg * 1.2, 1.55 + Math.sin(timeSec * 2.5) * 0.14, -1.2);
+          airliner.root.rotation.z = isTilting ? -0.45 * Math.sin(Math.min(1, shotProg * 1.15) * Math.PI * 0.5) : 0.08 + Math.sin(timeSec * 1.6) * 0.06;
+          airliner.root.rotation.x = isTilting ? -0.18 : 0.04;
+          airliner.spinners.forEach((sp) => { sp.rotation.x = timeSec * 28; });
+        }
       } else if (sm === "plane_interior") {
         planeInteriorGroup.rotation.z = Math.sin(timeSec * 4.5) * (shot?.prop_state === "tension_peak" ? 0.11 : 0.03);
       } else if (sm === "birthday_party") {
