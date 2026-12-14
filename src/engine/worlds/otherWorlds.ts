@@ -117,9 +117,16 @@ export function buildFacilityInterior(root: THREE.Object3D, config: WorldConfig)
         for (const lz of [-2.45, -1.35]) props.add(boxGeo(V(lx - 0.06, 0, lz - 0.06), V(lx + 0.06, 0.72, lz + 0.06)), woodM);
       }
       props.add(boxGeo(V(-3.8, 0.84, -2.35), V(-1.9, 0.88, -1.45)), lam("mapPaper", () => ({ color: "#efe3c2" })));
-      // Green shaded banker/war-room lamp + side chart board
+      // Green shaded banker/war-room lamp + side chart board + banner plaque
       props.add(new THREE.CylinderGeometry(0.12, 0.24, 0.22, 10).translate(-2.7, 1.25, -1.85), lam("greenLamp", () => ({ color: "#15803d" })));
       props.add(boxGeo(V(2.1, 1.1, -4.35), V(4.6, 2.8, -4.2)), lam("warChalk", () => ({ color: "#1e3a3a" })));
+      const warBanner = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 0.68),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "WAR ROOM 1943", "#1e293b", "#fde68a") })
+      );
+      warBanner.position.set(0, 3.65, -4.35);
+      warBanner.layers.set(NOINK);
+      defaultGroup.add(warBanner);
     } else if (mode === "cargo_warehouse") {
       // Air-freight hangar: stacked wooden crates, steel roller conveyor, hazard stripes, hanging AIR CARGO sign
       for (const cx of [-4.2, -3.0, 3.2, 4.3]) {
@@ -170,6 +177,13 @@ export function buildFacilityInterior(root: THREE.Object3D, config: WorldConfig)
         bLamp.layers.set(NOINK);
         defaultGroup.add(bLamp);
       }
+      const mintBanner = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 0.72),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "ROYAL MINT 1696", "#451a03", "#fde68a") })
+      );
+      mintBanner.position.set(0, 3.65, -4.35);
+      mintBanner.layers.set(NOINK);
+      defaultGroup.add(mintBanner);
     } else if (mode === "workshop") {
       props.add(boxGeo(V(-4.4, 0, -3.4), V(-2.0, 0.85, -2.2)), woodM);
       props.add(boxGeo(V(2.0, 0.9, -4.35), V(4.6, 2.9, -4.2)), lam("draftBoard", () => ({ color: "#1d3557" })));
@@ -352,6 +366,17 @@ export function buildBattlefieldOutpost(root: THREE.Object3D, config: WorldConfi
     flagMesh = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.38, 0.04), lam("flagRed", () => ({ color: "#e11d48" })));
     flagMesh.position.set(-1.86, 2.38, -14);
     root.add(flagMesh);
+    if (config.banner_text) {
+      props.add(boxGeo(V(-3.4, 0, -3.1), V(-3.3, 1.55, -3.0)), woodM);
+      props.add(boxGeo(V(-1.7, 0, -3.1), V(-1.6, 1.55, -3.0)), woodM);
+      const linksSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.9, 0.52),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#14532d", "#fef9c3") })
+      );
+      linksSign.position.set(-2.5, 1.32, -2.96);
+      linksSign.layers.set(NOINK);
+      root.add(linksSign);
+    }
   } else {
     ground.add(quad(V(-45, 0, 20), V(45, 0, 20), V(45, 0, -50), V(-45, 0, -50), 16, 16), mudM);
     for (let row = 0; row < 3; row++) {
@@ -424,7 +449,7 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
   const steelM = lam("citySteel", () => ({ map: steelPlateHD() }));
 
   const cm = config.city_mode ?? "train_station";
-  let updateFn: (timeSec: number) => void = () => {};
+  let updateFn: (timeSec: number, shot?: Shot, shotProgress?: number) => void = () => {};
   let isIndoor = false;
 
   if (cm === "skyscraper_core") {
@@ -463,12 +488,12 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     const towerTexB = skyscraperGlassHD("skyTowerB", "#263850", "#fef08a", "#bae6fd");
     const towerTexC = skyscraperGlassHD("skyTowerC", "#1b2e46", "#fcd34d", "#93c5fd");
     const towerMats = [
-      new THREE.MeshLambertMaterial({ map: towerTexA }),
-      new THREE.MeshLambertMaterial({ map: towerTexB }),
-      new THREE.MeshLambertMaterial({ map: towerTexC }),
+      lam("skyTowerMatA", () => ({ map: towerTexA })),
+      lam("skyTowerMatB", () => ({ map: towerTexB })),
+      lam("skyTowerMatC", () => ({ map: towerTexC })),
     ];
     const beaconMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 0.25, 0.25) });
-    const spireMat = new THREE.MeshLambertMaterial({ color: "#cbd5e1" });
+    const spireMat = lam("skySpireMat", () => ({ color: "#cbd5e1" }));
     const skylineSpecs: Array<[number, number, number, number, number, boolean, number]> = [
       // [x, z, width, depth, topY, hasSpire, matIdx]
       [-13.5, -16, 3.2, 3.0, 7.8, true, 0],
@@ -565,7 +590,7 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
       props.add(boxGeo(V(mx - 0.08, 0, -5.05), V(mx + 0.08, 7.2, -4.75)), ironM);
     }
     // Outside skyscrapers visible through lobby glass
-    const outSkyMat = new THREE.MeshLambertMaterial({ map: skyscraperGlassHD("lobbyOutSky", "#1e3a5f", "#fde68a", "#bae6fd") });
+    const outSkyMat = lam("lobbyOutSkyMat", () => ({ map: skyscraperGlassHD("lobbyOutSky", "#1e3a5f", "#fde68a", "#bae6fd") }));
     for (const [ox, oz, ow, oh] of [[-5.2, -14, 3.0, 14], [-1.2, -16, 2.8, 16], [2.4, -15, 3.2, 15], [6.2, -14, 2.9, 13]]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(ow, oh, 2.6), outSkyMat);
       m.position.set(ox, oh * 0.5 - 1.0, oz);
@@ -573,11 +598,30 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     }
     const towerBanner = new THREE.Mesh(
       new THREE.PlaneGeometry(3.2, 0.72),
-      new THREE.MeshBasicMaterial({ map: stationBannerTex("TOWER LOBBY", "#1e293b", "#f8fafc") })
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "TOWER LOBBY", "#1e293b", "#f8fafc") })
     );
     towerBanner.position.set(0, 3.6, -4.45);
     towerBanner.layers.set(NOINK);
     root.add(towerBanner);
+
+    // Rising warm-air stack-effect chimney arrows up the elevator shaft (visible during action_build / tension_peak)
+    const stackArrowsGroup = new THREE.Group();
+    const stackArrowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 0.75, 0.25) });
+    const stackArrows: THREE.Group[] = [];
+    for (let ai = 0; ai < 4; ai++) {
+      const ag = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.42, 8), stackArrowMat);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 8), stackArrowMat);
+      head.position.y = 0.3;
+      shaft.layers.set(NOINK);
+      head.layers.set(NOINK);
+      ag.add(shaft, head);
+      ag.position.set(-4.0 + (ai % 2 === 0 ? -0.32 : 0.32), 0.5 + ai * 0.9, -4.35);
+      stackArrowsGroup.add(ag);
+      stackArrows.push(ag);
+    }
+    root.add(stackArrowsGroup);
+
     const windStreaks: THREE.Mesh[] = [];
     const streakMat = new THREE.MeshBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.7 });
     for (let wi = 0; wi < 6; wi++) {
@@ -587,10 +631,18 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
       root.add(st);
       windStreaks.push(st);
     }
-    updateFn = (t) => {
+    updateFn = (t, shot) => {
       windStreaks.forEach((st, i) => {
         st.position.x = ((t * 5.5 + i * 1.6) % 10) - 5;
       });
+      const stState = shot?.prop_state ?? "hook_idle";
+      const showStack = stState === "action_build" || stState === "tension_peak" || stState === "mechanism_closeup";
+      stackArrowsGroup.visible = showStack;
+      if (showStack) {
+        stackArrows.forEach((ag, i) => {
+          ag.position.y = 0.4 + ((t * 1.9 + i * 0.9) % 3.6);
+        });
+      }
     };
   } else if (cm === "night_decoy") {
     // Dark nocturnal clearing with miniature Haussmann fake city avenue, Seine glow, searchlight beams & circling bomber
@@ -635,28 +687,59 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     };
   } else if (cm === "supermarket_aisle") {
     isIndoor = true;
+    const marketGroup = new THREE.Group();
+    const marketProps = new Batch();
     ground.add(quad(V(-7, 0, 8), V(7, 0, 8), V(7, 0, -8), V(-7, 0, -8), 6, 6), lam("aisleTile", () => ({ color: "#f1f5f9" })));
     for (const sx of [-3.8, 3.8]) {
-      props.add(boxGeo(V(sx - 0.55, 0, -6.5), V(sx + 0.55, 2.7, 2.5)), lam(`shelf_${sx}`, () => ({ color: "#475569" })));
+      marketProps.add(boxGeo(V(sx - 0.55, 0, -6.5), V(sx + 0.55, 2.7, 2.5)), lam(`shelf_${sx}`, () => ({ color: "#475569" })));
       for (let sy = 0.5; sy <= 2.3; sy += 0.6) {
-        props.add(boxGeo(V(sx - 0.6, sy, -6.2), V(sx + 0.6, sy + 0.28, 2.2)), lam(`prod_${sx}_${sy}`, () => ({ color: sy > 1.5 ? "#f43f5e" : "#fbbf24" })));
+        marketProps.add(boxGeo(V(sx - 0.6, sy, -6.2), V(sx + 0.6, sy + 0.28, 2.2)), lam(`prod_${sx}_${sy}`, () => ({ color: sy > 1.5 ? "#f43f5e" : "#fbbf24" })));
       }
     }
     // Overhead fluorescent ceiling tubes + rear checkout counter
-    props.add(boxGeo(V(-2.4, 0, -6.9), V(2.4, 0.92, -6.1)), lam("chkCounter", () => ({ color: "#334155" })));
+    marketProps.add(boxGeo(V(-2.4, 0, -6.9), V(2.4, 0.92, -6.1)), lam("chkCounter", () => ({ color: "#334155" })));
+    marketProps.build(marketGroup, true, true);
     for (const lz of [-1.2, -4.2]) {
       const tube = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 0.24), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 2.0, 1.9) }));
       tube.position.set(0, 4.3, lz);
       tube.layers.set(NOINK);
-      root.add(tube);
+      marketGroup.add(tube);
     }
     const saleSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.2, 0.8),
-      new THREE.MeshBasicMaterial({ map: stationBannerTex("SALE 25¢ PUDDING!", "#dc2626", "#fef08a") })
+      new THREE.PlaneGeometry(3.4, 0.8),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "SALE 25¢ PUDDING!", "#dc2626", "#fef08a") })
     );
     saleSign.position.set(0, 3.4, -3.5);
     saleSign.layers.set(NOINK);
-    root.add(saleSign);
+    marketGroup.add(saleSign);
+    root.add(marketGroup);
+
+    // Alternate sub-scene for garage_drop (garage storage / Salvation Army charity drop-off)
+    const garageGroup = new THREE.Group();
+    garageGroup.visible = false;
+    const garBatch = new Batch();
+    garBatch.add(boxGeo(V(-6.8, 0, -5.2), V(6.8, 4.6, -4.9)), lam("garWall", () => ({ color: "#cbd5e1" })));
+    for (let gy = 0.55; gy <= 3.1; gy += 0.65) {
+      garBatch.add(boxGeo(V(-3.4, gy, -4.88), V(3.4, gy + 0.08, -4.82)), ironM);
+    }
+    for (const px of [-4.2, -3.1, 3.2, 4.3]) {
+      garBatch.add(boxGeo(V(px - 0.5, 0, -3.8), V(px + 0.5, 1.15, -2.8)), lam(`garBox_${px}`, () => ({ color: "#c28c56" })));
+    }
+    garBatch.build(garageGroup, true, true);
+    const garageBanner = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 0.82),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("CHARITY & GARAGE DROP", "#991b1b", "#fef9c3") })
+    );
+    garageBanner.position.set(0, 3.7, -4.72);
+    garageBanner.layers.set(NOINK);
+    garageGroup.add(garageBanner);
+    root.add(garageGroup);
+
+    updateFn = (_t, shot) => {
+      const isGarage = shot?.scene_mode === "garage_drop";
+      marketGroup.visible = !isGarage;
+      garageGroup.visible = isGarage;
+    };
   } else if (cm === "airport_lounge") {
     isIndoor = true;
     ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -5), V(-8, 0, -5), 6, 6), lam("loungeCarpet", () => ({ color: "#312e4a" })));
@@ -667,9 +750,19 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     }
     props.add(boxGeo(V(-2.4, 0.72, -2.32), V(2.4, 0.78, -2.28)), lam("velvetRope", () => ({ color: "#be123c" })));
     props.add(boxGeo(V(-4.2, 0, -4.3), V(-1.2, 0.95, -3.5)), lam("banquetBar", () => ({ color: "#78350f" })));
+    // Airline check-in / rebooking terminal desk on left with alert screen
+    props.add(boxGeo(V(-4.4, 0, -2.2), V(-2.7, 1.0, -1.45)), lam("checkinDesk", () => ({ color: "#1e293b" })));
+    props.add(boxGeo(V(-3.95, 1.0, -1.9), V(-3.15, 1.56, -1.78)), ironM);
+    const checkinAlert = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.72, 0.46),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("ALERT: 300 REBOOKS!", "#dc2626", "#fef08a") })
+    );
+    checkinAlert.position.set(-3.55, 1.28, -1.76);
+    checkinAlert.layers.set(NOINK);
+    root.add(checkinAlert);
     const depBoard = new THREE.Mesh(
       new THREE.PlaneGeometry(2.4, 0.7),
-      new THREE.MeshBasicMaterial({ map: stationBannerTex("FLIGHT 101 // ON TIME", "#0f172a", "#4ade80") })
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("FLIGHT 101 // REBOOKED", "#0f172a", "#4ade80") })
     );
     depBoard.position.set(2.9, 2.6, -4.55);
     depBoard.layers.set(NOINK);
@@ -678,11 +771,15 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     props.add(new THREE.ConeGeometry(1.1, 2.4, 3).translate(4.5, 2.2, -8.5), lam("jetTail", () => ({ color: "#2563eb" })));
     const vipSign = new THREE.Mesh(
       new THREE.PlaneGeometry(4.2, 0.85),
-      new THREE.MeshBasicMaterial({ map: stationBannerTex("FIRST CLASS VIP LOUNGE", "#1e1b4b", "#fbbf24") })
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "FIRST CLASS VIP LOUNGE", "#1e1b4b", "#fbbf24") })
     );
     vipSign.position.set(0, 3.8, -3.6);
     vipSign.layers.set(NOINK);
     root.add(vipSign);
+    updateFn = (t, shot) => {
+      const alertOn = shot?.prop_state === "tension_peak" || shot?.id === "s13";
+      checkinAlert.visible = alertOn ? Math.sin(t * 14) > -0.35 : false;
+    };
   } else if (cm === "paris_plaza") {
     ground.add(quad(V(-24, 0, 14), V(24, 0, 14), V(24, 0, -16), V(-24, 0, -16), 12, 8), floorM);
     addHaussmannBuilding(root, 6.2, 5.2, 2.6, -7.2, 0, -6.2, false, "plaza_haus_l");
@@ -700,6 +797,15 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     for (const lx of [-3.6, 3.6]) {
       props.add(new THREE.CylinderGeometry(0.05, 0.08, 3.4, 10).translate(lx, 1.7, -3.2), lam("parisLamp", () => ({ color: "#14532d" })));
     }
+    if (config.banner_text) {
+      const parisPlaque = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.1, 0.54),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#1e3a8a", "#fef3c7") })
+      );
+      parisPlaque.position.set(-3.6, 2.65, -3.08);
+      parisPlaque.layers.set(NOINK);
+      root.add(parisPlaque);
+    }
   } else if (cm === "mall_escalator") {
     isIndoor = true;
     ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -6), V(-8, 0, -6), 6, 6), lam("mallTile", () => ({ color: "#f8fafc" })));
@@ -709,7 +815,7 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     props.add(boxGeo(V(-6.2, 3.12, -4.35), V(6.2, 3.9, -4.28)), lam("atriumGlass", () => ({ color: "#bae6fd" })));
     const mallSign = new THREE.Mesh(
       new THREE.PlaneGeometry(3.8, 0.8),
-      new THREE.MeshBasicMaterial({ map: stationBannerTex("METRO MALL", "#0f172a", "#38bdf8") })
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "METRO MALL", "#0f172a", "#38bdf8") })
     );
     mallSign.position.set(0, 4.25, -3.4);
     mallSign.layers.set(NOINK);
@@ -763,6 +869,8 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
 
 // ==================== 6. OCEAN VESSEL ====================
 export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): BuiltWorld {
+  const defaultOceanGroup = new THREE.Group();
+  root.add(defaultOceanGroup);
   const props = new Batch();
   const thermalTargets: THREE.Mesh[] = [];
   const cutawayPanels: CutawayPanel[] = [];
@@ -774,9 +882,11 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
   const redM = lam("lighthouseRed", () => ({ color: "#cc453b" }));
 
   const om = config.ocean_mode ?? "ship_deck";
-  const oceanMesh = new THREE.Mesh(quad(V(-60, om === "dam_reservoir" ? -0.1 : -1.6, 40), V(60, om === "dam_reservoir" ? -0.1 : -1.6, 40), V(60, om === "dam_reservoir" ? -0.1 : -1.6, -60), V(-60, om === "dam_reservoir" ? -0.1 : -1.6, -60), 12, 12), oceanM);
+  const baseOceanY = om === "dam_reservoir" ? -0.1 : -1.6;
+  const oceanMesh = new THREE.Mesh(quad(V(-60, 0, 40), V(60, 0, 40), V(60, 0, -60), V(-60, 0, -60), 12, 12), oceanM);
+  oceanMesh.position.y = baseOceanY;
   oceanMesh.receiveShadow = true;
-  root.add(oceanMesh);
+  defaultOceanGroup.add(oceanMesh);
 
   let scoutPlane: THREE.Group | null = null;
   let scoutProp: THREE.Mesh | null = null;
@@ -784,22 +894,37 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
   let extraAnchors: Record<string, V3> = {};
 
   if (om === "dam_reservoir") {
-    // Sweeping concrete dam wall + lush hills + deep vertical spillway shaft below y=0 + actor-only observation catwalk
+    // Sweeping concrete dam wall + lush hills + deep vertical spillway shaft below y=0 + actor-only full-span observation catwalk
     const damWall = lam("damConcrete", () => ({ color: "#cbd5e1" }));
     props.add(boxGeo(V(-18, -10, -7.5), V(18, 2.2, -5.2)), damWall);
     props.add(new THREE.ConeGeometry(12, 9, 6).translate(-14, 2.5, -18), lam("hillL", () => ({ color: "#3f7d4e" })));
     props.add(new THREE.ConeGeometry(14, 11, 6).translate(15, 3.0, -20), lam("hillR", () => ({ color: "#356e43" })));
     // Deep concrete shaft rings below y = 0 for vertical_dive
     props.add(new THREE.CylinderGeometry(0.95, 0.82, 8.8, 18, 1, true).translate(0, -4.5, -0.6), lam("damShaftWall", () => ({ color: "#334155", side: THREE.DoubleSide })));
-    // Actor-only foreground concrete observation catwalk (hidden cleanly when shot.actors.length === 0!)
+    if (config.banner_text) {
+      const damSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.4, 0.72),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#0f2744", "#e0f2fe") })
+      );
+      damSign.position.set(0, 1.45, -5.12);
+      damSign.layers.set(NOINK);
+      defaultOceanGroup.add(damSign);
+    }
+    // Actor-only foreground concrete observation walkway spanning left-to-right so surface_left, surface_mid, deck_mid, surface_right ALL stand on concrete!
     damCatwalkGroup = new THREE.Group();
-    const walkDeck = new THREE.Mesh(boxGeo(V(-4.8, -0.25, 0.25), V(-1.5, 0.0, 1.9)), damWall);
-    const walkRail = new THREE.Mesh(boxGeo(V(-1.6, 0, 0.35), V(-1.5, 0.85, 1.8)), hullM);
+    const walkDeck = new THREE.Mesh(boxGeo(V(-4.4, -0.25, 0.45), V(2.9, 0.0, 2.0)), damWall);
+    const walkRail = new THREE.Mesh(boxGeo(V(-4.35, 0.78, 0.48), V(2.85, 0.86, 0.56)), hullM);
     damCatwalkGroup.add(walkDeck, walkRail);
-    root.add(damCatwalkGroup);
+    for (const px of [-4.2, -2.1, 0.0, 2.1, 2.8]) {
+      const post = new THREE.Mesh(boxGeo(V(px - 0.05, 0, 0.48), V(px + 0.05, 0.86, 0.56)), hullM);
+      damCatwalkGroup.add(post);
+    }
+    defaultOceanGroup.add(damCatwalkGroup);
     extraAnchors = {
-      surface_left: [-3.1, 0, 0.75],
-      surface_mid: [-2.35, 0, 0.75],
+      surface_left: [-2.6, 0, 0.95],
+      surface_mid: [-1.1, 0, 0.95],
+      deck_mid: [0.35, 0, 0.95],
+      surface_right: [1.85, 0, 0.95],
       cutaway_center: [0.0, -2.5, -0.5],
     };
   } else if (om === "island_cove") {
@@ -810,20 +935,40 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
     for (const px of [-2.4, 0, 2.4]) {
       props.add(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -0.95, 1.65), hullM);
     }
-    const builtScout = addPropPlane(root, "#475569", "#ef4444", 1.15);
+    if (config.banner_text) {
+      props.add(boxGeo(V(-2.65, 0, 0.25), V(-2.55, 1.25, 0.35)), hullM);
+      const coveSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 0.42),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#14532d", "#fef9c3") })
+      );
+      coveSign.position.set(-2.1, 1.05, 0.36);
+      coveSign.layers.set(NOINK);
+      defaultOceanGroup.add(coveSign);
+    }
+    const builtScout = addPropPlane(defaultOceanGroup, "#475569", "#ef4444", 1.15);
     scoutPlane = builtScout.root;
     scoutProp = builtScout.prop;
     scoutPlane.position.set(0, 6.2, -8.5);
   } else if (om === "open_convoy") {
     // Clean Atlantic horizon + detailed distant convoy escort ships + foreground wooden observation pier (y=0, z=+0.2..+1.8)
     for (const [cx, cz] of [[-8.5, -15], [9.5, -18]]) {
-      const convoy = buildWarshipModel(root, { style: "minesweeper_camo", scale: 0.72 });
+      const convoy = buildWarshipModel(defaultOceanGroup, { style: "minesweeper_camo", scale: 0.72 });
       if (convoy.camoGroup) convoy.camoGroup.visible = false;
       convoy.root.position.set(cx, -1.6, cz);
     }
     props.add(boxGeo(V(-2.8, -0.22, 0.2), V(2.8, 0.0, 1.8), 2), deckM);
     for (const px of [-2.4, 0, 2.4]) {
       props.add(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -0.95, 1.65), hullM);
+    }
+    if (config.banner_text) {
+      props.add(boxGeo(V(-2.65, 0, 0.25), V(-2.55, 1.25, 0.35)), hullM);
+      const convoySign = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.55, 0.42),
+        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#0f172a", "#e2e8f0") })
+      );
+      convoySign.position.set(-2.05, 1.05, 0.36);
+      convoySign.layers.set(NOINK);
+      defaultOceanGroup.add(convoySign);
     }
   } else {
     // Default ship_deck
@@ -833,7 +978,7 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
     props.add(boxGeo(V(-5.4, -2.2, -2.3), V(5.4, -0.25, -1.9)), hullM);
     if (config.hull_cutaway) {
       const hullFront = new THREE.Mesh(boxGeo(V(-5.2, -2.1, 1.85), V(5.2, -0.2, 2.15)), hullM);
-      root.add(hullFront);
+      defaultOceanGroup.add(hullFront);
       cutawayPanels.push({
         mesh: hullFront,
         closedPos: new THREE.Vector3(0, 0, 0),
@@ -844,7 +989,110 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
     props.add(new THREE.CylinderGeometry(1.05, 1.15, 2.2, 14).translate(11, 4.2, -18), redM);
   }
 
-  props.build(root, true, true);
+  props.build(defaultOceanGroup, true, true);
+
+  // ---- REUSABLE SUB-SCENE A: AERIAL RECON COCKPIT / SKY (scene_mode="plane_sky") ----
+  const oceanPlaneSkyGroup = new THREE.Group();
+  oceanPlaneSkyGroup.visible = false;
+  const skyPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(46, 28),
+    new THREE.MeshBasicMaterial({ color: "#38bdf8", side: THREE.DoubleSide })
+  );
+  skyPanel.position.set(0, 4.0, -14);
+  skyPanel.layers.set(NOINK);
+  oceanPlaneSkyGroup.add(skyPanel);
+  const seaBelow = new THREE.Mesh(
+    new THREE.PlaneGeometry(46, 22),
+    new THREE.MeshBasicMaterial({ color: "#0369a1", side: THREE.DoubleSide })
+  );
+  seaBelow.rotation.x = -Math.PI / 2;
+  seaBelow.position.set(0, -2.8, -6);
+  seaBelow.layers.set(NOINK);
+  oceanPlaneSkyGroup.add(seaBelow);
+  // Tiny deceptive palm-island silhouette far below on the sea
+  const tinyIsle = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.25, 0.35, 10), lam("tinyIsle", () => ({ color: "#15803d" })));
+  tinyIsle.position.set(-0.4, -2.65, -4.5);
+  oceanPlaneSkyGroup.add(tinyIsle);
+  // Wing + cockpit sill framing the pilot
+  const cockpitSill = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.45, 1.5), lam("reconCockpit", () => ({ color: "#334155" })));
+  cockpitSill.position.set(1.2, 0.22, 0.3);
+  const reconWing = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 1.3), lam("reconWing", () => ({ color: "#64748b" })));
+  reconWing.position.set(1.2, 0.15, -1.6);
+  const reconRoundel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.32, 0.16, 16),
+    new THREE.MeshBasicMaterial({ color: "#dc2626" })
+  );
+  reconRoundel.position.set(-1.3, 0.16, -1.6);
+  reconRoundel.layers.set(NOINK);
+  oceanPlaneSkyGroup.add(cockpitSill, reconWing, reconRoundel);
+  const skyClouds: THREE.Group[] = [];
+  const skyCloudM = lam("oceanSkyCloud", () => ({ color: "#ffffff" }));
+  for (let ci = 0; ci < 5; ci++) {
+    const cg = new THREE.Group();
+    cg.position.set(-5 + ci * 2.6, 1.2 + (ci % 3) * 1.1, -5.0 - (ci % 2) * 2.2);
+    for (const [ox, oy, r] of [[0, 0, 0.65], [-0.5, -0.1, 0.46], [0.52, -0.08, 0.48]] as const) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), skyCloudM);
+      p.position.set(ox, oy, 0);
+      cg.add(p);
+    }
+    oceanPlaneSkyGroup.add(cg);
+    skyClouds.push(cg);
+  }
+  const reconDrone = addPropPlane(oceanPlaneSkyGroup, "#475569", "#ef4444", 0.95);
+  reconDrone.root.position.set(-1.4, 2.35, -3.4);
+  root.add(oceanPlaneSkyGroup);
+
+  // ---- REUSABLE SUB-SCENE B: U-BOAT SUBMARINE PERISCOPE INTERIOR (scene_mode="submarine_periscope") ----
+  const subPeriscopeGroup = new THREE.Group();
+  subPeriscopeGroup.visible = false;
+  const subSteel = lam("subSteel", () => ({ color: "#27343c" }));
+  const subBrass = lam("subBrass", () => ({ color: "#d4a438" }));
+  const subFloor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.16, 8.2), lam("subFloor", () => ({ color: "#1e293b" })));
+  subFloor.position.set(0.8, -0.08, 0.2);
+  subFloor.receiveShadow = true;
+  const subTube = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.4, 3.4, 8.5, 20, 1, true, -Math.PI * 0.5, Math.PI).rotateX(-Math.PI / 2),
+    lam("subWall", () => ({ color: "#2d3b43", side: THREE.DoubleSide }))
+  );
+  subTube.position.set(0.8, 0.0, -0.2);
+  const subBulkhead = new THREE.Mesh(new THREE.CircleGeometry(3.38, 20, 0, Math.PI), subSteel);
+  subBulkhead.position.set(0.8, 0.0, -4.0);
+  subPeriscopeGroup.add(subFloor, subTube, subBulkhead);
+  for (let rz = -3.4; rz <= 2.2; rz += 1.4) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(3.28, 0.11, 8, 22, Math.PI), subSteel);
+    rib.position.set(0.8, 0.0, rz);
+    subPeriscopeGroup.add(rib);
+  }
+  // Brass periscope column + twin handles + eyepiece directly beside uboat actor (surface_right x=1.8)
+  const periGroup = new THREE.Group();
+  periGroup.position.set(1.15, 0, -0.25);
+  const periTube = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.6, 14), subBrass);
+  periTube.position.y = 1.8;
+  const periBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.28), subSteel);
+  periBox.position.set(0, 1.55, 0.1);
+  const handleL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8).rotateZ(Math.PI / 2), subBrass);
+  handleL.position.set(-0.24, 1.48, 0.16);
+  const handleR = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8).rotateZ(Math.PI / 2), subBrass);
+  handleR.position.set(0.24, 1.48, 0.16);
+  periGroup.add(periTube, periBox, handleL, handleR);
+  subPeriscopeGroup.add(periGroup);
+  // Pressure gauges & red submarine tactical lamp
+  for (const gx of [-0.4, 0.2, 2.2, 2.8]) {
+    const gauge = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 14).rotateX(Math.PI / 2), subBrass);
+    gauge.position.set(gx, 1.95, -3.88);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.15, 12), new THREE.MeshBasicMaterial({ color: "#ecfccb" }));
+    face.position.set(gx, 1.95, -3.83);
+    face.layers.set(NOINK);
+    subPeriscopeGroup.add(gauge, face);
+  }
+  const subRedLamp = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 10, 8),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 0.32, 0.22) })
+  );
+  subRedLamp.position.set(0.8, 3.05, -1.2);
+  subRedLamp.layers.set(NOINK);
+  subPeriscopeGroup.add(subRedLamp);
+  root.add(subPeriscopeGroup);
 
   return {
     name: "ocean_vessel",
@@ -859,13 +1107,37 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
     },
     thermalTargets,
     cutawayPanels,
-    update: (timeSec, shot) => {
-      oceanMesh.position.y = Math.sin(timeSec * 1.8) * 0.14;
-      if (oceanM.map) oceanM.map.offset.x = (timeSec * 0.04) % 1;
-      if (scoutPlane) scoutPlane.position.x = Math.sin(timeSec * 1.2) * 8.5;
-      if (scoutProp) scoutProp.rotation.x = timeSec * 24;
-      if (damCatwalkGroup && shot) {
-        damCatwalkGroup.visible = (shot.actors || []).some((a) => a.visible !== false);
+    update: (timeSec, shot, shotProg = 0) => {
+      const sm = shot?.scene_mode ?? "default";
+      defaultOceanGroup.visible = sm === "default";
+      oceanPlaneSkyGroup.visible = sm === "plane_sky";
+      subPeriscopeGroup.visible = sm === "submarine_periscope";
+
+      if (sm === "plane_sky") {
+        skyClouds.forEach((c, idx) => {
+          c.position.x = -(((timeSec * 3.8 + idx * 2.6) % 15) - 7.5);
+        });
+        reconDrone.root.position.set(-1.6 + shotProg * 1.4, 2.25 + Math.sin(timeSec * 2.6) * 0.12, -3.4);
+        reconDrone.root.rotation.z = 0.08 + Math.sin(timeSec * 1.8) * 0.07;
+        reconDrone.prop.rotation.x = timeSec * 28;
+      } else if (sm === "submarine_periscope") {
+        periGroup.rotation.y = Math.sin(timeSec * 1.8) * 0.45;
+        subPeriscopeGroup.rotation.z = Math.sin(timeSec * 1.4) * 0.025;
+      } else {
+        let levelOffset = 0;
+        if (om === "dam_reservoir" && shot) {
+          const isDry = shot.id === "s11" || (shot.prop_state === "action_build" && shot.id !== "s12");
+          const isRising = shot.id === "s12";
+          if (isDry) levelOffset = -0.68;
+          else if (isRising) levelOffset = -0.58 + shotProg * 0.58;
+        }
+        oceanMesh.position.y = baseOceanY + levelOffset + Math.sin(timeSec * 1.8) * (om === "dam_reservoir" ? 0.06 : 0.14);
+        if (oceanM.map) oceanM.map.offset.x = (timeSec * 0.04) % 1;
+        if (scoutPlane) scoutPlane.position.x = Math.sin(timeSec * 1.2) * 8.5;
+        if (scoutProp) scoutProp.rotation.x = timeSec * 24;
+        if (damCatwalkGroup && shot) {
+          damCatwalkGroup.visible = (shot.actors || []).some((a) => a.visible !== false);
+        }
       }
     },
   };

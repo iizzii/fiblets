@@ -162,8 +162,17 @@ ActionPose = Literal[
     "curled_hiding",
     "bracing_wind",
     "holding_gift",
+    "holding_phone",
+    "golf_swing",
 ]
-SceneMode = Literal["default", "plane_sky", "plane_interior", "birthday_party"]
+SceneMode = Literal[
+    "default",
+    "plane_sky",
+    "plane_interior",
+    "birthday_party",
+    "submarine_periscope",
+    "garage_drop",
+]
 MouthMood = Literal["positive", "negative", "shocked"]
 SfxCue = Literal[
     "shovel_dig",
@@ -418,7 +427,8 @@ class RigTriggerModel(BaseModel):
             "prison", "vault", "bridge", "tree", "ship",
             "elevator_snap", "elevator_safe", "skyscraper", "bomber_plane",
             "warship", "tank", "eiffel_tower", "pudding_deals", "airport_vip",
-            "dam_vortex", "golf_ball", "gold_coin", "blueprint", "suburb_factory",
+            "dam_vortex", "golf_ball", "gold_coin", "silver_coin", "blueprint",
+            "escalator", "dazzle_ship", "suburb_factory",
         ]
     ] = None
     cam_label: Optional[str] = None
@@ -426,7 +436,8 @@ class RigTriggerModel(BaseModel):
     silhouette: Optional[
         Literal[
             "inmate", "cash_bag", "guard", "crate", "empty",
-            "crate_person", "tank", "warship", "pudding_stack", "coin", "plane",
+            "crate_person", "tank", "warship", "island_warship", "dazzle_ship",
+            "pudding_stack", "coin", "plane",
         ]
     ] = None
     start_month: Optional[str] = None
@@ -438,14 +449,14 @@ class RigTriggerModel(BaseModel):
     end_heat: Optional[float] = None
     anchor: Optional[list[float]] = None
     intensity: Optional[float] = None
-    projectile: Optional[Literal["shell", "bolt", "coin", "crate"]] = None
+    projectile: Optional[Literal["shell", "bolt", "coin", "crate", "torpedo", "flak"]] = None
     style: Optional[Literal["blueprint", "airflow", "money_loop", "comparison"]] = None
     title: Optional[str] = None
     left_label: Optional[str] = None
     right_label: Optional[str] = None
     diagram_kind: Optional[
         Literal[
-            "otis_brake", "tuned_mass_damper", "survivorship_bomber", "conical_wheels",
+            "otis_brake", "tuned_mass_damper", "vortex_wind_slots", "survivorship_bomber", "conical_wheels",
             "airflow_dimples", "stack_effect_door", "escalator_skirt", "coin_clipping",
             "dam_spillway", "ticket_loop", "pudding_miles",
         ]
@@ -1238,14 +1249,14 @@ def build_json_schema_instructions() -> str:
   }
 }
 RIG EXAMPLES (optional per shot):
-- {"type":"newspaper","paper_name":"THE CHRONICLE","headline":"BIG HEADLINE","subhead":"SUBHEAD","illustration":"prison|vault|bridge|tree|ship|elevator_snap|elevator_safe|skyscraper|bomber_plane|warship|tank|eiffel_tower|pudding_deals|airport_vip|dam_vortex|golf_ball|gold_coin|blueprint|suburb_factory"}
-- {"type":"screen_monitor","mode":"cctv|xray|periscope|bomber_sight","cam_label":"CAM 04","readout_label":"ALERT 99%","silhouette":"inmate|cash_bag|guard|crate|empty|crate_person|tank|warship|pudding_stack|coin|plane"}
-- {"type":"diagram_card","style":"blueprint|airflow|money_loop|comparison","title":"SAFETY BRAKE","left_label":"TENSIONED","right_label":"CABLE CUT","diagram_kind":"otis_brake|tuned_mass_damper|survivorship_bomber|conical_wheels|airflow_dimples|stack_effect_door|escalator_skirt|coin_clipping|dam_spillway|ticket_loop|pudding_miles"}
+- {"type":"newspaper","paper_name":"THE CHRONICLE","headline":"BIG HEADLINE","subhead":"SUBHEAD","illustration":"prison|vault|bridge|tree|ship|elevator_snap|elevator_safe|skyscraper|bomber_plane|warship|tank|eiffel_tower|pudding_deals|airport_vip|dam_vortex|golf_ball|gold_coin|silver_coin|blueprint|escalator|dazzle_ship|suburb_factory"}
+- {"type":"screen_monitor","mode":"cctv|xray|periscope|bomber_sight","cam_label":"CAM 04","readout_label":"ALERT 99%","silhouette":"inmate|cash_bag|guard|crate|empty|crate_person|tank|warship|island_warship|dazzle_ship|pudding_stack|coin|plane"}
+- {"type":"diagram_card","style":"blueprint|airflow|money_loop|comparison","title":"SAFETY BRAKE","left_label":"TENSIONED","right_label":"CABLE CUT","diagram_kind":"otis_brake|tuned_mass_damper|vortex_wind_slots|survivorship_bomber|conical_wheels|airflow_dimples|stack_effect_door|escalator_skirt|coin_clipping|dam_spillway|ticket_loop|pudding_miles"}
 - {"type":"time_gauge","start_month":"MAY","end_month":"JULY","temp_start":0.25,"temp_end":0.95,"show_caliper":true}
 - {"type":"thermal_glow","start_heat":0.1,"end_heat":1.0}
 - {"type":"cutaway_reveal","start_open":0.0,"end_open":1.0,"mode":"ground_slice|shell_peel"}
 - {"type":"explosion_climax","anchor":[0.0,1.0,0.0],"intensity":1.25}
-- {"type":"bullet_time","projectile":"shell|bolt|coin|crate"}"""
+- {"type":"bullet_time","projectile":"shell|bolt|coin|crate|torpedo|flak"}"""
 
 
 def generate_one_episode(

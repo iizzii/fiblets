@@ -102,7 +102,7 @@ export function buildUndergroundCutaway(root: THREE.Object3D, config: WorldConfi
     staticBatch.add(boxGeo(V(-7.6, 0, -5.4), V(-0.3, 4.4, -3.4), 2), lam("turfBrick", () => ({ color: "#b85f42" })));
     const shopSign = new THREE.Mesh(
       new THREE.PlaneGeometry(4.2, 0.95),
-      new THREE.MeshBasicMaterial({ map: stationBannerTex("TURF & SOD SHOP", "#14532d", "#dcfce7") })
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "TURF & SOD SHOP", "#14532d", "#dcfce7") })
     );
     shopSign.position.set(-3.9, 3.3, -3.34);
     shopSign.layers.set(NOINK);

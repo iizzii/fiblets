@@ -588,9 +588,34 @@ export type ResolvedTheme = {
   accentColor: string;
 };
 
+function lerpNum(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function lerpHex(hexA: string, hexB: string, t: number): string {
+  const parse = (h: string): [number, number, number] => {
+    const clean = h.replace("#", "");
+    const n = parseInt(clean.length === 3 ? clean.replace(/(.)/g, "$1$1") : clean, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const [r1, g1, b1] = parse(hexA);
+  const [r2, g2, b2] = parse(hexB);
+  const toHex = (v: number) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+  return `#${toHex(lerpNum(r1, r2, t))}${toHex(lerpNum(g1, g2, t))}${toHex(lerpNum(b1, b2, t))}`;
+}
+
+function lerpTuple3(a: C3, b: C3, t: number): C3 {
+  return [lerpNum(a[0], b[0], t), lerpNum(a[1], b[1], t), lerpNum(a[2], b[2], t)];
+}
+
+function lerpTuple2(a: [number, number], b: [number, number], t: number): [number, number] {
+  return [lerpNum(a[0], b[0], t), lerpNum(a[1], b[1], t)];
+}
+
 export function resolveVisualTheme(
   themeId: string | undefined,
-  activeLighting: LightingPreset
+  activeLighting: LightingPreset,
+  episodeLighting?: LightingPreset
 ): ResolvedTheme {
   const spec = VISUAL_THEMES[themeId as VisualThemeId];
   const lightingKey: LightingPreset = activeLighting || spec?.baseLighting || "day";
@@ -611,21 +636,87 @@ export function resolveVisualTheme(
     };
   }
 
-  // Only override light/look when using the episode's primary lighting (not an explicit shot lighting_override like golden/night_moon)
-  const useThemeMood = !activeLighting || activeLighting === spec.baseLighting;
+  // Blend strength:
+  // - 1.0 when activeLighting matches spec.baseLighting
+  // - 0.72 when activeLighting matches the episode's primary lighting (keeps signature theme even if episode.lighting differs)
+  // - 0.38 on explicit dramatic shot overrides (e.g. night_moon/golden) so time-of-day shifts stay bold while preserving palette cohesion
+  const blend =
+    !activeLighting || activeLighting === spec.baseLighting
+      ? 1.0
+      : episodeLighting && activeLighting === episodeLighting
+        ? 0.72
+        : 0.38;
+
+  if (blend >= 0.99) {
+    return {
+      id: spec.id,
+      light: { ...baseLight, ...spec.lightOverrides },
+      look: {
+        ...baseLook,
+        ...spec.lookOverrides,
+        sky: spec.lookOverrides.sky ?? baseLook.sky,
+        cloud: spec.lookOverrides.cloud ?? baseLook.cloud,
+        bounce: (spec.lookOverrides.bounce ?? baseLook.bounce) as C3,
+      },
+      grade: { ...baseGrade, ...spec.gradeOverrides },
+      wallTint: spec.wallTint,
+      floorTint: spec.floorTint,
+      undergroundTint: spec.undergroundTint,
+      accentColor: spec.accentColor,
+    };
+  }
+
+  const lo = spec.lightOverrides;
+  const lk = spec.lookOverrides;
+  const go = spec.gradeOverrides;
+  const isDarkOverride = lightingKey === "night_moon" && spec.baseLighting !== "night_moon";
+  const skyBlend = isDarkOverride ? 0.2 : blend * 0.75;
+
+  const blendedLight: LightPreset = {
+    ...baseLight,
+    sky: lo.sky ? lerpHex(baseLight.sky, lo.sky, skyBlend) : baseLight.sky,
+    ground: lo.ground ? lerpHex(baseLight.ground, lo.ground, blend * 0.6) : baseLight.ground,
+    sunCol: lo.sunCol ? lerpHex(baseLight.sunCol, lo.sunCol, blend * 0.55) : baseLight.sunCol,
+    fog: lo.fog ? lerpHex(baseLight.fog, lo.fog, skyBlend) : baseLight.fog,
+    lit: lo.lit ? lerpTuple3(baseLight.lit, lo.lit, blend * 0.55) : baseLight.lit,
+    shade: lo.shade ? lerpTuple3(baseLight.shade, lo.shade, blend * 0.55) : baseLight.shade,
+    lift: lo.lift ? lerpTuple3(baseLight.lift, lo.lift, blend * 0.5) : baseLight.lift,
+  };
+
+  const blendedSky = lk.sky
+    ? {
+        c: baseLook.sky.c.map((hex, i) => lerpHex(hex, lk.sky!.c[i] ?? hex, skyBlend)),
+        e: baseLook.sky.e,
+      }
+    : baseLook.sky;
+
+  const blendedLook: WorldLook = {
+    ...baseLook,
+    sky: blendedSky,
+    cloud: lk.cloud ? lerpHex(baseLook.cloud, lk.cloud, skyBlend) : baseLook.cloud,
+    sat: lk.sat !== undefined ? lerpNum(baseLook.sat, lk.sat, blend * 0.65) : baseLook.sat,
+    bounce: lk.bounce ? lerpTuple3(baseLook.bounce, lk.bounce as C3, blend * 0.65) : baseLook.bounce,
+  };
+
+  const blendedGrade: GradeParams = {
+    ...baseGrade,
+    exp: go.exp !== undefined ? lerpNum(baseGrade.exp, go.exp, blend * 0.45) : baseGrade.exp,
+    con: go.con !== undefined ? lerpNum(baseGrade.con, go.con, blend * 0.6) : baseGrade.con,
+    sat: go.sat !== undefined ? lerpNum(baseGrade.sat, go.sat, blend * 0.65) : baseGrade.sat,
+    vib: go.vib !== undefined ? lerpNum(baseGrade.vib, go.vib, blend * 0.65) : baseGrade.vib,
+    lift: go.lift ? lerpTuple3(baseGrade.lift, go.lift, blend * 0.55) : baseGrade.lift,
+    gam: go.gam ? lerpTuple3(baseGrade.gam, go.gam, blend * 0.55) : baseGrade.gam,
+    gain: go.gain ? lerpTuple3(baseGrade.gain, go.gain, blend * 0.55) : baseGrade.gain,
+    shTint: go.shTint ? lerpTuple3(baseGrade.shTint, go.shTint, blend * 0.65) : baseGrade.shTint,
+    hiTint: go.hiTint ? lerpTuple3(baseGrade.hiTint, go.hiTint, blend * 0.65) : baseGrade.hiTint,
+    vig: go.vig ? lerpTuple2(baseGrade.vig, go.vig, blend * 0.5) : baseGrade.vig,
+  };
+
   return {
     id: spec.id,
-    light: useThemeMood ? { ...baseLight, ...spec.lightOverrides } : baseLight,
-    look: useThemeMood
-      ? {
-          ...baseLook,
-          ...spec.lookOverrides,
-          sky: spec.lookOverrides.sky ?? baseLook.sky,
-          cloud: spec.lookOverrides.cloud ?? baseLook.cloud,
-          bounce: (spec.lookOverrides.bounce ?? baseLook.bounce) as C3,
-        }
-      : baseLook,
-    grade: useThemeMood ? { ...baseGrade, ...spec.gradeOverrides } : baseGrade,
+    light: blendedLight,
+    look: blendedLook,
+    grade: blendedGrade,
     wallTint: spec.wallTint,
     floorTint: spec.floorTint,
     undergroundTint: spec.undergroundTint,

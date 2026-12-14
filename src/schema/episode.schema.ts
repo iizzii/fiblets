@@ -192,10 +192,19 @@ export const ActionPoseSchema = z.enum([
   "curled_hiding",
   "bracing_wind",
   "holding_gift",
+  "holding_phone",
+  "golf_swing",
 ]);
 export type ActionPose = z.infer<typeof ActionPoseSchema>;
 
-export const SceneModeSchema = z.enum(["default", "plane_sky", "plane_interior", "birthday_party"]);
+export const SceneModeSchema = z.enum([
+  "default",
+  "plane_sky",
+  "plane_interior",
+  "birthday_party",
+  "submarine_periscope",
+  "garage_drop",
+]);
 export type SceneMode = z.infer<typeof SceneModeSchema>;
 
 export const MouthMoodSchema = z.enum(["positive", "negative", "shocked"]);
@@ -320,7 +329,10 @@ export const NewspaperIllustrationSchema = z.enum([
   "dam_vortex",
   "golf_ball",
   "gold_coin",
+  "silver_coin",
   "blueprint",
+  "escalator",
+  "dazzle_ship",
   "suburb_factory",
 ]);
 export type NewspaperIllustration = z.infer<typeof NewspaperIllustrationSchema>;
@@ -337,6 +349,8 @@ export const ScreenMonitorSilhouetteSchema = z.enum([
   "crate_person",
   "tank",
   "warship",
+  "island_warship",
+  "dazzle_ship",
   "pudding_stack",
   "coin",
   "plane",
@@ -346,6 +360,7 @@ export type ScreenMonitorSilhouette = z.infer<typeof ScreenMonitorSilhouetteSche
 export const DiagramKindSchema = z.enum([
   "otis_brake",
   "tuned_mass_damper",
+  "vortex_wind_slots",
   "survivorship_bomber",
   "conical_wheels",
   "airflow_dimples",
@@ -399,7 +414,7 @@ export const RigTriggerSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("bullet_time"),
-    projectile: z.enum(["shell", "bolt", "coin", "crate"]).default("shell"),
+    projectile: z.enum(["shell", "bolt", "coin", "crate", "torpedo", "flak"]).default("shell"),
   }),
   z.object({
     type: z.literal("diagram_card"),

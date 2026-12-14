@@ -19,6 +19,8 @@ export type HeroPropInstance = {
   focusTarget: THREE.Vector3;
   dynamicAnchors?: Record<string, THREE.Vector3>;
   cutawayPanels?: CutawayPanel[];
+  thermalTargets?: THREE.Mesh[];
+  handlesSceneModes?: boolean;
   getWorldPos: () => THREE.Vector3;
   update: (timeSec: number, shot: Shot, shotProgress: number) => void;
 };
@@ -180,6 +182,8 @@ export function buildHeroProp(
   let propWidth = 2.4;
   const dynamicAnchors: Record<string, THREE.Vector3> = {};
   const cutawayPanels: CutawayPanel[] = [];
+  const thermalTargets: THREE.Mesh[] = [];
+  let handlesSceneModes = false;
   const focusTarget = new THREE.Vector3(basePos.x, basePos.y + 1.2, basePos.z);
 
   const steel = toneMat("#748296");
@@ -360,9 +364,11 @@ export function buildHeroProp(
       height = 3.85;
       propWidth = 2.6;
       const frame = new THREE.Group();
-      const glassFacadeMat = new THREE.MeshLambertMaterial({
-        map: skyscraperGlassHD("propSkyscraperFacade", "#1d4e72", "#fde68a", "#7dd3fc"),
-      });
+      const glassFacadeMat = twoTone(
+        new THREE.MeshLambertMaterial({
+          map: skyscraperGlassHD("propSkyscraperFacade", "#1d4e72", "#fde68a", "#7dd3fc"),
+        })
+      );
 
       // Base structural podium & catcher ring pedestal
       const podium = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.24, 1.55), darkIron);
@@ -516,47 +522,146 @@ export function buildHeroProp(
       break;
     }
 
-    // 3. BOMBER BLUEPRINT BOARD (Survivorship bias red vs green spots)
+    // 3. BOMBER BLUEPRINT BOARD (Detailed top-down B-17 blueprint + red clusters + chalk rings + snap-on green armor + cutaway sheet)
     case "bomber_blueprint_board": {
-      height = 2.4;
-      const stand = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.65, 0.14), navy);
-      stand.position.set(0, 1.4, 0);
-      const tex = makeCanvasLabelTex("WW2 BOMBER SURVEY", "#0f274d", "#7dd3fc", "#38bdf8", "BULLET DENSITY MAP");
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.45), new THREE.MeshBasicMaterial({ map: tex }));
-      face.position.set(0, 1.4, 0.08);
+      height = 2.45;
+      propWidth = 2.6;
+      const easelLegL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.4, 0.1), wood);
+      easelLegL.position.set(-0.92, 0.7, -0.08);
+      easelLegL.rotation.z = 0.08;
+      const easelLegR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.4, 0.1), wood);
+      easelLegR.position.set(0.92, 0.7, -0.08);
+      easelLegR.rotation.z = -0.08;
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(2.38, 1.68, 0.14), navy);
+      stand.position.set(0, 1.42, 0);
+
+      // Detailed procedural top-down B-17 heavy bomber blueprint texture
+      const blueprintTex = ctex("b17_board_blueprint", 512, 360, (g) => {
+        g.fillStyle = "#0e2954";
+        g.fillRect(0, 0, 512, 360);
+        g.strokeStyle = "rgba(125,211,252,0.22)";
+        g.lineWidth = 2;
+        for (let gx = 24; gx < 512; gx += 28) { g.beginPath(); g.moveTo(gx, 10); g.lineTo(gx, 350); g.stroke(); }
+        for (let gy = 24; gy < 360; gy += 28) { g.beginPath(); g.moveTo(10, gy); g.lineTo(502, gy); g.stroke(); }
+        g.strokeStyle = "#38bdf8";
+        g.lineWidth = 5;
+        g.strokeRect(10, 10, 492, 340);
+        // Header bar
+        g.fillStyle = "#7dd3fc";
+        g.font = "900 22px 'Courier New', monospace";
+        g.textAlign = "left";
+        g.fillText("SRG 1943 // BOMBER HIT SURVEY", 24, 38);
+        // Top-down B-17 bomber silhouette centered at (256, 194)
+        const cx = 256, cy = 194;
+        g.fillStyle = "#cbd5e1";
+        g.strokeStyle = "#f0f9ff";
+        g.lineWidth = 3;
+        // Swept main wings
+        g.beginPath();
+        g.moveTo(cx - 24, cy - 36); g.lineTo(cx - 210, cy - 8); g.lineTo(cx - 204, cy + 32); g.lineTo(cx - 24, cy + 20);
+        g.closePath(); g.fill(); g.stroke();
+        g.beginPath();
+        g.moveTo(cx + 24, cy - 36); g.lineTo(cx + 210, cy - 8); g.lineTo(cx + 204, cy + 32); g.lineTo(cx + 24, cy + 20);
+        g.closePath(); g.fill(); g.stroke();
+        // Fuselage & nose glass
+        g.beginPath(); g.roundRect(cx - 24, cy - 126, 48, 256, 20); g.fill(); g.stroke();
+        // Horizontal tailplane
+        g.fillRect(cx - 78, cy + 88, 156, 28); g.strokeRect(cx - 78, cy + 88, 156, 28);
+        // 4 Engine nacelles (vital untouched zones)
+        g.fillStyle = "#475569";
+        for (const ex of [-114, -64, 64, 114]) {
+          g.fillRect(cx + ex - 10, cy - 42, 20, 34);
+          g.strokeRect(cx + ex - 10, cy - 42, 20, 34);
+        }
+        // Cockpit windshield
+        g.fillStyle = "#38bdf8";
+        g.fillRect(cx - 14, cy - 98, 28, 18);
+      });
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(2.18, 1.5), new THREE.MeshBasicMaterial({ map: blueprintTex }));
+      face.position.set(0, 1.42, 0.08);
       face.layers.set(NOINK);
 
+      // Dense 3D red bullet-hole markers on outer wings & rear fuselage/tail
       const redDots = new THREE.Group();
-      for (const [dx, dy] of [[-0.65, 1.55], [-0.45, 1.15], [0.62, 1.52], [0.48, 1.18], [-0.25, 1.7], [0.22, 1.05]]) {
-        const d = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), red);
+      for (const [dx, dy] of [
+        [-0.78, 1.42], [-0.66, 1.34], [-0.52, 1.46], [-0.84, 1.32],
+        [0.76, 1.44], [0.64, 1.35], [0.50, 1.45], [0.82, 1.33],
+        [-0.04, 1.14], [0.05, 1.04], [-0.24, 0.94], [0.24, 0.96],
+      ]) {
+        const d = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), red);
         d.position.set(dx, dy, 0.11);
         redDots.add(d);
       }
+
+      // Chalk rings encircling the UNTOUCHED vital engines & cockpit
+      const chalkRings = new THREE.Group();
+      const chalkMat = new THREE.MeshBasicMaterial({ color: "#fde047" });
+      for (const [cx0, cy0, rr] of [[0, 1.78, 0.16], [-0.32, 1.50, 0.13], [0.32, 1.50, 0.13]] as const) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.02, 8, 24), chalkMat);
+        ring.position.set(cx0, cy0, 0.115);
+        ring.layers.set(NOINK);
+        chalkRings.add(ring);
+      }
+
+      // Glowing green steel armor plates snapping onto untouched engines & cockpit
       const greenArmor = new THREE.Group();
-      for (const [gx, gy] of [[0, 1.68], [-0.28, 1.42], [0.28, 1.42]]) {
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.06), green);
-        plate.position.set(gx, gy, 0.12);
+      for (const [gx, gy, gw, gh] of [[0, 1.78, 0.24, 0.26], [-0.32, 1.50, 0.22, 0.20], [0.32, 1.50, 0.22, 0.20]] as const) {
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 0.065), green);
+        plate.position.set(gx, gy, 0.13);
         greenArmor.add(plate);
       }
-      animated.add(stand, face, redDots, greenArmor);
-      customUpdate = (t, shot) => {
+
+      // Peelable translucent "SURVIVOR BIAS OVERLAY" cutaway sheet for Act 5 cutaway_reveal (s19)
+      const overlaySheet = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.14, 1.46),
+        new THREE.MeshBasicMaterial({
+          map: makeCanvasLabelTex("RETURNED PLANES ONLY", "#7f1d1d", "#fecaca", "#ef4444", "MISSING LOST BOMBERS"),
+          transparent: true,
+          opacity: 0.88,
+        })
+      );
+      overlaySheet.position.set(0, 1.42, 0.16);
+      overlaySheet.layers.set(NOINK);
+      overlaySheet.visible = false;
+      cutawayPanels.push({
+        mesh: overlaySheet,
+        closedPos: new THREE.Vector3(0, 1.42, 0.16),
+        openOffset: new THREE.Vector3(1.85, 0.35, 0.4),
+        closedRot: new THREE.Euler(0, 0, 0),
+        openRot: new THREE.Euler(0, 0.5, -0.18),
+      });
+
+      animated.add(easelLegL, easelLegR, stand, face, redDots, chalkRings, greenArmor, overlaySheet);
+      customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
+        const isCut = shot.rig?.type === "cutaway_reveal";
         redDots.visible = true;
+        chalkRings.visible = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        chalkRings.scale.setScalar(1.0 + Math.sin(t * 6) * 0.05);
         greenArmor.visible = st === "twist_reveal" || st === "mechanism_closeup";
-        greenArmor.scale.setScalar(1.0 + Math.sin(t * 5) * 0.06);
-        focusTarget.set(basePos.x, basePos.y + 1.4, basePos.z);
+        const snap = st === "twist_reveal" ? Math.min(1, prog * 1.8) : 1.0;
+        greenArmor.position.z = (1 - snap) * 0.45;
+        greenArmor.scale.setScalar(1.0 + Math.sin(t * 5) * 0.05);
+        if (!isCut) {
+          overlaySheet.visible = false;
+          overlaySheet.position.set(0, 1.42, 0.16);
+          overlaySheet.rotation.set(0, 0, 0);
+        }
+        focusTarget.set(basePos.x, basePos.y + 1.42, basePos.z);
       };
       break;
     }
 
-    // 4. HOLLOW SKYSCRAPER WIND (Supertall with 2 open blow-through floors)
+    // 4. HOLLOW SKYSCRAPER WIND (Supertall with peelable solid glass cladding sleeve -> red vortices vs cyan pass-through!)
     case "hollow_skyscraper_wind": {
       height = 3.7;
-      propWidth = 2.0;
+      propWidth = 2.2;
       const tower = new THREE.Group();
-      const glassTowerMat = new THREE.MeshLambertMaterial({
-        map: skyscraperGlassHD("propHollowTower", "#1e3a5f", "#fde68a", "#7dd3fc"),
-      });
+      const glassTowerMat = twoTone(
+        new THREE.MeshLambertMaterial({
+          map: skyscraperGlassHD("propHollowTower", "#1e3a5f", "#fde68a", "#7dd3fc"),
+        })
+      );
       const bot = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.25, 1.15), glassTowerMat);
       bot.position.y = 0.625;
       const top = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.35, 1.15), glassTowerMat);
@@ -581,64 +686,132 @@ export function buildHeroProp(
       // Mid-gap floor slab splitting the 2 open blow-through floors
       const midSlab = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.08, 1.06), steel);
       midSlab.position.y = 1.68;
-      tower.add(bot, top, crown, spire, beacon, midSlab);
+
+      // Peelable solid glass cladding sleeve sealing the 2 wind floors during solid-tower sway (s08-s12) & cutaway_reveal (s19)
+      const claddingSleeve = new THREE.Mesh(new THREE.BoxGeometry(1.49, 0.92, 1.19), glassTowerMat);
+      claddingSleeve.position.set(0, 1.68, 0);
+      cutawayPanels.push({
+        mesh: claddingSleeve,
+        closedPos: new THREE.Vector3(0, 1.68, 0),
+        openOffset: new THREE.Vector3(1.85, 0.25, 0.75),
+        closedRot: new THREE.Euler(0, 0, 0),
+        openRot: new THREE.Euler(0, 0.4, -0.22),
+      });
+
+      // Miniature penthouse sloshing coffee cup gag on the upper ledge during sway!
+      const mugGrp = new THREE.Group();
+      mugGrp.position.set(0.45, 3.88, 0.32);
+      const mugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.18, 12), white);
+      const coffeeTop = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.03, 12), toneMat("#5c3317"));
+      coffeeTop.position.y = 0.085;
+      mugGrp.add(mugBody, coffeeTop);
+
+      tower.add(bot, top, crown, spire, beacon, midSlab, claddingSleeve, mugGrp);
       animated.add(tower);
-      const wind = createWindRibbons(animated, 6, "#67e8f9", 3.4);
+
+      const redVortex = createWindRibbons(animated, 6, "#f87171", 3.2);
+      const cyanFlow = createWindRibbons(animated, 6, "#67e8f9", 3.6);
       customUpdate = (t, shot) => {
         const st = normPropState(shot.prop_state, shot);
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        const isSolidSway = st === "action_build" || st === "tension_peak";
         beacon.scale.setScalar(0.8 + 0.45 * Math.sin(t * 4.5));
-        wind.update(true, t, st === "hook_idle" ? 2.4 : 5.2, 1.45, 0.14);
-        tower.rotation.z = st === "tension_peak" ? Math.sin(t * 6.5) * 0.08 : 0.0;
+        if (!isCut) {
+          claddingSleeve.visible = isSolidSway;
+          claddingSleeve.position.set(0, 1.68, 0);
+          claddingSleeve.rotation.set(0, 0, 0);
+        }
+        mugGrp.visible = isSolidSway;
+        if (isSolidSway) {
+          mugGrp.rotation.z = Math.sin(t * 8.5) * 0.28;
+        }
+        redVortex.update(isSolidSway, t, 4.8, 1.48, 0.48);
+        cyanFlow.update(!isSolidSway, t, st === "hook_idle" ? 2.6 : 5.4, 1.48, 0.11);
+        tower.rotation.z = st === "tension_peak" ? Math.sin(t * 6.5) * 0.095 : st === "action_build" ? Math.sin(t * 4.5) * 0.045 : 0.0;
         focusTarget.set(basePos.x, basePos.y + 1.8, basePos.z);
       };
       break;
     }
 
-    // 5. CONICAL TRAIN WHEELS (X-axis axle on parallel Z rails + tapered cone flanges + lateral rail shift)
+    // 5. CONICAL TRAIN WHEELS (Curved track aligned with bridge + thermalTargets + sparks + peelable bogie shroud!)
     case "conical_train_wheels": {
-      height = 1.65;
-      propWidth = 2.6;
-      // Parallel steel rails along Z + wooden ties
-      for (const rx of [-0.68, 0.68]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 3.6), steel);
-        rail.position.set(rx, 0.08, 0);
-        animated.add(rail);
+      height = 1.75;
+      propWidth = 2.8;
+      // Gently curved demonstration track aligned along X (coherent with canyonBridge rails!)
+      const trackGrp = new THREE.Group();
+      for (let si = 0; si < 9; si++) {
+        const u = (si / 8) - 0.5;
+        const tx = u * 3.2;
+        const curveZ = -Math.sin((u + 0.5) * Math.PI) * 0.28;
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 1.85), wood);
+        tie.position.set(tx, 0.02, curveZ);
+        trackGrp.add(tie);
+        for (const rz of [-0.68, 0.68]) {
+          const rSeg = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.11), steel);
+          rSeg.position.set(tx, 0.09, curveZ + rz);
+          trackGrp.add(rSeg);
+        }
       }
-      for (let tz = -1.5; tz <= 1.55; tz += 0.5) {
-        const tie = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 0.18), wood);
-        tie.position.set(0, 0.02, tz);
-        animated.add(tie);
-      }
+      animated.add(trackGrp);
+
+      // Wheelset straddling the two Z-spaced rails (axle along Z so camera sees both cones & lateral shift clearly!)
       const wheelSet = new THREE.Group();
-      wheelSet.position.set(0, 0.68, 0);
-      const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.75, 12).rotateZ(Math.PI / 2), darkIron);
-      // Left cone: wide (0.56) inner edge at +X, narrow (0.38) outer edge at -X
-      const wheelL = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.56, 0.24, 24).rotateZ(Math.PI / 2), steel);
-      wheelL.position.set(-0.68, 0, 0);
-      const ringLInner = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 24).rotateY(Math.PI / 2), toneMat("#22c55e"));
-      ringLInner.position.set(-0.56, 0, 0);
-      const ringLOuter = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.035, 8, 24).rotateY(Math.PI / 2), toneMat("#f59e0b"));
-      ringLOuter.position.set(-0.80, 0, 0);
-      // Right cone: wide (0.56) inner edge at -X, narrow (0.38) outer edge at +X
-      const wheelR = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.38, 0.24, 24).rotateZ(Math.PI / 2), steel);
-      wheelR.position.set(0.68, 0, 0);
-      const ringRInner = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 24).rotateY(Math.PI / 2), toneMat("#22c55e"));
-      ringRInner.position.set(0.56, 0, 0);
-      const ringROuter = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.035, 8, 24).rotateY(Math.PI / 2), toneMat("#f59e0b"));
-      ringROuter.position.set(0.80, 0, 0);
-      wheelSet.add(axle, wheelL, ringLInner, ringLOuter, wheelR, ringRInner, ringROuter);
+      wheelSet.position.set(0, 0.66, -0.22);
+      const wheelMatL = toneMat("#7b8a9e");
+      const wheelMatR = toneMat("#7b8a9e");
+      const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 1.78, 12).rotateX(Math.PI / 2), darkIron);
+      // Front cone (+Z): wide inner diameter toward center, narrow outer diameter toward +Z
+      const wheelFront = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.56, 0.26, 24).rotateX(Math.PI / 2), wheelMatL);
+      wheelFront.position.set(0, 0, 0.68);
+      const flangeF = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.045, 8, 24), toneMat("#22c55e"));
+      flangeF.position.set(0, 0, 0.54);
+      const outerRingF = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.036, 8, 24), toneMat("#f59e0b"));
+      outerRingF.position.set(0, 0, 0.81);
+      // Back cone (-Z): mirror cone
+      const wheelBack = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.36, 0.26, 24).rotateX(Math.PI / 2), wheelMatR);
+      wheelBack.position.set(0, 0, -0.68);
+      const flangeB = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.045, 8, 24), toneMat("#22c55e"));
+      flangeB.position.set(0, 0, -0.54);
+      const outerRingB = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.036, 8, 24), toneMat("#f59e0b"));
+      outerRingB.position.set(0, 0, -0.81);
+      thermalTargets.push(wheelFront, wheelBack);
+      wheelSet.add(axle, wheelFront, flangeF, outerRingF, wheelBack, flangeB, outerRingB);
       animated.add(wheelSet);
+
+      // Peelable cast-steel locomotive bogie wheel-guard shroud for cutaway_reveal (s19)
+      const bogieShroud = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.72, 1.92), darkIron);
+      bogieShroud.position.set(0, 0.86, -0.22);
+      bogieShroud.visible = false;
+      animated.add(bogieShroud);
+      cutawayPanels.push({
+        mesh: bogieShroud,
+        closedPos: new THREE.Vector3(0, 0.86, -0.22),
+        openOffset: new THREE.Vector3(0, 1.65, -0.6),
+        closedRot: new THREE.Euler(0, 0, 0),
+        openRot: new THREE.Euler(-0.35, 0, 0.15),
+      });
+
+      const railSparks = createSparkCluster(animated, 10);
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        const speed = st === "hook_idle" ? 1.8 : 4.2;
-        wheelSet.rotation.x = t * speed;
-        if (st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup") {
-          wheelSet.position.x = Math.sin(prog * Math.PI) * 0.14;
-          animated.rotation.y = Math.sin(prog * Math.PI) * 0.12;
-        } else {
-          wheelSet.position.x = 0;
-          animated.rotation.y = 0;
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        const speed = st === "hook_idle" ? 1.8 : 4.5;
+        wheelSet.rotation.z = -t * speed;
+        if (!isCut) {
+          bogieShroud.visible = false;
+          bogieShroud.position.set(0, 0.86, -0.22);
+          bogieShroud.rotation.set(0, 0, 0);
         }
+        if (st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup") {
+          // Lateral self-centering shift across the curve: front rides wide rim, back rides narrow rim!
+          wheelSet.position.z = -0.22 + Math.sin(prog * Math.PI) * 0.15;
+          wheelSet.rotation.y = Math.sin(prog * Math.PI) * 0.14;
+        } else {
+          wheelSet.position.z = -0.22;
+          wheelSet.rotation.y = 0;
+        }
+        const sparkOn = shot.rig?.type === "thermal_glow" || st === "tension_peak";
+        railSparks.update(sparkOn, (t * 1.8) % 1, 0.15, 0.18, 0.45);
         focusTarget.set(basePos.x, basePos.y + 0.68, basePos.z);
       };
       break;
@@ -690,7 +863,7 @@ export function buildHeroProp(
         });
         const body = new THREE.Mesh(
           new THREE.BoxGeometry(0.52, 0.42, 0.48),
-          new THREE.MeshLambertMaterial({ map: wallTex })
+          twoTone(new THREE.MeshLambertMaterial({ map: wallTex }))
         );
         body.position.set(hx, 1.4, -0.15);
         const roof = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.28, 4).rotateY(Math.PI / 4), toneMat(roofColors[idx]));
@@ -739,7 +912,7 @@ export function buildHeroProp(
       break;
     }
 
-    // 7. PALM TREE WARSHIP (sculpted minesweeper hull + fanned multi-frond palm jungle island + Act5 peel)
+    // 7. PALM TREE WARSHIP (sculpted minesweeper hull + dynamic prop_deck anchor + hook palm camo + wake logic + cutaway peel)
     case "palm_tree_warship": {
       height = 2.6;
       propWidth = 4.2;
@@ -748,33 +921,55 @@ export function buildHeroProp(
         cutawayPanels.push({
           mesh: ship.camoGroup,
           closedPos: new THREE.Vector3(0, 0, 0),
-          openOffset: new THREE.Vector3(0, 2.2, -0.6),
+          openOffset: new THREE.Vector3(0, 2.35, -0.65),
+          closedRot: new THREE.Euler(0, 0, 0),
+          openRot: new THREE.Euler(-0.28, 0, 0),
         });
       }
+      // Deck anchor aligned flush atop the wooden foredeck (0.67 * 1.28 = 0.86m)
+      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.42, basePos.y + 0.86, basePos.z + 0.24);
+
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        animated.rotation.z = Math.sin(t * 1.8) * 0.03;
-        animated.position.y = Math.sin(t * 1.8) * 0.06;
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        const bobY = Math.sin(t * 1.8) * 0.05;
+        animated.rotation.z = Math.sin(t * 1.8) * 0.028;
+        animated.position.y = bobY;
         ship.turretFore.rotation.y = Math.sin(t * 0.8) * 0.22;
-        ship.wakeL.visible = st === "tension_peak" || st === "twist_reveal";
-        ship.wakeR.visible = ship.wakeL.visible;
-        if (ship.camoGroup) {
+
+        // Motionless daylight island = wake OFF; nighttime stealth dash (s12 / twist_reveal) or open action_build = wake ON!
+        const movingAtSea =
+          st === "twist_reveal" ||
+          shot.id === "s12" ||
+          (st === "action_build" && shot.id === "s04");
+        ship.wakeL.visible = movingAtSea;
+        ship.wakeR.visible = movingAtSea;
+
+        if (ship.camoGroup && !isCut) {
           if (st === "hook_idle") {
-            ship.camoGroup.visible = false;
+            // Hook MUST show full tropical palm island disguise!
+            ship.camoGroup.visible = true;
+            ship.camoGroup.position.set(0, 0, 0);
+            ship.camoGroup.rotation.set(0, 0, 0);
           } else if (st === "action_build") {
+            // Bare steel trapped in Java Sea (s04-s08), then branches drop on in s09+
+            const puttingOn = shot.id === "s09" || shot.id === "s10";
+            ship.camoGroup.visible = puttingOn;
+            ship.camoGroup.position.set(0, puttingOn ? (1 - prog) * 1.2 : 0, 0);
+            ship.camoGroup.rotation.set(0, 0, 0);
+          } else if (st === "tension_peak" || st === "twist_reveal") {
+            // Full jungle island disguise locked onto deck
             ship.camoGroup.visible = true;
-            ship.camoGroup.position.y = (1 - prog) * 1.4;
-            ship.camoGroup.rotation.x = 0;
-          } else if (st === "twist_reveal" || st === "mechanism_closeup") {
-            ship.camoGroup.visible = true;
-            ship.camoGroup.position.y = 1.75 * Math.min(1, prog * 1.2);
-            ship.camoGroup.rotation.x = -0.25 * Math.min(1, prog * 1.2);
+            ship.camoGroup.position.set(0, 0, 0);
+            ship.camoGroup.rotation.set(0, 0, 0);
           } else {
+            // mechanism_closeup post-cutaway: peeled cleanly above deck showing steel guns
             ship.camoGroup.visible = true;
-            ship.camoGroup.position.y = 0;
-            ship.camoGroup.rotation.x = 0;
+            ship.camoGroup.position.set(0, 1.85, -0.35);
+            ship.camoGroup.rotation.set(-0.22, 0, 0);
           }
         }
+        dynamicAnchors.prop_deck.set(basePos.x + 0.42, basePos.y + 0.86 + bobY, basePos.z + 0.24);
         focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
       };
       break;
@@ -802,7 +997,7 @@ export function buildHeroProp(
         g.closePath();
         g.fill();
       });
-      const olive = new THREE.MeshLambertMaterial({ map: tankTex });
+      const olive = twoTone(new THREE.MeshLambertMaterial({ map: tankTex }));
       const hull = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.56, 1.18), olive);
       hull.position.y = 0.42;
       for (const side of [-0.58, 0.58]) {
@@ -845,30 +1040,77 @@ export function buildHeroProp(
       break;
     }
 
-    // 9. DAZZLE ZEBRA SHIP (sculpted WW1 dreadnought + HD Wilkinson dazzle camo + animated torpedo & false heading)
+    // 9. DAZZLE ZEBRA SHIP (sculpted WW1 dreadnought + dynamic prop_deck + peelable grey paint shell + false heading + splash miss!)
     case "dazzle_zebra_ship": {
       height = 2.6;
       propWidth = 4.2;
       const ship = buildWarshipModel(animated, { style: "dazzle_dreadnought", scale: 1.28 });
+
+      // Peelable battleship-grey hull shell (shows plain grey before dazzle in action_build, and peels away in s19 cutaway_reveal!)
+      const greyPaintShell = new THREE.Group();
+      const greySide = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.82, 0.92), toneMat("#64748b"));
+      greySide.position.set(0, 0.44, 0.02);
+      const greyBridge = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.68, 0.62), toneMat("#475569"));
+      greyBridge.position.set(-0.08, 1.05, 0.02);
+      greyPaintShell.add(greySide, greyBridge);
+      greyPaintShell.visible = false;
+      animated.add(greyPaintShell);
+      cutawayPanels.push({
+        mesh: greyPaintShell,
+        closedPos: new THREE.Vector3(0, 0, 0),
+        openOffset: new THREE.Vector3(0, 1.85, 1.45),
+        closedRot: new THREE.Euler(0, 0, 0),
+        openRot: new THREE.Euler(0.32, 0.25, 0),
+      });
+
+      // False-heading vector banner + animated torpedo miss water splash geyser off the bow
       const headingSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.65, 0.48),
-        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("FALSE HEADING", "#0f172a", "#38bdf8", "#f43f5e", "OPTICAL ILLUSION") })
+        new THREE.PlaneGeometry(1.78, 0.5),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("FALSE HEADING ±32°", "#0f172a", "#38bdf8", "#f43f5e", "RANGEFINDER OPTICAL ERROR") })
       );
       headingSign.position.set(0, 2.65, 0.25);
       headingSign.layers.set(NOINK);
-      animated.add(headingSign);
+
+      const missGeyser = new THREE.Group();
+      missGeyser.position.set(2.35, 0.2, 0.55);
+      const geyserCol = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45, 1.65, 12),
+        new THREE.MeshBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.85 })
+      );
+      geyserCol.position.y = 0.8;
+      geyserCol.layers.set(NOINK);
+      missGeyser.add(geyserCol);
+      missGeyser.visible = false;
+
+      animated.add(headingSign, missGeyser);
+      // Deck anchor aligned flush atop the dreadnought wooden foredeck (0.67 * 1.28 = 0.86m)
+      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.42, basePos.y + 0.86, basePos.z + 0.24);
+
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        animated.rotation.z = Math.sin(t * 2.0) * 0.032;
-        animated.position.y = Math.sin(t * 1.9) * 0.05;
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        const bobY = Math.sin(t * 1.9) * 0.05;
+        animated.rotation.z = Math.sin(t * 2.0) * 0.03;
+        animated.position.y = bobY;
         ship.turretFore.rotation.y = Math.sin(t * 1.1) * 0.28;
         ship.turretAft.rotation.y = Math.PI - Math.sin(t * 1.1) * 0.28;
+        if (!isCut) {
+          greyPaintShell.visible = st === "action_build";
+          greyPaintShell.position.set(0, 0, 0);
+          greyPaintShell.rotation.set(0, 0, 0);
+        }
         const showTorp = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
         if (ship.torpedoGroup) {
           ship.torpedoGroup.visible = showTorp;
-          ship.torpedoGroup.position.x = -1.6 + prog * 3.2;
+          ship.torpedoGroup.position.x = -1.6 + prog * 3.8;
+        }
+        missGeyser.visible = st === "twist_reveal" && prog > 0.35;
+        if (missGeyser.visible) {
+          const gp = (prog - 0.35) / 0.65;
+          missGeyser.scale.set(0.6 + gp * 0.7, Math.sin(gp * Math.PI) * 1.35 + 0.2, 0.6 + gp * 0.7);
         }
         headingSign.visible = st === "twist_reveal" || st === "mechanism_closeup";
+        dynamicAnchors.prop_deck.set(basePos.x + 0.42, basePos.y + 0.86 + bobY, basePos.z + 0.24);
         focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
       };
       break;
@@ -919,133 +1161,283 @@ export function buildHeroProp(
       break;
     }
 
-    // 11. TURF SHOP TUNNEL VAULT (hinged trapdoor + rolled turf rack + tunnel chute into gold-stacked vault!)
+    // 11. TURF SHOP TUNNEL VAULT (Deduplicated to integrate cleanly with turf_shop_bank world: branded lawn van + soil bags + AC duct + concrete drill + vault cash duffels!)
     case "turf_shop_tunnel_vault": {
-      height = 2.25;
-      propWidth = 2.9;
-      const turfFloor = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.14, 1.25), wood);
-      turfFloor.position.set(0, 1.28, 0);
-      const trapdoor = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.75), toneMat("#78350f"));
-      trapdoor.position.set(-0.35, 1.36, 0.08);
+      height = 2.3;
+      propWidth = 3.2;
+      // Surface storytelling props positioned cleanly beside the turf storefront (NO duplicate miniature vault!)
+      const vanGroup = new THREE.Group();
+      vanGroup.position.set(-2.3, 0.0, -1.65);
+      const vanBody = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.08, 0.96), toneMat("#16a34a"));
+      vanBody.position.y = 0.72;
+      const vanCab = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.92), toneMat("#15803d"));
+      vanCab.position.set(1.25, 0.56, 0);
+      const vanWind = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.78), toneMat("#bae6fd"));
+      vanWind.position.set(1.52, 0.68, 0);
+      const vanLogo = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.55, 0.44),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("GRAMA SHOP", "#14532d", "#dcfce7", "#4ade80", "TURF & SOIL DELIVERY") })
+      );
+      vanLogo.position.set(-0.05, 0.78, 0.49);
+      vanLogo.layers.set(NOINK);
+      for (const wx of [-0.62, 1.15]) {
+        for (const wz of [-0.46, 0.46]) {
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 12).rotateX(Math.PI / 2), darkIron);
+          wh.position.set(wx, 0.22, wz);
+          vanGroup.add(wh);
+        }
+      }
+      vanGroup.add(vanBody, vanCab, vanWind, vanLogo);
+
+      // Rolled AstroTurf stack + hinged trapdoor + soil bags on shop sidewalk
       const turfGroup = new THREE.Group();
+      turfGroup.position.set(-0.25, 0, -1.45);
       for (let i = 0; i < 3; i++) {
-        const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.9, 12).rotateX(Math.PI / 2), green);
-        roll.position.set(-0.7 + i * 0.36, 1.54, 0.05);
+        const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.95, 12).rotateX(Math.PI / 2), green);
+        roll.position.set(-0.36 + i * 0.36, 0.18, 0);
         turfGroup.add(roll);
       }
-      const sign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.65, 0.52),
-        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("TURF & SOD CO.", "#14532d", "#dcfce7", "#4ade80", "80M TUNNEL BELOW") })
-      );
-      sign.position.set(-0.2, 2.02, 0.42);
-      sign.layers.set(NOINK);
-      // Vault chamber + round gold vault door + gold bullion bars on right
-      const vaultDoor = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.18, 22).rotateX(Math.PI / 2), gold);
-      vaultDoor.position.set(0.75, 0.65, -0.15);
-      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 16), darkIron);
-      wheel.position.set(0.75, 0.65, -0.04);
-      const bars = new THREE.Group();
-      for (let bi = 0; bi < 3; bi++) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.18), gold);
-        bar.position.set(0.32 + bi * 0.32, 0.1, 0.32);
-        bars.add(bar);
+      const trapdoor = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.08, 0.75), toneMat("#78350f"));
+      trapdoor.position.set(-0.25, 0.04, -1.45);
+      const soilBags = new THREE.Group();
+      for (let bi = 0; bi < 4; bi++) {
+        const bag = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), toneMat("#855a3c"));
+        bag.scale.set(1.1, 0.75, 0.9);
+        bag.position.set(0.65 + (bi % 2) * 0.34, 0.16 + Math.floor(bi / 2) * 0.24, -1.42);
+        soilBags.add(bag);
       }
-      const chute = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.35, 10), toneMat("#573b26"));
-      chute.position.set(-0.35, 0.62, -0.1);
-      chute.rotation.z = -0.35;
-      const sparks = createSparkCluster(animated, 6);
-      animated.add(turfFloor, trapdoor, turfGroup, sign, vaultDoor, wheel, bars, chute);
-      customUpdate = (_t, shot, prog) => {
+
+      // Underground storytelling props aligned directly inside undergroundCutaway's tunnel (y = -4.16, world z = -0.8..-1.3) & vault!
+      const acDuct = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 4.6, 10).rotateZ(Math.PI / 2), steel);
+      acDuct.position.set(-0.5, -2.18, -0.35);
+      const drillRig = new THREE.Group();
+      drillRig.position.set(1.85, -3.55, 0.22);
+      const drillBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.36, 0.34), red);
+      const drillBit = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.65, 10), steel);
+      drillBit.position.y = 0.45;
+      drillRig.add(drillBody, drillBit);
+
+      const lootGroup = new THREE.Group();
+      lootGroup.position.set(2.05, -4.15, 0.22);
+      for (let li = 0; li < 4; li++) {
+        const duffel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 0.28), toneMat(li % 2 === 0 ? "#15803d" : "#1e293b"));
+        duffel.position.set((li % 2) * 0.48 - 0.24, 0.14 + Math.floor(li / 2) * 0.26, (li % 2) * 0.15);
+        const cashTop = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.2), toneMat("#4ade80"));
+        cashTop.position.set(duffel.position.x, duffel.position.y + 0.16, duffel.position.z);
+        lootGroup.add(duffel, cashTop);
+      }
+
+      const sparks = createSparkCluster(animated, 8);
+      animated.add(vanGroup, turfGroup, trapdoor, soilBags, acDuct, drillRig, lootGroup);
+      customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
         const open = st === "action_build" ? prog : (st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup" ? 1 : 0);
-        turfGroup.position.x = -open * 0.85;
+        turfGroup.position.x = -0.25 - open * 0.72;
         trapdoor.rotation.z = open * 1.15;
-        chute.visible = st !== "hook_idle";
-        sparks.update(st === "tension_peak", prog, 0.25, 0.45, 0.15);
-        focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
+        soilBags.visible = st !== "hook_idle";
+        acDuct.visible = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        drillRig.visible = st === "tension_peak" || st === "twist_reveal";
+        if (drillRig.visible) drillBit.rotation.y = t * 24;
+        lootGroup.visible = st === "twist_reveal" || st === "mechanism_closeup";
+        sparks.update(st === "tension_peak", (t * 2.1) % 1, 1.85, -3.0, -0.75);
+        // Focus surface during surface acts, underground during tunnel/vault acts
+        const undergroundAct = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        focusTarget.set(basePos.x + (undergroundAct ? 0.55 : -0.45), basePos.y + (undergroundAct ? -3.1 : 0.95), basePos.z - 0.9);
       };
       break;
     }
 
-    // 12. MOUNTAIN OF PUDDING (grows layer by layer + barcode labels + shopping cart + FREE FLIGHT passes!)
+    // 12. MOUNTAIN OF PUDDING (Dense 30-cup tiered pyramid ON HOOK + wire cart + flying barcodes + charity crate + cutaway carton!)
     case "mountain_of_pudding": {
-      height = 2.35;
-      propWidth = 2.8;
+      height = 2.4;
+      propWidth = 3.0;
+      handlesSceneModes = true;
       const cupBrown = toneMat("#6b3e26");
       const foilGold = toneMat("#fbbf24");
       const labelWhite = toneMat("#f8fafc");
       const cups: THREE.Group[] = [];
-      for (let row = 0; row < 4; row++) {
-        for (let col = 0; col < 4 - row; col++) {
-          const g = new THREE.Group();
-          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.26, 12), cupBrown);
-          const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.04, 12), foilGold);
-          lid.position.y = 0.14;
-          const barcode = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.02), labelWhite);
-          barcode.position.set(0, 0, 0.19);
-          g.add(cup, lid, barcode);
-          g.position.set((col - (3 - row) * 0.5) * 0.52, 0.18 + row * 0.31, 0);
-          animated.add(g);
-          cups.push(g);
+      // Dense 5-tier 2-row deep pyramid (30 visible pudding cups!)
+      for (let row = 0; row < 5; row++) {
+        const cols = 5 - row;
+        for (let col = 0; col < cols; col++) {
+          for (const rz of [-0.18, 0.18]) {
+            const g = new THREE.Group();
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.24, 10), cupBrown);
+            const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.035, 10), foilGold);
+            lid.position.y = 0.13;
+            const barcode = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.02), labelWhite);
+            barcode.position.set(0, 0, 0.16);
+            g.add(cup, lid, barcode);
+            g.position.set((col - (cols - 1) * 0.5) * 0.42, 0.15 + row * 0.27, rz);
+            animated.add(g);
+            cups.push(g);
+          }
         }
       }
-      // Small wire shopping cart beside pyramid base
-      const cart = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.38, 0.42), steel);
-      cart.position.set(-1.12, 0.36, 0.15);
-      const flightPass = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 0.42, 0.04),
-        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("FREE FLIGHT", "#1e3a8a", "#fde047", "#38bdf8", "1.25M MILES") })
+      // Wire-frame grocery cart beside pyramid
+      const cartGrp = new THREE.Group();
+      cartGrp.position.set(-1.35, 0, 0.25);
+      const cartBasket = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.44, 0.48), steel);
+      cartBasket.position.y = 0.52;
+      const cartHandle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.52), red);
+      cartHandle.position.set(-0.34, 0.84, 0);
+      for (const lx of [-0.25, 0.25]) {
+        for (const lz of [-0.2, 0.2]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 6), darkIron);
+          leg.position.set(lx, 0.2, lz);
+          cartGrp.add(leg);
+        }
+      }
+      cartGrp.add(cartBasket, cartHandle);
+
+      // Animated peeling barcode strips soaring into mail envelope (s13-s15)
+      const barcodesGroup = new THREE.Group();
+      const barcodeStrips: THREE.Mesh[] = [];
+      for (let bi = 0; bi < 6; bi++) {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.02), labelWhite);
+        strip.position.set(-0.4 + bi * 0.16, 1.45, 0.32);
+        barcodesGroup.add(strip);
+        barcodeStrips.push(strip);
+      }
+
+      // Salvation Army donation crate (visible in twist_reveal / garage_drop s16+)
+      const charityCrate = new THREE.Group();
+      charityCrate.position.set(1.28, 0.0, 0.22);
+      const cBox = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.62, 0.62), wood);
+      cBox.position.y = 0.31;
+      const cLabel = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.68, 0.36),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("CHARITY DROP", "#991b1b", "#fef9c3", "#ef4444", "TAX DEDUCTIBLE") })
       );
-      flightPass.position.set(1.02, 1.15, 0.2);
+      cLabel.position.set(0, 0.34, 0.32);
+      cLabel.layers.set(NOINK);
+      charityCrate.add(cBox, cLabel);
+
+      // Peelable cardboard bulk shipping carton for cutaway_reveal (s20)
+      const shippingCarton = new THREE.Mesh(
+        new THREE.BoxGeometry(1.95, 1.38, 1.05),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("HEALTHY CHOICE", "#b45309", "#fef3c7", "#f59e0b", "12,150 CUPS // LOT") })
+      );
+      shippingCarton.position.set(0, 0.72, 0.12);
+      shippingCarton.layers.set(NOINK);
+      shippingCarton.visible = false;
+      cutawayPanels.push({
+        mesh: shippingCarton,
+        closedPos: new THREE.Vector3(0, 0.72, 0.12),
+        openOffset: new THREE.Vector3(0, 1.9, 0.85),
+        closedRot: new THREE.Euler(0, 0, 0),
+        openRot: new THREE.Euler(-0.3, 0.2, 0.15),
+      });
+
+      const flightPass = new THREE.Mesh(
+        new THREE.BoxGeometry(1.02, 0.44, 0.04),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("FREE FLIGHT", "#1e3a8a", "#fde047", "#38bdf8", "1.25M LIFETIME MILES") })
+      );
+      flightPass.position.set(1.08, 1.35, 0.26);
       flightPass.layers.set(NOINK);
       const board = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.75, 0.55),
-        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("12,150 CUPS", "#78350f", "#fde047", "#f59e0b", "25¢ = FREE TRAVEL") })
+        new THREE.PlaneGeometry(1.85, 0.56),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("12,150 CUPS", "#78350f", "#fde047", "#f59e0b", "25¢ = 1,000 MILES") })
       );
-      board.position.set(0, 1.92, 0.1);
+      board.position.set(0, 1.98, 0.1);
       board.layers.set(NOINK);
-      animated.add(cart, flightPass, board);
+
+      animated.add(cartGrp, barcodesGroup, charityCrate, shippingCarton, flightPass, board);
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        const visCount = st === "hook_idle" ? 1 : st === "action_build" ? Math.max(1, Math.ceil(cups.length * prog)) : cups.length;
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        // Hook MUST show full towering 12,150-cup mountain! action_build zooms on 1->few deal cups; tension/twist/mech show full mountain
+        const visCount =
+          st === "hook_idle"
+            ? cups.length
+            : st === "action_build"
+              ? Math.max(2, Math.ceil(cups.length * (0.15 + prog * 0.85)))
+              : cups.length;
         cups.forEach((c, idx) => {
           c.visible = idx < visCount;
         });
+        barcodesGroup.visible = st === "tension_peak" || st === "twist_reveal";
+        if (barcodesGroup.visible) {
+          barcodeStrips.forEach((s, bi) => {
+            const ph = (t * 1.4 + bi * 0.17) % 1;
+            s.position.set(-0.5 + ph * 1.5, 1.1 + Math.sin(ph * Math.PI) * 0.65, 0.35);
+            s.rotation.z = ph * 3.0;
+          });
+        }
+        charityCrate.visible = st === "twist_reveal" || st === "mechanism_closeup" || shot.scene_mode === "garage_drop";
         flightPass.visible = st === "twist_reveal" || st === "mechanism_closeup";
-        flightPass.position.y = 1.15 + Math.sin(t * 4) * 0.08;
-        focusTarget.set(basePos.x, basePos.y + 0.95, basePos.z);
+        flightPass.position.y = 1.35 + Math.sin(t * 4) * 0.08;
+        if (!isCut) {
+          shippingCarton.visible = false;
+          shippingCarton.position.set(0, 0.72, 0.12);
+          shippingCarton.rotation.set(0, 0, 0);
+        }
+        focusTarget.set(basePos.x, basePos.y + 0.98, basePos.z);
       };
       break;
     }
 
-    // 13. VIP BUFFET TICKET LOOP (banquet table + gourmet steak plate + lifting cloche dome + 100% REFUND stamp)
+    // 13. VIP BUFFET TICKET LOOP (banquet table + gourmet steak/wine + peelable gold cloche cutaway + flipping 300X boarding pass!)
     case "vip_buffet_ticket_loop": {
-      height = 2.25;
-      propWidth = 2.6;
-      const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.72, 1.05), white);
+      height = 2.3;
+      propWidth = 2.7;
+      const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.72, 1.08), white);
       cloth.position.y = 0.38;
-      const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.64, 0.07, 20), steel);
+      const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.66, 0.07, 20), steel);
       platter.position.y = 0.78;
-      const steak = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.12, 10), toneMat("#92400e"));
-      steak.position.y = 0.85;
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.58, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), gold);
-      dome.position.y = 0.82;
+      const steak = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.12, 10), toneMat("#92400e"));
+      steak.position.set(-0.12, 0.86, 0.04);
+      const garnish = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), green);
+      garnish.position.set(0.24, 0.87, -0.06);
+      // Wine goblet & golden table candle
+      const gobletStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.06, 0.22, 8), steel);
+      gobletStem.position.set(0.68, 0.86, 0.22);
+      const gobletCup = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.04, 0.14, 10), red);
+      gobletCup.position.set(0.68, 1.02, 0.22);
+      // Golden silver-service cloche dome wired to cutawayPanels for s20 cutaway_reveal!
+      const dome = new THREE.Group();
+      const domeBell = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), gold);
+      const domeKnob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), gold);
+      domeKnob.position.y = 0.62;
+      dome.add(domeBell, domeKnob);
+      dome.position.set(0, 0.82, 0);
+      cutawayPanels.push({
+        mesh: dome,
+        closedPos: new THREE.Vector3(0, 0.82, 0),
+        openOffset: new THREE.Vector3(0.45, 1.35, -0.35),
+        closedRot: new THREE.Euler(0, 0, 0),
+        openRot: new THREE.Euler(0, 0, -0.45),
+      });
+
       const ticket = new THREE.Mesh(
-        new THREE.BoxGeometry(1.32, 0.56, 0.05),
-        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("VIP 1ST CLASS", "#fef3c7", "#92400e", "#d97706", "300X FREE REBOOK") })
+        new THREE.BoxGeometry(1.38, 0.58, 0.05),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("VIP 1ST CLASS", "#fef3c7", "#92400e", "#d97706", "300+ FREE REBOOKS") })
       );
-      ticket.position.set(0, 1.82, 0.15);
+      ticket.position.set(0, 1.88, 0.15);
       ticket.layers.set(NOINK);
+      const dateFlip = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.76, 0.28),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("NEXT DAY →", "#0f172a", "#38bdf8", "#38bdf8") })
+      );
+      dateFlip.position.set(-0.42, 1.48, 0.24);
+      dateFlip.layers.set(NOINK);
       const refundSeal = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.95, 0.34),
+        new THREE.PlaneGeometry(0.98, 0.36),
         new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("100% REFUND", "#14532d", "#4ade80", "#22c55e") })
       );
-      refundSeal.position.set(0.35, 1.56, 0.24);
+      refundSeal.position.set(0.38, 1.52, 0.26);
       refundSeal.layers.set(NOINK);
-      animated.add(cloth, platter, steak, dome, ticket, refundSeal);
-      customUpdate = (_t, shot, prog) => {
+      animated.add(cloth, platter, steak, garnish, gobletStem, gobletCup, dome, ticket, dateFlip, refundSeal);
+      customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        dome.position.y = st === "hook_idle" ? 0.82 : 1.18;
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        if (!isCut) {
+          dome.visible = true;
+          dome.position.set(0, st === "hook_idle" ? 0.82 : 1.24, 0);
+          dome.rotation.set(0, 0, st === "hook_idle" ? 0 : -0.18);
+        }
+        dateFlip.visible = st === "action_build" || st === "tension_peak" || st === "twist_reveal";
+        dateFlip.rotation.x = st === "tension_peak" ? Math.sin(t * 7) * 0.45 : 0;
         refundSeal.visible = st === "twist_reveal" || st === "mechanism_closeup";
         ticket.rotation.y = (st === "twist_reveal" || st === "mechanism_closeup") ? Math.sin(prog * Math.PI * 2) * 0.28 : 0;
         focusTarget.set(basePos.x, basePos.y + 1.15, basePos.z);
@@ -1057,6 +1449,7 @@ export function buildHeroProp(
     case "wooden_human_crate": {
       height = 2.1;
       propWidth = 2.4;
+      handlesSceneModes = true;
       const crateTex = ctex("human_crate_tex", 256, 256, (g) => {
         g.fillStyle = "#b07d4f";
         g.fillRect(0, 0, 256, 256);
@@ -1140,48 +1533,88 @@ export function buildHeroProp(
       break;
     }
 
-    // 15. EIFFEL SCRAP CONTRACT (sculpted iron lattice Eiffel Tower + Bill of Sale + cash briefcase + SCAM stamp)
+    // 15. EIFFEL SCRAP CONTRACT (Hotel de Crillon briefing table — NO double Eiffel Tower! Forged Ministry Bill of Sale + wax seal + peelable leather briefcase bursting with cash & bribe!)
     case "eiffel_scrap_contract": {
-      height = 2.4;
-      propWidth = 2.8;
-      const towerWrap = new THREE.Group();
-      towerWrap.position.set(-0.62, 0.0, 0);
-      addEiffelTower(towerWrap, {
-        height: 2.15,
-        baseRadius: 0.54,
-        mainMat: darkIron,
-        trimMat: steel,
-        skipTopBulb: true,
-      });
-      animated.add(towerWrap);
+      height = 2.25;
+      propWidth = 2.6;
+      // Ornate dark walnut hotel briefing table with brass trim
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.12, 1.12), toneMat("#5c3317"));
+      tableTop.position.set(0, 0.78, 0);
+      for (const lx of [-0.95, 0.95]) {
+        for (const lz of [-0.45, 0.45]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.78, 8), toneMat("#3f2210"));
+          leg.position.set(lx, 0.39, lz);
+          animated.add(leg);
+        }
+      }
+      // Forged French Ministry Bill of Sale on angled easel + embossed crimson wax seal
       const paper = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 1.18, 0.04),
-        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("BILL OF SALE", "#fffbeb", "#1e293b", "#b91c1c", "7,000 TONS IRON") })
+        new THREE.BoxGeometry(0.98, 1.2, 0.04),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("MINISTRY OF POSTS", "#fffbeb", "#1e293b", "#b91c1c", "BILL OF SALE • 7,000T") })
       );
-      paper.position.set(0.38, 1.05, 0.12);
+      paper.position.set(-0.46, 1.44, 0.06);
+      paper.rotation.y = 0.14;
       paper.layers.set(NOINK);
-      const briefcase = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 0.22), toneMat("#5c3317"));
-      briefcase.position.set(0.95, 0.24, 0.18);
-      const cashStack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.16), green);
-      cashStack.position.set(0.95, 0.5, 0.18);
-      const stamp = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.25, 14).rotateX(Math.PI / 2), red);
-      stamp.position.set(0.48, 0.85, 0.26);
-      animated.add(paper, briefcase, cashStack, stamp);
+      const waxSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 16).rotateX(Math.PI / 2), red);
+      waxSeal.position.set(-0.22, 1.06, 0.1);
+
+      // Leather cash briefcase resting on table right, with peelable lid wired to cutawayPanels (s19)!
+      const caseBase = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.24, 0.56), toneMat("#5c3317"));
+      caseBase.position.set(0.55, 0.96, 0.08);
+      const caseLid = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.12, 0.58), toneMat("#78350f"));
+      caseLid.position.set(0.55, 1.14, 0.08);
+      cutawayPanels.push({
+        mesh: caseLid,
+        closedPos: new THREE.Vector3(0.55, 1.14, 0.08),
+        openOffset: new THREE.Vector3(0.18, 0.65, -0.45),
+        closedRot: new THREE.Euler(0, 0, 0),
+        openRot: new THREE.Euler(-1.25, 0, 0),
+      });
+
+      // Thick bundles of French francs + glowing gold BRIBE envelope (stays visible through s19 mechanism_closeup!)
+      const cashGroup = new THREE.Group();
+      cashGroup.position.set(0.55, 1.12, 0.08);
+      for (const [bx, bz] of [[-0.2, -0.1], [0.18, -0.1], [-0.2, 0.12], [0.18, 0.12]] as const) {
+        const bill = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.16), green);
+        bill.position.set(bx, 0.04, bz);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.13, 0.17), gold);
+        band.position.set(bx, 0.04, bz);
+        cashGroup.add(bill, band);
+      }
+      const bribeEnv = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.26, 0.04),
+        new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("+ BRIBE", "#fef08a", "#991b1b", "#dc2626") })
+      );
+      bribeEnv.position.set(0.0, 0.24, 0.12);
+      bribeEnv.rotation.z = -0.12;
+      bribeEnv.layers.set(NOINK);
+      cashGroup.add(bribeEnv);
+
+      const stamp = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.22, 14).rotateX(Math.PI / 2), red);
+      stamp.position.set(-0.36, 1.32, 0.26);
+      animated.add(tableTop, paper, waxSeal, caseBase, caseLid, cashGroup, stamp);
       customUpdate = (_t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        cashStack.visible = st === "tension_peak" || st === "twist_reveal";
-        briefcase.visible = st !== "twist_reveal";
-        stamp.position.z = st === "twist_reveal" ? 0.16 + Math.abs(Math.sin(prog * Math.PI)) * 0.16 : 0.26;
-        focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        // Cash + bribe visible across tension_peak, twist_reveal, AND mechanism_closeup (fixes s19 disappearance!)
+        cashGroup.visible = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        if (!isCut) {
+          caseLid.visible = true;
+          const lidOpen = st === "twist_reveal" || st === "mechanism_closeup";
+          caseLid.position.set(0.55, lidOpen ? 1.48 : 1.14, lidOpen ? -0.18 : 0.08);
+          caseLid.rotation.set(lidOpen ? -1.1 : 0, 0, 0);
+        }
+        stamp.position.z = st === "twist_reveal" ? 0.14 + Math.abs(Math.sin(prog * Math.PI)) * 0.16 : 0.26;
+        focusTarget.set(basePos.x, basePos.y + 1.2, basePos.z);
       };
       break;
     }
 
-    // 16. DAM GLORY HOLE FUNNEL (flared bell-mouth spillway + L-bend concrete outlet pipe + vortex water rings!)
+    // 16. DAM GLORY HOLE FUNNEL (flared bell-mouth + dry-vs-flood water + roaring outlet jet + clean s19 cutaway timing!)
     case "dam_glory_hole_funnel": {
       height = 2.4;
       propWidth = 3.0;
-      const water = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.12, 26), toneMat("#0284c7"));
+      const water = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 0.12, 26), toneMat("#0284c7"));
       water.position.y = 0.88;
       // Flared bell-mouth spillway cone descending into narrow vertical throat
       const bellMouth = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.36, 0.72, 22, 1, true), toneMat("#e2e8f0"));
@@ -1190,30 +1623,52 @@ export function buildHeroProp(
       verticalPipe.position.y = -0.18;
       const outletElbow = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.35, 16).rotateZ(Math.PI / 2), toneMat("#94a3b8"));
       outletElbow.position.set(0.65, -0.68, 0);
+      // Animated high-pressure water jet blasting out the horizontal outlet pipe!
+      const outletJet = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.36, 1.45, 14).rotateZ(Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0.86 })
+      );
+      outletJet.position.set(1.82, -0.68, 0);
+      outletJet.layers.set(NOINK);
       const darkThroat = new THREE.Mesh(new THREE.CircleGeometry(0.35, 18).rotateX(-Math.PI / 2), darkIron);
       darkThroat.position.y = 0.32;
       const frontSlice = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.55, 0.18), toneMat("#64748b"));
       frontSlice.position.set(0, 0.15, 0.78);
       const vortex = createVortexRings(animated, 4, "#7dd3fc");
-      animated.add(water, bellMouth, verticalPipe, outletElbow, darkThroat, frontSlice);
+      animated.add(water, bellMouth, verticalPipe, outletElbow, outletJet, darkThroat, frontSlice);
       cutawayPanels.push({ mesh: frontSlice, closedPos: new THREE.Vector3(0, 0.15, 0.78), openOffset: new THREE.Vector3(0, -1.9, 0.6) });
-      customUpdate = (t, shot) => {
+      customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        const swirl = st === "hook_idle" ? 0.5 : 2.9;
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        const isDrySummer = shot.id === "s11";
+        const isRising = shot.id === "s12";
+        water.position.y = isDrySummer ? 0.32 : isRising ? 0.38 + prog * 0.5 : 0.88;
+        const swirl = isDrySummer ? 0 : st === "hook_idle" ? 0.8 : 3.2;
         vortex.forEach((r, idx) => {
+          r.visible = !isDrySummer;
           r.position.y = 0.94 - ((t * swirl * 0.26 + idx * 0.24) % 0.92);
           r.scale.setScalar(Math.max(0.32, 1.28 - ((0.94 - r.position.y) * 0.95)));
         });
-        frontSlice.visible = st !== "twist_reveal" && st !== "mechanism_closeup";
+        const showJet = !isDrySummer && (st === "twist_reveal" || st === "mechanism_closeup" || isCut);
+        outletJet.visible = showJet;
+        if (showJet) {
+          outletJet.scale.set(1.0 + Math.sin(t * 14) * 0.12, 0.9 + Math.cos(t * 12) * 0.1, 0.9 + Math.sin(t * 10) * 0.1);
+        }
+        // Keep frontSlice closed until s19 cutaway_reveal peels it cleanly open (stays open s20+!)
+        if (!isCut) {
+          const postCutaway = st === "mechanism_closeup" && shot.id !== "s19";
+          frontSlice.visible = !postCutaway;
+          frontSlice.position.set(0, 0.15, 0.78);
+        }
         focusTarget.set(basePos.x, basePos.y + 0.58, basePos.z);
       };
       break;
     }
 
-    // 17. DIMPLED GOLF AIRFLOW (smooth white -> mallet strike ONCE -> Canvas2D dimpled golf ball + red vs cyan wake!)
+    // 17. DIMPLED GOLF AIRFLOW (Fixed smooth vs dimpled states + dual-ball flight comparison + wind-tunnel cutaway shroud!)
     case "dimpled_golf_airflow": {
-      height = 2.2;
-      propWidth = 2.6;
+      height = 2.3;
+      propWidth = 2.8;
       const dimpleTex = ctex("golf_dimples_tex", 256, 256, (g) => {
         g.fillStyle = "#ffffff";
         g.fillRect(0, 0, 256, 256);
@@ -1231,10 +1686,27 @@ export function buildHeroProp(
       });
       const smoothMat = twoTone(new THREE.MeshLambertMaterial({ color: "#ffffff" }));
       const dimpleMat = twoTone(new THREE.MeshLambertMaterial({ map: dimpleTex }));
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.64, 24, 18), smoothMat);
+
+      // Hero center golf ball on wooden tee
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), smoothMat);
       ball.position.y = 1.15;
       const tee = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.04, 0.52, 10), wood);
       tee.position.y = 0.28;
+
+      // Side-by-side comparison miniature smooth ball (left, short red arc) vs dimpled ball (right, soaring 2x cyan arc)
+      const compareGrp = new THREE.Group();
+      const smMini = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), smoothMat);
+      smMini.position.set(-0.92, 0.92, 0.15);
+      const dmMini = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), dimpleMat);
+      dmMini.position.set(0.92, 1.55, 0.15);
+      const shortArc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 8, 18, Math.PI * 0.72), red);
+      shortArc.position.set(-0.92, 0.48, 0.15);
+      const longArc = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.04, 8, 22, Math.PI * 0.85), toneMat("#22c55e"));
+      longArc.position.set(0.55, 0.72, 0.15);
+      compareGrp.add(smMini, dmMini, shortArc, longArc);
+      compareGrp.visible = false;
+
+      // Hammering mallet
       const mallet = new THREE.Group();
       mallet.position.set(0.85, 1.35, 0.15);
       const mHead = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.44, 12).rotateZ(Math.PI / 2), darkIron);
@@ -1243,35 +1715,108 @@ export function buildHeroProp(
       mHandle.position.set(-0.25, -0.25, 0);
       mallet.add(mHead, mHandle);
       mallet.visible = false;
+
+      // Peelable wind-tunnel test glass shroud for cutaway_reveal (s19)
+      const tunnelShroud = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.92, 0.92, 2.05, 18, 1, true).rotateZ(Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+      );
+      tunnelShroud.position.set(0, 1.15, 0);
+      tunnelShroud.layers.set(NOINK);
+      tunnelShroud.visible = false;
+      cutawayPanels.push({
+        mesh: tunnelShroud,
+        closedPos: new THREE.Vector3(0, 1.15, 0),
+        openOffset: new THREE.Vector3(0, 1.85, 0.65),
+      });
+
       const redWake = createWindRibbons(animated, 4, "#ef4444", 3.1);
-      const cyanFlow = createWindRibbons(animated, 4, "#22d3ee", 2.6);
+      const cyanFlow = createWindRibbons(animated, 4, "#22d3ee", 2.8);
       const sparks = createSparkCluster(animated, 8);
-      animated.add(ball, tee, mallet);
+      animated.add(ball, tee, compareGrp, mallet, tunnelShroud);
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        const dimpled = st !== "hook_idle" && !(st === "action_build" && prog < 0.7);
-        ball.material = dimpled ? dimpleMat : smoothMat;
-        mallet.visible = st === "action_build";
-        if (st === "action_build") {
-          const hit = Math.min(1, prog / 0.7);
-          mallet.rotation.z = -0.8 + hit * 1.1;
-          sparks.update(prog >= 0.7, (prog - 0.7) / 0.3, 0.25, 1.25, 0.25);
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        // Match narration accurately:
+        // s01-s03 (hook_idle): mallet beats dents into ball!
+        // s04-s07 (action_build): brand-new smooth white ball + red drag
+        // s08-s13 (tension_peak): mallet dents ball -> transitions to dimpled + comparison flight arcs
+        // s17 (twist_reveal, "Smooth spheres drag an invisible parachute"): smooth ball + wide red wake!
+        // s14-s16, s18-s23: dimpled ball + tight cyan laminar flow + backspin!
+        const isSmoothExplain = shot.id === "s17";
+        const isHookHammer = st === "hook_idle";
+        const isDentAct = st === "tension_peak" && (shot.id === "s08" || shot.id === "s09");
+        const isDimpled = isSmoothExplain
+          ? false
+          : isHookHammer
+            ? prog > 0.4
+            : st === "action_build"
+              ? false
+              : isDentAct
+                ? prog > 0.55
+                : true;
+
+        ball.material = isDimpled ? dimpleMat : smoothMat;
+        ball.rotation.z = isDimpled ? t * 6.0 : t * 1.2;
+
+        mallet.visible = isHookHammer || isDentAct;
+        if (mallet.visible) {
+          const hit = Math.abs(Math.sin(t * 7.5));
+          mallet.rotation.z = -0.8 + hit * 1.15;
+          sparks.update(hit > 0.8, (hit - 0.8) / 0.2, 0.25, 1.25, 0.25);
         } else {
           sparks.update(false, 0);
         }
-        redWake.update(st === "tension_peak", t, 4.4, 0.85, 0.42);
-        cyanFlow.update(st === "twist_reveal" || st === "mechanism_closeup", t, 4.2, 0.95, 0.16);
+
+        compareGrp.visible = (st === "tension_peak" && !isDentAct) || st === "mechanism_closeup";
+        redWake.update(!isDimpled && st !== "hook_idle", t, 4.4, 0.85, 0.44);
+        cyanFlow.update(isDimpled && (st === "twist_reveal" || st === "mechanism_closeup"), t, 4.5, 0.95, 0.14);
+        if (!isCut) {
+          tunnelShroud.visible = false;
+          tunnelShroud.position.set(0, 1.15, 0);
+        }
         focusTarget.set(basePos.x, basePos.y + 1.15, basePos.z);
       };
       break;
     }
 
-    // 18. REVOLVING DOOR WINDTUNNEL (curved brass-and-glass vestibule drum + 4 framed glass wings + icy cyan wind!)
+    // 18. REVOLVING DOOR WINDTUNNEL (Hinged slamming glass doors + flying papers in Act 2-3 -> 4-wing sealed revolving airlock in Act 4-5 + cutaway vestibule!)
     case "revolving_door_windtunnel": {
       height = 2.35;
-      propWidth = 2.8;
+      propWidth = 2.9;
       const drumMat = toneMat("#d6a442");
       const glassMat = toneMat("#7dd3fc");
+
+      // A) Hinged double glass skyscraper door (for s06-s12 stack-effect wind blast!)
+      const hingedGroup = new THREE.Group();
+      const hFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.08, 0.16), drumMat);
+      hFrameL.position.set(-0.92, 1.04, 0);
+      const hFrameR = hFrameL.clone();
+      hFrameR.position.x = 0.92;
+      const hTop = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.14, 0.18), drumMat);
+      hTop.position.set(0, 2.04, 0);
+      const hDoorPivotL = new THREE.Group();
+      hDoorPivotL.position.set(-0.85, 0, 0);
+      const hLeafL = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.92, 0.06), glassMat);
+      hLeafL.position.set(0.41, 1.0, 0);
+      hDoorPivotL.add(hLeafL);
+      const hDoorPivotR = new THREE.Group();
+      hDoorPivotR.position.set(0.85, 0, 0);
+      const hLeafR = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.92, 0.06), glassMat);
+      hLeafR.position.set(-0.41, 1.0, 0);
+      hDoorPivotR.add(hLeafR);
+      // Swirling loose white papers blown through the lobby!
+      const papers: THREE.Mesh[] = [];
+      for (let pi = 0; pi < 5; pi++) {
+        const pg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.01), white);
+        pg.position.set(-0.5 + pi * 0.28, 0.8 + (pi % 3) * 0.35, 0.35);
+        hingedGroup.add(pg);
+        papers.push(pg);
+      }
+      hingedGroup.add(hFrameL, hFrameR, hTop, hDoorPivotL, hDoorPivotR);
+
+      // B) 4-Wing sealed brass-and-glass revolving airlock
+      const revolvingGroup = new THREE.Group();
       const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.06, 8, 28).rotateX(Math.PI / 2), drumMat);
       baseRing.position.y = 0.06;
       const topRing = baseRing.clone();
@@ -1295,26 +1840,60 @@ export function buildHeroProp(
         rim.position.set(Math.cos(ang) * 0.44, 1.88, -Math.sin(ang) * 0.44);
         doorGrp.add(wing, rim);
       }
-      const wind = createWindRibbons(animated, 4, "#38bdf8", 3.2);
-      animated.add(baseRing, topRing, canopyRoof, curvedSideL, curvedSideR, shaft, doorGrp);
+      // Peelable front glass vestibule drum cover wired to cutawayPanels for s19 cutaway_reveal!
+      const vestibuleCover = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.0, 1.0, 1.92, 16, 1, true, -Math.PI * 0.28, Math.PI * 0.56),
+        new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+      );
+      vestibuleCover.position.set(0, 1.02, 0);
+      vestibuleCover.layers.set(NOINK);
+      vestibuleCover.visible = false;
+      cutawayPanels.push({
+        mesh: vestibuleCover,
+        closedPos: new THREE.Vector3(0, 1.02, 0),
+        openOffset: new THREE.Vector3(1.65, 0.4, 0.95),
+      });
+      revolvingGroup.add(baseRing, topRing, canopyRoof, curvedSideL, curvedSideR, shaft, doorGrp, vestibuleCover);
+
+      const galeWind = createWindRibbons(animated, 5, "#38bdf8", 3.4);
+      animated.add(hingedGroup, revolvingGroup);
       customUpdate = (t, shot) => {
         const st = normPropState(shot.prop_state, shot);
-        doorGrp.rotation.y = st === "hook_idle" ? t * 0.65 : t * 2.2;
-        wind.update(st === "action_build" || st === "tension_peak" || st === "twist_reveal", t, 4.6, 0.72, 0.3);
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        const showHinged = st === "action_build" || st === "tension_peak";
+        hingedGroup.visible = showHinged;
+        revolvingGroup.visible = !showHinged;
+        if (showHinged) {
+          const blast = st === "tension_peak" ? 1.15 : 0.65;
+          hDoorPivotL.rotation.y = blast + Math.sin(t * 9) * 0.18;
+          hDoorPivotR.rotation.y = -blast - Math.sin(t * 9 + 0.5) * 0.18;
+          papers.forEach((p, idx) => {
+            const ph = (t * 1.9 + idx * 0.21) % 1;
+            p.position.set(-1.1 + ph * 2.4, 0.65 + Math.sin(t * 6 + idx) * 0.55, 0.2 + Math.cos(t * 5 + idx) * 0.35);
+            p.rotation.set(t * 5 + idx, t * 4, t * 6);
+          });
+        } else {
+          doorGrp.rotation.y = st === "hook_idle" ? t * 0.85 : t * 2.1;
+          if (!isCut) {
+            vestibuleCover.visible = false;
+            vestibuleCover.position.set(0, 1.02, 0);
+          }
+        }
+        galeWind.update(showHinged, t, 5.2, 0.85, 0.34);
         focusTarget.set(basePos.x, basePos.y + 1.08, basePos.z);
       };
       break;
     }
 
-    // 19. ESCALATOR BRUSH GEARS (yellow step borders + handrails + red sneaker + interlocking drive gears behind skirt!)
+    // 19. ESCALATOR BRUSH GEARS (yellow step borders + dense nylon bristle brushes + dangling shoelace + lateral foot reflex + clean s19 cutaway!)
     case "escalator_brush_gears": {
       height = 2.3;
-      propWidth = 2.4;
+      propWidth = 2.5;
       const stepTex = ctex("esc_step_tex", 128, 64, (g) => {
         g.fillStyle = "#64748b";
         g.fillRect(0, 0, 128, 64);
-        g.strokeStyle = "#eab308";
-        g.lineWidth = 10;
+        g.strokeStyle = "#facc15";
+        g.lineWidth = 12;
         g.strokeRect(4, 4, 120, 56);
       });
       const stepMat = toneMat("#64748b");
@@ -1325,15 +1904,25 @@ export function buildHeroProp(
         animated.add(step);
         steps.push(step);
       }
-      // Sloped glass & black handrails on both sides
+      // Sloped skirt walls, glass balustrades, black handrails & dense inward-pointing nylon bristle brushes!
+      const bristleMat = toneMat("#111827");
       for (const sx of [-0.54, 0.54]) {
-        const brush = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.18), darkIron);
-        brush.position.set(sx, 0.9, 0);
-        brush.rotation.x = -0.78;
+        const skirtWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.22), steel);
+        skirtWall.position.set(sx, 0.88, 0);
+        skirtWall.rotation.x = -0.78;
+        const brushStrip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.58, 0.08), bristleMat);
+        brushStrip.position.set(sx - Math.sign(sx) * 0.08, 0.92, 0.02);
+        brushStrip.rotation.x = -0.78;
+        // Individual bristle tufts jutting inward along skirt gap
+        for (let bi = -5; bi <= 5; bi++) {
+          const tuft = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.035, 0.04), bristleMat);
+          tuft.position.set(sx - Math.sign(sx) * 0.11, 0.92 + bi * 0.12, -bi * 0.12);
+          animated.add(tuft);
+        }
         const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 2.05), darkIron);
-        rail.position.set(sx, 1.48, 0);
+        rail.position.set(sx, 1.52, 0);
         rail.rotation.x = -0.68;
-        animated.add(brush, rail);
+        animated.add(skirtWall, brushStrip, rail);
       }
       // Hidden interlocking drive gears underneath the left cutaway skirt!
       const gears: THREE.Mesh[] = [];
@@ -1343,12 +1932,16 @@ export function buildHeroProp(
         animated.add(gear);
         gears.push(gear);
       }
+      // Red sneaker + bright dangling yellow/white shoelace drifting toward skirt gap!
       const sneaker = new THREE.Group();
       const shoeBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.36), red);
       const shoeSole = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.38), white);
       shoeSole.position.y = -0.09;
-      sneaker.add(shoeBody, shoeSole);
+      const shoelace = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 6, 12, Math.PI * 1.15), white);
+      shoelace.position.set(0.14, -0.02, 0.05);
+      sneaker.add(shoeBody, shoeSole, shoelace);
       sneaker.position.set(0.2, 0.82, 0.12);
+
       const sideSkirt = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.25, 1.65), steel);
       sideSkirt.position.set(-0.66, 0.72, 0);
       animated.add(sneaker, sideSkirt);
@@ -1357,6 +1950,7 @@ export function buildHeroProp(
 
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
+        const isCut = shot.rig?.type === "cutaway_reveal";
         steps.forEach((step, idx) => {
           const u = ((idx / steps.length) + t * 0.28) % 1;
           step.position.set(0, 0.18 + u * 1.4, 0.68 - u * 1.36);
@@ -1364,67 +1958,152 @@ export function buildHeroProp(
         gears.forEach((g, idx) => {
           g.rotation.x = t * (idx % 2 === 0 ? 3.2 : -2.6);
         });
-        sideSkirt.visible = st !== "twist_reveal" && st !== "mechanism_closeup";
+        // Keep sideSkirt closed until s19 cutaway_reveal peels it open (stays open s20+)
+        if (!isCut) {
+          const postCutaway = st === "mechanism_closeup" && shot.id !== "s19";
+          sideSkirt.visible = !postCutaway;
+          sideSkirt.position.set(-0.66, 0.72, 0);
+        }
+        let shopperStepX = 0;
         if (st === "tension_peak") {
           sneaker.position.x = 0.2 + prog * 0.24;
+          shoelace.rotation.z = Math.sin(t * 10) * 0.25;
+          shopperStepX = 0.16 * prog;
         } else if (st === "twist_reveal" || st === "mechanism_closeup") {
-          sneaker.position.x = 0.44 - Math.min(1, prog * 1.4) * 0.34;
+          // Bristles tickle shoe -> instinctive reflex pull safely inward!
+          const reflex = Math.min(1, prog * 1.6);
+          sneaker.position.x = 0.44 - reflex * 0.38;
+          shopperStepX = 0.16 - reflex * 0.24;
         } else {
           sneaker.position.x = 0.12;
         }
+        dynamicAnchors.prop_step.set(basePos.x + shopperStepX, basePos.y + 0.65, basePos.z + 0.05);
         focusTarget.set(basePos.x, basePos.y + 0.88, basePos.z);
       };
       break;
     }
 
-    // 20. RIDGED GOLD COIN PRESS (embossed gold coin in vise -> knife shaving curl -> grooved reeding collar!)
+    // 20. RIDGED GOLD COIN PRESS (Fixed s11-s14 press/ridges visibility + 3D balance scale + screw-press flywheel + clipped-vs-intact comparison + cutaway collar!)
     case "ridged_gold_coin_press": {
-      height = 2.25;
-      propWidth = 2.4;
+      height = 2.4;
+      propWidth = 2.6;
       const coinTex = ctex("royal_coin_tex", 256, 256, (g) => {
-        g.fillStyle = "#eab308";
+        g.fillStyle = "#e2e8f0";
         g.fillRect(0, 0, 256, 256);
-        g.strokeStyle = "#92400e";
+        g.strokeStyle = "#475569";
         g.lineWidth = 10;
         g.beginPath(); g.arc(128, 128, 108, 0, Math.PI * 2); g.stroke();
-        g.fillStyle = "#b45309";
+        g.fillStyle = "#334155";
         g.font = "900 105px serif";
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillText("♛", 128, 130);
       });
-      const coinFaceMat = toneMat("#e8ba4a");
+      const coinSilver = toneMat("#cbd5e1");
+      const coinFaceMat = toneMat("#e2e8f0");
       coinFaceMat.map = coinTex;
-      const viseBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.65), darkIron);
+
+      const viseBase = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.35, 0.68), darkIron);
       viseBase.position.y = 0.18;
-      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.18, 28).rotateX(Math.PI / 2), [gold, coinFaceMat, coinFaceMat]);
-      coin.position.y = 1.15;
+      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.18, 28).rotateX(Math.PI / 2), [coinSilver, coinFaceMat, coinFaceMat]);
+      coin.position.y = 1.12;
+
+      // Gleaming vertical reeding ridges around perimeter
       const grooveRing = new THREE.Group();
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2;
-        const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.21), darkIron);
-        ridge.position.set(Math.cos(a) * 0.77, 1.15 + Math.sin(a) * 0.77, 0);
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.052, 0.21), gold);
+        ridge.position.set(Math.cos(a) * 0.75, 1.12 + Math.sin(a) * 0.75, 0);
         grooveRing.add(ridge);
       }
-      const pressCollar = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.09, 10, 28), steel);
-      pressCollar.position.y = 1.15;
+
+      // 3D Royal Mint Screw-Press overhead beam, spiral screw & weighted flywheel!
+      const pressGroup = new THREE.Group();
+      const pressCollar = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.085, 10, 28), steel);
+      pressCollar.position.y = 1.12;
+      const pressScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.78, 12), darkIron);
+      pressScrew.position.y = 2.02;
+      const pressLever = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.75, 10).rotateZ(Math.PI / 2), darkIron);
+      pressLever.position.y = 2.28;
+      for (const bx of [-0.88, 0.88]) {
+        const ballW = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), gold);
+        ballW.position.set(bx, 2.28, 0);
+        pressGroup.add(ballW);
+      }
+      pressGroup.add(pressCollar, pressScrew, pressLever);
+
+      // Peelable cast-iron front collar cover wired to cutawayPanels for s20 cutaway_reveal!
+      const collarCover = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.12, 10, 20, Math.PI), darkIron);
+      collarCover.position.set(0, 1.12, 0.16);
+      collarCover.visible = false;
+      cutawayPanels.push({
+        mesh: collarCover,
+        closedPos: new THREE.Vector3(0, 1.12, 0.16),
+        openOffset: new THREE.Vector3(0, 1.45, 0.95),
+      });
+
+      // Clipping knife + metal shaving curls + tilting brass balance scale (for action_build s04-s10)
       const blade = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 0.06), steel);
       blade.position.set(0.84, 1.35, 0.08);
-      const curl = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 6, 12, Math.PI * 1.4), gold);
+      const curl = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 6, 12, Math.PI * 1.4), coinSilver);
       curl.position.set(0.82, 0.92, 0.12);
+      const scaleGrp = new THREE.Group();
+      scaleGrp.position.set(-1.12, 0.35, 0.18);
+      const sPost = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.82, 8), gold);
+      sPost.position.y = 0.41;
+      const sBeam = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.05, 0.05), gold);
+      sBeam.position.y = 0.82;
+      sBeam.rotation.z = -0.26;
+      scaleGrp.add(sPost, sBeam);
+
+      // Tampered clipped-edge comparison coin (right side, glaring red shaved gap where ridges are missing!)
+      const clippedCoin = new THREE.Group();
+      clippedCoin.position.set(1.18, 1.05, 0.18);
+      const cDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 20).rotateX(Math.PI / 2), coinSilver);
+      const missingNotch = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.16), red);
+      missingNotch.position.set(0.32, 0.05, 0.01);
+      clippedCoin.add(cDisc, missingNotch);
+      clippedCoin.visible = false;
+
       const sparks = createSparkCluster(animated, 8);
-      animated.add(viseBase, coin, grooveRing, pressCollar, blade, curl);
-      customUpdate = (_t, shot, prog) => {
+      animated.add(viseBase, coin, grooveRing, pressGroup, collarCover, blade, curl, scaleGrp, clippedCoin);
+      customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
-        blade.visible = st === "action_build" || st === "tension_peak";
-        curl.visible = (st === "action_build" && prog > 0.45) || st === "tension_peak";
-        grooveRing.visible = st === "twist_reveal" || st === "mechanism_closeup";
-        pressCollar.visible = st === "twist_reveal" || st === "mechanism_closeup";
-        if (st === "action_build") {
-          blade.position.y = 1.65 - prog * 0.85;
-          sparks.update(prog > 0.65, (prog - 0.65) / 0.35, 0.68, 1.15, 0.1);
+        const isCut = shot.rig?.type === "cutaway_reveal";
+        const isClipPhase = st === "action_build";
+        const isPressPhase = st === "tension_peak";
+        const isTamperReveal = st === "twist_reveal" || st === "mechanism_closeup";
+
+        blade.visible = isClipPhase;
+        curl.visible = isClipPhase && prog > 0.35;
+        scaleGrp.visible = isClipPhase;
+        if (scaleGrp.visible) sBeam.rotation.z = -0.26 + Math.sin(t * 4) * 0.08;
+
+        // Ridges visible on hook (showing the mystery coin edge!), stamped ON during tension_peak (s11-s14!), and featured in twist/mechanism!
+        grooveRing.visible = st === "hook_idle" || isPressPhase || isTamperReveal;
+        pressGroup.visible = isPressPhase || isTamperReveal;
+        if (isPressPhase) {
+          const slam = Math.min(1, prog * 1.45);
+          pressLever.rotation.y = slam * Math.PI * 2.2;
+          pressScrew.position.y = 2.22 - slam * 0.28;
+          pressLever.position.y = 2.48 - slam * 0.28;
         } else {
-          sparks.update(st === "twist_reveal" && prog < 0.4, prog / 0.4, 0, 1.15, 0.18);
+          pressScrew.position.y = 2.02;
+          pressLever.position.y = 2.28;
+          pressLever.rotation.y = 0;
+        }
+        clippedCoin.visible = isTamperReveal;
+        if (!isCut) {
+          collarCover.visible = false;
+          collarCover.position.set(0, 1.12, 0.16);
+        }
+        if (isClipPhase) {
+          blade.position.y = 1.65 - prog * 0.85;
+          sparks.update(prog > 0.55, (prog - 0.55) / 0.45, 0.68, 1.15, 0.1);
+        } else if (isPressPhase) {
+          sparks.update(prog > 0.45, (prog - 0.45) / 0.55, 0, 1.12, 0.18);
+        } else {
+          sparks.update(false, 0);
         }
         focusTarget.set(basePos.x, basePos.y + 1.15, basePos.z);
       };
@@ -1452,6 +2131,8 @@ export function buildHeroProp(
     focusTarget,
     dynamicAnchors,
     cutawayPanels,
+    thermalTargets,
+    handlesSceneModes,
     getWorldPos: () => focusTarget.clone(),
     update: customUpdate,
   };

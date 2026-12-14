@@ -6,9 +6,17 @@
 //   - Lower-middle Shorts/Reels safe zone (bottom: 19%, left: 12%, right: 16%)
 //   - Punchline emphasis: chunks containing shot.emphasis_words pop bigger, yellow, with a short shake
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
 import { shotIndexAt } from "./director";
 import type { Episode, WordTiming } from "../schema/episode.schema";
+
+const CAPTION_FONT_CSS = `@font-face {
+  font-family: 'FibletsCaption';
+  src: url('${staticFile("fonts/Roboto-Black.ttf")}') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}`;
 
 function buildRapidChunks(words: WordTiming[]): WordTiming[][] {
   const chunks: WordTiming[][] = [];
@@ -99,6 +107,7 @@ export const CaptionsOverlay: React.FC<{ episode: Episode }> = ({ episode }) => 
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <style>{CAPTION_FONT_CSS}</style>
       <div
         style={{
           position: "absolute",
@@ -115,7 +124,7 @@ export const CaptionsOverlay: React.FC<{ episode: Episode }> = ({ episode }) => 
         <span
           style={{
             display: "inline-block",
-            fontFamily: "'Montserrat', 'Inter', 'Arial Black', 'Helvetica Neue', sans-serif",
+            fontFamily: "'FibletsCaption', 'Montserrat', 'Roboto', 'Inter', 'Arial Black', sans-serif",
             fontWeight: 900,
             fontSize: isEmphasis ? 80 : 68,
             lineHeight: 1.12,

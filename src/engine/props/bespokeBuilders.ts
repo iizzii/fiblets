@@ -231,7 +231,7 @@ export function addHaussmannBuilding(
 
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshLambertMaterial({ map: wallTex })
+    twoTone(new THREE.MeshLambertMaterial({ map: wallTex }))
   );
   body.position.y = h * 0.5;
   body.castShadow = true;
@@ -493,7 +493,7 @@ export function buildWarshipModel(
         g.fillRect((i * 29) % 116, (i * 47) % 116, 18, 12);
       }
     });
-    const netMat = new THREE.MeshLambertMaterial({ map: netTex, side: THREE.DoubleSide });
+    const netMat = twoTone(new THREE.MeshLambertMaterial({ map: netTex, side: THREE.DoubleSide }));
     // Draped jungle netting skirt hugging the upper deck & bridge
     const tarp = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 2.1, 10, 1, true).rotateZ(Math.PI / 2), netMat);
     tarp.scale.set(0.65, 1.0, 0.88);

@@ -63,7 +63,10 @@ const Inner: React.FC<{ episode: Episode }> = ({ episode }) => {
       lens: new LensBlur({ maxCoC: 22, nearScale: 1.2 }),
       bloom: makeBloom(),
       tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
-      grade: new GradeEffect(resolveVisualTheme(episode.visual_theme, episode.lighting).grade, GRADE_STRENGTH[episode.lighting]),
+      grade: new GradeEffect(
+        resolveVisualTheme(episode.visual_theme, episode.lighting, episode.lighting).grade,
+        GRADE_STRENGTH[episode.lighting]
+      ),
     }),
     [camera, scene, world.isIndoor, episode.lighting, episode.visual_theme]
   );

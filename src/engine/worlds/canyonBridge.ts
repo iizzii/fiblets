@@ -4,11 +4,12 @@
 import * as THREE from "three";
 import { Batch, V, boxGeo, lam, quad } from "../sets/build";
 import { woodFloorHD } from "../sets/paint";
-import { canyonRockHD, steelPlateHD } from "./textures";
+import { canyonRockHD, stationBannerTex, steelPlateHD } from "./textures";
+import { NOINK } from "../post/ink";
 import type { WorldConfig } from "../../schema/episode.schema";
 import type { BuiltWorld, V3 } from "./types";
 
-export function buildCanyonBridge(root: THREE.Object3D, _config: WorldConfig): BuiltWorld {
+export function buildCanyonBridge(root: THREE.Object3D, config: WorldConfig): BuiltWorld {
   const staticBatch = new Batch();
   const thermalTargets: THREE.Mesh[] = [];
 
@@ -100,6 +101,19 @@ export function buildCanyonBridge(root: THREE.Object3D, _config: WorldConfig): B
   }
   for (const dx of [-16, 16]) {
     staticBatch.add(boxGeo(V(dx - 0.35, -18, -16), V(dx + 0.35, 0.0, -14.8)), steelM);
+  }
+
+  // Rustic canyon line trestle board mounted on the back bridge post
+  if (config.banner_text) {
+    staticBatch.add(boxGeo(V(-6.2, 0.0, -1.78), V(-6.08, 2.35, -1.66)), timberM);
+    staticBatch.add(boxGeo(V(-3.4, 0.0, -1.78), V(-3.28, 2.35, -1.66)), timberM);
+    const lineSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.95, 0.65),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#451a03", "#fef3c7") })
+    );
+    lineSign.position.set(-4.74, 2.05, -1.64);
+    lineSign.layers.set(NOINK);
+    root.add(lineSign);
   }
 
   staticBatch.build(root, true, true);

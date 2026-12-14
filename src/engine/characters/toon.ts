@@ -875,6 +875,15 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
     torsoLean = dir * 16;
     headTilt = -dir * 6;
     bodyBob = 8 + Math.sin(time * 16) * 4;
+  } else if (pose === "holding_phone") {
+    torsoLean = dir * 8;
+    headTilt = dir * 14;
+    bodyBob = Math.sin(time * 3.2) * 2;
+  } else if (pose === "golf_swing") {
+    const sw = Math.sin(time * 6.5);
+    torsoLean = dir * (6 + sw * 14);
+    headTilt = dir * 5;
+    bodyBob = 4 + Math.abs(sw) * 4;
   } else if (speaking) {
     bodyBob = -10 * Math.abs(Math.sin(time * 9.5 + role.seed));
     torsoLean = 2.5 * dir + 1.5 * Math.sin(time * 4.5);
@@ -1199,6 +1208,37 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       p.poly([[gx - 22 * u, gy - 18 * u], [gx + 22 * u, gy - 18 * u], [gx + 22 * u, gy + 18 * u], [gx - 22 * u, gy + 18 * u]], "#ec4899", 4 * u);
       p.stroke([[gx, gy - 18 * u], [gx, gy + 18 * u]], 5 * u, "#fde047");
       p.stroke([[gx - 22 * u, gy], [gx + 22 * u, gy]], 5 * u, "#fde047");
+    };
+  } else if (pose === "holding_phone") {
+    const ph: P2 = [tcx + dir * (1.05 * T.a + 16 * u), chin + 0.28 * HH];
+    arms.push({ pts: [sh(-dir), [tcx + dir * 0.45 * T.a, ph[1] + 10 * u], [ph[0] - dir * 6 * u, ph[1] + 4 * u]], front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 0.92 * T.a, ph[1] + 14 * u], ph], front: true });
+    propDraw = () => {
+      const px = ph[0] + dir * 4 * u;
+      const py = ph[1] - 6 * u;
+      p.poly([[px - 10 * u, py - 18 * u], [px + 10 * u, py - 18 * u], [px + 10 * u, py + 16 * u], [px - 10 * u, py + 16 * u]], "#0f172a", 3.5 * u);
+      p.poly([[px - 7 * u, py - 14 * u], [px + 7 * u, py - 14 * u], [px + 7 * u, py + 11 * u], [px - 7 * u, py + 11 * u]], "#38bdf8", 1.5 * u);
+    };
+  } else if (pose === "golf_swing") {
+    const sw = Math.sin(time * 6.5);
+    const hand: P2 = [tcx + dir * (0.95 * T.a + sw * 28 * u), chin + (0.34 - sw * 0.22) * HH];
+    arms.push({ pts: [sh(-dir), [tcx + dir * 0.25 * T.a, hand[1] + 12 * u], hand], front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 0.85 * T.a, hand[1] + 10 * u], hand], front: true });
+    propDraw = () => {
+      const ang = dir * (-0.55 + sw * 1.15);
+      const tipX = hand[0] + Math.sin(ang) * 92 * u;
+      const tipY = hand[1] + Math.cos(ang) * 92 * u;
+      p.stroke([hand, [tipX, tipY]], 4.2 * u, "#475569");
+      p.poly(
+        [
+          [tipX - dir * 4 * u, tipY - 4 * u],
+          [tipX + dir * 18 * u, tipY - 6 * u],
+          [tipX + dir * 16 * u, tipY + 8 * u],
+          [tipX - dir * 4 * u, tipY + 6 * u],
+        ],
+        "#e2e8f0",
+        3 * u
+      );
     };
   } else if (speaking || pose === "smug_wink") {
     arms.push({ pts: hang(-dir), front: false });

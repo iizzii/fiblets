@@ -58,9 +58,13 @@ export class StoryRigsManager {
   private expDebris: { mesh: THREE.Mesh; dir: THREE.Vector3; spd: number }[] = [];
   private expFlash: THREE.Mesh;
 
-  // BulletTimeRig group
+  // BulletTimeRig group (supports brass shell, naval torpedo + bubbles, and fiery flak burst)
   private bulletGroup = new THREE.Group();
   private bulletShell: THREE.Mesh;
+  private torpedoGroup = new THREE.Group();
+  private torpedoProp!: THREE.Mesh;
+  private torpedoBubbles: THREE.Mesh[] = [];
+  private flakGroup = new THREE.Group();
   private bulletRings: THREE.Mesh[] = [];
   private speedLines = makePropCard(2.4, 2.4, 512, 512);
 
@@ -126,6 +130,64 @@ export class StoryRigsManager {
     );
     this.bulletShell.layers.set(NOINK);
     this.bulletGroup.add(this.bulletShell);
+
+    // Naval Torpedo variant (Story 5: sleek steel body, crimson warhead nose, spinning tail prop + foam bubbles)
+    const torpBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.095, 0.085, 0.72, 16).rotateZ(Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: "#334155", metalness: 0.5, roughness: 0.35 })
+    );
+    const torpNose = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 14, 10),
+      new THREE.MeshStandardMaterial({ color: "#dc2626", metalness: 0.35, roughness: 0.4 })
+    );
+    torpNose.position.x = 0.36;
+    const torpFinH = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.018, 0.24),
+      new THREE.MeshStandardMaterial({ color: "#64748b", metalness: 0.5, roughness: 0.4 })
+    );
+    torpFinH.position.x = -0.34;
+    const torpFinV = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.24, 0.018),
+      new THREE.MeshStandardMaterial({ color: "#64748b", metalness: 0.5, roughness: 0.4 })
+    );
+    torpFinV.position.x = -0.34;
+    this.torpedoProp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.025, 0.19, 0.04),
+      new THREE.MeshStandardMaterial({ color: "#fbbf24", metalness: 0.6, roughness: 0.25 })
+    );
+    this.torpedoProp.position.x = -0.42;
+    [torpBody, torpNose, torpFinH, torpFinV, this.torpedoProp].forEach((m) => {
+      m.layers.set(NOINK);
+      this.torpedoGroup.add(m);
+    });
+    for (let bi = 0; bi < 10; bi++) {
+      const bub = new THREE.Mesh(
+        new THREE.SphereGeometry(0.03 + (bi % 3) * 0.018, 8, 8),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2.2, 2.6), transparent: true, opacity: 0.72 })
+      );
+      bub.layers.set(NOINK);
+      this.torpedoGroup.add(bub);
+      this.torpedoBubbles.push(bub);
+    }
+    this.torpedoGroup.visible = false;
+    this.bulletGroup.add(this.torpedoGroup);
+
+    // Anti-Aircraft Flak Shell variant (Story 1: dark jagged shell + glowing orange tracer ember)
+    const flakShell = new THREE.Mesh(
+      new THREE.ConeGeometry(0.09, 0.38, 12).rotateZ(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: "#475569", metalness: 0.55, roughness: 0.35 })
+    );
+    const flakGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 10, 8),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 1.2, 0.3) })
+    );
+    flakGlow.position.x = -0.22;
+    flakShell.layers.set(NOINK);
+    flakGlow.layers.set(NOINK);
+    this.flakGroup.add(flakShell, flakGlow);
+    this.flakGroup.visible = false;
+    this.bulletGroup.add(this.flakGroup);
+
     for (let i = 0; i < 3; i++) {
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(0.18 + i * 0.14, 0.015, 8, 24).rotateY(Math.PI / 2),
@@ -310,11 +372,34 @@ export class StoryRigsManager {
       drawSpeedLinesCanvas(this.speedLines.cv, timeSec);
       this.speedLines.tex.needsUpdate = true;
       this.placeInFrontOfCam(this.bulletGroup, cam, 2.2, 0.12, 0);
-      this.bulletShell.rotation.x = timeSec * 18;
-      this.bulletShell.position.x = -0.35 + shotProgress * 0.7;
+      const isTorp = rig.projectile === "torpedo";
+      const isFlak = rig.projectile === "flak";
+      this.bulletShell.visible = !isTorp && !isFlak;
+      this.torpedoGroup.visible = isTorp;
+      this.flakGroup.visible = isFlak;
+      const travelX = -0.35 + shotProgress * 0.7;
+      if (isTorp) {
+        this.torpedoGroup.position.set(travelX, Math.sin(timeSec * 5) * 0.03, 0);
+        this.torpedoProp.rotation.x = timeSec * 36;
+        this.torpedoBubbles.forEach((b, bi) => {
+          const phase = ((timeSec * 2.8 + bi * 0.19) % 1);
+          b.position.set(-0.46 - phase * 0.95, Math.sin(bi * 2.1 + timeSec * 8) * 0.09, Math.cos(bi * 1.7) * 0.08);
+          b.scale.setScalar(1.2 - phase * 0.7);
+        });
+      } else if (isFlak) {
+        this.flakGroup.position.set(travelX, 0, 0);
+        this.flakGroup.rotation.x = timeSec * 22;
+      } else {
+        this.bulletShell.rotation.x = timeSec * 18;
+        this.bulletShell.position.x = travelX;
+      }
       this.bulletRings.forEach((r, i) => {
         const s = 0.8 + ((timeSec * 3 + i * 0.33) % 1) * 0.9;
         r.scale.setScalar(s);
+        const rMat = r.material as THREE.MeshBasicMaterial;
+        if (isFlak) rMat.color.setRGB(2.6, 1.3, 0.4);
+        else if (isTorp) rMat.color.setRGB(1.1, 2.2, 2.6);
+        else rMat.color.setRGB(1.8, 2.2, 2.6);
       });
       return this.bulletGroup.position.clone();
     }

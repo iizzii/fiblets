@@ -61,7 +61,7 @@ export class ComedyWorld {
   constructor(episode: Episode) {
     this.episode = episode;
     const R = this.root;
-    const theme = resolveVisualTheme(episode.visual_theme, episode.lighting);
+    const theme = resolveVisualTheme(episode.visual_theme, episode.lighting, episode.lighting);
     const L = theme.light;
     const K = theme.look;
 
@@ -125,22 +125,40 @@ export class ComedyWorld {
     R.add(this.hemi, this.sun, this.sun.target);
 
     this.storyWorld = buildStoryWorld(episode.world, episode.world_config, R);
-    // Apply subtle 35% theme palette tint to world shell geometry only (never heroProp)
+    // Apply subtle 35% theme palette tint to world shell geometry only (never heroProp),
+    // deduplicating shared materials so reused MeshLambertMaterials are never multi-tinted.
     const wallC = new THREE.Color(theme.wallTint);
     const ugC = theme.undergroundTint ? new THREE.Color(theme.undergroundTint) : null;
+    const tintedMats = new Map<THREE.Material, "wall" | "ug">();
     R.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       const mat = obj.material;
       if (mat instanceof THREE.MeshLambertMaterial) {
         const box = new THREE.Box3().setFromObject(obj);
-        const tint = ugC && box.max.y < -0.5 ? ugC : wallC;
+        const zone: "wall" | "ug" = ugC && box.max.y < -0.5 ? "ug" : "wall";
+        const prev = tintedMats.get(mat);
+        if (prev === zone) return;
+        if (prev && prev !== zone) {
+          // Shared material spans both zones: clone before applying the other tint
+          const cloned = mat.clone();
+          const tint = zone === "ug" && ugC ? ugC : wallC;
+          cloned.color.lerp(cloned.color.clone().multiply(tint), 0.35);
+          obj.material = cloned;
+          tintedMats.set(cloned, zone);
+          return;
+        }
+        const tint = zone === "ug" && ugC ? ugC : wallC;
         mat.color.lerp(mat.color.clone().multiply(tint), 0.35);
+        tintedMats.set(mat, zone);
       }
     });
 
     this.heroProp = buildHeroProp(episode.hero_prop, episode.world, R, theme.accentColor);
     if (this.heroProp.cutawayPanels?.length) {
       this.storyWorld.cutawayPanels.push(...this.heroProp.cutawayPanels);
+    }
+    if (this.heroProp.thermalTargets?.length) {
+      this.storyWorld.thermalTargets.push(...this.heroProp.thermalTargets);
     }
     this.storyWorld.anchors.hero_prop = [
       this.heroProp.basePos.x,
@@ -228,11 +246,18 @@ export class ComedyWorld {
     const usesPropAnchor = preShot.actors.some(
       (a) => a.visible !== false && typeof a.anchor === "string" && a.anchor.startsWith("prop_")
     );
-    this.heroProp.group.visible = !(
-      preShot.shot_type === "closeup_head" &&
-      preShot.target_id !== "hero_prop" &&
-      !usesPropAnchor
-    );
+    const altSceneMode =
+      preShot.scene_mode === "plane_sky" ||
+      preShot.scene_mode === "submarine_periscope" ||
+      preShot.scene_mode === "birthday_party";
+    const hideForAltScene = altSceneMode && !this.heroProp.handlesSceneModes;
+    this.heroProp.group.visible =
+      !hideForAltScene &&
+      !(
+        preShot.shot_type === "closeup_head" &&
+        preShot.target_id !== "hero_prop" &&
+        !usesPropAnchor
+      );
     const liveAnchors = this.mergedAnchors();
 
     const { cam: c, dof, shotIndex, shotProgress } = evaluateCamera(ep, liveAnchors, f, {
@@ -241,7 +266,7 @@ export class ComedyWorld {
     });
     const shot = ep.shots[shotIndex];
     const activeLighting: LightingPreset = shot.lighting_override ?? ep.lighting;
-    const theme = resolveVisualTheme(ep.visual_theme, activeLighting);
+    const theme = resolveVisualTheme(ep.visual_theme, activeLighting, ep.lighting);
     const L = theme.light;
     const K = theme.look;
 
@@ -418,7 +443,7 @@ export class ComedyWorld {
       dof: finalDof,
       activeLighting,
       grade: theme.grade,
-      gradeKey: `${activeLighting}|${theme.id}`,
+      gradeKey: `${activeLighting}|${theme.id}|${ep.lighting}`,
     };
   }
 }

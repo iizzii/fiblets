@@ -188,18 +188,168 @@ function drawNewspaperIllustration(
       g.fillRect(cx - 52, gy, 42, 20);
       g.fillRect(cx + 10, gy, 42, 20);
     }
-  } else if (kind === "bomber_plane" || kind === "blueprint") {
-    g.fillStyle = kind === "blueprint" ? "#1e3a8a" : "#64748b";
+  } else if (kind === "bomber_plane") {
+    // WW2 heavy bomber top-down damage diagram with clustered red bullet holes on wings/tail
+    g.fillStyle = "#1e3a5f";
     g.fillRect(x + 6, y + 6, w - 12, h - 12);
-    g.fillStyle = kind === "blueprint" ? "#7dd3fc" : "#cbd5e1";
-    g.fillRect(cx - 24, y + 24, 48, h - 48);
-    g.fillRect(cx - 140, y + h * 0.36, 280, 44);
+    // Blueprint grid
+    g.strokeStyle = "rgba(125,211,252,0.22)";
+    g.lineWidth = 2;
+    for (let gx = x + 28; gx < x + w; gx += 32) { g.beginPath(); g.moveTo(gx, y + 6); g.lineTo(gx, base - 6); g.stroke(); }
+    for (let gy = y + 28; gy < base; gy += 32) { g.beginPath(); g.moveTo(x + 6, gy); g.lineTo(x + w - 6, gy); g.stroke(); }
+    // Detailed top-down B-17 silhouette (fuselage, swept wings, tailplane, 4 engine nacelles)
+    g.fillStyle = "#cbd5e1";
+    g.strokeStyle = INK;
+    g.lineWidth = 4;
+    g.beginPath();
+    g.roundRect(cx - 22, y + 22, 44, h - 46, 18);
+    g.fill(); g.stroke();
+    g.beginPath();
+    g.moveTo(cx - 22, y + h * 0.34); g.lineTo(cx - 155, y + h * 0.42); g.lineTo(cx - 150, y + h * 0.54); g.lineTo(cx - 22, y + h * 0.50);
+    g.closePath(); g.fill(); g.stroke();
+    g.beginPath();
+    g.moveTo(cx + 22, y + h * 0.34); g.lineTo(cx + 155, y + h * 0.42); g.lineTo(cx + 150, y + h * 0.54); g.lineTo(cx + 22, y + h * 0.50);
+    g.closePath(); g.fill(); g.stroke();
+    // Tailplane
+    g.fillRect(cx - 64, base - 46, 128, 22);
+    g.strokeRect(cx - 64, base - 46, 128, 22);
+    // 4 Engines (untouched)
+    g.fillStyle = "#64748b";
+    for (const ex of [-94, -52, 52, 94]) {
+      g.fillRect(cx + ex - 9, y + h * 0.34, 18, 28);
+      g.strokeRect(cx + ex - 9, y + h * 0.34, 18, 28);
+    }
+    // Red bullet hole clusters on outer wings & rear fuselage
     g.fillStyle = "#ef4444";
-    for (const [bx, by] of [[-75, 0.42], [75, 0.45], [0, 0.72]]) {
+    for (const [bx, by] of [
+      [-125, 0.46], [-112, 0.49], [-76, 0.44], [-132, 0.50],
+      [122, 0.45], [108, 0.48], [76, 0.46], [134, 0.50],
+      [-8, 0.66], [10, 0.72], [-4, 0.79], [36, 0.85], [-38, 0.86],
+    ]) {
       g.beginPath();
-      g.arc(cx + bx, y + h * by, 9, 0, Math.PI * 2);
+      g.arc(cx + bx, y + h * by, 6.5, 0, Math.PI * 2);
       g.fill();
     }
+  } else if (kind === "blueprint") {
+    // Clean mechanical engineering blueprint (grid + interlocking gears + safety callout — never a plane!)
+    g.fillStyle = "#163566";
+    g.fillRect(x + 6, y + 6, w - 12, h - 12);
+    g.strokeStyle = "rgba(125,211,252,0.28)";
+    g.lineWidth = 2;
+    for (let gx = x + 28; gx < x + w; gx += 32) { g.beginPath(); g.moveTo(gx, y + 6); g.lineTo(gx, base - 6); g.stroke(); }
+    for (let gy = y + 28; gy < base; gy += 32) { g.beginPath(); g.moveTo(x + 6, gy); g.lineTo(x + w - 6, gy); g.stroke(); }
+    // Twin interlocking schematic gears + dimension ticks
+    g.strokeStyle = "#7dd3fc";
+    g.lineWidth = 5;
+    for (const [gx, gy, r] of [[cx - 58, y + h * 0.52, 48], [cx + 52, y + h * 0.46, 36]] as const) {
+      g.beginPath(); g.arc(gx, gy, r, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(gx, gy, r * 0.36, 0, Math.PI * 2); g.stroke();
+      for (let ti = 0; ti < 10; ti++) {
+        const a = (ti / 10) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r);
+        g.lineTo(gx + Math.cos(a) * (r + 12), gy + Math.sin(a) * (r + 12));
+        g.stroke();
+      }
+    }
+    g.strokeStyle = "#fde047";
+    g.lineWidth = 4;
+    g.strokeRect(cx - 125, y + 24, 250, h - 48);
+  } else if (kind === "escalator") {
+    // Escalator steps + yellow warning borders + dark skirt gap hazard + bristle brush callout
+    g.fillStyle = "#0f274d";
+    g.fillRect(x + 6, y + 6, w - 12, h - 12);
+    g.strokeStyle = INK;
+    g.lineWidth = 4;
+    // Diagonal metal stairs
+    for (let si = 0; si < 5; si++) {
+      const sx0 = x + 46 + si * 54;
+      const sy0 = base - 26 - si * 34;
+      g.fillStyle = "#94a3b8";
+      g.fillRect(sx0, sy0 - 24, 96, 24);
+      g.strokeRect(sx0, sy0 - 24, 96, 24);
+      // Yellow safety edge stripe
+      g.fillStyle = "#facc15";
+      g.fillRect(sx0, sy0 - 24, 96, 7);
+    }
+    // Side skirt wall + dense black bristle brush line
+    g.strokeStyle = "#38bdf8";
+    g.lineWidth = 10;
+    g.beginPath();
+    g.moveTo(x + 32, base - 24);
+    g.lineTo(x + w - 42, y + 34);
+    g.stroke();
+    g.strokeStyle = "#111827";
+    g.lineWidth = 14;
+    g.setLineDash([6, 6]);
+    g.beginPath();
+    g.moveTo(x + 42, base - 16);
+    g.lineTo(x + w - 32, y + 42);
+    g.stroke();
+    g.setLineDash([]);
+    // Red hazard callout circle on skirt gap
+    g.strokeStyle = "#ef4444";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(cx + 22, y + h * 0.52, 38, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = "#ef4444";
+    g.font = "900 34px 'Arial Black', sans-serif";
+    g.textAlign = "center";
+    g.fillText("!", cx + 22, y + h * 0.52 + 12);
+  } else if (kind === "dazzle_ship") {
+    // High-contrast WW1 black/white/teal geometric zebra dazzle battleship + U-boat periscope!
+    g.fillStyle = "#0e3a4c";
+    g.fillRect(x + 4, y + h * 0.62, w - 8, h * 0.38 - 4);
+    g.save();
+    g.beginPath();
+    g.moveTo(cx - 155, y + h * 0.62);
+    g.lineTo(cx + 162, y + h * 0.62);
+    g.lineTo(cx + 126, y + h * 0.80);
+    g.lineTo(cx - 128, y + h * 0.80);
+    g.closePath();
+    g.fillStyle = "#f8fafc";
+    g.fill();
+    g.clip();
+    // Bold angled zebra dazzle bands
+    for (let si = -6; si <= 6; si++) {
+      g.fillStyle = si % 3 === 0 ? "#0f172a" : si % 3 === 1 ? "#0ea5e9" : "#f8fafc";
+      g.beginPath();
+      g.moveTo(cx + si * 34 - 14, y + h * 0.58);
+      g.lineTo(cx + si * 34 + 14, y + h * 0.58);
+      g.lineTo(cx + si * 34 - 10, y + h * 0.84);
+      g.lineTo(cx + si * 34 - 38, y + h * 0.84);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+    g.strokeStyle = INK;
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(cx - 155, y + h * 0.62);
+    g.lineTo(cx + 162, y + h * 0.62);
+    g.lineTo(cx + 126, y + h * 0.80);
+    g.lineTo(cx - 128, y + h * 0.80);
+    g.closePath();
+    g.stroke();
+    // Dazzle-striped bridge & twin funnels
+    g.fillStyle = "#0f172a";
+    g.fillRect(cx - 56, y + h * 0.42, 86, h * 0.2);
+    g.fillStyle = "#f8fafc";
+    g.fillRect(cx - 40, y + h * 0.42, 22, h * 0.2);
+    g.fillRect(cx + 2, y + h * 0.42, 20, h * 0.2);
+    g.strokeRect(cx - 56, y + h * 0.42, 86, h * 0.2);
+    g.fillStyle = "#0f172a";
+    g.fillRect(cx - 24, y + h * 0.28, 18, h * 0.14);
+    g.fillRect(cx + 8, y + h * 0.30, 18, h * 0.12);
+    // Distant U-boat periscope poking from waves
+    g.strokeStyle = "#ef4444";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(cx - 128, base - 6);
+    g.lineTo(cx - 128, base - 34);
+    g.lineTo(cx - 114, base - 34);
+    g.stroke();
   } else if (kind === "eiffel_tower") {
     // Dark night sky + sweeping searchlight cones + curved 4-legged iron lattice tower + 3 decks
     g.fillStyle = "#162238";
@@ -280,21 +430,49 @@ function drawNewspaperIllustration(
     for (const [dx, dy] of [[-26, -18], [0, -24], [26, -18], [-16, 12], [16, 12], [0, 32]]) {
       g.beginPath(); g.arc(cx + dx, y + h * 0.48 + dy, 6, 0, Math.PI * 2); g.fill();
     }
-  } else if (kind === "gold_coin") {
-    g.fillStyle = "#fbbf24";
+  } else if (kind === "gold_coin" || kind === "silver_coin") {
+    const isSilver = kind === "silver_coin";
+    const coinY = y + h / 2;
+    g.fillStyle = isSilver ? "#e2e8f0" : "#fbbf24";
     g.beginPath();
-    g.arc(cx, y + h / 2, 78, 0, Math.PI * 2);
+    g.arc(cx, coinY, 78, 0, Math.PI * 2);
     g.fill();
     g.stroke();
-    g.strokeStyle = "#b45309";
+    // Serrated reeded edge notches around coin perimeter
+    g.strokeStyle = isSilver ? "#475569" : "#b45309";
+    g.lineWidth = 3.5;
+    for (let ni = 0; ni < 28; ni++) {
+      const a = (ni / 28) * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * 69, coinY + Math.sin(a) * 69);
+      g.lineTo(cx + Math.cos(a) * 78, coinY + Math.sin(a) * 78);
+      g.stroke();
+    }
     g.lineWidth = 4;
     g.beginPath();
-    g.arc(cx, y + h / 2, 64, 0, Math.PI * 2);
+    g.arc(cx, coinY, 62, 0, Math.PI * 2);
     g.stroke();
-    g.fillStyle = "#78350f";
-    g.font = "900 54px serif";
-    g.textAlign = "center";
-    g.fillText("$", cx, y + h / 2 + 18);
+    // Royal crown & £ (silver_coin) or $ (gold_coin)
+    g.fillStyle = isSilver ? "#334155" : "#78350f";
+    if (isSilver) {
+      g.beginPath();
+      g.moveTo(cx - 26, coinY - 22);
+      g.lineTo(cx - 20, coinY - 40);
+      g.lineTo(cx - 8, coinY - 28);
+      g.lineTo(cx, coinY - 44);
+      g.lineTo(cx + 8, coinY - 28);
+      g.lineTo(cx + 20, coinY - 40);
+      g.lineTo(cx + 26, coinY - 22);
+      g.closePath();
+      g.fill();
+      g.font = "900 50px serif";
+      g.textAlign = "center";
+      g.fillText("£", cx, coinY + 34);
+    } else {
+      g.font = "900 54px serif";
+      g.textAlign = "center";
+      g.fillText("£", cx, coinY + 18);
+    }
   } else if (kind === "pudding_deals") {
     // Cup stack + $0.25 sticker + barcode flight ticket
     g.fillStyle = "#fef3c7";
@@ -572,36 +750,100 @@ export function drawScreenMonitorCanvas(
     g.textAlign = "left";
     g.fillText(`02:${mins}:${secs}:${frms}`, sx + 34, sy + sh - 28);
   } else if (mode === "periscope") {
-    // Submarine circular green optics + sea horizon + mil-dot rangefinder crosshairs + bearing ticks + target ship
+    // Supports: (a) aerial recon palm-island scan ("island_warship"), (b) split-image dazzle rangefinder ("dazzle_ship"), (c) classic submarine periscope
     g.fillStyle = "#04080a";
     g.fillRect(sx, sy, sw, sh);
     const cx = sx + sw / 2;
     const cy = sy + sh / 2;
     const rad = Math.min(sw, sh) * 0.44;
+    const isRecon = silhouette === "island_warship" || /RECON|AERIAL/i.test(camLabel);
+    const isDazzle = silhouette === "dazzle_ship" || /HEADING|DAZZLE/i.test(readoutLabel);
+
     g.save();
     g.beginPath();
     g.arc(cx, cy, rad, 0, Math.PI * 2);
     g.clip();
-    g.fillStyle = "#0b2e24";
-    g.fillRect(cx - rad, cy - rad, rad * 2, rad);
-    g.fillStyle = "#061c17";
-    g.fillRect(cx - rad, cy, rad * 2, rad);
-    // Dazzle-striped ship silhouette on horizon
-    const shipX = cx + Math.sin(shotProgress * Math.PI) * 75 - 20;
-    g.fillStyle = "#34d399";
-    g.beginPath();
-    g.moveTo(shipX - 105, cy - 6);
-    g.lineTo(shipX + 115, cy - 6);
-    g.lineTo(shipX + 90, cy + 16);
-    g.lineTo(shipX - 85, cy + 16);
-    g.closePath();
-    g.fill();
-    g.fillRect(shipX - 28, cy - 36, 52, 30);
-    g.fillRect(shipX - 10, cy - 52, 12, 16);
-    g.fillRect(shipX + 10, cy - 48, 12, 12);
+    if (isRecon) {
+      // Top-down teal ocean + lush green jungle island hiding a faint dashed warship underneath
+      g.fillStyle = "#0b3b49";
+      g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+      // Subtle sea wave ripples
+      g.strokeStyle = "rgba(125,211,252,0.22)";
+      g.lineWidth = 3;
+      for (let wy = -rad + 24; wy < rad; wy += 36) {
+        g.beginPath(); g.moveTo(cx - rad, cy + wy); g.lineTo(cx + rad, cy + wy); g.stroke();
+      }
+      // Dense jungle island blob with palm frond puffs
+      g.fillStyle = "#15803d";
+      g.beginPath(); g.ellipse(cx, cy, 118, 44, -0.1, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#22c55e";
+      for (const [ox, oy, rr] of [[-78, -8, 28], [-32, -16, 34], [18, -12, 32], [68, -4, 28], [-10, 14, 26], [42, 12, 24]] as const) {
+        g.beginPath(); g.arc(cx + ox, cy + oy, rr, 0, Math.PI * 2); g.fill();
+      }
+      // Faint dashed warship hull hidden beneath canopy
+      g.strokeStyle = "rgba(254, 240, 138, 0.35)";
+      g.lineWidth = 3;
+      g.setLineDash([8, 8]);
+      g.strokeRect(cx - 95, cy - 16, 190, 32);
+      g.setLineDash([]);
+    } else if (isDazzle) {
+      // Split-image coincidence rangefinder: top half & bottom half of zebra dazzle warship shifted apart!
+      g.fillStyle = "#0b2e24";
+      g.fillRect(cx - rad, cy - rad, rad * 2, rad);
+      g.fillStyle = "#061c17";
+      g.fillRect(cx - rad, cy, rad * 2, rad);
+      const splitErr = 38 + Math.sin(timeSec * 4.5) * 14;
+      // Top half (shifted right) — dazzle bridge & funnels
+      g.save();
+      g.beginPath(); g.rect(cx - rad, cy - rad, rad * 2, rad); g.clip();
+      const tx = cx + splitErr;
+      g.fillStyle = "#f8fafc"; g.fillRect(tx - 58, cy - 42, 116, 42);
+      g.fillStyle = "#0f172a";
+      g.fillRect(tx - 46, cy - 42, 22, 42); g.fillRect(tx + 8, cy - 42, 24, 42);
+      g.fillStyle = "#34d399";
+      g.fillRect(tx - 24, cy - 68, 16, 26); g.fillRect(tx + 12, cy - 62, 16, 20);
+      g.restore();
+      // Bottom half (shifted left) — zebra dazzle hull
+      g.save();
+      g.beginPath(); g.rect(cx - rad, cy, rad * 2, rad); g.clip();
+      const bx = cx - splitErr;
+      g.fillStyle = "#f8fafc";
+      g.beginPath(); g.moveTo(bx - 120, cy); g.lineTo(bx + 128, cy); g.lineTo(bx + 98, cy + 28); g.lineTo(bx - 96, cy + 28); g.closePath(); g.fill();
+      g.fillStyle = "#0f172a";
+      for (let si = -3; si <= 3; si++) {
+        g.beginPath();
+        g.moveTo(bx + si * 34, cy); g.lineTo(bx + si * 34 + 16, cy);
+        g.lineTo(bx + si * 34 - 4, cy + 28); g.lineTo(bx + si * 34 - 20, cy + 28);
+        g.closePath(); g.fill();
+      }
+      g.restore();
+      // Red misalignment vector arrows
+      g.strokeStyle = "#f87171";
+      g.lineWidth = 4;
+      g.setLineDash([8, 6]);
+      g.beginPath(); g.moveTo(cx - 110, cy - 82); g.lineTo(cx + 110, cy - 28); g.stroke();
+      g.setLineDash([]);
+    } else {
+      g.fillStyle = "#0b2e24";
+      g.fillRect(cx - rad, cy - rad, rad * 2, rad);
+      g.fillStyle = "#061c17";
+      g.fillRect(cx - rad, cy, rad * 2, rad);
+      const shipX = cx + Math.sin(shotProgress * Math.PI) * 75 - 20;
+      g.fillStyle = "#34d399";
+      g.beginPath();
+      g.moveTo(shipX - 105, cy - 6);
+      g.lineTo(shipX + 115, cy - 6);
+      g.lineTo(shipX + 90, cy + 16);
+      g.lineTo(shipX - 85, cy + 16);
+      g.closePath();
+      g.fill();
+      g.fillRect(shipX - 28, cy - 36, 52, 30);
+      g.fillRect(shipX - 10, cy - 52, 12, 16);
+      g.fillRect(shipX + 10, cy - 48, 12, 12);
+    }
     g.restore();
 
-    g.strokeStyle = "#6ee7b7";
+    g.strokeStyle = isRecon ? "#7dd3fc" : "#6ee7b7";
     g.lineWidth = 4;
     g.beginPath();
     g.arc(cx, cy, rad, 0, Math.PI * 2);
@@ -620,13 +862,15 @@ export function drawScreenMonitorCanvas(
       g.lineTo(cx + 10, cy + i * 42);
       g.stroke();
     }
-    g.fillStyle = "#a7f3d0";
+    g.fillStyle = isRecon ? "#bae6fd" : "#a7f3d0";
     g.textAlign = "left";
-    fitText(g, `PERISCOPE // ${camLabel.toUpperCase()}`, sx + 18, sy + 36, sw * 0.65, 24, (p) => `900 ${p}px 'Courier New', monospace`);
+    const prefix = isRecon ? "AERIAL OPTICS" : "PERISCOPE";
+    fitText(g, `${prefix} // ${camLabel.toUpperCase()}`, sx + 18, sy + 36, sw * 0.72, 24, (p) => `900 ${p}px 'Courier New', monospace`);
+    g.fillStyle = isDazzle ? "#fca5a5" : "#fde047";
     g.textAlign = "center";
     fitText(g, readoutLabel.toUpperCase(), cx, sy + sh - 18, sw - 48, 26, (p) => `900 ${p}px 'Courier New', monospace`);
   } else if (mode === "bomber_sight") {
-    // Circular dark night-recon optical reticle with glowing amber/cyan crosshairs, alt/speed readout & target grid
+    // Supports: (a) top-down bomber damage map when silhouette === "plane", (b) classic night-recon reticle
     g.fillStyle = "#06080f";
     g.fillRect(sx, sy, sw, sh);
     const cx = sx + sw / 2;
@@ -634,13 +878,43 @@ export function drawScreenMonitorCanvas(
     const rad = Math.min(sw, sh) * 0.43;
     g.save();
     g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.clip();
-    g.fillStyle = "#0c1222";
+    g.fillStyle = "#0c182c";
     g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
-    g.fillStyle = "#fbbf24";
-    for (let i = 0; i < 28; i++) {
-      const lx = cx - rad + 40 + ((i * 73) % (rad * 2 - 80));
-      const ly = cy - rad + 40 + ((i * 59) % (rad * 2 - 80));
-      g.fillRect(lx, ly, 10, 10);
+    if (silhouette === "plane") {
+      // Tactical blue grid + top-down bomber outline + glowing red wing/tail hits + untouched cyan engine rings
+      g.strokeStyle = "rgba(56,189,248,0.22)";
+      g.lineWidth = 2;
+      for (let gx = cx - rad; gx <= cx + rad; gx += 36) { g.beginPath(); g.moveTo(gx, cy - rad); g.lineTo(gx, cy + rad); g.stroke(); }
+      for (let gy = cy - rad; gy <= cy + rad; gy += 36) { g.beginPath(); g.moveTo(cx - rad, gy); g.lineTo(cx + rad, gy); g.stroke(); }
+      g.fillStyle = "#94a3b8";
+      g.strokeStyle = "#e0f2fe";
+      g.lineWidth = 3;
+      g.beginPath(); g.roundRect(cx - 22, cy - 135, 44, 270, 16); g.fill(); g.stroke();
+      g.fillRect(cx - 172, cy - 36, 344, 52); g.strokeRect(cx - 172, cy - 36, 344, 52);
+      g.fillRect(cx - 72, cy + 92, 144, 28); g.strokeRect(cx - 72, cy + 92, 144, 28);
+      // Dense red bullet-hole dots on outer wings & rear fuselage
+      g.fillStyle = "#ef4444";
+      for (const [bx, by] of [
+        [-142, -14], [-126, 2], [-108, -20], [-88, 6], [-152, 4],
+        [140, -10], [122, 4], [104, -18], [86, 4], [150, -2],
+        [-10, 48], [12, 62], [-6, 82], [44, 106], [-46, 104], [0, 114],
+      ]) {
+        g.beginPath(); g.arc(cx + bx, cy + by, 7, 0, Math.PI * 2); g.fill();
+      }
+      // Pulsing emerald/cyan rings on untouched engines & nose cockpit
+      const pulseR = 19 + Math.sin(timeSec * 7) * 3;
+      g.strokeStyle = "#4ade80";
+      g.lineWidth = 4;
+      for (const [ex, ey] of [[-54, -26], [54, -26], [0, -96]] as const) {
+        g.beginPath(); g.arc(cx + ex, cy + ey, pulseR, 0, Math.PI * 2); g.stroke();
+      }
+    } else {
+      g.fillStyle = "#fbbf24";
+      for (let i = 0; i < 28; i++) {
+        const lx = cx - rad + 40 + ((i * 73) % (rad * 2 - 80));
+        const ly = cy - rad + 40 + ((i * 59) % (rad * 2 - 80));
+        g.fillRect(lx, ly, 10, 10);
+      }
     }
     g.restore();
     g.strokeStyle = "#38bdf8";
@@ -656,7 +930,7 @@ export function drawScreenMonitorCanvas(
     g.stroke();
     g.fillStyle = "#7dd3fc";
     g.textAlign = "left";
-    fitText(g, `ALT 18,000 FT • 210 KTS`, sx + 18, sy + 36, sw * 0.65, 22, (p) => `900 ${p}px 'Courier New', monospace`);
+    fitText(g, camLabel ? `TACTICAL // ${camLabel.toUpperCase()}` : "ALT 18,000 FT • 210 KTS", sx + 18, sy + 36, sw * 0.72, 22, (p) => `900 ${p}px 'Courier New', monospace`);
     g.fillStyle = "#fde047";
     g.textAlign = "center";
     fitText(g, readoutLabel.toUpperCase(), cx, sy + sh - 18, sw - 48, 26, (p) => `900 ${p}px 'Courier New', monospace`);
@@ -707,16 +981,31 @@ export function drawScreenMonitorCanvas(
         g.fillRect(itemX + i * 74 - 28, itemY - 40, 56, 82);
       }
     } else if (silhouette === "coin") {
-      // Glowing orange balance scale with tilted beam & clipped gold coin
-      g.fillRect(itemX - 6, itemY - 56, 12, 118);
-      g.fillRect(itemX - 54, itemY + 56, 108, 12);
-      g.save();
-      g.translate(itemX, itemY - 46);
-      g.rotate(-0.22);
-      g.fillRect(-76, -5, 152, 10);
-      g.beginPath(); g.arc(-66, 34, 24, 0, Math.PI * 2); g.fill();
-      g.fillRect(46, 22, 40, 16);
-      g.restore();
+      // High-magnification X-ray scan of serrated coin rim grooves + micrometer lock
+      g.strokeStyle = "#fbbf24";
+      g.lineWidth = 6;
+      g.beginPath();
+      g.arc(itemX, itemY, 68, 0, Math.PI * 2);
+      g.stroke();
+      // Zoomed radial reeded rim ridges around perimeter
+      for (let ri = 0; ri < 24; ri++) {
+        const a = (ri / 24) * Math.PI * 2 + shotProgress * 0.4;
+        g.fillStyle = "#ff9f1c";
+        g.save();
+        g.translate(itemX + Math.cos(a) * 76, itemY + Math.sin(a) * 76);
+        g.rotate(a);
+        g.fillRect(-5, -3, 14, 6);
+        g.restore();
+      }
+      // Inner crown/profile ring
+      g.fillStyle = "#ff8c1a";
+      g.beginPath();
+      g.arc(itemX, itemY, 46, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#08142b";
+      g.font = "900 44px serif";
+      g.textAlign = "center";
+      g.fillText("£", itemX, itemY + 15);
     } else if (silhouette === "plane" || silhouette === "tank" || silhouette === "warship") {
       g.fillRect(itemX - 88, itemY - 26, 176, 52);
       g.fillRect(itemX - 24, itemY - 62, 48, 124);
@@ -805,17 +1094,45 @@ export function drawTimeGaugeCanvas(
   }
 
   const flipped = shotProgress > 0.48;
-  const activeMonth = (flipped ? endMonth : startMonth).toUpperCase();
-  const dayNum = Math.max(1, Math.min(31, Math.round(1 + shotProgress * 29)));
+  const sUp = startMonth.trim().toUpperCase();
+  const eUp = endMonth.trim().toUpperCase();
+  const yearMatchS = sUp.match(/^(\d{4})$/);
+  const yearMatchE = eUp.match(/^(\d{4})$/);
+  const numMatchS = sUp.match(/^([A-Z]+)\s*(\d+)$/);
+  const numMatchE = eUp.match(/^([A-Z]+)\s*(\d+)$/);
+
+  let headerText = (flipped ? eUp : sUp).slice(0, 10);
+  let bigValue = String(Math.max(1, Math.min(31, Math.round(1 + shotProgress * 29))));
+  let caliperUnit = "GAP";
+  let gaugeLabel = "LEVEL";
+
+  if (yearMatchS && yearMatchE) {
+    // Historical year timeline (e.g. 1858 -> 1905, 1690 -> 1696)
+    const y0 = parseInt(yearMatchS[1], 10);
+    const y1 = parseInt(yearMatchE[1], 10);
+    const curY = Math.round(y0 + (y1 - y0) * shotProgress);
+    headerText = `${y0} → ${y1}`;
+    bigValue = String(curY);
+    caliperUnit = "SPEC";
+    gaugeLabel = "ERA";
+  } else if (numMatchS && numMatchE && numMatchS[1] === numMatchE[1]) {
+    // Numeric unit counter (e.g. MILE 01 -> MILE 90, DAY 01 -> DAY 08, MAY 01 -> MAY 31)
+    const unit = numMatchS[1];
+    const n0 = parseInt(numMatchS[2], 10);
+    const n1 = parseInt(numMatchE[2], 10);
+    const curN = Math.round(n0 + (n1 - n0) * shotProgress);
+    headerText = unit;
+    bigValue = String(curN).padStart(2, "0");
+    caliperUnit = unit === "MILE" ? "CURVE" : "SHIFT";
+    gaugeLabel = unit === "MILE" ? "LOAD" : "PACE";
+  }
 
   g.fillStyle = "#ffffff";
-  g.font = "900 58px 'Arial Black', sans-serif";
   g.textAlign = "center";
-  g.fillText(activeMonth.slice(0, 9), calX + calW / 2, calY + 88);
+  fitText(g, headerText, calX + calW / 2, calY + 86, calW - 36, 54, (p) => `900 ${p}px 'Arial Black', sans-serif`);
 
   g.fillStyle = INK;
-  g.font = "900 185px 'Arial Black', sans-serif";
-  g.fillText(String(dayNum), calX + calW / 2, calY + 340);
+  fitText(g, bigValue, calX + calW / 2, calY + 340, calW - 36, bigValue.length >= 4 ? 132 : 182, (p) => `900 ${p}px 'Arial Black', sans-serif`);
 
   // Page peel corner curl during transition
   if (shotProgress > 0.32 && shotProgress < 0.68) {
@@ -830,7 +1147,7 @@ export function drawTimeGaugeCanvas(
     g.stroke();
   }
 
-  // ---- Right side: Rising Mercury Thermometer ----
+  // ---- Right side: Rising Pressure / Intensity Gauge ----
   const tx = 655;
   const ty = 78;
   const th = 355;
@@ -841,19 +1158,23 @@ export function drawTimeGaugeCanvas(
   g.lineWidth = 9;
   g.strokeRect(tx - tw / 2, ty, tw, th);
 
-  // Mercury fill
+  // Mercury / gauge fill
   const tVal = tempStart + (tempEnd - tempStart) * shotProgress;
   const fillH = Math.max(24, (th - 16) * Math.max(0.05, Math.min(1, tVal)));
   const hotCol = tVal > 0.72 ? "#ff3b24" : "#e8543e";
   g.fillStyle = hotCol;
   g.fillRect(tx - tw / 2 + 10, ty + th - fillH, tw - 20, fillH);
 
-  // Thermometer bulb
+  // Bulb
   g.beginPath();
   g.arc(tx, ty + th + 34, 54, 0, Math.PI * 2);
   g.fillStyle = hotCol;
   g.fill();
   g.stroke();
+  g.fillStyle = "#ffffff";
+  g.font = "900 24px 'Arial Black', sans-serif";
+  g.textAlign = "center";
+  g.fillText(gaugeLabel, tx, ty + th + 42);
 
   // Scale ticks
   g.strokeStyle = INK;
@@ -882,7 +1203,7 @@ export function drawTimeGaugeCanvas(
     g.fillStyle = INK;
     g.font = "900 32px 'Courier New', monospace";
     g.textAlign = "right";
-    g.fillText(`GAP: ${gapMm} mm`, W - 78, cy + 35);
+    g.fillText(`${caliperUnit}: ${gapMm} mm`, W - 78, cy + 35);
   }
 }
 
@@ -994,6 +1315,59 @@ export function drawDiagramCardCanvas(
       g.fillStyle = locked ? "#22c55e" : "#fbbf24";
       g.fillRect(cx - (locked ? 114 : 78), cy + 8, 28, 16);
       g.fillRect(cx + (locked ? 86 : 50), cy + 8, 28, 16);
+    }
+  } else if (diagramKind === "vortex_wind_slots") {
+    // Left: solid slender tower swaying violently with red Karman vortex eddies; Right: hollow sky-slots letting cyan wind pass cleanly!
+    const sway = Math.sin(timeSec * 4.5) * 18;
+    // Left solid swaying tower
+    g.fillStyle = "#475569";
+    g.strokeStyle = "#ef4444";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(lcx - 32, boxY + boxH - 60);
+    g.lineTo(lcx + 32, boxY + boxH - 60);
+    g.lineTo(lcx + 32 + sway, boxY + 34);
+    g.lineTo(lcx - 32 + sway, boxY + 34);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    // Swirling red vortex spirals peeling off leeward side
+    g.strokeStyle = "#f87171";
+    g.lineWidth = 5;
+    for (let vi = 0; vi < 3; vi++) {
+      const vx = lcx + 76 + ((timeSec * 55 + vi * 26) % 44);
+      const vy = boxY + 86 + vi * 78 + Math.sin(timeSec * 5 + vi) * 10;
+      g.beginPath();
+      g.arc(vx, vy, 20, 0, Math.PI * 1.65);
+      g.stroke();
+    }
+    // Right rock-steady hollow tower with 2 open wind-slot gaps
+    g.fillStyle = "#475569";
+    g.strokeStyle = "#22c55e";
+    g.lineWidth = 5;
+    const segs: [number, number][] = [
+      [boxY + 34, 72],
+      [boxY + 148, 86],
+      [boxY + 276, boxH - 336],
+    ];
+    for (const [sy0, sh0] of segs) {
+      g.fillRect(rcx - 32, sy0, 64, Math.max(36, sh0));
+      g.strokeRect(rcx - 32, sy0, 64, Math.max(36, sh0));
+    }
+    // Cyan laminar wind arrows streaming cleanly THROUGH the 2 open hollow slots!
+    g.strokeStyle = "#38bdf8";
+    g.lineWidth = 6;
+    for (const slotY of [boxY + 126, boxY + 254]) {
+      const flowShift = ((timeSec * 90) % 42) - 21;
+      g.beginPath();
+      g.moveTo(rcx - 135 + flowShift, slotY);
+      g.lineTo(rcx + 125 + flowShift, slotY);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(rcx + 112 + flowShift, slotY - 10);
+      g.lineTo(rcx + 130 + flowShift, slotY);
+      g.lineTo(rcx + 112 + flowShift, slotY + 10);
+      g.stroke();
     }
   } else if (diagramKind === "tuned_mass_damper") {
     const sway = Math.sin(timeSec * 3.5) * 28;
