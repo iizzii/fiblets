@@ -66,6 +66,14 @@ export const PillarSchema = z.enum([
   "engineering_loophole",
   "historical_trick",
   "heist_loophole",
+  "malicious_compliance",
+  "petty_revenge",
+  "dumb_genius",
+  "absurd_law",
+  "corporate_blunder",
+  "animal_mastermind",
+  "accidental_invention",
+  "epic_fail",
 ]);
 export type PillarId = z.infer<typeof PillarSchema>;
 
@@ -208,6 +216,12 @@ export const SfxCueSchema = z.enum([
   "explosion_big",
   "paper_flip",
   "cash_rustle",
+  "rimshot",
+  "record_scratch",
+  "crickets",
+  "dramatic_sting",
+  "pop",
+  "whoosh",
 ]);
 export type SfxCue = z.infer<typeof SfxCueSchema>;
 
@@ -435,6 +449,10 @@ export const ShotSchema = z.object({
   actors: z.array(ActorShotStateSchema).default([]),
   rig: RigTriggerSchema.nullable().optional(),
   sfx: SfxCueSchema.nullable().optional(),
+  /** Comic-timing silence (ms) inserted before this line by synthesize_audio.py */
+  beat_pause_ms: z.number().int().min(0).max(900).default(0),
+  /** 1-3 punchline words that pop (bigger, yellow, shake) in CaptionsOverlay */
+  emphasis_words: z.array(z.string()).default([]),
   words: z.array(WordTimingSchema).default([]),
 });
 export type Shot = z.infer<typeof ShotSchema>;
@@ -448,6 +466,8 @@ export const EpisodeMetadataSchema = z.object({
   instagram_comment: z.string().optional(),
   facebook_description: z.string().optional(),
   facebook_comment: z.string().optional(),
+  fact_or_fib_question: z.string().nullable().optional(),
+  fact_or_fib_answer: z.string().nullable().optional(),
 });
 export type EpisodeMetadata = z.infer<typeof EpisodeMetadataSchema>;
 

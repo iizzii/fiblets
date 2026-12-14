@@ -1289,7 +1289,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 return
             sys_p = (
                 "Convert the user's short story idea into a structured Fiblets seed JSON.\n"
-                "Allowed pillar: engineering | wartime | loophole | design_secret\n"
+                "Allowed pillar: engineering | wartime | loophole | design_secret | malicious_compliance | petty_revenge | dumb_genius | absurd_law | corporate_blunder | animal_mastermind | accidental_invention | epic_fail\n"
                 "Allowed world: underground_cutaway | canyon_bridge | facility_interior | battlefield_outpost | city_station | ocean_vessel\n"
                 "Allowed visual_theme: noir_night_heist | noir_night_raid | red_canyon_day | muddy_trench_amber | vintage_brass_1854 | modern_steel_storm | ocean_storm_teal | tropical_dusk_sea | war_room_blueprints | bright_pop_day | mall_neon_crisp | sunny_suburb_vs_factory | luxury_lounge_gold | cargo_industrial_blue | cobalt_lake_cutaway | emerald_morning_park\n"
                 "Allowed hero_prop: elevator_shaft_cable | giant_golden_pendulum | bomber_blueprint_board | hollow_skyscraper_wind | conical_train_wheels | rooftop_fake_houses | palm_tree_warship | inflatable_rubber_tank | dazzle_zebra_ship | wooden_eiffel_decoy | turf_shop_tunnel_vault | mountain_of_pudding | vip_buffet_ticket_loop | wooden_human_crate | eiffel_scrap_contract | dam_glory_hole_funnel | dimpled_golf_airflow | revolving_door_windtunnel | escalator_brush_gears | ridged_gold_coin_press | generic_artifact\n"
@@ -1332,7 +1332,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             all_tags = sorted(blocked_tags | {str(t).strip().lower() for s in existing for t in (s.get("banned_concepts") or [])})
             sys_p = (
                 "Generate 10 fresh, bizarre, true-to-life 55s viral animated story seeds.\n"
-                "Allowed pillar: engineering | wartime | loophole | design_secret\n"
+                "Allowed pillar: engineering | wartime | loophole | design_secret | malicious_compliance | petty_revenge | dumb_genius | absurd_law | corporate_blunder | animal_mastermind | accidental_invention | epic_fail\n"
                 "Allowed world: underground_cutaway | canyon_bridge | facility_interior | battlefield_outpost | city_station | ocean_vessel\n"
                 "Allowed visual_theme: noir_night_heist | noir_night_raid | red_canyon_day | muddy_trench_amber | vintage_brass_1854 | modern_steel_storm | ocean_storm_teal | tropical_dusk_sea | war_room_blueprints | bright_pop_day | mall_neon_crisp | sunny_suburb_vs_factory | luxury_lounge_gold | cargo_industrial_blue | cobalt_lake_cutaway | emerald_morning_park\n"
                 "Allowed hero_prop: elevator_shaft_cable | giant_golden_pendulum | bomber_blueprint_board | hollow_skyscraper_wind | conical_train_wheels | rooftop_fake_houses | palm_tree_warship | inflatable_rubber_tank | dazzle_zebra_ship | wooden_eiffel_decoy | turf_shop_tunnel_vault | mountain_of_pudding | vip_buffet_ticket_loop | wooden_human_crate | eiffel_scrap_contract | dam_glory_hole_funnel | dimpled_golf_airflow | revolving_door_windtunnel | escalator_brush_gears | ridged_gold_coin_press | generic_artifact\n"

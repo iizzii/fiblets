@@ -38,6 +38,46 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
     "character_guard": {"voice": "en-US-GuyNeural", "fallback": "en-US-ChristopherNeural", "rate": "+8%", "pitch": "-4Hz"},
 }
 
+# Per-line emotional delivery for character voices: (rate delta %, pitch delta Hz) keyed by the speaker's expression
+EXPRESSION_PROSODY: dict[str, tuple[int, int]] = {
+    "panic": (10, 6),
+    "shocked": (6, 5),
+    "angry": (5, -2),
+    "laughing": (6, 4),
+    "smug": (-4, -1),
+    "deadpan": (-9, -3),
+    "eye_roll": (-6, -2),
+    "proud": (-2, 2),
+}
+
+# Comedy SFX that should land AFTER the spoken line (punchline stingers) rather than at shot start
+POST_LINE_SFX = {"rimshot", "crickets"}
+
+
+def emotional_prosody(base_rate: str, base_pitch: str, expression: str) -> tuple[str, str]:
+    """Shift edge-tts rate/pitch strings (e.g. '+8%', '-4Hz') by the speaker's expression."""
+    d_rate, d_pitch = EXPRESSION_PROSODY.get(expression or "", (0, 0))
+    if not d_rate and not d_pitch:
+        return base_rate, base_pitch
+    try:
+        r = int(base_rate.rstrip("%")) + d_rate
+        p = int(base_pitch.rstrip("Hz")) + d_pitch
+    except ValueError:
+        return base_rate, base_pitch
+    r = max(-30, min(40, r))
+    p = max(-20, min(20, p))
+    return f"{r:+d}%", f"{p:+d}Hz"
+
+
+def speaker_expression(shot: dict[str, Any]) -> str:
+    speaker = shot.get("speaker_id")
+    if not speaker or shot.get("voice", "narrator") == "narrator":
+        return ""
+    for a in shot.get("actors") or []:
+        if a.get("id") == speaker:
+            return str(a.get("expression") or "")
+    return ""
+
 
 def ffprobe_duration(path: Path) -> float:
     out = subprocess.check_output(
@@ -119,10 +159,11 @@ def fallback_word_timings(text: str, duration_s: float) -> list[dict[str, Any]]:
     return out
 
 
-async def synth_edge_tts(text: str, voice_role: str, raw_mp3: Path) -> list[dict[str, Any]]:
+async def synth_edge_tts(text: str, voice_role: str, raw_mp3: Path, expression: str = "") -> list[dict[str, Any]]:
     import edge_tts
 
     cfg = EDGE_VOICES.get(voice_role, EDGE_VOICES["narrator"])
+    rate, pitch = emotional_prosody(cfg["rate"], cfg["pitch"], expression)
     voices_to_try = [cfg["voice"], cfg["voice"], cfg.get("fallback", "en-US-ChristopherNeural")]
     last_err: Exception | None = None
 
@@ -130,10 +171,10 @@ async def synth_edge_tts(text: str, voice_role: str, raw_mp3: Path) -> list[dict
         try:
             try:
                 comm = edge_tts.Communicate(
-                    text, voice=voice_name, rate=cfg["rate"], pitch=cfg["pitch"], boundary="WordBoundary"
+                    text, voice=voice_name, rate=rate, pitch=pitch, boundary="WordBoundary"
                 )
             except TypeError:
-                comm = edge_tts.Communicate(text, voice=voice_name, rate=cfg["rate"], pitch=cfg["pitch"])
+                comm = edge_tts.Communicate(text, voice=voice_name, rate=rate, pitch=pitch)
 
             boundaries: list[dict[str, Any]] = []
             with raw_mp3.open("wb") as f:
@@ -335,7 +376,7 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
             if el_key and el_voices.get(voice_role):
                 raw_words = synth_elevenlabs(shot["text"], el_voices[voice_role], el_key, raw_mp3)
             else:
-                raw_words = await synth_edge_tts(shot["text"], voice_role, raw_mp3)
+                raw_words = await synth_edge_tts(shot["text"], voice_role, raw_mp3, speaker_expression(shot))
 
             clip_dur, lead_trim = convert_and_trim_wav48(raw_mp3, wav_clip)
             words_sec = align_words(shot["text"], raw_words, clip_dur, lead_trim)
@@ -351,6 +392,12 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
                     cursor_s += 0.16
                 else:
                     cursor_s += 0.08
+                # Comic beat: deliberate silence before a punchline (music ducks so the silence reads)
+                beat_ms = int(shot.get("beat_pause_ms") or 0)
+                if beat_ms > 0:
+                    beat_s = min(0.9, beat_ms / 1000.0)
+                    music_drops.append((max(0.0, cursor_s - 0.02), cursor_s + beat_s))
+                    cursor_s += beat_s
 
             shot_start_s = cursor_s
             shot_end_s = shot_start_s + clip_dur
@@ -367,6 +414,11 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
                         # Trigger explosion right as final climax line lands, never cutting off speech!
                         sfx_off = max(shot_start_s, shot_end_s - 0.20)
                         music_drops.append((max(0.0, sfx_off - 0.04), sfx_off + 0.35))
+                    elif sfx_name in POST_LINE_SFX:
+                        # Stinger lands right after the punchline; hold the shot so it isn't stepped on
+                        sfx_off = shot_end_s + 0.05
+                        music_drops.append((max(0.0, sfx_off - 0.04), sfx_off + min(sfx_dur, 1.2)))
+                        shot_end_s = sfx_off + min(sfx_dur, 1.2) * 0.6
                     else:
                         sfx_off = shot_start_s
                     sfx_events.append((sfx_file, sfx_off))
@@ -399,6 +451,14 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
             "wartime": "wartime_tension",
             "historical_trick": "wartime_tension",
             "design_secret": "design_bounce",
+            "malicious_compliance": "heist_pizzicato",
+            "petty_revenge": "heist_pizzicato",
+            "dumb_genius": "design_bounce",
+            "absurd_law": "heist_pizzicato",
+            "corporate_blunder": "design_bounce",
+            "animal_mastermind": "adventure_strings",
+            "accidental_invention": "adventure_strings",
+            "epic_fail": "design_bounce",
         }
         pillar = ep.get("pillar", "")
         default_track = pillar_music_map.get(pillar, "loophole_heist")

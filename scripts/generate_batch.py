@@ -4,7 +4,10 @@ Strict Pydantic parity with src/schema/episode.schema.ts plus automatic producti
   1. Role-Locked Cast Mapping (guards -> guard_uniform + guard_cap, inmates -> prison_jumpsuit, etc.)
   2. Camera-Motion Diversity Rule (bans consecutive identical shot_type on same target_id)
   3. Strict Speaker-Only Lip-Sync (speaker_id = None whenever voice == "narrator")
-  4. 24-30 shots, 155-185 words, 4 rotated content pillars, state/history.json deduplication
+  4. 24-30 shots, 155-185 words, rotated content pillars (incl. comedy pillars), state/history.json deduplication
+  5. Two-stage generation: comedy head-writer beat sheet (hooks scored, jokes, callback, loop line) -> director staging
+  6. Comedy gates on LLM output: >=5 character lines, >=2 character voices, caption emphasis words, comic beat pauses
+  7. Performance feedback: real channel stats from state/history.json (scripts/fetch_stats.py) steer prompts + seed picks
 """
 from __future__ import annotations
 
@@ -39,6 +42,31 @@ PILLAR_MUSIC_MAP: dict[str, str] = {
     "wartime": "wartime_tension",
     "historical_trick": "wartime_tension",
     "design_secret": "design_bounce",
+    # Comedy-first pillars (shareable "tag a friend" stories)
+    "malicious_compliance": "heist_pizzicato",
+    "petty_revenge": "heist_pizzicato",
+    "dumb_genius": "design_bounce",
+    "absurd_law": "heist_pizzicato",
+    "corporate_blunder": "design_bounce",
+    "animal_mastermind": "adventure_strings",
+    "accidental_invention": "adventure_strings",
+    "epic_fail": "design_bounce",
+}
+
+# Comedy SFX cues and the beat they are meant to punctuate (fed to the director prompt)
+COMEDY_SFX_GUIDE: dict[str, str] = {
+    "record_scratch": "freeze-frame 'Yep, that's me' / 'You're probably wondering...' moment (fires at shot start)",
+    "crickets": "awkward silence right after a terrible idea is announced (fires after the line)",
+    "rimshot": "final pun or dad-joke payoff (fires after the line)",
+    "dramatic_sting": "over-the-top seriousness / the reveal lands (fires at shot start)",
+    "pop": "quick visual gag, idea lightbulb, object appearing",
+    "whoosh": "fast transition / someone zooming off-screen",
+    "vine_boom": "absurd fact that deserves a hard stop",
+}
+
+COMEDY_PILLARS: set[str] = {
+    "malicious_compliance", "petty_revenge", "dumb_genius", "absurd_law",
+    "corporate_blunder", "animal_mastermind", "accidental_invention", "epic_fail",
 }
 
 OPENING_PRESETS: list[str] = [
@@ -152,6 +180,12 @@ SfxCue = Literal[
     "explosion_big",
     "paper_flip",
     "cash_rustle",
+    "rimshot",
+    "record_scratch",
+    "crickets",
+    "dramatic_sting",
+    "pop",
+    "whoosh",
 ]
 GagFxType = Literal[
     "none", "anger_purple", "eye_glint", "bullet_time", "sweat_drop", "impact_sparks", "speech_wink", "decoy_prop"
@@ -164,6 +198,14 @@ PillarType = Literal[
     "engineering_loophole",
     "historical_trick",
     "heist_loophole",
+    "malicious_compliance",
+    "petty_revenge",
+    "dumb_genius",
+    "absurd_law",
+    "corporate_blunder",
+    "animal_mastermind",
+    "accidental_invention",
+    "epic_fail",
 ]
 
 PROP_DYNAMIC_ANCHORS = {
@@ -198,6 +240,14 @@ WEEKLY_ROTATION: list[tuple[WorldName, PillarType, str]] = [
     ("city_station", "heist_loophole", "An urban transit or ticketing loophole that outsmarts a pompous boss"),
     ("ocean_vessel", "engineering_loophole", "A strange maritime hull, ballast, or lighthouse physics trick"),
     ("underground_cutaway", "historical_trick", "An underground bunker or escape-tunnel deception from history"),
+    ("facility_interior", "malicious_compliance", "A real worker who followed a ridiculous rule EXACTLY as written until the boss begged them to stop"),
+    ("city_station", "petty_revenge", "A real, perfectly legal act of petty revenge so elaborate it became legendary"),
+    ("ocean_vessel", "dumb_genius", "Someone whose plan sounded idiotic out loud but worked flawlessly"),
+    ("facility_interior", "corporate_blunder", "A real company decision so bad it cost millions, told from the overconfident boss's side"),
+    ("canyon_bridge", "accidental_invention", "A famous invention discovered by accident while someone was failing at something else"),
+    ("battlefield_outpost", "animal_mastermind", "A real animal that outsmarted soldiers, scientists, or an entire army"),
+    ("city_station", "absurd_law", "A real law or rule so absurd someone exploited it in the funniest way possible"),
+    ("ocean_vessel", "epic_fail", "A real, harmless, spectacular failure where every safety step made it worse"),
 ]
 
 
@@ -242,7 +292,11 @@ VALID_POSES = {
 }
 VALID_MOODS = {"positive", "negative", "shocked"}
 VALID_GAGS = {"none", "anger_purple", "eye_glint", "bullet_time", "sweat_drop", "impact_sparks", "speech_wink", "decoy_prop"}
-VALID_SFX = {"shovel_dig", "metal_saw", "wood_chop", "cannon_boom", "whoosh_fast", "steam_whistle", "train_clack", "gunshot_ricochet", "xray_beep", "ding", "vine_boom", "explosion_big", "paper_flip", "cash_rustle"}
+VALID_SFX = {
+    "shovel_dig", "metal_saw", "wood_chop", "cannon_boom", "whoosh_fast", "steam_whistle", "train_clack",
+    "gunshot_ricochet", "xray_beep", "ding", "vine_boom", "explosion_big", "paper_flip", "cash_rustle",
+    "rimshot", "record_scratch", "crickets", "dramatic_sting", "pop", "whoosh",
+}
 VALID_SHOT_TYPES = {
     "closeup_head",
     "closeup_prop_action",
@@ -416,6 +470,27 @@ class GeneratedShot(BaseModel):
     actors: list[ActorShotStateModel] = Field(default_factory=list)
     rig: Optional[RigTriggerModel] = None
     sfx: Optional[SfxCue] = None
+    # Comic timing: silence (ms) inserted BEFORE this line so the punchline lands
+    beat_pause_ms: int = Field(default=0, ge=0, le=900)
+    # 1-3 punchline words to pop in the captions (bigger, yellow, shake)
+    emphasis_words: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def coerce_comedy_fields(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            bp = data.get("beat_pause_ms")
+            try:
+                data["beat_pause_ms"] = max(0, min(900, int(float(bp)))) if bp not in (None, "", "null") else 0
+            except (TypeError, ValueError):
+                data["beat_pause_ms"] = 0
+            ew = data.get("emphasis_words")
+            if isinstance(ew, str):
+                ew = [w for w in re.split(r"[,\s]+", ew) if w]
+            if not isinstance(ew, list):
+                ew = []
+            data["emphasis_words"] = [p for w in ew for p in str(w).split() if p.strip()][:3]
+        return data
 
     @model_validator(mode="before")
     @classmethod
@@ -447,6 +522,9 @@ class GeneratedMetadata(BaseModel):
     instagram_comment: Optional[str] = None
     facebook_description: Optional[str] = None
     facebook_comment: Optional[str] = None
+    # "Fact or Fib?" engagement game (answer lives in the pinned comment, never in the video)
+    fact_or_fib_question: Optional[str] = None
+    fact_or_fib_answer: Optional[str] = None
 
 
 class GeneratedEpisode(BaseModel):
@@ -576,6 +654,33 @@ class GeneratedEpisode(BaseModel):
         # Ensure #Shorts in YouTube title or description
         if "#shorts" not in self.metadata.youtube_title.lower() and "#shorts" not in self.metadata.youtube_description.lower():
             self.metadata.youtube_description = self.metadata.youtube_description.rstrip() + "\n\n#Shorts"
+        return self
+
+
+MIN_CHARACTER_LINES = 5
+MIN_EMPHASIS_SHOTS = 3
+
+
+class LLMGeneratedEpisode(GeneratedEpisode):
+    """GeneratedEpisode + comedy-quality gates. Only applied to LLM output (mocks stay on the base model),
+    so a script that is mostly narrator gets bounced back through the router's Pydantic repair retry."""
+
+    @model_validator(mode="after")
+    def enforce_comedy_guardrails(self) -> "LLMGeneratedEpisode":
+        char_lines = [s for s in self.shots if s.voice != "narrator"]
+        if len(char_lines) < MIN_CHARACTER_LINES:
+            raise ValueError(
+                f"Only {len(char_lines)} character lines; need >= {MIN_CHARACTER_LINES} "
+                "(target 30-40% of shots). Give characters real dialogue and make sure the speaking "
+                "character is listed as a visible actor in that shot."
+            )
+        voices = {s.voice for s in char_lines}
+        if len(voices) < 2:
+            raise ValueError("All character lines use one voice; use at least 2 distinct character voices for banter.")
+        if sum(1 for s in self.shots if s.emphasis_words) < MIN_EMPHASIS_SHOTS:
+            raise ValueError(f"Mark emphasis_words (1-3 punchline words) on at least {MIN_EMPHASIS_SHOTS} joke shots.")
+        if not any(s.beat_pause_ms >= 250 for s in self.shots):
+            raise ValueError("No comic beat pauses; set beat_pause_ms 300-600 before at least one punchline.")
         return self
 
 
@@ -743,15 +848,23 @@ def select_seeds_for_batch(count: int, explicit_seed_ids: Optional[list[str]] = 
     last_pillar = chosen[-1].get("pillar") if chosen else None
 
     while len(chosen) < count and unused:
-        # Prefer rotating pillar, world, and visual_theme cleanly
+        # Prefer rotating pillar, world, and visual_theme cleanly, then virality + real channel performance
+        pillar_w = pillar_performance_weights()
         best_idx = 0
-        best_score = -1
+        best_score = float("-inf")
         for idx, cand in enumerate(unused):
             score = (
                 (4 if cand.get("world") != last_world else 0)
                 + (3 if cand.get("visual_theme") != last_theme else 0)
                 + (2 if cand.get("pillar") != last_pillar else 0)
             )
+            try:
+                score += float(cand.get("virality_score") or 0) * 0.4  # 0-10 -> up to +4
+            except (TypeError, ValueError):
+                pass
+            if pillar_w:
+                # >1.0 = pillar beats channel average; unseen pillars get a mild exploration bonus
+                score += 3.0 * (pillar_w.get(str(cand.get("pillar")), 1.1) - 1.0)
             if score > best_score:
                 best_score = score
                 best_idx = idx
@@ -773,6 +886,203 @@ def load_recent_history(limit: int = 35) -> list[dict]:
     return data.get("episodes", [])[-limit:]
 
 
+# --------------------------------------------------------------------------------------
+# Performance feedback loop (stats written into state/history.json by scripts/fetch_stats.py)
+# --------------------------------------------------------------------------------------
+def _episodes_with_stats(min_age_days: int = 2) -> list[dict]:
+    """History entries that have a performance score and are old enough for the numbers to settle."""
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    out: list[dict] = []
+    for h in load_recent_history(limit=500):
+        stats = h.get("stats") or {}
+        if not isinstance(stats.get("score"), (int, float)):
+            continue
+        try:
+            pub = datetime.strptime(str(h.get("publish_date", "")), "%Y-%m-%d").date()
+            if (today - pub).days < min_age_days:
+                continue
+        except ValueError:
+            pass
+        out.append(h)
+    return out
+
+
+def build_performance_block(top_n: int = 5) -> str:
+    """WHAT WORKED / AVOID lines for the prompts. Empty string until at least 6 scored episodes exist."""
+    scored = sorted(_episodes_with_stats(), key=lambda h: float(h["stats"]["score"]), reverse=True)
+    if len(scored) < 6:
+        return ""
+
+    def line(h: dict) -> str:
+        s = h["stats"]
+        return (
+            f"- \"{h.get('title', '')}\" [{h.get('topic_category', '')}] "
+            f"views={s.get('views', 0)} likes={s.get('likes', 0)} comments={s.get('comments', 0)}"
+        )
+
+    top = scored[:top_n]
+    bottom = scored[-top_n:] if len(scored) >= top_n * 2 else scored[-max(1, len(scored) // 3):]
+    return (
+        "\nAUDIENCE PERFORMANCE DATA (real channel stats - learn from it):\n"
+        "WHAT WORKED (copy the hook style, title shape, and comedic energy - NOT the topic):\n"
+        + "\n".join(line(h) for h in top)
+        + "\nUNDERPERFORMED (avoid this style of hook/title/topic):\n"
+        + "\n".join(line(h) for h in bottom)
+        + "\n"
+    )
+
+
+def pillar_performance_weights() -> dict[str, float]:
+    """Relative score per pillar (1.0 = channel average). Unseen pillars get a small exploration bonus."""
+    scored = _episodes_with_stats()
+    if len(scored) < 6:
+        return {}
+    overall = sum(float(h["stats"]["score"]) for h in scored) / len(scored) or 1.0
+    buckets: dict[str, list[float]] = {}
+    for h in scored:
+        buckets.setdefault(str(h.get("topic_category", "")), []).append(float(h["stats"]["score"]))
+    return {p: (sum(v) / len(v)) / overall for p, v in buckets.items() if p}
+
+
+# --------------------------------------------------------------------------------------
+# Stage A: comedy head-writer beat sheet (story + jokes first, staging later)
+# --------------------------------------------------------------------------------------
+class HookCandidate(BaseModel):
+    text: str = Field(min_length=8, max_length=140)
+    curiosity: int = Field(ge=1, le=10)
+    specificity: int = Field(ge=1, le=10)
+    stakes: int = Field(ge=1, le=10)
+
+    @property
+    def total(self) -> int:
+        bonus = 2 if re.search(r"\d", self.text) else 0
+        return self.curiosity + self.specificity + self.stakes + bonus
+
+
+class CharacterVoice(BaseModel):
+    role: str
+    voice: Literal["character_boss", "character_skeptic", "character_guard"]
+    personality: str
+    signature_line: str
+
+
+class BeatSheet(BaseModel):
+    title: str = Field(min_length=6, max_length=90)
+    premise: str = Field(min_length=10)
+    comedic_engine: str = Field(min_length=8, description="What makes this story inherently funny")
+    hook_candidates: list[HookCandidate] = Field(min_length=3, max_length=6)
+    characters: list[CharacterVoice] = Field(min_length=2, max_length=4)
+    callback_setup: str
+    jokes: list[str] = Field(min_length=4, max_length=8)
+    rehook_1: str
+    rehook_2: str
+    twist: str
+    callback_payoff: str
+    loop_last_line: str = Field(min_length=4, max_length=120)
+    fact_or_fib_question: str
+    fact_or_fib_answer: str
+    score_funny: int = Field(ge=1, le=10)
+    score_hook: int = Field(ge=1, le=10)
+    score_clarity: int = Field(ge=1, le=10)
+    critique: str = ""
+
+    def best_hook(self) -> HookCandidate:
+        return max(self.hook_candidates, key=lambda h: h.total)
+
+
+def build_writer_prompt(world: WorldName, pillar: PillarType, theme: str, seed: Optional[dict], batch_premises: list[str]) -> str:
+    banned_titles, blocked_tags = build_unified_blocklist()
+    seed_block = ""
+    if seed:
+        seed_block = (
+            f"ASSIGNED TRUE STORY: {seed.get('title')}\n"
+            f"- Hook idea: {seed.get('hook')}\n- Reveal: {seed.get('reveal')}\n"
+            f"- Director notes: {seed.get('custom_notes') or 'None'}\n"
+        )
+    banned = "\n".join(f"- {t}" for t in (banned_titles[-30:] + batch_premises)) or "- (none)"
+    return f"""You are the head comedy writer for "Fiblets", an animated Shorts channel that tells TRUE, surprising stories as fast cartoon sketches (55-65s).
+Think: Ricks Clips energy + a sitcom writers' room. Viewers should laugh at least 4 times and want to send it to a friend.
+
+PILLAR: {pillar} ({theme})
+WORLD / SETTING: {world}
+{seed_block}
+WRITE A BEAT SHEET (no staging, no camera talk):
+1. hook_candidates: 5 different 1-sentence hooks (<= 16 words). Each needs a specific number or stake AND a contradiction. Score each honestly 1-10 on curiosity, specificity, stakes. Never start with "Did you know"/"Have you ever"/greetings.
+2. characters: 2-3 characters mapped to fixed voices: character_boss (pompous, overconfident, always wrong), character_skeptic (sarcastic, best one-liners), character_guard (clueless, painfully literal). Give each a signature_line they could say.
+3. callback_setup: a small detail planted early that returns as the final punchline (callback_payoff).
+4. jokes: 4-8 actual jokes written as spoken lines (character lines or narrator deadpan). Use rule of three, dramatic irony, understatement, escalation. Punch up at bosses/rules, never at victims.
+5. rehook_1 (~15s) and rehook_2 (~35s): one-line "it gets worse" moments that stop the scroll.
+6. twist: the real reveal, explained in one clear sentence.
+7. loop_last_line: the final spoken line, written so it flows straight back into the best hook (seamless loop).
+8. fact_or_fib_question/answer: a "Fact or Fib?" comment question about a TRUE surprising detail + the answer. Never invent false facts.
+9. Self-review: score_funny, score_hook, score_clarity (1-10, be harsh) + a one-line critique.
+
+Stay historically truthful; exaggerate reactions, never facts.
+
+NEVER REUSE THESE PREMISES/TITLES:
+{banned}
+Blocked concept tags: {', '.join(sorted(blocked_tags)[:35]) or 'none'}
+{build_performance_block()}
+Return ONLY minified JSON with keys: title, premise, comedic_engine, hook_candidates[{{text,curiosity,specificity,stakes}}], characters[{{role,voice,personality,signature_line}}], callback_setup, jokes[], rehook_1, rehook_2, twist, callback_payoff, loop_last_line, fact_or_fib_question, fact_or_fib_answer, score_funny, score_hook, score_clarity, critique."""
+
+
+def write_beat_sheet(
+    world: WorldName,
+    pillar: PillarType,
+    theme: str,
+    seed: Optional[dict],
+    batch_premises: list[str],
+    force_provider: str = "",
+    force_model: str = "",
+    extra_instruction: str = "",
+    min_funny: int = 7,
+) -> Optional[dict]:
+    """Stage A. Returns a compact beat-sheet dict for the director prompt, or None if every provider failed
+    (the pipeline then falls back to the original single-pass generation)."""
+    import llm_router
+
+    sys_p = build_writer_prompt(world, pillar, theme, seed, batch_premises)
+    user_p = "Write the beat sheet now." + (f" Director note: {extra_instruction}" if extra_instruction else "")
+    try:
+        sheet, _ = llm_router.generate_validated_json(
+            sys_p, user_p, BeatSheet, force_provider=force_provider, force_model=force_model,
+            temperature=0.95, max_tokens=3000,
+        )
+        if sheet.score_funny < min_funny:
+            print(f"  [writer] self-score funny={sheet.score_funny} < {min_funny}; punching up once ({sheet.critique[:80]})")
+            punch_p = (
+                user_p + f"\nYOUR PREVIOUS DRAFT SCORED funny={sheet.score_funny}. Critique: {sheet.critique}\n"
+                "Rewrite with sharper, more surprising jokes, a stronger callback, and a meaner (but kind) boss character."
+            )
+            sheet2, _ = llm_router.generate_validated_json(
+                sys_p, punch_p, BeatSheet, force_provider=force_provider, force_model=force_model,
+                temperature=1.0, max_tokens=3000,
+            )
+            if sheet2.score_funny >= sheet.score_funny:
+                sheet = sheet2
+    except Exception as exc:  # noqa: BLE001 - writer stage is an enhancement, never a hard failure
+        print(f"  [writer] beat sheet failed ({exc}); falling back to single-pass generation")
+        return None
+
+    best = sheet.best_hook()
+    print(f"  [writer] hook (score {best.total}): {best.text}  | funny={sheet.score_funny}")
+    data = sheet.model_dump(exclude={"hook_candidates", "score_funny", "score_hook", "score_clarity", "critique"})
+    data["chosen_hook"] = best.text
+    return data
+
+
+def apply_engagement_metadata(gen: GeneratedEpisode) -> None:
+    """Turn the Fact-or-Fib pair into the pinned first comment (answer included, so nothing false is left standing)."""
+    q = (gen.metadata.fact_or_fib_question or "").strip()
+    a = (gen.metadata.fact_or_fib_answer or "").strip()
+    if not q or not a:
+        return
+    if not q.lower().startswith("fact or fib"):
+        q = f"Fact or Fib: {q}"
+    gen.metadata.youtube_comment = f"🤥 {q} Guess before you peek 👀\n\n.\n.\n.\nAnswer: {a}"
+    gen.metadata.instagram_comment = gen.metadata.instagram_comment or f"🤥 {q} Comment FACT or FIB 👇"
+
+
 def build_system_prompt(
     world: WorldName,
     pillar: PillarType,
@@ -781,6 +1091,7 @@ def build_system_prompt(
     batch_premises: list[str],
     seed: Optional[dict] = None,
     opening_preset: str = "closeup_prop_action",
+    beat_sheet: Optional[dict] = None,
 ) -> str:
     # Compact one-liners combining history + blocked seed concepts
     banned_titles, blocked_tags = build_unified_blocklist()
@@ -809,19 +1120,43 @@ def build_system_prompt(
             f"- Required Music Track: {music_track}\n"
         )
 
+    beat_block = ""
+    if beat_sheet:
+        beat_block = (
+            "\nAPPROVED COMEDY BEAT SHEET (from the head writer). Stage THIS story and THESE jokes. "
+            "Keep the chosen hook as Shot 1 (light edits for length only), keep every joke, the callback "
+            "payoff, both rehooks, the character voices/personalities, and use loop_last_line as the FINAL shot's text:\n"
+            f"{json.dumps(beat_sheet, ensure_ascii=False)}\n"
+        )
+    sfx_guide = "\n".join(f"   - {k}: {v}" for k, v in COMEDY_SFX_GUIDE.items())
+
     return f"""You are a viral animated micro-story director writing 55-65 second Ricks-Clips-style paradox shorts.
+Your shorts are FUNNY first and educational second: a sketch with a true story inside, not a documentary.
 
 WORLD: {world}
 VALID ANCHORS FOR THIS WORLD: {anchors}, hero_prop
 CONTENT PILLAR: {pillar} ({theme})
-{seed_block}
+{seed_block}{beat_block}
 STRICT 5-ACT FORMULA & PACING:
 - Word count: STRICTLY 155 to 185 total words across 24 to 28 shots (avg 1.9-2.5s/shot at 175 WPM).
-- Act 1 (Shots 1-2, 0-4s): Instant paradox hook mid-action showcasing the 3D Hero Prop! On Shot 1 (s01), set shot_type="{opening_preset}" and target_id="hero_prop" (with main hero actor active). NEVER open with "Did you know", "Have you ever", or greetings.
-- Act 2 (Shots 3-6): Conversational bridge ("You see...", "Here's the catch...") + NewspaperPropRig or world context.
-- Act 3 (Shots 7-14): Escalation, mockery, at least 1 character micro-interjection (3-7 words, voice=character_guard|character_skeptic|character_boss), at least 1 TimeGaugeRig or ScreenMonitorRig (cctv/xray).
-- Act 4 (Shots 15-19): Turning point / high-stakes raid or heat test with rapid cuts + cartoon gag FX (anger_purple, eye_glint, sweat_drop).
-- Act 5 (Shots 20-24+): pause_before_reveal=true -> cutaway_reveal or thermal_glow climax -> smash ending (explosion_climax or ironic payoff). ZERO outro, ZERO subscribe CTA!
+- Act 1 (Shots 1-2, 0-4s): Instant paradox hook mid-action showcasing the 3D Hero Prop! The hook MUST contain a specific number or stake AND a contradiction ("He paid $0... for a $40,000 flight."). On Shot 1 (s01), set shot_type="{opening_preset}" and target_id="hero_prop" (with main hero actor active). NEVER open with "Did you know", "Have you ever", or greetings.
+- Act 2 (Shots 3-6): Conversational bridge ("You see...", "Here's the catch...") + NewspaperPropRig or world context. Plant the CALLBACK setup here.
+- Act 3 (Shots 7-14): Escalation + mockery. Characters argue/banter. At least 1 TimeGaugeRig or ScreenMonitorRig (cctv/xray). REHOOK around shot 8 ("But that's not even the crazy part.").
+- Act 4 (Shots 15-19): Turning point / high-stakes raid or heat test with rapid cuts + cartoon gag FX (anger_purple, eye_glint, sweat_drop). REHOOK around shot 16 ("And then it got worse.").
+- Act 5 (Shots 20-24+): pause_before_reveal=true -> cutaway_reveal or thermal_glow climax -> smash ending (explosion_climax or ironic payoff) that pays off the CALLBACK. ZERO outro, ZERO subscribe CTA!
+- LOOP ENDING: the FINAL line must flow straight back into Shot 1's text so the video loops seamlessly (e.g. last line "...which is exactly why" -> first line "He mailed himself across the ocean.").
+
+COMEDY RULES (MANDATORY - a script without real jokes is a FAILED script):
+1. AT LEAST 4 distinct jokes, roughly one laugh every 6-8 seconds. Facts must be delivered AS jokes, never as dry lists ("In 1964, X happened." is banned unless a punchline follows in the next shot).
+2. CHARACTER DIALOGUE: 30-40% of shots (7-10 shots) are spoken by characters (voice=character_boss|character_skeptic|character_guard), using at least 2 different character voices. The speaking character MUST be a visible actor in that shot.
+3. FIXED VOICE PERSONALITIES: character_boss = pompous, overconfident, always wrong; character_skeptic = sarcastic, doubts everything, gets the best one-liners; character_guard = clueless and painfully literal.
+4. TECHNIQUES - use at least 3: rule of three (two normal beats, absurd third); callback (Act 2 detail returns as the Act 5 punchline); dramatic irony (audience knows the trick, the boss doesn't); deadpan understatement ("It went... fine." over chaos); escalation (each attempt bigger and dumber); a character saying the audience's exact thought.
+5. REACTION SHOTS: put a character reaction (facepalm, eye_roll, panic, shocked, laughing_point) right after each big narrator beat.
+6. COMIC TIMING: set beat_pause_ms=300-600 on the shot that delivers a punchline (silence before it lands). Use it on 2-4 shots.
+7. CAPTION EMPHASIS: set emphasis_words to the 1-3 punchline words on every joke shot (at least 4 shots). Words must appear verbatim in that shot's text.
+8. COMEDY SFX (use 3-5 per episode, never two in a row):
+{sfx_guide}
+9. Keep it kind: punch up at pompous bosses/rules/systems, never at victims, groups, or real tragedies.
 
 MANDATORY CINEMATOGRAPHY & STAGING RULES:
 1. EXACT SUB-MODE MATCHING: Select matching world_config sub-mode (e.g. exhibition_shaft for Otis elevator, cargo_warehouse, mint_workshop, skyscraper_core, skyscraper_lobby, night_decoy, supermarket_aisle, airport_lounge, paris_plaza, mall_escalator, factory_rooftop, turf_shop_bank, dam_reservoir, island_cove, open_convoy, golf_fairway). NEVER default non-heist stories to bank_vault or vault newspapers!
@@ -843,7 +1178,7 @@ BANNED PREVIOUS PREMISES & CONCEPTS (NEVER REPEAT):
 Titles:
 {banned_block}
 Blocked Concept Tags: {tags_block}
-"""
+{build_performance_block()}"""
 
 
 def build_json_schema_instructions() -> str:
@@ -852,7 +1187,7 @@ def build_json_schema_instructions() -> str:
   "title": "Short punchy title",
   "premise_summary": "1-sentence summary",
   "punchline_summary": "1-sentence twist",
-  "pillar": "engineering | wartime | loophole | design_secret",
+  "pillar": "engineering | wartime | loophole | design_secret | malicious_compliance | petty_revenge | dumb_genius | absurd_law | corporate_blunder | animal_mastermind | accidental_invention | epic_fail",
   "world": "<assigned world>",
   "visual_theme": "<assigned visual_theme>",
   "hero_prop": "<assigned hero_prop>",
@@ -884,18 +1219,22 @@ def build_json_schema_instructions() -> str:
         { "id": "hero", "anchor": "<valid anchor or prop_deck/prop_upper_beam>", "facing": 1, "expression": "neutral|deadpan|shocked|smug|angry|laughing|eye_roll|panic|focused|proud", "pose": "idle|digging|sawing|crawling|peeking_binoculars|holding_newspaper|holding_mug|running|saluting|facepalm|smug_wink|pointing|laughing_point|chopping_axe|hammering|lifting_overhead|cheering|holding_briefcase|eating_feast|shaving_knife|curled_hiding|bracing_wind|holding_gift", "mouth_mood": "positive|negative|shocked", "gag_fx": "none|anger_purple|eye_glint|bullet_time|sweat_drop|impact_sparks|speech_wink|decoy_prop", "count": 1, "visible": true }
       ],
       "rig": null,
-      "sfx": null (or one of: shovel_dig, metal_saw, wood_chop, cannon_boom, whoosh_fast, steam_whistle, train_clack, gunshot_ricochet, xray_beep, ding, vine_boom, explosion_big, paper_flip, cash_rustle)
+      "sfx": null (or one of: shovel_dig, metal_saw, wood_chop, cannon_boom, whoosh_fast, steam_whistle, train_clack, gunshot_ricochet, xray_beep, ding, vine_boom, explosion_big, paper_flip, cash_rustle, rimshot, record_scratch, crickets, dramatic_sting, pop, whoosh),
+      "beat_pause_ms": 0 (300-600 on punchline shots),
+      "emphasis_words": [] (1-3 punchline words copied verbatim from text, on joke shots)
     }
   ],
   "metadata": {
     "youtube_title": "<curiosity-gap title <=90 chars + 1 natural emoji + #Shorts>",
     "youtube_description": "<2 punchy human sentences + question to spark comments + 4-6 hashtags including #Shorts>",
     "youtube_tags": ["shorts", "true story", "history", "<8-12 specific topic tags>"],
-    "youtube_comment": "<casual human-written question/reaction for the creator's own comment>",
+    "youtube_comment": "<argument-starting question specific to THIS story, e.g. 'Genius or criminal? 👇'>",
     "instagram_caption": "<scroll-stopping 1-line hook + blank line + relatable question + 8-12 hashtags>",
-    "instagram_comment": "<playful human debate/question to reply in comments>",
+    "instagram_comment": "<'tag a friend who would do this' style line specific to the story>",
     "facebook_description": "<conversational storytelling caption + question + 4-5 clean hashtags>",
-    "facebook_comment": "<warm behind-the-scenes/discussion comment written like a real creator>"
+    "facebook_comment": "<warm behind-the-scenes/discussion comment written like a real creator>",
+    "fact_or_fib_question": "<'Fact or Fib?' question about a TRUE surprising detail from the story, e.g. 'Fact or Fib: he survived 63 hours in that box?'>",
+    "fact_or_fib_answer": "<'FACT!' or 'FIB!' + 1 short sentence with the real detail. Never put false claims in the video itself.>"
   }
 }
 RIG EXAMPLES (optional per shot):
@@ -920,30 +1259,49 @@ def generate_one_episode(
     seed: Optional[dict] = None,
     opening_preset: str = "closeup_prop_action",
     extra_instruction: str = "",
+    use_writer_stage: bool = True,
 ) -> GeneratedEpisode:
     import llm_router
 
     blocked_titles, blocked_tags = build_unified_blocklist()
+    beat_sheet = (
+        write_beat_sheet(world, pillar, theme, seed, batch_premises, force_provider, force_model, extra_instruction)
+        if use_writer_stage and os.getenv("FIBLETS_WRITER_STAGE", "1") != "0"
+        else None
+    )
     sys_prompt = (
-        build_system_prompt(world, pillar, theme, history, batch_premises, seed=seed, opening_preset=opening_preset)
+        build_system_prompt(
+            world, pillar, theme, history, batch_premises, seed=seed, opening_preset=opening_preset, beat_sheet=beat_sheet
+        )
         + "\n\n"
         + build_json_schema_instructions()
     )
     extra_clause = f"\nADDITIONAL DIRECTOR INSTRUCTION: {extra_instruction}" if extra_instruction else ""
     seed_clause = f" Base the story strictly on assigned seed '{seed['title']}'." if seed else ""
+    beat_clause = " Stage the APPROVED COMEDY BEAT SHEET exactly." if beat_sheet else ""
     user_prompt = (
-        f"Generate 1 original 24-shot viral 5-Act paradox story in world='{world}' for pillar='{pillar}'.{seed_clause}{extra_clause} "
-        "Target 165-185 total words across 24 shots. Return ONLY valid JSON."
+        f"Generate 1 original 24-shot viral 5-Act comedy paradox story in world='{world}' for pillar='{pillar}'.{seed_clause}{beat_clause}{extra_clause} "
+        "Target 165-185 total words across 24 shots, 7-10 character lines, 4+ jokes. Return ONLY valid JSON."
     )
-    validated, _meta = llm_router.generate_validated_json(
-        system_prompt=sys_prompt,
-        user_prompt=user_prompt,
-        model_cls=GeneratedEpisode,
-        force_provider=force_provider,
-        force_model=force_model,
-        temperature=0.82,
-        max_tokens=8192,
-    )
+
+    def _generate(prompt: str, temperature: float) -> GeneratedEpisode:
+        try:
+            ep, _ = llm_router.generate_validated_json(
+                system_prompt=sys_prompt, user_prompt=prompt, model_cls=LLMGeneratedEpisode,
+                force_provider=force_provider, force_model=force_model, temperature=temperature, max_tokens=8192,
+            )
+            return ep
+        except Exception as exc:  # noqa: BLE001
+            # Comedy gates are strict; never lose a whole batch slot over them.
+            print(f"  [director] comedy gates not met by any model ({exc}); accepting best-effort script")
+            ep, _ = llm_router.generate_validated_json(
+                system_prompt=sys_prompt, user_prompt=prompt, model_cls=GeneratedEpisode,
+                force_provider=force_provider, force_model=force_model, temperature=temperature, max_tokens=8192,
+            )
+            return ep
+
+    # Staging needs valid JSON more than wild creativity once the jokes are already written.
+    validated = _generate(user_prompt, 0.65 if beat_sheet else 0.82)
 
     if seed is None:
         conflict = check_similarity_conflict(
@@ -958,15 +1316,7 @@ def generate_one_episode(
                 + f"\nSIMILARITY GATE REJECTION: Your previous concept ({validated.title}) {conflict}. "
                 "Pick a completely different domain/object and generate a brand-new story!"
             )
-            validated, _meta = llm_router.generate_validated_json(
-                system_prompt=sys_prompt,
-                user_prompt=retry_prompt,
-                model_cls=GeneratedEpisode,
-                force_provider=force_provider,
-                force_model=force_model,
-                temperature=0.9,
-                max_tokens=8192,
-            )
+            validated = _generate(retry_prompt, 0.9)
 
     if seed:
         validated.seed_id = seed.get("id")
@@ -981,7 +1331,21 @@ def generate_one_episode(
         if opening_preset in ("closeup_prop_action", "dutch_twist", "vertical_dive"):
             validated.shots[0].target_id = "hero_prop"
     validated.music_track = PILLAR_MUSIC_MAP.get(validated.pillar, "loophole_heist")  # type: ignore[assignment]
+    if beat_sheet:
+        if not validated.metadata.fact_or_fib_question:
+            validated.metadata.fact_or_fib_question = beat_sheet.get("fact_or_fib_question")
+            validated.metadata.fact_or_fib_answer = beat_sheet.get("fact_or_fib_answer")
+    apply_engagement_metadata(validated)
+    _strip_invalid_emphasis(validated)
     return validated
+
+
+def _strip_invalid_emphasis(gen: GeneratedEpisode) -> None:
+    """Keep only emphasis words that really occur in the shot text (captions match on normalized words)."""
+    norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())  # noqa: E731
+    for s in gen.shots:
+        text_words = {norm(w) for w in s.text.split()}
+        s.emphasis_words = [w for w in s.emphasis_words if norm(w) in text_words][:3]
 
 
 def generate_single_episode_from_seed(
@@ -1480,6 +1844,10 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
             "sfx": s.sfx,
             "words": [],
         }
+        if s.beat_pause_ms:
+            d["beat_pause_ms"] = s.beat_pause_ms
+        if s.emphasis_words:
+            d["emphasis_words"] = list(s.emphasis_words)
         if s.prop_state is not None:
             d["prop_state"] = s.prop_state
         if s.scene_mode is not None:
@@ -1536,6 +1904,7 @@ def main() -> None:
     parser.add_argument("--test-providers", action="store_true", help="Ping all configured LLM providers and exit")
     parser.add_argument("--dry-run", action="store_true", help="Write test JSONs to tmp/test_batch/ without touching state/")
     parser.add_argument("--mock", action="store_true", help="Generate offline validated episodes without calling any LLM API")
+    parser.add_argument("--no-writer", action="store_true", help="Skip the comedy head-writer beat-sheet stage (single-pass generation)")
     args = parser.parse_args()
 
     if args.test_providers:
@@ -1592,6 +1961,7 @@ def main() -> None:
                 force_model=args.model,
                 seed=assigned_seed,
                 opening_preset=opening_preset,
+                use_writer_stage=not args.no_writer,
             )
 
         batch_premises.append(f"{gen.title} ({world}/{pillar}) — {' '.join(gen.premise_summary.split()[:8])}")

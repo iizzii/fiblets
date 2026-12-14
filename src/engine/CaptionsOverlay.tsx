@@ -4,6 +4,7 @@
 //   - Thick solid black outline + crisp soft drop shadow
 //   - Explicit whitespace (words.join(" ")) + wordSpacing: "0.22em" -> ZERO glued words ever
 //   - Lower-middle Shorts/Reels safe zone (bottom: 19%, left: 12%, right: 16%)
+//   - Punchline emphasis: chunks containing shot.emphasis_words pop bigger, yellow, with a short shake
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { shotIndexAt } from "./director";
@@ -79,8 +80,22 @@ export const CaptionsOverlay: React.FC<{ episode: Episode }> = ({ episode }) => 
   if (idx === episode.shots.length - 1 && f > lastWordEnd + 8) return null;
 
   const chunkAge = Math.max(0, f - activeChunk[0].start_frame);
-  const popScale = chunkAge < 3 ? 0.94 + (chunkAge / 3) * 0.06 : 1.0;
   const chunkText = activeChunk.map((w) => w.word.trim()).join(" ");
+
+  // Punchline emphasis: chunks containing an emphasis word pop bigger, turn yellow and shake briefly
+  const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const emphasisSet = new Set((shot.emphasis_words ?? []).map(norm).filter(Boolean));
+  const isEmphasis = activeChunk.some((w) => emphasisSet.has(norm(w.word)));
+
+  const popScale = isEmphasis
+    ? chunkAge < 4
+      ? 1.35 - (chunkAge / 4) * 0.2
+      : 1.15
+    : chunkAge < 3
+      ? 0.94 + (chunkAge / 3) * 0.06
+      : 1.0;
+  const shake = isEmphasis && chunkAge < 8 ? Math.sin(chunkAge * 2.6) * (8 - chunkAge) * 0.9 : 0;
+  const tilt = isEmphasis ? (chunkAge < 8 ? Math.sin(chunkAge * 1.9) * 2.5 : -2) : 0;
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -93,7 +108,7 @@ export const CaptionsOverlay: React.FC<{ episode: Episode }> = ({ episode }) => 
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          transform: `scale(${popScale})`,
+          transform: `translateX(${shake}px) scale(${popScale}) rotate(${tilt}deg)`,
           textAlign: "center",
         }}
       >
@@ -102,12 +117,12 @@ export const CaptionsOverlay: React.FC<{ episode: Episode }> = ({ episode }) => 
             display: "inline-block",
             fontFamily: "'Montserrat', 'Inter', 'Arial Black', 'Helvetica Neue', sans-serif",
             fontWeight: 900,
-            fontSize: 68,
+            fontSize: isEmphasis ? 80 : 68,
             lineHeight: 1.12,
             letterSpacing: "0.02em",
             wordSpacing: "0.24em",
             whiteSpace: "pre-wrap",
-            color: "#ffffff",
+            color: isEmphasis ? "#ffe14d" : "#ffffff",
             WebkitTextStroke: "12px #000000",
             paintOrder: "stroke fill",
             textShadow: "0 6px 0 #000000, 0 12px 26px rgba(0, 0, 0, 0.72)",

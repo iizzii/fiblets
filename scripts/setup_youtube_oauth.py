@@ -13,7 +13,13 @@ from dotenv import load_dotenv
 from google_auth_oauthlib.flow import InstalledAppFlow
 
 ROOT = Path(__file__).resolve().parent.parent
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    # Read video statistics for scripts/fetch_stats.py (performance feedback loop)
+    "https://www.googleapis.com/auth/youtube.readonly",
+    # Post the pinned "Fact or Fib?" first comment from publish_today.py
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+]
 
 
 def main() -> None:
