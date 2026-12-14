@@ -65,22 +65,22 @@
       "facebook_description": "In WW2, Boeing asked Hollywood set designers to build an entire fake suburban neighborhood\u2014lawns, wooden houses, and decoy cars\u2014right on top of a massive bomber factory.\n\nWould you have spotted this from a plane? \ud83d\udc47\n\n#History #WW2 #TrueStory #Engineering #Reels #Fiblets",
       "facebook_comment": "Still crazy that they hired actors just to walk dogs on a factory roof so enemy recon planes wouldn't suspect a thing \ud83d\ude05",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "Itt2KJwClvQ",
+        "published_at": "2026-12-14T04:32:32Z",
         "error": null
       },
       "instagram": {
         "status": "queued",
         "media_id": null,
         "published_at": null,
-        "error": null
+        "error": "RuntimeError: Create container failed (500): {'error': {'message': 'An unknown error has occurred.', 'type': 'OAuthException', 'code': 1, 'fbtrace_id': 'AmE7W93PYkectB69BgpE3Rk'}}"
       },
       "facebook": {
         "status": "queued",
         "video_id": null,
         "published_at": null,
-        "error": null
+        "error": "ReadTimeout: HTTPSConnectionPool(host='rupload.facebook.com', port=443): Read timed out. (read timeout=90)"
       }
     },
     {
