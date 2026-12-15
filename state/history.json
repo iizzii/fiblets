@@ -189,6 +189,36 @@
       "premise_summary": "The Fake Grass Shop Next to a Bank",
       "punchline_summary": "Stealing seventy million dollars without firing one shot.",
       "topic_category": "loophole"
+    },
+    {
+      "episode_id": "ep_20261215_seed_05",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-24",
+      "world": "ocean_vessel",
+      "cast": [
+        "artist",
+        "admiral",
+        "uboat"
+      ],
+      "title": "The Battleships Painted Like Giant Zebras",
+      "premise_summary": "The Battleships Painted Like Giant Zebras",
+      "punchline_summary": "When you cannot hide, become impossible to measure.",
+      "topic_category": "wartime"
+    },
+    {
+      "episode_id": "ep_20261215_seed_08",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-25",
+      "world": "city_station",
+      "cast": [
+        "flyer",
+        "agent",
+        "chef"
+      ],
+      "title": "The Man Who Ate Free Airport Buffets for a Year",
+      "premise_summary": "The Man Who Ate Free Airport Buffets for a Year",
+      "punchline_summary": "And he left full, refunded, and completely untouchable.",
+      "topic_category": "loophole"
     }
   ]
 }

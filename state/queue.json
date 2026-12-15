@@ -543,6 +543,97 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261215_seed_05",
+      "publish_date": "2026-12-24",
+      "uploaded_at": "2026-12-15T16:40:39Z",
+      "release_tag": "batch-2026-12-15-221030",
+      "asset_name": "ep_20261215_seed_05.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-15-221030/ep_20261215_seed_05.mp4",
+      "youtube_title": "The Battleships Painted Like Giant Zebras #Shorts",
+      "youtube_description": "Why WWI navies painted massive steel warships in wild black-and-white Dazzle stripes\u2014not to hide them, but to break U-boat rangefinders. #Shorts",
+      "youtube_tags": [
+        "dazzle camouflage",
+        "ww1 history",
+        "battleships",
+        "optical illusion",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets",
+        "wartime"
+      ],
+      "youtube_comment": "Would those wild zebra stripes fool your eyes through a periscope? \ud83d\udc47",
+      "instagram_caption": "You can't hide a 40,000-ton battleship on open water\u2014so WWI navies painted them like zebras to break submarine math.\n\nDrop your thoughts below \ud83d\udc47\n\n#dazzlecamouflage #ww1history #battleships #opticalillusion #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag a friend who loves optical illusions \ud83e\udd93\u2693",
+      "facebook_description": "During WWI, the Allies painted giant warships like screaming zebras\u2014not to hide them, but to scramble submarine torpedo math! #history #ww1 #opticalillusion #navy",
+      "facebook_comment": "British artist Norman Wilkinson invented Dazzle Camouflage, and over 4,000 ships sailed in unique geometric patterns.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
+      "episode_id": "ep_20261215_seed_08",
+      "publish_date": "2026-12-25",
+      "uploaded_at": "2026-12-15T16:40:39Z",
+      "release_tag": "batch-2026-12-15-221030",
+      "asset_name": "ep_20261215_seed_08.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-15-221030/ep_20261215_seed_08.mp4",
+      "youtube_title": "The Man Who Ate Free Airport Buffets for a Year #Shorts",
+      "youtube_description": "He bought one refundable first-class ticket, ate free gourmet meals in the airport VIP lounge over 300 times, then canceled for a full refund. #Shorts",
+      "youtube_tags": [
+        "airport loophole",
+        "vip lounge",
+        "travel hack",
+        "true story",
+        "shorts",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets",
+        "loophole"
+      ],
+      "youtube_comment": "300 free VIP airport buffets on one refundable ticket\u2014brilliant loophole or shameless? \ud83d\udc47",
+      "instagram_caption": "One refundable first-class ticket. 300+ free luxury VIP lounge meals. Then he canceled it for a 100% refund.\n\nDrop your thoughts below \ud83d\udc47\n\n#airportloophole #viplounge #travelhack #truestory #shorts #animatedstory #didyouknow #mindblown #fiblets #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag a friend who would eat at the airport lounge every single day \ud83c\udf7d\ufe0f\u2708\ufe0f",
+      "facebook_description": "One clever traveler bought a single fully refundable first-class ticket, ate gourmet VIP airport buffets 300 times in a year, then refunded it for 100% cash back! #travelhack #loophole #aviation #truestory",
+      "facebook_comment": "He never broke a single law\u2014every rebooking and final refund followed the airline's exact fare rules.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }
