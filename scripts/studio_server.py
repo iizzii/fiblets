@@ -1741,12 +1741,13 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_json({"ok": True, "asset": bp})
             return
 
-        if path == "/vendor/three.module.js":
-            three_js = ROOT / "node_modules" / "three" / "build" / "three.module.js"
-            if not three_js.exists():
+        if path.startswith("/vendor/"):
+            fname = path[len("/vendor/"):].strip("/")
+            vendor_file = safe_resolve_under(ROOT / "node_modules" / "three" / "build", fname)
+            if not vendor_file or not vendor_file.is_file() or vendor_file.suffix != ".js":
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
-            data = three_js.read_bytes()
+            data = vendor_file.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "application/javascript; charset=utf-8")
             self.send_header("Cache-Control", "public, max-age=86400")
