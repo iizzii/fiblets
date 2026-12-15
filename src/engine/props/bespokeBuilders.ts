@@ -561,24 +561,35 @@ export function buildWarshipModel(
     root.add(camoGroup);
   }
 
-  // Detailed Brass Torpedo + Counter-Propeller + Bubble Wake for `dazzle_dreadnought`
+  // Cylinder + Hemisphere-Dome Torpedo + Tail Fins + Bubble Wake for `dazzle_dreadnought`
   let torpedoGroup: THREE.Group | null = null;
   if (opts.style === "dazzle_dreadnought") {
     torpedoGroup = new THREE.Group();
-    const tBody = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.72, 12).rotateZ(Math.PI / 2), brassMat);
-    const tCone = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 12).rotateZ(-Math.PI / 2), redMat);
-    tCone.position.x = 0.45;
-    const tTail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.20, 0.03), darkMat);
-    tTail.position.x = -0.34;
-    const tTailH = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.20), darkMat);
-    tTailH.position.x = -0.34;
-    torpedoGroup.add(tBody, tCone, tTail, tTailH);
-    for (let bi = 0; bi < 4; bi++) {
-      const bub = new THREE.Mesh(new THREE.SphereGeometry(0.045 - bi * 0.008, 6, 6), whiteMat);
-      bub.position.set(-0.5 - bi * 0.18, 0, Math.sin(bi * 2) * 0.04);
+    const torpSteel = toneMat("#334155");
+    const tBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.88, 16).rotateZ(Math.PI / 2), torpSteel);
+    // Smooth rounded hemisphere warhead dome on the front (+X) of the cylinder
+    const tDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-Math.PI / 2),
+      redMat
+    );
+    tDome.position.x = 0.44;
+    const tBand = new THREE.Mesh(new THREE.CylinderGeometry(0.114, 0.114, 0.08, 16).rotateZ(Math.PI / 2), brassMat);
+    tBand.position.x = 0.36;
+    const tTail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.03), darkMat);
+    tTail.position.x = -0.42;
+    const tTailH = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.26), darkMat);
+    tTailH.position.x = -0.42;
+    const tProp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.045), brassMat);
+    tProp.position.x = -0.50;
+    torpedoGroup.add(tBody, tDome, tBand, tTail, tTailH, tProp);
+    for (let bi = 0; bi < 7; bi++) {
+      const bub = new THREE.Mesh(new THREE.SphereGeometry(0.06 - bi * 0.006, 7, 7), whiteMat);
+      bub.position.set(-0.62 - bi * 0.22, 0, Math.sin(bi * 2) * 0.05);
+      bub.layers.set(NOINK);
       torpedoGroup.add(bub);
     }
-    torpedoGroup.position.set(-1.3, 0.24, 0.85);
+    torpedoGroup.position.set(0.45, 0.22, 3.2);
+    torpedoGroup.visible = false;
     root.add(torpedoGroup);
   }
 

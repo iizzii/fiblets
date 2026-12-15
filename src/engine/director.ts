@@ -388,14 +388,30 @@ export function evaluateCamera(
       const centerY = hp.y + Math.max(0.75, hp.height * 0.55);
       fov = 41;
       const minPropDist = heroPropSize ? minDistForProp(fov, heroPropSize.width, heroPropSize.height) : 0;
-      const dist = Math.max(5.1, minPropDist);
-      const orbitX = lerp(-0.48, 0.36, s);
-      pos = [hp.x + orbitX, centerY + 0.35, hp.z + dist];
-      look = [hp.x, centerY - 0.05, hp.z];
-      roll = lerp(-0.085, 0.045, s);
-      cInf = 6.0;
-      pushRate = 0.0020;
-      focusPos = [hp.x, centerY, hp.z];
+      const baseDist = Math.max(5.1, minPropDist);
+      const isDeckZoomIntro =
+        episode.hero_prop === "dazzle_zebra_ship" &&
+        shot.id === "s01" &&
+        shot.actors.length >= 2;
+      if (isDeckZoomIntro) {
+        // Start wide showing full painted zebra warship, then zoom smoothly into the deck where both actors talk!
+        const dist = lerp(baseDist * 1.18, baseDist * 0.66, s);
+        const lookY = lerp(centerY, hp.y + 1.55, s);
+        pos = [hp.x + lerp(-0.35, 0.02, s), lerp(centerY + 0.55, hp.y + 1.72, s), hp.z + dist];
+        look = [hp.x + 0.03, lookY, hp.z + lerp(0, 0.22, s)];
+        roll = lerp(-0.045, 0.0, s);
+        cInf = 3.5;
+        pushRate = 0.0020;
+        focusPos = [hp.x + 0.03, hp.y + 1.45, hp.z + 0.22];
+      } else {
+        const orbitX = lerp(-0.48, 0.36, s);
+        pos = [hp.x + orbitX, centerY + 0.35, hp.z + baseDist];
+        look = [hp.x, centerY - 0.05, hp.z];
+        roll = lerp(-0.085, 0.045, s);
+        cInf = 6.0;
+        pushRate = 0.0020;
+        focusPos = [hp.x, centerY, hp.z];
+      }
       break;
     }
 

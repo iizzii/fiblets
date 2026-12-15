@@ -1162,11 +1162,21 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
     scoutProp = builtScout.prop;
     scoutPlane.position.set(0, 6.2, -8.5);
   } else if (om === "open_convoy") {
-    // Clean Atlantic horizon + distant convoy escort ships (wooden pier/plank removed — crew stands on warship deck, enemy watches from submarine!)
-    for (const [cx, cz] of [[-8.5, -15], [9.5, -18]]) {
-      const convoy = buildWarshipModel(defaultOceanGroup, { style: "minesweeper_camo", scale: 0.72 });
-      if (convoy.camoGroup) convoy.camoGroup.visible = false;
+    // Clean Atlantic horizon + full fleet of 6 zebra-striped dazzle convoy warships sailing in formation!
+    const convoySpecs: Array<[number, number, number, number]> = [
+      [-4.6, -5.2, 0.86, 0.08],
+      [4.8, -5.8, 0.84, -0.06],
+      [-7.8, -10.2, 0.76, 0.12],
+      [0.8, -11.4, 0.78, -0.04],
+      [8.0, -10.8, 0.75, -0.10],
+      [-2.8, -15.2, 0.70, 0.05],
+    ];
+    for (const [cx, cz, sc, ry] of convoySpecs) {
+      const convoy = buildWarshipModel(defaultOceanGroup, { style: "dazzle_dreadnought", scale: sc });
+      convoy.setDazzleActive(true);
+      if (convoy.torpedoGroup) convoy.torpedoGroup.visible = false;
       convoy.root.position.set(cx, -1.6, cz);
+      convoy.root.rotation.y = ry;
     }
     extraAnchors = {
       surface_left: [-0.82, 0.86, -0.96],

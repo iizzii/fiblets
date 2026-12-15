@@ -1094,7 +1094,8 @@ export function buildHeroProp(
       headingSign.layers.set(NOINK);
 
       const missGeyser = new THREE.Group();
-      missGeyser.position.set(2.35, 0.2, 0.55);
+      // Left-side splash geyser where the torpedo misses past the left stern of the ship!
+      missGeyser.position.set(-2.35, 0.15, -1.55);
       const geyserCol = new THREE.Mesh(
         new THREE.ConeGeometry(0.45, 1.65, 12),
         new THREE.MeshBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.85 })
@@ -1128,17 +1129,29 @@ export function buildHeroProp(
           rangefinderOverlay.position.set(0, 1.22, 0.92);
         }
 
-        const showTorp = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        // Torpedo launches from camera foreground (+Z), races toward the ship, and misses past the LEFT side (-X, -Z)!
+        const showTorp = st === "twist_reveal" || shot.id === "s16" || shot.id === "s17";
         if (ship.torpedoGroup) {
           ship.torpedoGroup.visible = showTorp;
-          ship.torpedoGroup.position.x = -1.6 + prog * 3.8;
+          if (showTorp) {
+            const isMissShot = shot.id === "s17";
+            const x0 = isMissShot ? -1.15 : 0.45;
+            const z0 = isMissShot ? 0.35 : 3.25;
+            const x1 = isMissShot ? -2.95 : -1.25;
+            const z1 = isMissShot ? -2.65 : 0.15;
+            const tx = x0 + (x1 - x0) * prog;
+            const tz = z0 + (z1 - z0) * prog;
+            ship.torpedoGroup.position.set(tx, 0.18, tz);
+            // Local +X is torpedo nose; rotate Y so +X points along (x1-x0, 0, z1-z0)
+            ship.torpedoGroup.rotation.set(0, Math.atan2(-(z1 - z0), x1 - x0), 0);
+          }
         }
-        missGeyser.visible = st === "twist_reveal" && prog > 0.35;
+        missGeyser.visible = shot.id === "s17" && prog > 0.28;
         if (missGeyser.visible) {
-          const gp = (prog - 0.35) / 0.65;
-          missGeyser.scale.set(0.6 + gp * 0.7, Math.sin(gp * Math.PI) * 1.35 + 0.2, 0.6 + gp * 0.7);
+          const gp = (prog - 0.28) / 0.72;
+          missGeyser.scale.set(0.6 + gp * 0.75, Math.sin(gp * Math.PI) * 1.4 + 0.25, 0.6 + gp * 0.75);
         }
-        headingSign.visible = st === "twist_reveal" || st === "mechanism_closeup";
+        headingSign.visible = (st === "twist_reveal" && shot.id !== "s16" && shot.id !== "s17") || st === "mechanism_closeup";
         dynamicAnchors.prop_deck_l.set(basePos.x - 0.82, basePos.y + 0.86 + bobY, basePos.z + 0.22);
         dynamicAnchors.prop_deck.set(basePos.x + 0.05, basePos.y + 0.86 + bobY, basePos.z + 0.24);
         dynamicAnchors.prop_deck_r.set(basePos.x + 0.88, basePos.y + 0.86 + bobY, basePos.z + 0.22);
