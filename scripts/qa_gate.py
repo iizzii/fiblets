@@ -102,8 +102,9 @@ def _check_episode_sync(
             else:
                 win_start = sf / fps - 0.18
                 win_end = ef / fps + 0.18
-                w_first = float(words[0].get("start_s", -1.0))
-                w_last = float(words[-1].get("end_s", -1.0))
+                w0_obj, w1_obj = words[0], words[-1]
+                w_first = float(w0_obj["start_frame"]) / fps if "start_frame" in w0_obj else float(w0_obj.get("start_s", -1.0))
+                w_last = float(w1_obj["end_frame"]) / fps if "end_frame" in w1_obj else float(w1_obj.get("end_s", -1.0))
                 if w_first < win_start or w_last > win_end:
                     unsynced_word_shots.append(f"{sid}({w_first:.2f}-{w_last:.2f}s vs {sf/fps:.2f}-{ef/fps:.2f}s)")
 

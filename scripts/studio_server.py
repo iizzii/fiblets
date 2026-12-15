@@ -157,8 +157,9 @@ def _has_synced_word_timings(ep_data: dict[str, Any]) -> bool:
             words = s.get("words") or []
             if not words:
                 return False
-            w0 = float(words[0].get("start_s", -1.0))
-            w1 = float(words[-1].get("end_s", -1.0))
+            w0_obj, w1_obj = words[0], words[-1]
+            w0 = float(w0_obj["start_frame"]) / fps if "start_frame" in w0_obj else float(w0_obj.get("start_s", -1.0))
+            w1 = float(w1_obj["end_frame"]) / fps if "end_frame" in w1_obj else float(w1_obj.get("end_s", -1.0))
             if w0 < sf / fps - 0.18 or w1 > ef / fps + 0.18:
                 return False
     return abs(prev_end - dur_frames) <= int(fps * 1.2)
