@@ -102,6 +102,21 @@
       "premise_summary": "",
       "punchline_summary": "",
       "topic_category": ""
+    },
+    {
+      "episode_id": "ep_20261215_seed_01",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-18",
+      "world": "facility_interior",
+      "cast": [
+        "wald",
+        "general",
+        "pilot"
+      ],
+      "title": "The Mathematician Who Ignored Every Bullet Hole",
+      "premise_summary": "The Mathematician Who Ignored Every Bullet Hole",
+      "punchline_summary": "Wald saved them by studying planes that never returned.",
+      "topic_category": "engineering"
     }
   ]
 }

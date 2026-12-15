@@ -20,7 +20,7 @@
         "snapped_cable",
         "safety_brake"
       ],
-      "status": "published",
+      "status": "queued",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -140,7 +140,7 @@
         "rooftop_camouflage",
         "bomber_factory"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -187,7 +187,7 @@
         "rubber_decoy",
         "speaker_truck"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -234,7 +234,7 @@
         "wooden_city",
         "bomber_decoy"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
