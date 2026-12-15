@@ -218,16 +218,20 @@ def _call_chat_completion(
         "model": model,
         "messages": messages,
         "temperature": temperature,
-        "max_tokens": max_tokens,
+        "max_tokens": max(max_tokens, 4096) if cfg.name == "nvidia" else max_tokens,
     }
     if use_json_format:
         kwargs["response_format"] = {"type": "json_object"}
+    if cfg.name == "nvidia" and "qwen" in model.lower():
+        # Prevent Qwen thinking tokens from burning max_tokens and truncating JSON mid-string
+        kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
 
     try:
         resp = client.chat.completions.create(**kwargs)
     except APIStatusError as exc:
-        if use_json_format and exc.status_code == 400:
+        if exc.status_code == 400 and ("response_format" in kwargs or "extra_body" in kwargs):
             kwargs.pop("response_format", None)
+            kwargs.pop("extra_body", None)
             resp = client.chat.completions.create(**kwargs)
         else:
             raise
