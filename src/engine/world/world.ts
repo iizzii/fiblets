@@ -282,6 +282,7 @@ export class ComedyWorld {
     const hideForAltScene = altSceneMode && !this.heroProp.handlesSceneModes;
     const hideForTrainPass = !!preShot.world_fx?.train_move && ep.hero_prop === "conical_train_wheels";
     this.heroProp.group.visible =
+      !preShot.hide_hero_prop &&
       !hideForAltScene &&
       !hideForTrainPass &&
       !(

@@ -1676,13 +1676,25 @@ export function buildHeroProp(
       customUpdate = (_t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
         const isCut = shot.rig?.type === "cutaway_reveal";
-        // Cash + bribe visible across tension_peak, twist_reveal, AND mechanism_closeup (fixes s19 disappearance!)
-        cashGroup.visible = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        // Staged visual storytelling:
+        // - hook_idle: clean table only (forged document & briefcase NOT shown prematurely)
+        // - action_build: forged Ministry Bill of Sale + wax seal appear
+        // - tension_peak: closed leather briefcase appears alongside the document (bribe hidden inside)
+        // - twist_reveal / mechanism_closeup: briefcase opens + cash bundles + BRIBE envelope + stamp reveal!
+        const showDoc = st !== "hook_idle";
+        const showCase = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        const showBribe = st === "twist_reveal" || st === "mechanism_closeup";
+        paper.visible = showDoc;
+        waxSeal.visible = showDoc;
+        stamp.visible = showBribe;
+        caseBase.visible = showCase;
+        cashGroup.visible = showBribe;
         if (!isCut) {
-          caseLid.visible = true;
-          const lidOpen = st === "twist_reveal" || st === "mechanism_closeup";
-          caseLid.position.set(0.55, lidOpen ? 1.48 : 1.14, lidOpen ? -0.18 : 0.08);
-          caseLid.rotation.set(lidOpen ? -1.1 : 0, 0, 0);
+          caseLid.visible = showCase;
+          caseLid.position.set(0.55, showBribe ? 1.48 : 1.14, showBribe ? -0.18 : 0.08);
+          caseLid.rotation.set(showBribe ? -1.1 : 0, 0, 0);
+        } else {
+          caseLid.visible = showCase;
         }
         stamp.position.z = st === "twist_reveal" ? 0.14 + Math.abs(Math.sin(prog * Math.PI)) * 0.16 : 0.26;
         focusTarget.set(basePos.x, basePos.y + 1.2, basePos.z);

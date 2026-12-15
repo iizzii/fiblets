@@ -471,6 +471,7 @@ export const ShotSchema = z.object({
     .optional(),
   actors: z.array(ActorShotStateSchema).default([]),
   extra_props: z.array(ExtraPropPlacementSchema).optional(),
+  hide_hero_prop: z.boolean().optional(),
   rig: RigTriggerSchema.nullable().optional(),
   sfx: SfxCueSchema.nullable().optional(),
   /** Comic-timing silence (ms) inserted before this line by synthesize_audio.py */

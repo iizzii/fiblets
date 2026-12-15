@@ -125,6 +125,7 @@ def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
                 "speaker_id": speaker,
                 "expr": expr,
                 "sfx": s.get("sfx"),
+                "beat_pause_ms": int(s.get("beat_pause_ms") or 0),
                 "pause_after_s": round(float(s.get("pause_after_s") or 0.0), 3),
                 "rig_audio": rig_t if rig_t in ("explosion_climax", "time_gauge") else None,
             }
@@ -177,6 +178,167 @@ def _ffprobe_duration_s(media_path: Path) -> float:
         return float(out)
     except Exception:
         return 0.0
+
+
+def _ffprobe_video_meta(media_path: Path) -> tuple[int, int, int, float]:
+    """Return (width, height, nb_frames, duration_s) for a video file."""
+    try:
+        raw = subprocess.check_output(
+            [
+                "ffprobe", "-v", "error", "-print_format", "json",
+                "-show_format", "-show_streams", str(media_path),
+            ],
+            text=True,
+        )
+        data = json.loads(raw)
+        v = next((s for s in data.get("streams", []) if s.get("codec_type") == "video"), None)
+        if not v:
+            return 0, 0, 0, 0.0
+        w = int(v.get("width", 0))
+        h = int(v.get("height", 0))
+        dur = float(v.get("duration") or data.get("format", {}).get("duration") or 0.0)
+        nb = int(v.get("nb_frames") or round(dur * 30.0))
+        return w, h, nb, dur
+    except Exception:
+        return 0, 0, 0, 0.0
+
+
+def _diff_episode_changes(old_ep: dict[str, Any], new_ep: dict[str, Any]) -> tuple[bool, list[str], list[tuple[int, int]]]:
+    """Compare old_ep vs new_ep. Returns (global_changed, changed_shot_ids, merged_frame_ranges)."""
+    global_keys = ("world", "world_config", "visual_theme", "lighting", "hero_prop", "camera_scale", "cast", "fps", "duration_frames")
+    global_changed = any(old_ep.get(k) != new_ep.get(k) for k in global_keys)
+    old_shots = {s["id"]: s for s in (old_ep.get("shots") or []) if "id" in s}
+    new_shots = new_ep.get("shots") or []
+    if len(old_shots) != len(new_shots):
+        return True, [s["id"] for s in new_shots], []
+
+    total_frames = int(new_ep.get("duration_frames") or 0)
+    changed_ids: list[str] = []
+    raw_ranges: list[tuple[int, int]] = []
+    for ns in new_shots:
+        sid = ns["id"]
+        os_s = old_shots.get(sid)
+        if os_s != ns:
+            changed_ids.append(sid)
+            sf = max(0, int(ns.get("start_frame", 0)))
+            ef = min(max(0, total_frames - 1), max(sf, int(ns.get("end_frame", sf + 1)) - 1))
+            raw_ranges.append((sf, ef))
+
+    # Merge contiguous/adjacent frame ranges
+    raw_ranges.sort()
+    merged: list[tuple[int, int]] = []
+    for sf, ef in raw_ranges:
+        if merged and sf <= merged[-1][1] + 2:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], ef))
+        else:
+            merged.append((sf, ef))
+    return global_changed, changed_ids, merged
+
+
+def render_partial_shots(
+    ep_json_path: Path,
+    base_mp4: Path,
+    out_mp4: Path,
+    frame_ranges: list[tuple[int, int]],
+    changed_ids: list[str],
+    env: dict[str, str],
+) -> dict[str, Any]:
+    """Fast surgical partial re-render: renders ONLY changed shot frame ranges in Remotion
+    and splices them seamlessly into base_mp4 without re-rendering untouched shots!"""
+    ep_data = json.loads(ep_json_path.read_text(encoding="utf-8"))
+    ep_id = ep_data["episode_id"]
+    total_frames = int(ep_data.get("duration_frames") or 0)
+    w, h, nb_frames, _ = _ffprobe_video_meta(base_mp4)
+    if (w, h) != (1080, 1920) or total_frames <= 0 or abs(nb_frames - total_frames) > 3:
+        raise RuntimeError(f"Base MP4 incompatible for partial splice (got {w}x{h}, {nb_frames}f vs {total_frames}f)")
+
+    (ROOT / "src" / "data" / "episode.json").write_text(ep_json_path.read_text(encoding="utf-8"), encoding="utf-8")
+    work_dir = ep_json_path.parent
+    seg_files: list[tuple[int, int, Path]] = []
+
+    try:
+        for idx, (sf, ef) in enumerate(frame_ranges, start=1):
+            seg_mp4 = work_dir / f"{ep_id}_seg_{sf}_{ef}.mp4"
+            with JOB_LOCK:
+                JOB_STATE["progress"] = (
+                    f"Partial re-render {idx}/{len(frame_ranges)} ({ep_id} frames {sf}-{ef}, "
+                    f"shots: {', '.join(changed_ids[:6])})..."
+                )
+            remotion_cmd = [
+                "npx", "remotion", "render", "src/index.ts", "ComedyShort", str(seg_mp4),
+                f"--frames={sf}-{ef}",
+                "--concurrency=2", "--gl=angle", "--image-format=png",
+                "--codec=h264", "--pixel-format=yuv420p", "--crf=15",
+                "--x264-preset=medium", "--color-space=bt709",
+            ]
+            if Path(MAC_CHROME).exists():
+                remotion_cmd.append(f"--browser-executable={MAC_CHROME}")
+            run_cmd_stream(remotion_cmd, env, f"remotion partial {sf}-{ef} ({ep_id})")
+            seg_files.append((sf, ef, seg_mp4))
+    finally:
+        purge_remotion_bundles()
+
+    # Build frame-exact ffmpeg splice filtergraph preserving untouched base_mp4 frames + original audio
+    with JOB_LOCK:
+        JOB_STATE["progress"] = f"Splicing {len(seg_files)} updated segment(s) into {ep_id}.mp4..."
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(base_mp4)]
+    for _, _, seg_p in seg_files:
+        cmd += ["-i", str(seg_p)]
+
+    filters: list[str] = []
+    v_labels: list[str] = []
+    cursor = 0
+    seg_idx = 0
+    for inp_i, (sf, ef, _) in enumerate(seg_files, start=1):
+        if sf > cursor:
+            lbl = f"v{seg_idx}"
+            filters.append(f"[0:v]trim=start_frame={cursor}:end_frame={sf},setpts=PTS-STARTPTS[{lbl}]")
+            v_labels.append(f"[{lbl}]")
+            seg_idx += 1
+        lbl = f"v{seg_idx}"
+        seg_len = ef - sf + 1
+        filters.append(f"[{inp_i}:v]trim=start_frame=0:end_frame={seg_len},setpts=PTS-STARTPTS[{lbl}]")
+        v_labels.append(f"[{lbl}]")
+        seg_idx += 1
+        cursor = ef + 1
+
+    if cursor < total_frames:
+        lbl = f"v{seg_idx}"
+        filters.append(f"[0:v]trim=start_frame={cursor}:end_frame={total_frames},setpts=PTS-STARTPTS[{lbl}]")
+        v_labels.append(f"[{lbl}]")
+
+    filters.append(f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vout]")
+    spliced_tmp = work_dir / f"{ep_id}_spliced.mp4"
+    cmd += [
+        "-filter_complex", ";".join(filters),
+        "-map", "[vout]",
+        "-map", "0:a:0",
+        "-c:v", "libx264", "-crf", "15", "-preset", "medium",
+        "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+        "-c:a", "copy", "-shortest", "-movflags", "+faststart",
+        str(spliced_tmp),
+    ]
+    run_cmd_stream(cmd, env, f"ffmpeg partial splice ({ep_id})")
+
+    for _, _, seg_p in seg_files:
+        seg_p.unlink(missing_ok=True)
+
+    qa_res = run_zero_token_qa(spliced_tmp, ep_json_path, env)
+    if not qa_res.get("passed"):
+        spliced_tmp.unlink(missing_ok=True)
+        raise RuntimeError(f"Partial splice QA failed: {qa_res.get('errors')}")
+
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(spliced_tmp), str(out_mp4))
+    qa_path = out_mp4.parent / f"{out_mp4.stem}_qa.json"
+    qa_res["file"] = str(out_mp4)
+    qa_path.write_text(json.dumps(qa_res, indent=2) + "\n", encoding="utf-8")
+    chk = qa_res.get("checks", {})
+    log_line(
+        f"PARTIAL REMAKE OK ({ep_id}, {len(changed_ids)} shots re-rendered): QA {qa_res.get('score')}/100 "
+        f"| A/V drift={chk.get('av_sync_diff_s')}s, sharp={chk.get('sharpness_mean')}"
+    )
+    return qa_res
 
 
 def run_zero_token_qa(out_mp4: Path, ep_json_path: Path | None, env: dict[str, str]) -> dict[str, Any]:
@@ -575,8 +737,12 @@ def apply_ai_remake(
         camera_scale: Optional[float] = None
         lighting_override: Optional[str] = None
         prop_state: Optional[str] = None
+        hide_hero_prop: Optional[bool] = None
         scene_mode: Optional[str] = None
         sfx: Optional[str] = None
+        beat_pause_ms: Optional[int] = None
+        voice: Optional[str] = None
+        speaker_id: Optional[str] = None
         text: Optional[str] = None
         clear_rig: bool = False
         rig: Optional[dict[str, Any]] = None
@@ -597,31 +763,39 @@ def apply_ai_remake(
     shot_lines = []
     for s in ep_dict.get("shots", []):
         rig_t = (s.get("rig") or {}).get("type", "none")
-        act_ids = [a.get("id", "") for a in (s.get("actors") or [])]
+        act_desc = [f"{a.get('id','')}({a.get('pose','')}/{a.get('expression','')})" for a in (s.get("actors") or [])]
+        ep_ids = [p.get("asset_id", "") for p in (s.get("extra_props") or [])]
+        hid = " hidden_prop" if s.get("hide_hero_prop") else ""
         shot_lines.append(
             f"{s['id']}|act{s.get('act',1)}|{s.get('shot_type')}|tgt={s.get('target_id')}|"
-            f"state={s.get('prop_state')}|rig={rig_t}|sfx={s.get('sfx')}|actors={act_ids}|\"{str(s.get('text',''))[:55]}\""
+            f"state={s.get('prop_state')}{hid}|rig={rig_t}|sfx={s.get('sfx')}|extra={ep_ids}|"
+            f"actors={act_desc}|TEXT=\"{str(s.get('text',''))}\""
         )
 
     sys_prompt = (
-        f"You are a concise JSON patch director for a Three.js animated short in world='{world}'.\n"
-        f"Valid shot_type values ONLY: {', '.join(sorted(_VALID_SHOT_TYPES))}.\n"
+        f"You are a precision JSON patch director for a Three.js animated short in world='{world}' (hero_prop='{ep_dict.get('hero_prop')}').\n"
+        f"Valid shot_type ONLY: {', '.join(sorted(_VALID_SHOT_TYPES))}.\n"
         f"Valid anchors: {anchors}, hero_prop, prop_deck, prop_roof, prop_side.\n"
         f"Custom 3D assets available: {custom_ids}.{forged_notes}\n"
-        "Return ONLY a compact JSON EpisodePatch with ONLY the fields/shots that need to change:\n"
+        "Return ONLY a JSON EpisodePatch modifying ONLY the exact shots needed to satisfy EVERY part of the user's request:\n"
         '{"hero_prop": null, "camera_scale": null, "visual_theme": null, "lighting": null, "world_config": null, '
-        '"shot_patches": [{"id": "s01", "shot_type": "closeup_prop_action", "target_id": "hero_prop", '
-        '"sfx": "whoosh_fast", "extra_props": [{"asset_id": "custom_stretch_limo", "pos": [0,0,-1.5], "scale": 1.0, "rot_y": 0}]}]}\n'
-        "Rules:\n"
-        "- To place a custom 3D asset on specific shots with pos/scale/rot_y, set `extra_props` on those shots (and optionally episode `hero_prop` if replacing globally).\n"
-        "- To map camera moves like dolly_in/zoom_in, use `closeup_prop_action` (or `medium_action` for zoom_out).\n"
-        "- To remove a rig (thermometer/calendar/newspaper/explosion), set `clear_rig: true` on that shot.\n"
-        "- Keep all unmentioned shots untouched (omit them from `shot_patches`)."
+        '"shot_patches": [{"id": "s01", "hide_hero_prop": true, "prop_state": "hook_idle"}]}\n'
+        "CRITICAL DIRECTING RULES:\n"
+        "1. STRICT SURGICAL SCOPE: Touch ONLY the shots directly affected by the user's request. Leave all other shots completely omitted from `shot_patches`!\n"
+        "2. HIDING / STAGING HERO PROPS BY NARRATION:\n"
+        "   - Set `hide_hero_prop: true` on any shot where the hero_prop should NOT appear on screen yet.\n"
+        "   - Set `hide_hero_prop: false` once the narration introduces it.\n"
+        "   - Prop state progression controls visible sub-parts (e.g. for `eiffel_scrap_contract`: `hook_idle`=empty table, `action_build`=forged document+wax seal ONLY, `tension_peak`=adds closed briefcase, `twist_reveal`/`mechanism_closeup`=opens briefcase + cash + BRIBE reveal!).\n"
+        "   - Match EVERY shot's `hide_hero_prop` and `prop_state` strictly to what that shot's `TEXT` is actually talking about!\n"
+        "3. NON-ABRUPT ENDINGS: If user says the ending feels abrupt, polish the final 1-2 shots' `text` (give a punchy, complete closing line), add `beat_pause_ms: 400`, strong closing `shot_type`/`sfx` (e.g. `rimshot` or `ding_idea`), and keep total episode words between 145 and 220.\n"
+        "4. CUSTOM 3D ASSETS: To add/place a custom asset on specific shots, set `extra_props: [{\"asset_id\": \"custom_...\", \"pos\": [x,0,-1.5], \"scale\": 1.0, \"rot_y\": 0}]` (and `hide_hero_prop: true` if replacing the hero_prop on that shot).\n"
+        "5. REMOVING RIGS: Set `clear_rig: true` on that shot.\n"
+        "6. CAMERA ALIASES: Map dolly_in/zoom_in -> `closeup_prop_action`, zoom_out -> `medium_action`."
     )
     user_prompt = (
         f"EPISODE: {ep_dict.get('title','')} | hero_prop={ep_dict.get('hero_prop')} | camera_scale={ep_dict.get('camera_scale',1.0)}\n"
-        f"SHOTS:\n" + "\n".join(shot_lines) + "\n\n"
-        f"USER REQUEST:\n{suggestion}"
+        f"ALL SHOTS (full narration text):\n" + "\n".join(shot_lines) + "\n\n"
+        f"USER FEEDBACK (obey EVERY detail faithfully):\n{suggestion}"
     )
 
     patch, meta = llm_router.generate_validated_json(
@@ -631,7 +805,7 @@ def apply_ai_remake(
         force_provider=provider,
         force_model=model,
         temperature=0.25,
-        max_tokens=2048,
+        max_tokens=3072,
     )
 
     merged = copy.deepcopy(ep_dict)
@@ -649,30 +823,56 @@ def apply_ai_remake(
         merged["world_config"] = wc
 
     shot_map = {s["id"]: s for s in merged.get("shots", [])}
+    diff_notes: list[str] = []
     for sp in patch.shot_patches:
         s = shot_map.get(sp.id)
         if not s:
             continue
+        changed_fields: list[str] = []
         if sp.shot_type:
             s["shot_type"] = _coerce_shot_type(sp.shot_type)
+            changed_fields.append(f"shot_type={s['shot_type']}")
         if sp.target_id:
             s["target_id"] = sp.target_id
+            changed_fields.append(f"tgt={sp.target_id}")
         if sp.camera_scale is not None:
             s["camera_scale"] = max(0.6, min(2.4, float(sp.camera_scale)))
+            changed_fields.append(f"cam={s['camera_scale']}")
         if sp.lighting_override is not None:
             s["lighting_override"] = sp.lighting_override
+            changed_fields.append(f"light={sp.lighting_override}")
         if sp.prop_state is not None:
             s["prop_state"] = sp.prop_state
+            changed_fields.append(f"prop_state={sp.prop_state}")
+        if sp.hide_hero_prop is not None:
+            if sp.hide_hero_prop:
+                s["hide_hero_prop"] = True
+            else:
+                s.pop("hide_hero_prop", None)
+            changed_fields.append(f"hide_hero_prop={sp.hide_hero_prop}")
         if sp.scene_mode is not None:
             s["scene_mode"] = sp.scene_mode
+            changed_fields.append(f"scene_mode={sp.scene_mode}")
         if sp.sfx is not None:
             s["sfx"] = sp.sfx
+            changed_fields.append(f"sfx={sp.sfx}")
+        if sp.beat_pause_ms is not None:
+            s["beat_pause_ms"] = max(0, min(900, int(sp.beat_pause_ms)))
+            changed_fields.append(f"pause={s['beat_pause_ms']}ms")
+        if sp.voice is not None:
+            s["voice"] = sp.voice
+            changed_fields.append(f"voice={sp.voice}")
+        if sp.speaker_id is not None:
+            s["speaker_id"] = sp.speaker_id
         if sp.text is not None:
             s["text"] = sp.text
+            changed_fields.append("text_updated")
         if sp.clear_rig:
             s["rig"] = None
+            changed_fields.append("rig=None")
         elif sp.rig is not None:
             s["rig"] = sp.rig
+            changed_fields.append(f"rig={sp.rig.get('type')}")
         if sp.extra_props is not None:
             cleaned_ep = []
             for p in sp.extra_props:
@@ -689,8 +889,14 @@ def apply_ai_remake(
                     "rot_y": float(p.get("rot_y", 0.0)),
                 })
             s["extra_props"] = cleaned_ep
+            changed_fields.append(f"extra_props={[p['asset_id'] for p in cleaned_ep]}")
         if sp.actors is not None:
             s["actors"] = sp.actors
+            changed_fields.append("actors_updated")
+        if changed_fields:
+            diff_notes.append(f"{sp.id}({', '.join(changed_fields)})")
+    if diff_notes:
+        log_line("Remake diff: " + " | ".join(diff_notes[:12]))
 
     # Re-validate through Pydantic + guardrails so output is 100% schema-safe
     gen_input = {
@@ -850,7 +1056,9 @@ def remake_worker(
         if not ep_json_path.exists():
             raise FileNotFoundError(f"Episode JSON not found: {ep_json_path}")
 
+        import copy
         old_ep = json.loads(ep_json_path.read_text(encoding="utf-8"))
+        orig_ep = copy.deepcopy(old_ep)
         old_audio_fp = _episode_audio_fingerprint(old_ep)
         old_seed_id = old_ep.get("seed_id")
 
@@ -909,7 +1117,31 @@ def remake_worker(
         work_json.write_text(json.dumps(new_ep, indent=2) + "\n", encoding="utf-8")
 
         out_mp4 = batch_out / f"{episode_id}.mp4"
-        qa = render_single_episode(work_json, out_mp4, env, skip_tts=not needs_tts)
+        global_changed, changed_ids, frame_ranges = _diff_episode_changes(orig_ep, new_ep)
+        total_frames = int(new_ep.get("duration_frames") or 0)
+        changed_frames = sum((ef - sf + 1) for sf, ef in frame_ranges)
+        use_partial = (
+            (not needs_tts)
+            and (not global_changed)
+            and out_mp4.exists()
+            and bool(frame_ranges)
+            and total_frames > 0
+            and changed_frames <= int(total_frames * 0.65)
+        )
+
+        qa: dict[str, Any]
+        if use_partial:
+            log_line(
+                f"Surgical partial re-render for {episode_id}: {len(changed_ids)} shot(s) "
+                f"({changed_frames}/{total_frames} frames = {round(100*changed_frames/total_frames)}%), keeping untouched shots intact!"
+            )
+            try:
+                qa = render_partial_shots(work_json, out_mp4, out_mp4, frame_ranges, changed_ids, env)
+            except Exception as part_err:
+                log_line(f"Partial splice fallback to full render ({part_err})")
+                qa = render_single_episode(work_json, out_mp4, env, skip_tts=not needs_tts)
+        else:
+            qa = render_single_episode(work_json, out_mp4, env, skip_tts=not needs_tts)
         shutil.copy2(work_json, ep_json_path)
         if qa.get("passed") and new_ep.get("seed_id"):
             gb.update_seed_status(str(new_ep["seed_id"]), "rendered", episode_id=episode_id)
@@ -1497,6 +1729,30 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/assets":
             self.send_json(asset_builder.get_live_asset_catalog())
+            return
+
+        if path.startswith("/api/assets/custom/"):
+            aid = unquote(path[len("/api/assets/custom/"):]).strip("/")
+            assets = asset_builder.load_custom_assets()
+            bp = assets.get(aid)
+            if not bp:
+                self.send_json({"error": f"Custom asset '{aid}' not found"}, status=404)
+                return
+            self.send_json({"ok": True, "asset": bp})
+            return
+
+        if path == "/vendor/three.module.js":
+            three_js = ROOT / "node_modules" / "three" / "build" / "three.module.js"
+            if not three_js.exists():
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            data = three_js.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
             return
 
         if path == "/api/episodes/prompt-template":

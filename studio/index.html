@@ -577,6 +577,32 @@
     </div>
   </dialog>
 
+  <!-- 3D CUSTOM ASSET PREVIEW DIALOG -->
+  <dialog id="assetPreviewModal" style="max-width:680px; width:94vw; padding:16px">
+    <div class="row between" style="margin-bottom:8px">
+      <div>
+        <h3 id="assetPrevTitle" style="margin:0; font-size:16px">3D Asset Preview</h3>
+        <div id="assetPrevSub" class="muted" style="font-size:11px; margin-top:2px"></div>
+      </div>
+      <button class="small" onclick="closeAssetPreview()">Close</button>
+    </div>
+    <div id="assetPreviewCanvasWrap" style="width:100%; height:360px; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%); cursor:grab; position:relative">
+      <div id="assetPrevLoading" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:13px">Loading 3D preview...</div>
+    </div>
+    <div class="row between" style="margin-top:8px; flex-wrap:wrap; gap:6px">
+      <div class="row" style="gap:6px">
+        <label class="row" style="gap:4px; font-size:11px; cursor:pointer"><input type="checkbox" id="assetPrevSpin" checked /> Auto-Spin</label>
+        <label class="row" style="gap:4px; font-size:11px; cursor:pointer"><input type="checkbox" id="assetPrevAnim" checked /> Animate Parts</label>
+        <span class="muted" style="font-size:11px">· Drag to orbit · Scroll to zoom</span>
+      </div>
+      <div class="row" style="gap:6px">
+        <button class="small" onclick="copyPreviewAssetId()">Copy Asset ID</button>
+        <button class="small danger" onclick="deletePreviewAsset()">Delete</button>
+      </div>
+    </div>
+    <div id="assetPrevMeta" class="muted" style="font-size:11px; margin-top:8px; line-height:1.45"></div>
+  </dialog>
+
   <!-- PUBLISHING QUEUE DRAWER -->
   <aside id="queueDrawer" class="drawer">
     <div class="row between">
@@ -1609,11 +1635,234 @@
         return;
       }
       box.innerHTML = list.map(a => `
-        <span class="pill" title="${escHtml(a.description || a.name)} (${a.parts_count} parts)" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 8px">
-          <span><strong>${escHtml(a.id)}</strong> (${a.parts_count}p)</span>
-          <a href="#" onclick="event.preventDefault();deleteCustomAssetUI('${escHtml(a.id)}')" style="color:var(--danger);text-decoration:none;font-weight:700">×</a>
+        <span class="pill" onclick="openAssetPreview('${escHtml(a.id)}')" title="Click to preview 3D asset · ${escHtml(a.description || a.name)} (${a.parts_count} parts)" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 9px;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor=''">
+          <span>👁 <strong>${escHtml(a.id)}</strong> (${a.parts_count}p)</span>
+          <a href="#" onclick="event.preventDefault();event.stopPropagation();deleteCustomAssetUI('${escHtml(a.id)}')" style="color:var(--danger);text-decoration:none;font-weight:700;padding-left:2px" title="Delete asset">×</a>
         </span>
       `).join("");
+    }
+
+    let assetPrevState = { raf: 0, renderer: null, assetId: "", cleanup: null };
+
+    function closeAssetPreview() {
+      if (assetPrevState.raf) cancelAnimationFrame(assetPrevState.raf);
+      if (assetPrevState.cleanup) { try { assetPrevState.cleanup(); } catch (e) {} }
+      if (assetPrevState.renderer) { try { assetPrevState.renderer.dispose(); } catch (e) {} }
+      assetPrevState = { raf: 0, renderer: null, assetId: "", cleanup: null };
+      const dlg = document.getElementById("assetPreviewModal");
+      if (dlg && dlg.open) dlg.close();
+    }
+
+    async function copyPreviewAssetId() {
+      if (!assetPrevState.assetId) return;
+      try {
+        await navigator.clipboard.writeText(assetPrevState.assetId);
+        toast(`Copied '${assetPrevState.assetId}'`, "success");
+      } catch (e) {
+        toast(assetPrevState.assetId);
+      }
+    }
+
+    async function deletePreviewAsset() {
+      const aid = assetPrevState.assetId;
+      if (!aid) return;
+      closeAssetPreview();
+      await deleteCustomAssetUI(aid);
+    }
+
+    function _makePreviewLabelTex(THREE, title, bg, fg, sub) {
+      const cv = document.createElement("canvas");
+      cv.width = 512; cv.height = 160;
+      const g = cv.getContext("2d");
+      g.fillStyle = bg || "#0f172a";
+      g.fillRect(0, 0, 512, 160);
+      g.strokeStyle = fg || "#fbbf24";
+      g.lineWidth = 8;
+      g.strokeRect(8, 8, 496, 144);
+      g.fillStyle = fg || "#fbbf24";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.font = `900 ${sub ? 42 : 52}px Arial Black, sans-serif`;
+      g.fillText(String(title || "").toUpperCase().slice(0, 22), 256, sub ? 62 : 82);
+      if (sub) {
+        g.font = "bold 24px sans-serif";
+        g.fillStyle = "#f8fafc";
+        g.fillText(String(sub).toUpperCase().slice(0, 32), 256, 118);
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function _buildPreviewPart(THREE, part, assetId) {
+      const [sx, sy, sz] = part.size || [1, 1, 1];
+      const mat = new THREE.MeshStandardMaterial({
+        color: part.color || "#64748b",
+        roughness: part.tex === "steel" ? 0.35 : 0.65,
+        metalness: part.tex === "steel" ? 0.55 : 0.12,
+      });
+      if (part.kind === "wheel") {
+        const grp = new THREE.Group();
+        const r = Math.max(0.08, sx), w = Math.max(0.05, sy);
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 18).rotateX(Math.PI / 2), mat);
+        const hub = new THREE.Mesh(
+          new THREE.CylinderGeometry(r * 0.56, r * 0.56, w + 0.02, 14).rotateX(Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: part.accent || "#cbd5e1", metalness: 0.6, roughness: 0.3 })
+        );
+        grp.add(tire, hub);
+        return grp;
+      }
+      if (part.kind === "tree") {
+        const grp = new THREE.Group();
+        const h = Math.max(1.2, sy);
+        const trunkMat = new THREE.MeshStandardMaterial({ color: part.accent || "#784928", roughness: 0.85 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: part.color || "#16a34a", roughness: 0.75 });
+        const leafLight = new THREE.MeshStandardMaterial({ color: "#22c55e", roughness: 0.7 });
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sx, 0.24 * sx, h * 0.52, 10), trunkMat);
+        trunk.position.y = h * 0.26;
+        const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.72 * sx, 14, 10), leafMat); c1.position.set(0, h * 0.66, 0);
+        const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.56 * sx, 12, 8), leafLight); c2.position.set(-0.46 * sx, h * 0.56, 0.22 * sz);
+        const c3 = new THREE.Mesh(new THREE.SphereGeometry(0.58 * sx, 12, 8), leafMat); c3.position.set(0.48 * sx, h * 0.58, -0.18 * sz);
+        const c4 = new THREE.Mesh(new THREE.SphereGeometry(0.48 * sx, 12, 8), leafLight); c4.position.set(0.08 * sx, h * 0.84, 0.14 * sz);
+        grp.add(trunk, c1, c2, c3, c4);
+        return grp;
+      }
+      if (part.kind === "building") {
+        return new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshStandardMaterial({ color: part.color || "#1e3a5f", metalness: 0.45, roughness: 0.25 }));
+      }
+      if (part.kind === "glow") {
+        return new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.04, sx), 12, 10), new THREE.MeshBasicMaterial({ color: part.color || "#fde047" }));
+      }
+      if (part.kind === "plane_label") {
+        const tex = _makePreviewLabelTex(THREE, part.label || assetId, part.color, part.accent, part.sublabel);
+        return new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+      }
+      if (part.kind === "cylinder") return new THREE.Mesh(new THREE.CylinderGeometry(sx, sz || sx, sy, 18), mat);
+      if (part.kind === "cone") return new THREE.Mesh(new THREE.ConeGeometry(sx, sy, 16), mat);
+      if (part.kind === "sphere") { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), mat); m.scale.set(sx, sy, sz); return m; }
+      if (part.kind === "hemisphere") return new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.05, sx), 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
+      if (part.kind === "torus") return new THREE.Mesh(new THREE.TorusGeometry(sx, Math.max(0.02, sy), 12, 24), mat);
+      return new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+    }
+
+    async function openAssetPreview(assetId) {
+      closeAssetPreview();
+      const dlg = document.getElementById("assetPreviewModal");
+      const wrap = document.getElementById("assetPreviewCanvasWrap");
+      document.getElementById("assetPrevTitle").textContent = assetId;
+      document.getElementById("assetPrevSub").textContent = "Loading 3D blueprint...";
+      document.getElementById("assetPrevMeta").textContent = "";
+      wrap.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px">Loading 3D preview...</div>`;
+      dlg.showModal();
+      dlg.oncancel = () => closeAssetPreview();
+
+      try {
+        const [res, THREE] = await Promise.all([
+          api(`/api/assets/custom/${encodeURIComponent(assetId)}`),
+          window._THREE ? Promise.resolve(window._THREE) : import("/vendor/three.module.js").then(m => (window._THREE = m)),
+        ]);
+        if (!res.ok || !res.asset) throw new Error(res.error || "Asset not found");
+        const bp = res.asset;
+        assetPrevState.assetId = bp.id;
+        document.getElementById("assetPrevTitle").textContent = `${bp.name || bp.id}`;
+        document.getElementById("assetPrevSub").textContent = `${bp.id} · ${bp.category || "prop"} · ${(bp.parts || []).length} parts · W:${bp.propWidth ?? "?"} H:${bp.height ?? "?"}`;
+        const anchorsStr = bp.anchors ? Object.keys(bp.anchors).join(", ") : "none";
+        document.getElementById("assetPrevMeta").innerHTML = `${escHtml(bp.description || "")}<br/><strong>Anchors:</strong> <code>${escHtml(anchorsStr)}</code>`;
+
+        wrap.innerHTML = "";
+        const width = wrap.clientWidth || 620;
+        const height = wrap.clientHeight || 360;
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        wrap.appendChild(renderer.domElement);
+        assetPrevState.renderer = renderer;
+
+        const scene = new THREE.Scene();
+        scene.add(new THREE.AmbientLight(0xffffff, 0.82));
+        const key = new THREE.DirectionalLight(0xfff5e6, 1.35);
+        key.position.set(5, 8, 6);
+        scene.add(key);
+        const rim = new THREE.DirectionalLight(0x93c5fd, 0.65);
+        rim.position.set(-6, 4, -5);
+        scene.add(rim);
+
+        const grid = new THREE.GridHelper(12, 16, 0x334155, 0x1e293b);
+        scene.add(grid);
+
+        const root = new THREE.Group();
+        const animEntries = [];
+        (bp.parts || []).forEach((part) => {
+          const obj = _buildPreviewPart(THREE, part, bp.id);
+          const [px, py, pz] = part.pos || [0, 0, 0];
+          obj.position.set(px, py, pz);
+          if (part.rot) obj.rotation.set(part.rot[0], part.rot[1], part.rot[2]);
+          root.add(obj);
+          animEntries.push({ obj, basePos: obj.position.clone(), baseRot: obj.rotation.clone(), anim: part.anim || "none" });
+        });
+        scene.add(root);
+
+        // Auto-frame camera nicely around bounding box
+        const box = new THREE.Box3().setFromObject(root);
+        const center = box.isEmpty() ? new THREE.Vector3(0, 0.8, 0) : box.getCenter(new THREE.Vector3());
+        const sizeVec = box.isEmpty() ? new THREE.Vector3(2, 2, 2) : box.getSize(new THREE.Vector3());
+        const radius = Math.max(1.2, sizeVec.length() * 0.55);
+
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 200);
+        let yaw = 0.62, pitch = 0.32, dist = radius * 2.35;
+        let dragging = false, lastX = 0, lastY = 0;
+
+        const onDown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; wrap.style.cursor = "grabbing"; };
+        const onMove = (e) => {
+          if (!dragging) return;
+          yaw -= (e.clientX - lastX) * 0.01;
+          pitch = Math.max(-0.35, Math.min(1.25, pitch + (e.clientY - lastY) * 0.008));
+          lastX = e.clientX; lastY = e.clientY;
+        };
+        const onUp = () => { dragging = false; wrap.style.cursor = "grab"; };
+        const onWheel = (e) => { e.preventDefault(); dist = Math.max(radius * 0.9, Math.min(radius * 6.0, dist * (1 + e.deltaY * 0.0012))); };
+
+        wrap.addEventListener("pointerdown", onDown);
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        wrap.addEventListener("wheel", onWheel, { passive: false });
+        assetPrevState.cleanup = () => {
+          wrap.removeEventListener("pointerdown", onDown);
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          wrap.removeEventListener("wheel", onWheel);
+        };
+
+        const t0 = performance.now();
+        const tick = (now) => {
+          assetPrevState.raf = requestAnimationFrame(tick);
+          const t = (now - t0) * 0.001;
+          if (!dragging && document.getElementById("assetPrevSpin")?.checked) yaw += 0.0065;
+          const doAnim = !!document.getElementById("assetPrevAnim")?.checked;
+          for (const e of animEntries) {
+            e.obj.position.copy(e.basePos);
+            e.obj.rotation.copy(e.baseRot);
+            e.obj.scale.set(1, 1, 1);
+            if (!doAnim) continue;
+            if (e.anim === "bob") e.obj.position.y += Math.sin(t * 2.6) * 0.08;
+            else if (e.anim === "spin_y") e.obj.rotation.y += t * 1.8;
+            else if (e.anim === "spin_x") e.obj.rotation.x += t * 4.0;
+            else if (e.anim === "sway_z") e.obj.rotation.z += Math.sin(t * 1.8) * 0.08;
+            else if (e.anim === "lift_y") e.obj.position.y += Math.abs(Math.sin(t * 1.2)) * 0.35;
+            else if (e.anim === "pulse") { const sc = 1 + Math.sin(t * 4.0) * 0.08; e.obj.scale.set(sc, sc, sc); }
+          }
+          camera.position.set(
+            center.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+            center.y + Math.sin(pitch) * dist,
+            center.z + Math.cos(yaw) * Math.cos(pitch) * dist
+          );
+          camera.lookAt(center);
+          renderer.render(scene, camera);
+        };
+        assetPrevState.raf = requestAnimationFrame(tick);
+      } catch (err) {
+        wrap.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fca5a5;font-size:13px;padding:16px">Preview error: ${escHtml(err.message)}</div>`;
+      }
     }
 
     async function forgeCustomAssetUI() {

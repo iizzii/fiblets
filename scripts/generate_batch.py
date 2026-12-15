@@ -487,6 +487,7 @@ class GeneratedShot(BaseModel):
     world_fx: Optional[WorldFxModel] = None
     actors: list[ActorShotStateModel] = Field(default_factory=list)
     extra_props: Optional[list[ExtraPropPlacementModel]] = None
+    hide_hero_prop: Optional[bool] = None
     rig: Optional[RigTriggerModel] = None
     sfx: Optional[SfxCue] = None
     # Comic timing: silence (ms) inserted BEFORE this line so the punchline lands
@@ -1912,6 +1913,8 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
             d["lighting_override"] = s.lighting_override
         if s.extra_props:
             d["extra_props"] = [ep_p.model_dump() for ep_p in s.extra_props]
+        if s.hide_hero_prop:
+            d["hide_hero_prop"] = True
         if s.world_fx:
             wf = {k: v for k, v in s.world_fx.model_dump().items() if v is not None}
             if wf:
