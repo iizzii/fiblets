@@ -238,7 +238,7 @@ WORLD_ANCHORS: dict[WorldName, list[str]] = {
     "facility_interior": ["room_left", "room_mid", "room_right", "surface_left", "surface_mid", "surface_right"],
     "battlefield_outpost": ["surface_left", "surface_mid", "surface_right", "landmark_base", "trench_left", "trench_right"],
     "city_station": ["surface_left", "surface_mid", "surface_right", "station_mid"],
-    "ocean_vessel": ["surface_left", "surface_mid", "surface_right", "deck_mid", "hull_mid"],
+    "ocean_vessel": ["surface_left", "surface_mid", "surface_right", "deck_mid", "hull_mid", "prop_deck_l", "prop_deck", "prop_deck_r", "cockpit_seat", "sub_station"],
 }
 
 WEEKLY_ROTATION: list[tuple[WorldName, PillarType, str]] = [

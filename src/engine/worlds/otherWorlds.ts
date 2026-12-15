@@ -1109,7 +1109,6 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
   let scoutPlane: THREE.Group | null = null;
   let scoutProp: THREE.Mesh | null = null;
   let damCatwalkGroup: THREE.Group | null = null;
-  let pierGroup: THREE.Group | null = null;
   let extraAnchors: Record<string, V3> = {};
 
   if (om === "dam_reservoir") {
@@ -1147,63 +1146,35 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
       cutaway_center: [0.0, -2.5, -0.5],
     };
   } else if (om === "island_cove") {
-    // Jagged green cliffs + circling detailed scout monoplane + lowered actor-only wooden observation pier (never occludes ship!)
+    // Jagged green cliffs + circling scout monoplane (wooden pier/plank removed — all crew conversations happen on the warship deck!)
     props.add(new THREE.ConeGeometry(8, 12, 5).translate(-12, 4, -18), lam("coveCliffL", () => ({ color: "#2d5a3b" })));
     props.add(new THREE.ConeGeometry(9, 14, 5).translate(13, 5, -22), lam("coveCliffR", () => ({ color: "#264d32" })));
-    pierGroup = new THREE.Group();
-    pierGroup.add(new THREE.Mesh(boxGeo(V(-2.9, -0.36, 0.35), V(2.9, -0.14, 1.95), 2), deckM));
-    for (const px of [-2.4, 0, 2.4]) {
-      pierGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -1.08, 1.75), hullM));
-    }
-    if (config.banner_text) {
-      pierGroup.add(new THREE.Mesh(boxGeo(V(-2.75, -0.14, 0.4), V(-2.65, 0.82, 0.5)), hullM));
-      const coveSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.4, 0.38),
-        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#14532d", "#fef9c3") })
-      );
-      coveSign.position.set(-2.15, 0.68, 0.51);
-      coveSign.layers.set(NOINK);
-      pierGroup.add(coveSign);
-    }
-    defaultOceanGroup.add(pierGroup);
     extraAnchors = {
-      surface_left: [-1.45, -0.14, 0.72],
-      surface_mid: [-0.55, -0.14, 0.72],
-      deck_mid: [-0.65, -0.14, 0.72],
-      surface_right: [1.55, -0.14, 0.72],
+      surface_left: [-0.82, 0.86, -0.96],
+      surface_mid: [0.05, 0.86, -0.96],
+      deck_mid: [0.05, 0.86, -0.96],
+      surface_right: [0.88, 0.86, -0.96],
+      cockpit_seat: [1.45, 0.0, 0.3],
+      sub_station: [1.65, 0.0, 0.3],
     };
     const builtScout = addPropPlane(defaultOceanGroup, "#475569", "#ef4444", 1.15);
     scoutPlane = builtScout.root;
     scoutProp = builtScout.prop;
     scoutPlane.position.set(0, 6.2, -8.5);
   } else if (om === "open_convoy") {
-    // Clean Atlantic horizon + detailed distant convoy escort ships + lowered actor-only wooden observation pier
+    // Clean Atlantic horizon + distant convoy escort ships (wooden pier/plank removed — crew stands on warship deck, enemy watches from submarine!)
     for (const [cx, cz] of [[-8.5, -15], [9.5, -18]]) {
       const convoy = buildWarshipModel(defaultOceanGroup, { style: "minesweeper_camo", scale: 0.72 });
       if (convoy.camoGroup) convoy.camoGroup.visible = false;
       convoy.root.position.set(cx, -1.6, cz);
     }
-    pierGroup = new THREE.Group();
-    pierGroup.add(new THREE.Mesh(boxGeo(V(-2.9, -0.36, 0.35), V(2.9, -0.14, 1.95), 2), deckM));
-    for (const px of [-2.4, 0, 2.4]) {
-      pierGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -1.08, 1.75), hullM));
-    }
-    if (config.banner_text) {
-      pierGroup.add(new THREE.Mesh(boxGeo(V(-2.75, -0.14, 0.4), V(-2.65, 0.82, 0.5)), hullM));
-      const convoySign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.45, 0.38),
-        new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#0f172a", "#e2e8f0") })
-      );
-      convoySign.position.set(-2.1, 0.68, 0.51);
-      convoySign.layers.set(NOINK);
-      pierGroup.add(convoySign);
-    }
-    defaultOceanGroup.add(pierGroup);
     extraAnchors = {
-      surface_left: [-1.45, -0.14, 0.72],
-      surface_mid: [-0.55, -0.14, 0.72],
-      deck_mid: [-0.65, -0.14, 0.72],
-      surface_right: [1.55, -0.14, 0.72],
+      surface_left: [-0.82, 0.86, -0.96],
+      surface_mid: [0.05, 0.86, -0.96],
+      deck_mid: [0.05, 0.86, -0.96],
+      surface_right: [0.88, 0.86, -0.96],
+      cockpit_seat: [1.45, 0.0, 0.3],
+      sub_station: [1.65, 0.0, 0.3],
     };
   } else {
     // Default ship_deck
@@ -1244,13 +1215,23 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
   seaBelow.position.set(0, -2.8, -6);
   seaBelow.layers.set(NOINK);
   oceanPlaneSkyGroup.add(seaBelow);
-  // Tiny deceptive palm-island silhouette far below on the sea
-  const tinyIsle = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.25, 0.35, 10), lam("tinyIsle", () => ({ color: "#15803d" })));
-  tinyIsle.position.set(-0.4, -2.65, -4.5);
+  // Tiny deceptive palm-island silhouette far below on the sea (with palm canopy tufts!)
+  const tinyIsle = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.35, 0.38, 10), lam("tinyIsle", () => ({ color: "#15803d" })));
+  tinyIsle.position.set(-0.6, -2.55, -4.5);
+  const tinyPalmMat = lam("tinyPalm", () => ({ color: "#16a34a" }));
+  for (const [px, pz, r] of [[-0.95, -4.3, 0.42], [-0.45, -4.65, 0.48], [-0.15, -4.25, 0.38]] as const) {
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 7), tinyPalmMat);
+    tuft.position.set(px, -2.22, pz);
+    oceanPlaneSkyGroup.add(tuft);
+  }
   oceanPlaneSkyGroup.add(tinyIsle);
-  // Wing + cockpit sill framing the pilot
-  const cockpitSill = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.45, 1.5), lam("reconCockpit", () => ({ color: "#334155" })));
-  cockpitSill.position.set(1.2, 0.22, 0.3);
+  // Open-cockpit scout plane fuselage, curved canopy frame & nose cowling framing the pilot watching down!
+  const cockpitSill = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.52, 1.55), lam("reconCockpit", () => ({ color: "#334155" })));
+  cockpitSill.position.set(1.2, 0.26, 0.3);
+  const cockpitDash = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 1.35), lam("reconDash", () => ({ color: "#1e293b" })));
+  cockpitDash.position.set(0.35, 0.68, 0.3);
+  const canopyArch = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.06, 8, 16, Math.PI), lam("reconCanopy", () => ({ color: "#475569" })));
+  canopyArch.position.set(1.45, 0.92, 0.3);
   const reconWing = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 1.3), lam("reconWing", () => ({ color: "#64748b" })));
   reconWing.position.set(1.2, 0.15, -1.6);
   const reconRoundel = new THREE.Mesh(
@@ -1259,7 +1240,7 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
   );
   reconRoundel.position.set(-1.3, 0.16, -1.6);
   reconRoundel.layers.set(NOINK);
-  oceanPlaneSkyGroup.add(cockpitSill, reconWing, reconRoundel);
+  oceanPlaneSkyGroup.add(cockpitSill, cockpitDash, canopyArch, reconWing, reconRoundel);
   const skyClouds: THREE.Group[] = [];
   const skyCloudM = lam("oceanSkyCloud", () => ({ color: "#ffffff" }));
   for (let ci = 0; ci < 5; ci++) {
@@ -1372,13 +1353,6 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
         if (scoutProp) scoutProp.rotation.x = timeSec * 24;
         if (damCatwalkGroup && shot) {
           damCatwalkGroup.visible = (shot.actors || []).some((a) => a.visible !== false);
-        }
-        if (pierGroup && shot) {
-          // Only show foreground observation pier when actors stand on pier anchors (not pure ship or prop_deck shots)
-          const pierActors = (shot.actors || []).some(
-            (a) => a.visible !== false && typeof a.anchor === "string" && !a.anchor.startsWith("prop_")
-          );
-          pierGroup.visible = pierActors;
         }
       }
     },

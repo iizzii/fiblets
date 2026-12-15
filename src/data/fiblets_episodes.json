@@ -1935,29 +1935,21 @@
         "text": "A heavy locomotive roared straight into the bend.",
         "start_frame": 1170,
         "end_frame": 1257,
-        "shot_type": "medium_action",
-        "target_id": "engineer",
+        "shot_type": "lateral_track",
+        "target_id": "surface_mid",
         "secondary_target_id": null,
         "lighting_override": "golden",
         "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
-        "actors": [
-          {
-            "id": "engineer",
-            "anchor": "surface_left",
-            "facing": 1,
-            "expression": "focused",
-            "pose": "pointing",
-            "mouth_mood": "positive",
-            "gag_fx": "none",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "steam_whistle",
-        "words": []
+        "words": [],
+        "world_fx": {
+          "train_move": true,
+          "buckle_wave": 0.65
+        }
       },
       {
         "id": "s14",
@@ -1989,7 +1981,11 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": []
+        "words": [],
+        "world_fx": {
+          "train_move": true,
+          "buckle_wave": 0.65
+        }
       },
       {
         "id": "s15",
@@ -2394,7 +2390,7 @@
         "actors": [
           {
             "id": "lookout",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck",
             "facing": -1,
             "expression": "shocked",
             "pose": "pointing",
@@ -2426,7 +2422,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "deadpan",
             "pose": "idle",
@@ -2458,7 +2454,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "focused",
             "pose": "idle",
@@ -2536,7 +2532,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck_l",
             "facing": 1,
             "expression": "focused",
             "pose": "pointing",
@@ -2547,7 +2543,7 @@
           },
           {
             "id": "lookout",
-            "anchor": "surface_right",
+            "anchor": "prop_deck_r",
             "facing": -1,
             "expression": "panic",
             "pose": "facepalm",
@@ -2611,7 +2607,7 @@
         "actors": [
           {
             "id": "lookout",
-            "anchor": "surface_left",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "focused",
             "pose": "chopping_axe",
@@ -2736,7 +2732,7 @@
         "actors": [
           {
             "id": "enemy_pilot",
-            "anchor": "surface_right",
+            "anchor": "cockpit_seat",
             "facing": -1,
             "expression": "focused",
             "pose": "peeking_binoculars",
@@ -2748,7 +2744,8 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": []
+        "words": [],
+        "scene_mode": "plane_sky"
       },
       {
         "id": "s15",
@@ -2768,7 +2765,7 @@
         "actors": [
           {
             "id": "lookout",
-            "anchor": "surface_left",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "panic",
             "pose": "curled_hiding",
@@ -2800,7 +2797,7 @@
         "actors": [
           {
             "id": "enemy_pilot",
-            "anchor": "surface_right",
+            "anchor": "cockpit_seat",
             "facing": -1,
             "expression": "deadpan",
             "pose": "idle",
@@ -2812,7 +2809,8 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": []
+        "words": [],
+        "scene_mode": "plane_sky"
       },
       {
         "id": "s17",
@@ -2832,7 +2830,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "smug",
             "pose": "idle",
@@ -2864,7 +2862,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "surface_left",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "smug",
             "pose": "pointing",
@@ -2916,7 +2914,7 @@
         "actors": [
           {
             "id": "lookout",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "proud",
             "pose": "idle",
@@ -2973,7 +2971,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "surface_left",
+            "anchor": "prop_deck_l",
             "facing": 1,
             "expression": "proud",
             "pose": "saluting",
@@ -2984,7 +2982,7 @@
           },
           {
             "id": "lookout",
-            "anchor": "surface_right",
+            "anchor": "prop_deck_r",
             "facing": -1,
             "expression": "laughing",
             "pose": "cheering",
@@ -3138,7 +3136,7 @@
         "actors": [
           {
             "id": "admiral",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck",
             "facing": -1,
             "expression": "angry",
             "pose": "pointing",
@@ -3170,7 +3168,7 @@
         "actors": [
           {
             "id": "artist",
-            "anchor": "surface_left",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "smug",
             "pose": "smug_wink",
@@ -3202,7 +3200,7 @@
         "actors": [
           {
             "id": "uboat",
-            "anchor": "surface_right",
+            "anchor": "sub_station",
             "facing": -1,
             "expression": "smug",
             "pose": "peeking_binoculars",
@@ -3214,7 +3212,8 @@
         ],
         "rig": null,
         "sfx": "cannon_boom",
-        "words": []
+        "words": [],
+        "scene_mode": "submarine_periscope"
       },
       {
         "id": "s05",
@@ -3280,7 +3279,7 @@
         "actors": [
           {
             "id": "artist",
-            "anchor": "surface_left",
+            "anchor": "prop_deck_l",
             "facing": 1,
             "expression": "focused",
             "pose": "pointing",
@@ -3291,7 +3290,7 @@
           },
           {
             "id": "admiral",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck_r",
             "facing": -1,
             "expression": "eye_roll",
             "pose": "facepalm",
@@ -3323,7 +3322,7 @@
         "actors": [
           {
             "id": "artist",
-            "anchor": "surface_left",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "smug",
             "pose": "idle",
@@ -3402,7 +3401,7 @@
         "actors": [
           {
             "id": "uboat",
-            "anchor": "surface_right",
+            "anchor": "sub_station",
             "facing": -1,
             "expression": "focused",
             "pose": "peeking_binoculars",
@@ -3414,7 +3413,8 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": []
+        "words": [],
+        "scene_mode": "submarine_periscope"
       },
       {
         "id": "s12",
@@ -3480,7 +3480,7 @@
         "actors": [
           {
             "id": "uboat",
-            "anchor": "surface_right",
+            "anchor": "sub_station",
             "facing": -1,
             "expression": "angry",
             "pose": "facepalm",
@@ -3492,7 +3492,8 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": []
+        "words": [],
+        "scene_mode": "submarine_periscope"
       },
       {
         "id": "s15",
@@ -3512,7 +3513,7 @@
         "actors": [
           {
             "id": "uboat",
-            "anchor": "surface_right",
+            "anchor": "sub_station",
             "facing": -1,
             "expression": "panic",
             "pose": "pointing",
@@ -3524,7 +3525,8 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": []
+        "words": [],
+        "scene_mode": "submarine_periscope"
       },
       {
         "id": "s16",
@@ -3587,7 +3589,7 @@
         "actors": [
           {
             "id": "artist",
-            "anchor": "surface_left",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "smug",
             "pose": "pointing",
@@ -3664,7 +3666,7 @@
         "actors": [
           {
             "id": "uboat",
-            "anchor": "surface_right",
+            "anchor": "sub_station",
             "facing": -1,
             "expression": "angry",
             "pose": "facepalm",
@@ -3676,7 +3678,8 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": []
+        "words": [],
+        "scene_mode": "submarine_periscope"
       },
       {
         "id": "s22",
@@ -3696,7 +3699,7 @@
         "actors": [
           {
             "id": "admiral",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck",
             "facing": 1,
             "expression": "proud",
             "pose": "saluting",
@@ -3728,7 +3731,7 @@
         "actors": [
           {
             "id": "artist",
-            "anchor": "surface_left",
+            "anchor": "prop_deck_l",
             "facing": 1,
             "expression": "smug",
             "pose": "smug_wink",
@@ -3739,7 +3742,7 @@
           },
           {
             "id": "admiral",
-            "anchor": "deck_mid",
+            "anchor": "prop_deck_r",
             "facing": -1,
             "expression": "proud",
             "pose": "idle",

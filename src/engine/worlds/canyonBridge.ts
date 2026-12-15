@@ -87,6 +87,16 @@ export function buildCanyonBridge(root: THREE.Object3D, config: WorldConfig): Bu
   tb.add(boxGeo(V(-6.8, 0.42, -0.92), V(-2.7, 2.2, 0.92)), lam("trainCar", () => ({ color: "#436d9c" })));
   tb.add(boxGeo(V(-6.95, 2.18, -1.0), V(-2.55, 2.38, 1.0)), locoDark);
   tb.build(train, true, true);
+  // Billowing white steam puffs rising from the locomotive smokestack
+  const steamMat = new THREE.MeshBasicMaterial({ color: "#f8fafc", transparent: true, opacity: 0.82 });
+  const steamPuffs: THREE.Mesh[] = [];
+  for (let si = 0; si < 6; si++) {
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.22 + si * 0.07, 9, 8), steamMat);
+    sp.position.set(1.4 - si * 0.45, 2.65 + si * 0.22, 0);
+    sp.layers.set(NOINK);
+    train.add(sp);
+    steamPuffs.push(sp);
+  }
   train.position.set(-16, 0.1, 0);
   train.visible = false;
   root.add(train);
@@ -133,17 +143,36 @@ export function buildCanyonBridge(root: THREE.Object3D, config: WorldConfig): Bu
     anchors,
     thermalTargets,
     cutawayPanels: [],
-    update: (_timeSec, shot, shotProgress) => {
-      // Moving train animation
-      if (shot.world_fx?.train_move) {
+    update: (timeSec, shot, shotProgress) => {
+      const moving = !!shot.world_fx?.train_move;
+      const buckleVal = shot.world_fx?.buckle_wave ?? 0;
+      const isBentCurve = moving && buckleVal > 0.05;
+      const bendAmp = isBentCurve ? buckleVal * 1.15 : 0;
+
+      // Moving locomotive animation — follows the exact curved/bent canyon railway track!
+      if (moving) {
         train.visible = true;
-        train.position.x = -14 + shotProgress * 28;
+        const tx = -9.5 + shotProgress * 19.0;
+        if (isBentCurve) {
+          const curveZ = bendAmp * Math.sin(tx * 0.28);
+          const slope = bendAmp * 0.28 * Math.cos(tx * 0.28);
+          train.position.set(tx, 0.12, curveZ);
+          train.rotation.y = -Math.atan(slope);
+        } else {
+          train.position.set(tx, 0.12, 0);
+          train.rotation.y = 0;
+        }
+        steamPuffs.forEach((sp, si) => {
+          const cyc = (timeSec * 3.2 + si * 0.45) % 2.2;
+          sp.position.set(1.42 - cyc * 1.15, 2.6 + cyc * 0.72, Math.sin(timeSec * 4 + si) * 0.12);
+          sp.scale.setScalar(0.75 + cyc * 0.48);
+        });
       } else {
         train.visible = false;
       }
 
-      // Procedural steel rail buckling wave animation (buckle_wave: 0..1)
-      const amp = (shot.world_fx?.buckle_wave ?? 0) * 0.48;
+      // Procedural steel rail bend (smooth canyon curve during train_move OR thermal buckle_wave!)
+      const amp = buckleVal * 0.48;
       rails.forEach((rail, ri) => {
         const attr = rail.geometry.attributes.position as THREE.BufferAttribute;
         const base = railBasePos[ri];
@@ -151,10 +180,15 @@ export function buildCanyonBridge(root: THREE.Object3D, config: WorldConfig): Bu
           const bx = base[i * 3];
           const by = base[i * 3 + 1];
           const bz = base[i * 3 + 2];
-          const env = Math.max(0, 1 - Math.abs(bx) / 10);
-          const waveZ = amp * env * Math.sin(bx * 0.85 + shotProgress * 5.0);
-          const waveY = amp * 0.35 * env * Math.abs(Math.sin(bx * 0.85));
-          attr.setXYZ(i, bx, by + waveY, bz + waveZ);
+          if (isBentCurve) {
+            const curveZ = bendAmp * Math.sin(bx * 0.28);
+            attr.setXYZ(i, bx, by, bz + curveZ);
+          } else {
+            const env = Math.max(0, 1 - Math.abs(bx) / 10);
+            const waveZ = amp * env * Math.sin(bx * 0.85 + shotProgress * 5.0);
+            const waveY = amp * 0.35 * env * Math.abs(Math.sin(bx * 0.85));
+            attr.setXYZ(i, bx, by + waveY, bz + waveZ);
+          }
         }
         attr.needsUpdate = true;
         rail.geometry.computeVertexNormals();

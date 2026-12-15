@@ -251,8 +251,10 @@ export class ComedyWorld {
       preShot.scene_mode === "submarine_periscope" ||
       preShot.scene_mode === "birthday_party";
     const hideForAltScene = altSceneMode && !this.heroProp.handlesSceneModes;
+    const hideForTrainPass = !!preShot.world_fx?.train_move && ep.hero_prop === "conical_train_wheels";
     this.heroProp.group.visible =
       !hideForAltScene &&
+      !hideForTrainPass &&
       !(
         preShot.shot_type === "closeup_head" &&
         preShot.target_id !== "hero_prop" &&
@@ -336,9 +338,12 @@ export class ComedyWorld {
     const activePropWorldPos = this.rigs.update(timeSec, shot, shotProgress, cam);
 
     // DYNAMIC FOREGROUND & MECHANISM AUTOFOCUS:
-    // Snap LensBlur focal distance onto active card prop OR HeroProp focusTarget during closeup_prop_action / mechanism_closeup!
+    // Snap LensBlur focal distance onto active card prop OR HeroProp focusTarget ONLY when targeting hero_prop!
+    // Never hijack focus away from actors on Act 5 ending shots (two_shot_connected, medium_action, closeup_head).
     const mechFocus =
-      !activePropWorldPos && (shot.shot_type === "closeup_prop_action" || shot.prop_state === "mechanism_closeup");
+      !activePropWorldPos &&
+      (shot.shot_type === "closeup_prop_action" ||
+        (shot.prop_state === "mechanism_closeup" && shot.target_id === "hero_prop"));
     const finalDof: DofTarget = activePropWorldPos
       ? {
           focus: [activePropWorldPos.x, activePropWorldPos.y, activePropWorldPos.z],

@@ -926,8 +926,10 @@ export function buildHeroProp(
           openRot: new THREE.Euler(-0.28, 0, 0),
         });
       }
-      // Deck anchor aligned flush atop the wooden foredeck (0.67 * 1.28 = 0.86m), X-separated from deck_mid
-      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.78, basePos.y + 0.86, basePos.z + 0.24);
+      // 3 ship-deck anchors aligned flush atop the wooden fore/mid/aft deck (0.67 * 1.28 = 0.86m)
+      dynamicAnchors.prop_deck_l = new THREE.Vector3(basePos.x - 0.82, basePos.y + 0.86, basePos.z + 0.22);
+      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.05, basePos.y + 0.86, basePos.z + 0.24);
+      dynamicAnchors.prop_deck_r = new THREE.Vector3(basePos.x + 0.88, basePos.y + 0.86, basePos.z + 0.22);
 
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
@@ -960,7 +962,9 @@ export function buildHeroProp(
             ship.camoGroup.rotation.set(0, 0, 0);
           }
         }
-        dynamicAnchors.prop_deck.set(basePos.x + 0.78, basePos.y + 0.86 + bobY, basePos.z + 0.24);
+        dynamicAnchors.prop_deck_l.set(basePos.x - 0.82, basePos.y + 0.86 + bobY, basePos.z + 0.22);
+        dynamicAnchors.prop_deck.set(basePos.x + 0.05, basePos.y + 0.86 + bobY, basePos.z + 0.24);
+        dynamicAnchors.prop_deck_r.set(basePos.x + 0.88, basePos.y + 0.86 + bobY, basePos.z + 0.22);
         focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
       };
       break;
@@ -1101,8 +1105,10 @@ export function buildHeroProp(
       missGeyser.visible = false;
 
       animated.add(headingSign, missGeyser);
-      // Deck anchor aligned flush atop the dreadnought wooden foredeck (0.67 * 1.28 = 0.86m), X-separated from deck_mid
-      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.78, basePos.y + 0.86, basePos.z + 0.24);
+      // 3 ship-deck anchors aligned flush atop the dreadnought wooden deck (0.67 * 1.28 = 0.86m)
+      dynamicAnchors.prop_deck_l = new THREE.Vector3(basePos.x - 0.82, basePos.y + 0.86, basePos.z + 0.22);
+      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.05, basePos.y + 0.86, basePos.z + 0.24);
+      dynamicAnchors.prop_deck_r = new THREE.Vector3(basePos.x + 0.88, basePos.y + 0.86, basePos.z + 0.22);
 
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
@@ -1113,9 +1119,8 @@ export function buildHeroProp(
         ship.turretFore.rotation.y = Math.sin(t * 1.1) * 0.28;
         ship.turretAft.rotation.y = Math.PI - Math.sin(t * 1.1) * 0.28;
 
-        // Solid battleship grey during hook_idle & action_build; zebra dazzle stripes from tension_peak (s09) onward!
-        const useDazzle = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
-        ship.setDazzleActive(useDazzle);
+        // Keep zebra dazzle stripes visible at ALL times on the warship
+        ship.setDazzleActive(true);
 
         // Transparent split-rangefinder overlay ONLY visible during cutaway_reveal
         rangefinderOverlay.visible = isCut;
@@ -1134,7 +1139,9 @@ export function buildHeroProp(
           missGeyser.scale.set(0.6 + gp * 0.7, Math.sin(gp * Math.PI) * 1.35 + 0.2, 0.6 + gp * 0.7);
         }
         headingSign.visible = st === "twist_reveal" || st === "mechanism_closeup";
-        dynamicAnchors.prop_deck.set(basePos.x + 0.78, basePos.y + 0.86 + bobY, basePos.z + 0.24);
+        dynamicAnchors.prop_deck_l.set(basePos.x - 0.82, basePos.y + 0.86 + bobY, basePos.z + 0.22);
+        dynamicAnchors.prop_deck.set(basePos.x + 0.05, basePos.y + 0.86 + bobY, basePos.z + 0.24);
+        dynamicAnchors.prop_deck_r.set(basePos.x + 0.88, basePos.y + 0.86 + bobY, basePos.z + 0.22);
         focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
       };
       break;
