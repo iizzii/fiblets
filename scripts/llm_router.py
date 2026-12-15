@@ -114,7 +114,7 @@ def get_provider_configs() -> dict[str, ProviderConfig]:
             name="nvidia",
             base_url="https://integrate.api.nvidia.com/v1",
             api_key=nvidia_key,
-            models=_split_csv(os.getenv("NVIDIA_MODELS", "deepseek-ai/deepseek-v3.2,meta/llama-3.3-70b-instruct")),
+            models=_split_csv(os.getenv("NVIDIA_MODELS", "qwen/qwen4-35b-a3b")),
             headers={},
         )
 
