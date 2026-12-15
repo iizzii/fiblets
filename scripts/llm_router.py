@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 T = TypeVar("T", bound=BaseModel)
 
-DEFAULT_ORDER = "openrouter,groq,mistral,nvidia,deepseek,gemini,ollama"
+DEFAULT_ORDER = "groq,ollama,gemini,openrouter,mistral,nvidia,deepseek"
 
 
 @dataclass
@@ -259,6 +259,11 @@ def _mark_error(cfg: ProviderConfig, exc: Exception, next_provider: Optional[str
     elif isinstance(exc, APIStatusError):
         if exc.status_code in (401, 402, 403):
             _BATCH_STATE.exhausted_providers.add(cfg.name)
+        elif exc.status_code in (404, 410):
+            hits = _BATCH_STATE.rate_limit_hits.get(f"{cfg.name}_dead", 0) + 1
+            _BATCH_STATE.rate_limit_hits[f"{cfg.name}_dead"] = hits
+            if hits >= max(1, len(cfg.models)):
+                _BATCH_STATE.exhausted_providers.add(cfg.name)
         print(f"[LLM] {cfg.name} HTTP {exc.status_code} ({str(exc)[:90]}){nxt}")
     elif isinstance(exc, (APITimeoutError, APIConnectionError)):
         print(f"[LLM] {cfg.name} connection/timeout ({type(exc).__name__}){nxt}")
@@ -325,7 +330,9 @@ def generate_validated_json(
                 print(f"[LLM] Trying {cfg.name} ({model})... FAIL ({time.time() - t0:.1f}s)")
                 _mark_error(cfg, exc, next_prov)
                 if cfg.name in _BATCH_STATE.exhausted_providers:
-                    break  # Skip remaining models on bad key / out of credits / repeated 429
+                    break  # Skip remaining models on bad key / out of credits / repeated 429 / dead models
+                if isinstance(exc, APIStatusError) and exc.status_code == 413:
+                    break  # Payload too large for this provider's tier; fail over to next provider immediately
             except Exception as exc:
                 last_err = exc
                 print(f"[LLM] Trying {cfg.name} ({model})... FAIL validation ({str(exc)[:110]})")

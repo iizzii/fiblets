@@ -361,6 +361,55 @@ def apply_offline_remake(ep_dict: dict[str, Any], suggestion: str) -> dict[str, 
     return ep
 
 
+_SHOT_TYPE_ALIASES: dict[str, str] = {
+    "dolly_in": "closeup_prop_action",
+    "push_in": "closeup_prop_action",
+    "zoom_in": "closeup_prop_action",
+    "closeup": "closeup_head",
+    "dolly_out": "medium_action",
+    "pull_out": "medium_action",
+    "zoom_out": "medium_action",
+    "wide": "medium_action",
+    "wide_shot": "medium_action",
+    "establishing": "medium_action",
+    "tracking": "lateral_track",
+    "pan": "whip_pan",
+    "cutaway": "crane_cutaway",
+    "dive": "vertical_dive",
+    "twist": "dutch_twist",
+    "shake": "impact_shake",
+}
+_VALID_SHOT_TYPES = {
+    "medium_action", "closeup_head", "two_shot_connected", "lateral_track",
+    "crane_cutaway", "whip_pan", "impact_shake", "prop_rig", "bullet_cam",
+    "closeup_prop_action", "dutch_twist", "vertical_dive",
+}
+
+
+def _coerce_shot_type(val: str | None) -> str | None:
+    if not val:
+        return None
+    v = str(val).strip().lower()
+    if v in _VALID_SHOT_TYPES:
+        return v
+    return _SHOT_TYPE_ALIASES.get(v, "closeup_prop_action" if "in" in v or "close" in v else "medium_action")
+
+
+def _suggestion_needs_asset_forge(suggestion: str, custom_assets: dict[str, Any]) -> bool:
+    """Skip expensive LLM asset-forge planner when all referenced custom_* assets already exist
+    or the request is purely camera/shot/sfx/rig/lighting tweaks."""
+    low = (suggestion or "").lower()
+    mentioned_custom = re.findall(r"\bcustom_[a-z0-9_]+\b", low)
+    if mentioned_custom and all(cid in custom_assets for cid in mentioned_custom):
+        # User explicitly named existing custom assets — no forging needed
+        return False
+    if mentioned_custom and any(cid not in custom_assets for cid in mentioned_custom):
+        return True
+    # Only run auto-forge when user asks to add/create/show a physical object
+    add_verbs = ("add ", "create ", "build ", "spawn ", "put a ", "place a ", "replace ", "with a ", "show a ")
+    return any(v in low for v in add_verbs)
+
+
 def apply_ai_remake(
     ep_dict: dict[str, Any],
     suggestion: str,
@@ -368,14 +417,19 @@ def apply_ai_remake(
     model: str = "",
     auto_forge: bool = True,
 ) -> dict[str, Any]:
-    """Use configured multi-provider LLM router + Live Asset Catalog + Auto-Forge 3D Asset Builder to revise an episode."""
+    """Compact Patch-Only AI Remake: sends ~1,200 tokens instead of full episode JSON,
+    avoiding Groq 413 Request Too Large and running fast on Groq or local Ollama."""
     if provider == "none":
         return apply_offline_remake(ep_dict, suggestion)
+    import copy
+    from pydantic import BaseModel, Field
+
     load_dotenv(ROOT / ".env", override=True)
     import llm_router
 
+    custom_assets = asset_builder.load_custom_assets()
     forged_notes = ""
-    if auto_forge and suggestion.strip():
+    if auto_forge and suggestion.strip() and _suggestion_needs_asset_forge(suggestion, custom_assets):
         try:
             with JOB_LOCK:
                 JOB_STATE["progress"] = f"Checking missing 3D assets for {ep_dict.get('episode_id')}..."
@@ -386,66 +440,164 @@ def apply_ai_remake(
                 model=model,
                 log_fn=log_line,
             )
+            custom_assets = asset_builder.load_custom_assets()
             if forged:
                 ids = ", ".join(b["id"] for b in forged)
-                forged_notes = f"\nNEWLY FORGED 3D ASSETS READY TO USE NOW: {ids}. Attach them as `hero_prop` or per-shot `extra_props`!"
+                forged_notes = f"\nNEWLY FORGED 3D ASSETS: {ids}."
             elif plan.get("use_existing_assets"):
-                forged_notes = f"\nBEST MATCHING EXISTING ASSETS: {', '.join(plan['use_existing_assets'])}"
+                forged_notes = f"\nMATCHING ASSETS: {', '.join(plan['use_existing_assets'])}."
         except Exception as exc:
             log_line(f"[Asset Forge WARN] Skipped auto-forge ({exc}); continuing with existing catalog.")
 
+    class ShotPatch(BaseModel):
+        id: str
+        shot_type: Optional[str] = None
+        target_id: Optional[str] = None
+        camera_scale: Optional[float] = None
+        lighting_override: Optional[str] = None
+        prop_state: Optional[str] = None
+        scene_mode: Optional[str] = None
+        sfx: Optional[str] = None
+        text: Optional[str] = None
+        clear_rig: bool = False
+        rig: Optional[dict[str, Any]] = None
+        extra_props: Optional[list[dict[str, Any]]] = None
+        actors: Optional[list[dict[str, Any]]] = None
+
+    class EpisodePatch(BaseModel):
+        hero_prop: Optional[str] = None
+        camera_scale: Optional[float] = None
+        visual_theme: Optional[str] = None
+        lighting: Optional[str] = None
+        world_config: Optional[dict[str, Any]] = None
+        shot_patches: list[ShotPatch] = Field(default_factory=list)
+
     world = ep_dict["world"]
     anchors = ", ".join(gb.WORLD_ANCHORS[world])
-    live_catalog = asset_builder.format_catalog_for_llm()
-
-    compact = {
-        "seed_id": ep_dict.get("seed_id"),
-        "title": ep_dict.get("title", ""),
-        "premise_summary": ep_dict.get("title", "Viral animated short"),
-        "punchline_summary": ep_dict.get("shots", [{}])[-1].get("text", "Unexpected twist"),
-        "pillar": ep_dict.get("pillar", "loophole"),
-        "world": world,
-        "visual_theme": ep_dict.get("visual_theme", "red_canyon_day"),
-        "hero_prop": ep_dict.get("hero_prop", "generic_artifact"),
-        "world_config": ep_dict.get("world_config", {}),
-        "lighting": ep_dict.get("lighting", "day"),
-        "camera_scale": ep_dict.get("camera_scale", 1.0),
-        "music_track": ep_dict.get("music_track", "loophole_heist"),
-        "cast": ep_dict.get("cast", []),
-        "shots": [
-            {k: v for k, v in s.items() if k not in ("words", "start_frame", "end_frame")}
-            for s in ep_dict.get("shots", [])
-        ],
-        "metadata": ep_dict.get("metadata", {}),
-    }
+    custom_ids = ", ".join(sorted(custom_assets.keys())) if custom_assets else "(none)"
+    shot_lines = []
+    for s in ep_dict.get("shots", []):
+        rig_t = (s.get("rig") or {}).get("type", "none")
+        act_ids = [a.get("id", "") for a in (s.get("actors") or [])]
+        shot_lines.append(
+            f"{s['id']}|act{s.get('act',1)}|{s.get('shot_type')}|tgt={s.get('target_id')}|"
+            f"state={s.get('prop_state')}|rig={rig_t}|sfx={s.get('sfx')}|actors={act_ids}|\"{str(s.get('text',''))[:55]}\""
+        )
 
     sys_prompt = (
-        f"You are the Smart AI Director revising an existing animated short episode JSON in world='{world}' "
-        f"(valid anchors: {anchors}, hero_prop, prop_deck, prop_deck_l, prop_deck_r, prop_upper_beam, prop_lift_1..4, prop_inside_crate, prop_step, prop_roof, prop_side).\n"
-        "Apply ALL of the user's requested improvements (custom 3D props, per-shot extra_props, camera_scale, shot_type, target_id, scene_mode, "
-        "lighting_override, world_config sub-modes, prop_state, poses, outfits, hats, expressions, gag_fx, rigs, sfx, or script tweaks) "
-        "while keeping total words between 145 and 220 and obeying every staging rule.\n"
-        + live_catalog
-        + forged_notes
-        + "\nDIRECTING RULES:\n"
-        "- CAMERA DISTANCE: To pull camera farther out, increase episode/shot camera_scale (1.25–1.55) and prefer medium_action / two_shot_connected / crane_cutaway.\n"
-        "- ADDING OBJECTS/VEHICLES/TREES: Set `hero_prop` to a `custom_*` asset OR add `\"extra_props\": [{\"asset_id\": \"custom_...\", \"pos\": [x, 0, -1.6], \"scale\": 1.0, \"rot_y\": 0}]` on the relevant shots!\n"
-        "- REMOVING THERMOMETER/CALENDAR/BLAST: Set `rig: null` on that shot and switch `shot_type` to `dutch_twist` or `medium_action` targeting `hero_prop` or an actor.\n\n"
-        + gb.build_json_schema_instructions()
+        f"You are a concise JSON patch director for a Three.js animated short in world='{world}'.\n"
+        f"Valid shot_type values ONLY: {', '.join(sorted(_VALID_SHOT_TYPES))}.\n"
+        f"Valid anchors: {anchors}, hero_prop, prop_deck, prop_roof, prop_side.\n"
+        f"Custom 3D assets available: {custom_ids}.{forged_notes}\n"
+        "Return ONLY a compact JSON EpisodePatch with ONLY the fields/shots that need to change:\n"
+        '{"hero_prop": null, "camera_scale": null, "visual_theme": null, "lighting": null, "world_config": null, '
+        '"shot_patches": [{"id": "s01", "shot_type": "closeup_prop_action", "target_id": "hero_prop", '
+        '"sfx": "whoosh_fast", "extra_props": [{"asset_id": "custom_stretch_limo", "pos": [0,0,-1.5], "scale": 1.0, "rot_y": 0}]}]}\n'
+        "Rules:\n"
+        "- To place a custom 3D asset on specific shots with pos/scale/rot_y, set `extra_props` on those shots (and optionally episode `hero_prop` if replacing globally).\n"
+        "- To map camera moves like dolly_in/zoom_in, use `closeup_prop_action` (or `medium_action` for zoom_out).\n"
+        "- To remove a rig (thermometer/calendar/newspaper/explosion), set `clear_rig: true` on that shot.\n"
+        "- Keep all unmentioned shots untouched (omit them from `shot_patches`)."
     )
-    user_prompt = f"USER FEEDBACK / SUGGESTION:\n{suggestion}\n\nCURRENT EPISODE JSON:\n{json.dumps(compact)}"
-    gen, meta = llm_router.generate_validated_json(
+    user_prompt = (
+        f"EPISODE: {ep_dict.get('title','')} | hero_prop={ep_dict.get('hero_prop')} | camera_scale={ep_dict.get('camera_scale',1.0)}\n"
+        f"SHOTS:\n" + "\n".join(shot_lines) + "\n\n"
+        f"USER REQUEST:\n{suggestion}"
+    )
+
+    patch, meta = llm_router.generate_validated_json(
         system_prompt=sys_prompt,
         user_prompt=user_prompt,
-        model_cls=gb.GeneratedEpisode,
+        model_cls=EpisodePatch,
         force_provider=provider,
         force_model=model,
-        temperature=0.45,
-        max_tokens=5500,
+        temperature=0.25,
+        max_tokens=2048,
     )
+
+    merged = copy.deepcopy(ep_dict)
+    if patch.hero_prop:
+        merged["hero_prop"] = patch.hero_prop
+    if patch.camera_scale is not None:
+        merged["camera_scale"] = max(0.6, min(2.4, float(patch.camera_scale)))
+    if patch.visual_theme:
+        merged["visual_theme"] = patch.visual_theme
+    if patch.lighting:
+        merged["lighting"] = patch.lighting
+    if patch.world_config:
+        wc = dict(merged.get("world_config") or {})
+        wc.update({k: v for k, v in patch.world_config.items() if v is not None})
+        merged["world_config"] = wc
+
+    shot_map = {s["id"]: s for s in merged.get("shots", [])}
+    for sp in patch.shot_patches:
+        s = shot_map.get(sp.id)
+        if not s:
+            continue
+        if sp.shot_type:
+            s["shot_type"] = _coerce_shot_type(sp.shot_type)
+        if sp.target_id:
+            s["target_id"] = sp.target_id
+        if sp.camera_scale is not None:
+            s["camera_scale"] = max(0.6, min(2.4, float(sp.camera_scale)))
+        if sp.lighting_override is not None:
+            s["lighting_override"] = sp.lighting_override
+        if sp.prop_state is not None:
+            s["prop_state"] = sp.prop_state
+        if sp.scene_mode is not None:
+            s["scene_mode"] = sp.scene_mode
+        if sp.sfx is not None:
+            s["sfx"] = sp.sfx
+        if sp.text is not None:
+            s["text"] = sp.text
+        if sp.clear_rig:
+            s["rig"] = None
+        elif sp.rig is not None:
+            s["rig"] = sp.rig
+        if sp.extra_props is not None:
+            cleaned_ep = []
+            for p in sp.extra_props:
+                aid = str(p.get("asset_id") or "").strip()
+                if not aid:
+                    continue
+                pos = p.get("pos") or [0.0, 0.0, -1.5]
+                if not isinstance(pos, list) or len(pos) != 3:
+                    pos = [0.0, 0.0, -1.5]
+                cleaned_ep.append({
+                    "asset_id": aid,
+                    "pos": [float(pos[0]), float(pos[1]), float(pos[2])],
+                    "scale": float(p.get("scale", 1.0)),
+                    "rot_y": float(p.get("rot_y", 0.0)),
+                })
+            s["extra_props"] = cleaned_ep
+        if sp.actors is not None:
+            s["actors"] = sp.actors
+
+    # Re-validate through Pydantic + guardrails so output is 100% schema-safe
+    gen_input = {
+        "seed_id": merged.get("seed_id"),
+        "title": merged.get("title", ""),
+        "premise_summary": merged.get("premise_summary") or merged.get("title", "Viral animated short"),
+        "punchline_summary": merged.get("punchline_summary") or merged.get("shots", [{}])[-1].get("text", "Unexpected twist"),
+        "pillar": merged.get("pillar", "loophole"),
+        "world": merged["world"],
+        "visual_theme": merged.get("visual_theme", "red_canyon_day"),
+        "hero_prop": merged.get("hero_prop", "generic_artifact"),
+        "world_config": merged.get("world_config", {}),
+        "lighting": merged.get("lighting", "day"),
+        "camera_scale": merged.get("camera_scale", 1.0),
+        "music_track": merged.get("music_track", "loophole_heist"),
+        "cast": merged.get("cast", []),
+        "shots": [
+            {k: v for k, v in s.items() if k not in ("words", "start_frame", "end_frame")}
+            for s in merged.get("shots", [])
+        ],
+        "metadata": merged.get("metadata", {}),
+    }
+    gen = gb.GeneratedEpisode.model_validate(gen_input)
     rebuilt = gb.build_episode_json(gen, ep_dict["episode_id"])
     rebuilt.pop("_history_meta", None)
-    log_line(f"AI remake succeeded via {meta['provider']} ({meta['model']})")
+    log_line(f"AI patch remake succeeded via {meta['provider']} ({meta['model']}, {meta.get('tokens', 0)} tok, {len(patch.shot_patches)} shots patched)")
     return rebuilt
 
 
