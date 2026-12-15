@@ -160,6 +160,35 @@
       "premise_summary": "The Warship That Disguised Itself as an Island",
       "punchline_summary": "Eight days later, a floating island sailed safely into Australia.",
       "topic_category": "wartime"
+    },
+    {
+      "episode_id": "ep_20261215_seed_07",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-22",
+      "world": "city_station",
+      "cast": [
+        "david",
+        "clerk"
+      ],
+      "title": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free",
+      "premise_summary": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free",
+      "punchline_summary": "Airlines rewrote their rules forever thanks to the Pudding Guy.",
+      "topic_category": "loophole"
+    },
+    {
+      "episode_id": "ep_20261215_seed_06",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-23",
+      "world": "underground_cutaway",
+      "cast": [
+        "boss",
+        "digger",
+        "guard"
+      ],
+      "title": "The Fake Grass Shop Next to a Bank",
+      "premise_summary": "The Fake Grass Shop Next to a Bank",
+      "punchline_summary": "Stealing seventy million dollars without firing one shot.",
+      "topic_category": "loophole"
     }
   ]
 }

@@ -140,7 +140,7 @@
         "rooftop_camouflage",
         "bomber_factory"
       ],
-      "status": "published",
+      "status": "queued",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -163,7 +163,7 @@
         "jungle_camouflage",
         "night_sailing"
       ],
-      "status": "unused",
+      "status": "queued",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []

@@ -453,6 +453,96 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261215_seed_07",
+      "publish_date": "2026-12-22",
+      "uploaded_at": "2026-12-15T08:57:26Z",
+      "release_tag": "batch-2026-12-15-142720",
+      "asset_name": "ep_20261215_seed_07.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-15-142720/ep_20261215_seed_07.mp4",
+      "youtube_title": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free #Shorts",
+      "youtube_description": "In 1999, David Phillips bought 12,150 clearance pudding cups, donated them to charity for volunteers to peel the barcodes, and banked 1.25 million frequent flyer miles. #Shorts",
+      "youtube_tags": [
+        "pudding guy",
+        "travel hack",
+        "loophole",
+        "frequent flyer miles",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets"
+      ],
+      "youtube_comment": "Would you raid 10 grocery stores for 12,150 cups of pudding to fly free for life? \ud83d\udc47",
+      "instagram_caption": "He spent $3,140 on 12,150 cups of clearance pudding, donated them all to charity, and walked away with 1.25 million frequent flyer miles.\n\nDrop your thoughts below \ud83d\udc47\n\n#puddingguy #travelhack #loophole #frequentflyermiles #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag your cheapest travel buddy who would 100% try this \ud83c\udf6e\u2708\ufe0f",
+      "facebook_description": "In 1999, engineer David Phillips spotted a 25-cent pudding loophole, bought 12,150 cups, donated them to charity, and flew free for life! #loophole #travelhack #truestory #genius",
+      "facebook_comment": "Donating the pudding to the Salvation Army got volunteers to peel the barcodes AND gave him a tax deduction!",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
+      "episode_id": "ep_20261215_seed_06",
+      "publish_date": "2026-12-23",
+      "uploaded_at": "2026-12-15T08:57:26Z",
+      "release_tag": "batch-2026-12-15-142720",
+      "asset_name": "ep_20261215_seed_06.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-15-142720/ep_20261215_seed_06.mp4",
+      "youtube_title": "The Fake Grass Shop Next to a Bank #Shorts",
+      "youtube_description": "In 2005, a crew opened a fake artificial grass store in Brazil, sold zero grass for 3 months, and tunneled straight into the Central Bank vault for $70 million. #Shorts",
+      "youtube_tags": [
+        "banco central heist",
+        "bank heist",
+        "true crime",
+        "loophole",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets"
+      ],
+      "youtube_comment": "Opening a fake grass shop next to a bank just to haul tunnel dirt\u2014genius or crazy? \ud83d\udc47",
+      "instagram_caption": "They opened a fake grass shop next to a central bank\u2014so nobody questioned why they hauled 30 tons of dirt out the front door.\n\nDrop your thoughts below \ud83d\udc47\n\n#bancocentralheist #bankheist #truecrime #loophole #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag someone who overthinks every detail of a plan \ud83c\udf31\ud83c\udfe6",
+      "facebook_description": "In 2005, thieves opened a fake landscaping shop in Fortaleza, Brazil\u2014not to sell turf, but to disguise 30 tons of dirt dug from a 250-foot tunnel into the Central Bank! #heist #truestory #history #brazil",
+      "facebook_comment": "They even wired electric lights and air conditioning inside the tunnel over three months of digging.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }
