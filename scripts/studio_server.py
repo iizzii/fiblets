@@ -923,6 +923,7 @@ CURATED_MODELS: dict[str, list[str]] = {
         "gemini-2.5-pro",
     ],
     "ollama": [
+        "gemma4:12b-mlx",
         "llama3.2",
         "qwen2.5:14b",
     ],
