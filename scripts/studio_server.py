@@ -1142,13 +1142,8 @@ CURATED_MODELS: dict[str, list[str]] = {
         "openai/gpt-oss-20b",
         "qwen/qwen3.8-27b",
     ],
-    "mistral": [
-        "mistral-small-latest",
-        "mistral-large-latest",
-    ],
     "nvidia": [
-        "deepseek-ai/deepseek-v3.2",
-        "meta/llama-3.3-70b-instruct",
+        "qwen/qwen4-35b-a3b",
     ],
     "deepseek": [
         "deepseek-chat",
@@ -1171,7 +1166,6 @@ CURATED_MODELS: dict[str, list[str]] = {
 ENV_KEY_MAP: dict[str, str] = {
     "openrouter": "OPENROUTER_API_KEY",
     "groq": "GROQ_API_KEY",
-    "mistral": "MISTRAL_API_KEY",
     "nvidia": "NVIDIA_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
     "gemini": "GEMINI_API_KEY",

@@ -1957,7 +1957,7 @@ def main() -> None:
     parser.add_argument("--out-dir", type=str, default="", help="Output directory (default: tmp/batch_YYYYMMDD)")
     parser.add_argument("--worlds", nargs="*", default=[], help="Optional explicit world list override")
     parser.add_argument("--seed-ids", nargs="*", default=[], help="Optional explicit Story Vault seed IDs to generate first")
-    parser.add_argument("--provider", type=str, default="", help="Force a single LLM provider (openrouter|groq|mistral|nvidia|deepseek|gemini|ollama)")
+    parser.add_argument("--provider", type=str, default="", help="Force a single LLM provider (openrouter|groq|nvidia|deepseek|gemini|ollama)")
     parser.add_argument("--model", type=str, default="", help="Optional exact model override for the active provider")
     parser.add_argument("--test-providers", action="store_true", help="Ping all configured LLM providers and exit")
     parser.add_argument("--dry-run", action="store_true", help="Write test JSONs to tmp/test_batch/ without touching state/")

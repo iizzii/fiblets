@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Resilient OpenAI-SDK-compatible multi-provider LLM fallback router for Fiblets.
-Chain: OpenRouter -> Groq -> Mistral -> NVIDIA NIM -> DeepSeek -> Gemini -> optional local Ollama.
+Chain: Groq -> Ollama -> Gemini -> OpenRouter -> NVIDIA NIM -> DeepSeek.
 Auto-skips unconfigured providers, handles 429/402/401/403/404/timeouts, strips <think>/markdown,
 retries response_format=json_object rejection + 1 Pydantic repair retry per model, and tracks
 batch-exhausted providers across sequential calls.
@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 T = TypeVar("T", bound=BaseModel)
 
-DEFAULT_ORDER = "groq,ollama,gemini,openrouter,mistral,nvidia,deepseek"
+DEFAULT_ORDER = "groq,ollama,gemini,openrouter,nvidia,deepseek"
 
 
 @dataclass
@@ -66,7 +66,6 @@ def _ollama_alive(base_url: str) -> bool:
 def get_provider_configs() -> dict[str, ProviderConfig]:
     or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
-    mistral_key = os.getenv("MISTRAL_API_KEY", "").strip()
     nvidia_key = os.getenv("NVIDIA_API_KEY", "").strip()
     deepseek_key = os.getenv("DEEPSEEK_API_KEY", "").strip()
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -98,15 +97,6 @@ def get_provider_configs() -> dict[str, ProviderConfig]:
             models=_split_csv(os.getenv("GROQ_MODELS", "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b")),
             headers={},
             cooldown_s=max(0.0, cooldown),
-        )
-
-    if mistral_key:
-        cfgs["mistral"] = ProviderConfig(
-            name="mistral",
-            base_url="https://api.mistral.ai/v1",
-            api_key=mistral_key,
-            models=_split_csv(os.getenv("MISTRAL_MODELS", "mistral-small-latest,mistral-large-latest")),
-            headers={},
         )
 
     if nvidia_key:
@@ -285,7 +275,7 @@ def generate_validated_json(
     if not providers:
         raise RuntimeError(
             "No healthy LLM providers available. Add OPENROUTER_API_KEY, GROQ_API_KEY, "
-            "MISTRAL_API_KEY, NVIDIA_API_KEY, DEEPSEEK_API_KEY, or GEMINI_API_KEY to .env."
+            "NVIDIA_API_KEY, DEEPSEEK_API_KEY, or GEMINI_API_KEY to .env."
         )
 
     last_err: Optional[Exception] = None
