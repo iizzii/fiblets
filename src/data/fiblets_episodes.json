@@ -89,12 +89,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "armor",
-          "returned"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -126,12 +121,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [
-          "bullet",
-          "holes"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -163,9 +153,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -186,8 +174,6 @@
         "rig": null,
         "sfx": "cannon_boom",
         "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
         "scene_mode": "plane_sky"
       },
       {
@@ -214,9 +200,7 @@
           "illustration": "bomber_plane"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -236,9 +220,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -252,7 +234,7 @@
         "target_id": "general",
         "secondary_target_id": "pilot",
         "lighting_override": "indoor_warm",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -281,9 +263,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -293,19 +273,17 @@
         "text": "Yet the engines and cockpit stayed oddly spotless.",
         "start_frame": 720,
         "end_frame": 807,
-        "shot_type": "vertical_dive",
+        "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "office_cool",
-        "camera_scale": 0.88,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -337,9 +315,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -365,9 +341,7 @@
           "silhouette": "plane"
         },
         "sfx": "xray_beep",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s11",
@@ -399,9 +373,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -427,10 +399,8 @@
           "temp_end": 0.92,
           "show_caliper": true
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s13",
@@ -440,17 +410,17 @@
         "text": "He walked up and circled the blank white spaces.",
         "start_frame": 1170,
         "end_frame": 1268,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "office_cool",
-        "camera_scale": 0.92,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "wald",
-            "anchor": "room_mid",
+            "anchor": "room_left",
             "facing": 1,
             "expression": "focused",
             "pose": "pointing",
@@ -462,9 +432,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -478,9 +446,9 @@
         "target_id": "general",
         "secondary_target_id": "wald",
         "lighting_override": "indoor_warm",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "general",
@@ -507,12 +475,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "disbelief",
-          "angry"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -528,12 +491,12 @@
         "lighting_override": "indoor_warm",
         "camera_scale": 0.88,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "pilot",
-            "anchor": "room_mid",
-            "facing": 1,
+            "anchor": "room_right",
+            "facing": -1,
             "expression": "shocked",
             "pose": "pointing",
             "mouth_mood": "shocked",
@@ -544,12 +507,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "engines",
-          "nobody"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s16",
@@ -566,27 +524,10 @@
         "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
-        "actors": [
-          {
-            "id": "general",
-            "anchor": "room_right",
-            "facing": -1,
-            "expression": "angry",
-            "pose": "idle",
-            "mouth_mood": "negative",
-            "gag_fx": "anger_purple",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "gunshot_ricochet",
-        "words": [],
-        "emphasis_words": [
-          "inside",
-          "data"
-        ],
-        "beat_pause_ms": 240
+        "words": []
       },
       {
         "id": "s17",
@@ -606,15 +547,10 @@
         "actors": [],
         "rig": {
           "type": "bullet_time",
-          "projectile": "flak"
+          "projectile": "shell"
         },
         "sfx": "cannon_boom",
-        "words": [],
-        "emphasis_words": [
-          "never",
-          "dodging"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -646,9 +582,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -673,12 +607,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "seabed",
-          "missing"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -704,10 +633,8 @@
           "right_label": "FATAL ENGINE ZONES",
           "diagram_kind": "survivorship_bomber"
         },
-        "sfx": "pop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s21",
@@ -727,9 +654,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -749,7 +674,7 @@
         "actors": [
           {
             "id": "pilot",
-            "anchor": "room_mid",
+            "anchor": "room_left",
             "facing": 1,
             "expression": "proud",
             "pose": "saluting",
@@ -772,12 +697,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "thousands",
-          "saving"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -791,7 +711,7 @@
         "target_id": "wald",
         "secondary_target_id": "general",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -819,15 +739,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "never",
-          "returned"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "The Mathematician Who Ignored Every Bullet Hole #Shorts",
+    "youtube_description": "Why Abraham Wald told WWII generals to armor the spotless areas on returning bombers—the classic origin of survivorship bias. #Shorts",
+    "youtube_tags": [
+      "survivorship bias",
+      "abraham wald",
+      "ww2 history",
+      "engineering",
+      "shorts"
+    ],
+    "instagram_caption": "Every bomber came home riddled with bullet holes—so he armored the spotless parts instead. Classic survivorship bias.",
     "metadata": {
       "youtube_title": "The Mathematician Who Ignored Every Bullet Hole #Shorts",
       "youtube_description": "Why Abraham Wald told WWII generals to armor the spotless areas on returning bombers—the classic origin of survivorship bias. #Shorts",
@@ -868,7 +793,7 @@
     "lighting": "office_cool",
     "camera_scale": 1.0,
     "fps": 30,
-    "duration_frames": 2223,
+    "duration_frames": 2245,
     "audio_file": "",
     "music_track": "engineering_pulse",
     "cast": [
@@ -926,12 +851,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "empty",
-          "billion"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -963,12 +883,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [
-          "million",
-          "penthouse"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -1000,9 +915,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -1012,17 +925,17 @@
         "text": "Tight Manhattan lots forced skyscrapers needle thin.",
         "start_frame": 338,
         "end_frame": 414,
-        "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "shot_type": "medium_action",
+        "target_id": "architect",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
           {
             "id": "architect",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "focused",
             "pose": "holding_briefcase",
@@ -1034,9 +947,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -1062,9 +973,7 @@
           "illustration": "skyscraper"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -1084,9 +993,7 @@
         "actors": [],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -1118,9 +1025,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -1130,19 +1035,17 @@
         "text": "Wind wraps sharp edges, spinning off swirling eddies.",
         "start_frame": 720,
         "end_frame": 807,
-        "shot_type": "vertical_dive",
+        "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.88,
+        "camera_scale": 0.95,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -1156,7 +1059,7 @@
         "target_id": "architect",
         "secondary_target_id": "developer",
         "lighting_override": "office_cool",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [
@@ -1185,9 +1088,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -1213,10 +1114,8 @@
           "temp_end": 0.95,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s11",
@@ -1248,9 +1147,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -1270,9 +1167,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -1282,13 +1177,13 @@
         "text": "So engineers punched open wind slots straight through.",
         "start_frame": 1181,
         "end_frame": 1268,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 0.92,
+        "camera_scale": 0.95,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "architect",
@@ -1304,9 +1199,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -1322,7 +1215,7 @@
         "lighting_override": "indoor_warm",
         "camera_scale": 0.92,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "developer",
@@ -1338,12 +1231,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "twelve",
-          "floors"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -1359,7 +1247,7 @@
         "lighting_override": "indoor_warm",
         "camera_scale": 0.88,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "developer",
@@ -1375,12 +1263,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "straight",
-          "through"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s16",
@@ -1397,27 +1280,10 @@
         "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
-        "actors": [
-          {
-            "id": "architect",
-            "anchor": "surface_left",
-            "facing": 1,
-            "expression": "focused",
-            "pose": "bracing_wind",
-            "mouth_mood": "positive",
-            "gag_fx": "none",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "cannon_boom",
-        "words": [],
-        "emphasis_words": [
-          "concrete",
-          "slammed"
-        ],
-        "beat_pause_ms": 240
+        "words": []
       },
       {
         "id": "s17",
@@ -1427,11 +1293,11 @@
         "text": "Instead of whipping wildly, the skyscraper stood calm.",
         "start_frame": 1552,
         "end_frame": 1639,
-        "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "shot_type": "medium_action",
+        "target_id": "developer",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [
@@ -1449,12 +1315,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "skyscraper",
-          "stood"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -1486,9 +1347,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -1513,18 +1372,16 @@
           "mode": "shell_peel"
         },
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
         "act": 5,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "Breaking swirling eddies cuts drag while dampers absorb vibration.",
+        "text": "Breaking swirling eddies cuts wind drag and kills the sideways pull.",
         "start_frame": 1822,
-        "end_frame": 1920,
+        "end_frame": 1942,
         "shot_type": "prop_rig",
         "target_id": "prop_rig",
         "secondary_target_id": null,
@@ -1539,12 +1396,10 @@
           "title": "VORTEX SHEDDING FIX",
           "left_label": "SOLID WALL SWAY",
           "right_label": "OPEN WIND SLOTS",
-          "diagram_kind": "vortex_wind_slots"
+          "diagram_kind": "tuned_mass_damper"
         },
-        "sfx": "pop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s21",
@@ -1552,8 +1407,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "With no vacuum pulling sideways, the swaying dies.",
-        "start_frame": 1923,
-        "end_frame": 2010,
+        "start_frame": 1945,
+        "end_frame": 2032,
         "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -1564,9 +1419,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -1574,8 +1427,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Sacrificing millions in floor space saved the skyline.",
-        "start_frame": 2013,
-        "end_frame": 2100,
+        "start_frame": 2035,
+        "end_frame": 2122,
         "shot_type": "medium_action",
         "target_id": "developer",
         "secondary_target_id": null,
@@ -1598,12 +1451,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "skyline",
-          "Sacrificing"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -1611,13 +1459,13 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Sometimes the strongest beam in engineering is empty air.",
-        "start_frame": 2103,
-        "end_frame": 2201,
+        "start_frame": 2125,
+        "end_frame": 2223,
         "shot_type": "two_shot_connected",
         "target_id": "architect",
         "secondary_target_id": "developer",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -1645,15 +1493,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "empty",
-          "engineering"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "The Billion-Dollar Tower With Two Missing Floors #Shorts",
+    "youtube_description": "Why ultra-slender skyscrapers leave giant windowless floors wide open to break up vortex shedding and stop deadly wind sway. #Shorts",
+    "youtube_tags": [
+      "skyscraper engineering",
+      "vortex shedding",
+      "architecture",
+      "432 park avenue",
+      "shorts"
+    ],
+    "instagram_caption": "They sacrificed $50M in skyline real estate to leave empty wind tunnels in a skyscraper—and stopped it from swaying.",
     "metadata": {
       "youtube_title": "The Billion-Dollar Tower With Two Missing Floors #Shorts",
       "youtube_description": "Why ultra-slender skyscrapers leave giant windowless floors wide open to break up vortex shedding and stop deadly wind sway. #Shorts",
@@ -1694,7 +1547,7 @@
     "lighting": "day",
     "camera_scale": 1.0,
     "fps": 30,
-    "duration_frames": 2179,
+    "duration_frames": 2190,
     "audio_file": "",
     "music_track": "engineering_pulse",
     "cast": [
@@ -1752,12 +1605,7 @@
         ],
         "rig": null,
         "sfx": "train_clack",
-        "words": [],
-        "emphasis_words": [
-          "thousand",
-          "zero"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -1789,12 +1637,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "solid",
-          "axle"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -1826,9 +1669,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -1838,17 +1679,17 @@
         "text": "Cars use differential gears so outer wheels spin faster.",
         "start_frame": 338,
         "end_frame": 436,
-        "shot_type": "lateral_track",
+        "shot_type": "medium_action",
         "target_id": "rookie",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
           {
             "id": "rookie",
-            "anchor": "bridge_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "focused",
             "pose": "idle",
@@ -1860,19 +1701,14 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "train_move": true
-        }
+        "words": []
       },
       {
         "id": "s05",
         "act": 2,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "Trains ditch fragile gears for forged steel slabs.",
+        "text": "Trains ditch fragile gears for forged steel bars.",
         "start_frame": 439,
         "end_frame": 526,
         "shot_type": "prop_rig",
@@ -1891,9 +1727,7 @@
           "illustration": "bridge"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -1913,9 +1747,7 @@
         "actors": [],
         "rig": null,
         "sfx": "train_clack",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -1929,7 +1761,7 @@
         "target_id": "engineer",
         "secondary_target_id": "rookie",
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -1958,9 +1790,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -1970,19 +1800,17 @@
         "text": "People assume the inner lip forces every turn.",
         "start_frame": 709,
         "end_frame": 796,
-        "shot_type": "vertical_dive",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 0.88,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -2006,12 +1834,7 @@
           "end_heat": 1.0
         },
         "sfx": "metal_saw",
-        "words": [],
-        "emphasis_words": [
-          "Wrong",
-          "tracks"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -2037,10 +1860,8 @@
           "temp_end": 0.9,
           "show_caliper": true
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s11",
@@ -2060,7 +1881,7 @@
         "actors": [
           {
             "id": "engineer",
-            "anchor": "bridge_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "proud",
             "pose": "holding_mug",
@@ -2072,18 +1893,16 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
         "act": 3,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "Shaw leaned out, watching the thundering steel wheels.",
+        "text": "The rookie leaned out, watching the thundering steel wheels.",
         "start_frame": 1069,
-        "end_frame": 1156,
+        "end_frame": 1167,
         "shot_type": "lateral_track",
         "target_id": "rookie",
         "secondary_target_id": null,
@@ -2106,9 +1925,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -2116,10 +1933,10 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "A heavy locomotive roared straight into the bend.",
-        "start_frame": 1159,
-        "end_frame": 1246,
-        "shot_type": "whip_pan",
-        "target_id": "hero_prop",
+        "start_frame": 1170,
+        "end_frame": 1257,
+        "shot_type": "medium_action",
+        "target_id": "engineer",
         "secondary_target_id": null,
         "lighting_override": "golden",
         "camera_scale": 0.92,
@@ -2140,12 +1957,7 @@
         ],
         "rig": null,
         "sfx": "steam_whistle",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "train_move": true
-        }
+        "words": []
       },
       {
         "id": "s14",
@@ -2153,8 +1965,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "The rookie braced for screeching sparks and disaster.",
-        "start_frame": 1249,
-        "end_frame": 1336,
+        "start_frame": 1260,
+        "end_frame": 1347,
         "shot_type": "medium_action",
         "target_id": "rookie",
         "secondary_target_id": null,
@@ -2177,12 +1989,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "disaster",
-          "sparks"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -2190,8 +1997,8 @@
         "voice": "character_boss",
         "speaker_id": "engineer",
         "text": "Relax kid, watch pure geometry steer it!",
-        "start_frame": 1339,
-        "end_frame": 1415,
+        "start_frame": 1350,
+        "end_frame": 1426,
         "shot_type": "closeup_head",
         "target_id": "engineer",
         "secondary_target_id": null,
@@ -2214,12 +2021,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "geometry",
-          "steer"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s16",
@@ -2227,39 +2029,19 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Ten thousand tons glided smoothly around the cliff.",
-        "start_frame": 1418,
-        "end_frame": 1505,
-        "shot_type": "impact_shake",
+        "start_frame": 1429,
+        "end_frame": 1516,
+        "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "golden",
-        "camera_scale": 0.92,
+        "camera_scale": 0.9,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
-        "actors": [
-          {
-            "id": "rookie",
-            "anchor": "surface_right",
-            "facing": -1,
-            "expression": "shocked",
-            "pose": "idle",
-            "mouth_mood": "shocked",
-            "gag_fx": "sweat_drop",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "train_clack",
-        "words": [],
-        "emphasis_words": [
-          "thousand",
-          "around"
-        ],
-        "beat_pause_ms": 240,
-        "world_fx": {
-          "train_move": true
-        }
+        "words": []
       },
       {
         "id": "s17",
@@ -2267,19 +2049,19 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Zero scraping, zero steering wheel, zero human input.",
-        "start_frame": 1508,
-        "end_frame": 1595,
+        "start_frame": 1519,
+        "end_frame": 1606,
         "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "target_id": "engineer",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.95,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "engineer",
-            "anchor": "bridge_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "smug",
             "pose": "idle",
@@ -2291,12 +2073,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "zero",
-          "Zero"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -2304,8 +2081,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Zoom onto the wheel tread and everything clicks.",
-        "start_frame": 1598,
-        "end_frame": 1685,
+        "start_frame": 1609,
+        "end_frame": 1696,
         "shot_type": "closeup_head",
         "target_id": "engineer",
         "secondary_target_id": null,
@@ -2328,9 +2105,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -2338,8 +2113,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Train wheels are not flat. They are angled cones.",
-        "start_frame": 1688,
-        "end_frame": 1786,
+        "start_frame": 1699,
+        "end_frame": 1797,
         "shot_type": "crane_cutaway",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -2355,9 +2130,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -2365,8 +2138,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Entering turns, outward force shifts the axle sideways.",
-        "start_frame": 1789,
-        "end_frame": 1876,
+        "start_frame": 1800,
+        "end_frame": 1887,
         "shot_type": "prop_rig",
         "target_id": "prop_rig",
         "secondary_target_id": null,
@@ -2379,14 +2152,12 @@
           "type": "diagram_card",
           "style": "blueprint",
           "title": "CONICAL SELF-STEERING",
-          "left_label": "OUTER WIDE CONE",
-          "right_label": "INNER NARROW CONE",
+          "left_label": "FLAT CYLINDER (GRINDS)",
+          "right_label": "CONICAL SELF-STEER",
           "diagram_kind": "conical_wheels"
         },
-        "sfx": "pop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s21",
@@ -2394,8 +2165,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "The outer wheel rides wide, the inner rides narrow.",
-        "start_frame": 1879,
-        "end_frame": 1977,
+        "start_frame": 1890,
+        "end_frame": 1988,
         "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -2406,9 +2177,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -2416,8 +2185,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "One turn travels farther outside, steering itself cleanly.",
-        "start_frame": 1980,
-        "end_frame": 2067,
+        "start_frame": 1991,
+        "end_frame": 2078,
         "shot_type": "medium_action",
         "target_id": "rookie",
         "secondary_target_id": null,
@@ -2440,12 +2209,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "steering",
-          "cleanly"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -2453,13 +2217,13 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Pure cone geometry steering ten thousand tons effortlessly.",
-        "start_frame": 2070,
-        "end_frame": 2157,
+        "start_frame": 2081,
+        "end_frame": 2168,
         "shot_type": "two_shot_connected",
         "target_id": "engineer",
         "secondary_target_id": "rookie",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -2487,15 +2251,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "thousand",
-          "effortlessly"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "The 10,000-Ton Train With No Steering Wheel #Shorts",
+    "youtube_description": "Trains have solid steel axles and zero steering wheels—so how do they turn sharp mountain bends without derailing? Conical wheel geometry. #Shorts",
+    "youtube_tags": [
+      "train engineering",
+      "conical wheels",
+      "physics",
+      "how trains turn",
+      "shorts"
+    ],
+    "instagram_caption": "Zero steering wheel. Solid steel axles. Yet a 10,000-ton train steers itself around mountain curves using pure cone geometry.",
     "metadata": {
       "youtube_title": "The 10,000-Ton Train With No Steering Wheel #Shorts",
       "youtube_description": "Trains have solid steel axles and zero steering wheels—so how do they turn sharp mountain bends without derailing? Conical wheel geometry. #Shorts",
@@ -2536,7 +2305,7 @@
     "lighting": "day",
     "camera_scale": 1.0,
     "fps": 30,
-    "duration_frames": 2309,
+    "duration_frames": 2320,
     "audio_file": "",
     "music_track": "wartime_tension",
     "cast": [
@@ -2605,12 +2374,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "trees",
-          "froze"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -2642,12 +2406,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "jungle",
-          "steel"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -2667,7 +2426,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "prop_deck",
+            "anchor": "deck_mid",
             "facing": 1,
             "expression": "deadpan",
             "pose": "idle",
@@ -2679,9 +2438,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -2691,11 +2448,11 @@
         "text": "In March nineteen forty two, the Abraham Crijnssen stood trapped.",
         "start_frame": 338,
         "end_frame": 447,
-        "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "shot_type": "medium_action",
+        "target_id": "captain",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -2713,9 +2470,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -2741,9 +2496,7 @@
           "illustration": "warship"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -2763,9 +2516,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -2808,9 +2559,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -2842,9 +2591,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -2860,7 +2607,7 @@
         "lighting_override": "day",
         "camera_scale": 0.92,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "action_build",
         "actors": [
           {
             "id": "lookout",
@@ -2876,9 +2623,7 @@
         ],
         "rig": null,
         "sfx": "wood_chop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -2898,9 +2643,7 @@
         "actors": [],
         "rig": null,
         "sfx": "wood_chop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s11",
@@ -2923,12 +2666,10 @@
           "mode": "periscope",
           "cam_label": "RECON SCAN 04",
           "readout_label": "ISLAND MASS ONLY",
-          "silhouette": "island_warship"
+          "silhouette": "warship"
         },
         "sfx": "xray_beep",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -2938,31 +2679,17 @@
         "text": "Only in pitch black midnight did they creep south.",
         "start_frame": 1168,
         "end_frame": 1266,
-        "shot_type": "lateral_track",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
-        "actors": [
-          {
-            "id": "captain",
-            "anchor": "prop_deck",
-            "facing": 1,
-            "expression": "focused",
-            "pose": "idle",
-            "mouth_mood": "positive",
-            "gag_fx": "none",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -2988,10 +2715,8 @@
           "temp_end": 0.95,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s14",
@@ -3023,13 +2748,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [
-          "overhead",
-          "roared"
-        ],
-        "beat_pause_ms": 0,
-        "scene_mode": "plane_sky"
+        "words": []
       },
       {
         "id": "s15",
@@ -3049,7 +2768,7 @@
         "actors": [
           {
             "id": "lookout",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "panic",
             "pose": "curled_hiding",
@@ -3061,12 +2780,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "breathe",
-          "daring"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s16",
@@ -3097,14 +2811,8 @@
           }
         ],
         "rig": null,
-        "sfx": "dramatic_sting",
-        "words": [],
-        "emphasis_words": [
-          "island",
-          "tiny"
-        ],
-        "beat_pause_ms": 240,
-        "scene_mode": "plane_sky"
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s17",
@@ -3114,8 +2822,8 @@
         "text": "The bomber banked away without dropping a single bomb.",
         "start_frame": 1662,
         "end_frame": 1760,
-        "shot_type": "whip_pan",
-        "target_id": "hero_prop",
+        "shot_type": "medium_action",
+        "target_id": "captain",
         "secondary_target_id": null,
         "lighting_override": "golden",
         "camera_scale": 0.92,
@@ -3124,7 +2832,7 @@
         "actors": [
           {
             "id": "captain",
-            "anchor": "prop_deck",
+            "anchor": "deck_mid",
             "facing": 1,
             "expression": "smug",
             "pose": "idle",
@@ -3136,12 +2844,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "single",
-          "bomb"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -3156,12 +2859,12 @@
         "secondary_target_id": null,
         "lighting_override": "golden",
         "camera_scale": 0.88,
-        "pause_before_reveal": true,
+        "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "captain",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "smug",
             "pose": "pointing",
@@ -3173,12 +2876,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "spotters",
-          "sharp"
-        ],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -3188,6 +2886,58 @@
         "text": "High above, pilots hunt straight metal hulls and white wakes.",
         "start_frame": 1864,
         "end_frame": 1973,
+        "shot_type": "closeup_prop_action",
+        "target_id": "hero_prop",
+        "secondary_target_id": null,
+        "lighting_override": "golden",
+        "camera_scale": 0.9,
+        "pause_before_reveal": false,
+        "prop_state": "twist_reveal",
+        "actors": [],
+        "rig": null,
+        "sfx": null,
+        "words": []
+      },
+      {
+        "id": "s20",
+        "act": 5,
+        "voice": "narrator",
+        "speaker_id": null,
+        "text": "Anchored still under fresh jungle branches, both clues vanished.",
+        "start_frame": 1976,
+        "end_frame": 2074,
+        "shot_type": "medium_action",
+        "target_id": "lookout",
+        "secondary_target_id": null,
+        "lighting_override": "golden",
+        "camera_scale": 0.92,
+        "pause_before_reveal": true,
+        "prop_state": "twist_reveal",
+        "actors": [
+          {
+            "id": "lookout",
+            "anchor": "deck_mid",
+            "facing": 1,
+            "expression": "proud",
+            "pose": "idle",
+            "mouth_mood": "positive",
+            "gag_fx": "none",
+            "count": 1,
+            "visible": true
+          }
+        ],
+        "rig": null,
+        "sfx": null,
+        "words": []
+      },
+      {
+        "id": "s21",
+        "act": 5,
+        "voice": "narrator",
+        "speaker_id": null,
+        "text": "Lift away those branches, and underneath sits a steel warship.",
+        "start_frame": 2077,
+        "end_frame": 2186,
         "shot_type": "crane_cutaway",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -3203,68 +2953,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
-      },
-      {
-        "id": "s20",
-        "act": 5,
-        "voice": "narrator",
-        "speaker_id": null,
-        "text": "Stopped dead under ragged branches, both signals vanished completely.",
-        "start_frame": 1976,
-        "end_frame": 2074,
-        "shot_type": "closeup_prop_action",
-        "target_id": "hero_prop",
-        "secondary_target_id": null,
-        "lighting_override": "golden",
-        "camera_scale": 0.88,
-        "pause_before_reveal": false,
-        "prop_state": "mechanism_closeup",
-        "actors": [],
-        "rig": null,
-        "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
-      },
-      {
-        "id": "s21",
-        "act": 5,
-        "voice": "narrator",
-        "speaker_id": null,
-        "text": "Every dawn they swapped dying leaves for fresh jungle.",
-        "start_frame": 2077,
-        "end_frame": 2175,
-        "shot_type": "medium_action",
-        "target_id": "lookout",
-        "secondary_target_id": null,
-        "lighting_override": "golden",
-        "camera_scale": 0.92,
-        "pause_before_reveal": false,
-        "prop_state": "mechanism_closeup",
-        "actors": [
-          {
-            "id": "lookout",
-            "anchor": "deck_mid",
-            "facing": 1,
-            "expression": "proud",
-            "pose": "cheering",
-            "mouth_mood": "positive",
-            "gag_fx": "none",
-            "count": 1,
-            "visible": true
-          }
-        ],
-        "rig": null,
-        "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "jungle",
-          "fresh"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -3272,19 +2961,19 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Eight days later, a floating island sailed safely into Australia.",
-        "start_frame": 2178,
-        "end_frame": 2287,
+        "start_frame": 2189,
+        "end_frame": 2298,
         "shot_type": "two_shot_connected",
         "target_id": "captain",
         "secondary_target_id": "lookout",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
           {
             "id": "captain",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "proud",
             "pose": "saluting",
@@ -3295,7 +2984,7 @@
           },
           {
             "id": "lookout",
-            "anchor": "deck_mid",
+            "anchor": "surface_right",
             "facing": -1,
             "expression": "laughing",
             "pose": "cheering",
@@ -3307,14 +2996,19 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "island",
-          "Australia"
-        ],
-        "beat_pause_ms": 200
+        "words": []
       }
     ],
+    "youtube_title": "The Warship That Disguised Itself as an Island #Shorts",
+    "youtube_description": "In 1942, the Dutch minesweeper HNLMS Abraham Crijnssen covered its steel hull in palm trees, froze by day, sailed by night, and escaped to Australia untouched. #Shorts",
+    "youtube_tags": [
+      "ww2 history",
+      "abraham crijnssen",
+      "wartime deception",
+      "navy",
+      "shorts"
+    ],
+    "instagram_caption": "Trapped behind enemy lines, a WWII warship covered itself in palm trees, froze every morning, and fooled enemy bombers for 8 straight days.",
     "metadata": {
       "youtube_title": "The Warship That Disguised Itself as an Island #Shorts",
       "youtube_description": "In 1942, the Dutch minesweeper HNLMS Abraham Crijnssen covered its steel hull in palm trees, froze by day, sailed by night, and escaped to Australia untouched. #Shorts",
@@ -3355,7 +3049,7 @@
     "lighting": "day",
     "camera_scale": 1.0,
     "fps": 30,
-    "duration_frames": 2201,
+    "duration_frames": 2212,
     "audio_file": "",
     "music_track": "wartime_tension",
     "cast": [
@@ -3424,12 +3118,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "zebra",
-          "miles"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -3461,12 +3150,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [
-          "targets",
-          "fleet"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -3486,7 +3170,7 @@
         "actors": [
           {
             "id": "artist",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "smug",
             "pose": "smug_wink",
@@ -3498,9 +3182,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -3532,10 +3214,7 @@
         ],
         "rig": null,
         "sfx": "cannon_boom",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "scene_mode": "submarine_periscope"
+        "words": []
       },
       {
         "id": "s05",
@@ -3558,12 +3237,10 @@
           "paper_name": "ATLANTIC HERALD",
           "headline": "U-BOATS CRIPPLE CONVOYS",
           "subhead": "GREY CAMOUFLAGE FAILS AT SEA",
-          "illustration": "dazzle_ship"
+          "illustration": "warship"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -3583,9 +3260,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -3599,13 +3274,13 @@
         "target_id": "artist",
         "secondary_target_id": "admiral",
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
           {
             "id": "artist",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "focused",
             "pose": "pointing",
@@ -3628,9 +3303,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -3646,11 +3319,11 @@
         "lighting_override": "day",
         "camera_scale": 0.92,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "action_build",
         "actors": [
           {
             "id": "artist",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "smug",
             "pose": "idle",
@@ -3662,9 +3335,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -3684,9 +3355,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -3712,10 +3381,8 @@
           "temp_end": 0.9,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s11",
@@ -3747,10 +3414,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "scene_mode": "submarine_periscope"
+        "words": []
       },
       {
         "id": "s12",
@@ -3773,12 +3437,10 @@
           "mode": "periscope",
           "cam_label": "PERISCOPE 07",
           "readout_label": "HEADING ERROR",
-          "silhouette": "dazzle_ship"
+          "silhouette": "warship"
         },
         "sfx": "xray_beep",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -3788,35 +3450,17 @@
         "text": "Which end was forward, and where was she turning?",
         "start_frame": 1192,
         "end_frame": 1290,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 0.92,
+        "camera_scale": 0.95,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
-        "actors": [
-          {
-            "id": "uboat",
-            "anchor": "surface_right",
-            "facing": -1,
-            "expression": "shocked",
-            "pose": "idle",
-            "mouth_mood": "shocked",
-            "gag_fx": "sweat_drop",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "turning",
-          "forward"
-        ],
-        "beat_pause_ms": 0,
-        "scene_mode": "submarine_periscope"
+        "words": []
       },
       {
         "id": "s14",
@@ -3848,13 +3492,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "torpedoes",
-          "angle"
-        ],
-        "beat_pause_ms": 0,
-        "scene_mode": "submarine_periscope"
+        "words": []
       },
       {
         "id": "s15",
@@ -3885,14 +3523,8 @@
           }
         ],
         "rig": null,
-        "sfx": "record_scratch",
-        "words": [],
-        "emphasis_words": [
-          "turning",
-          "right"
-        ],
-        "beat_pause_ms": 0,
-        "scene_mode": "submarine_periscope"
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s16",
@@ -3912,15 +3544,10 @@
         "actors": [],
         "rig": {
           "type": "bullet_time",
-          "projectile": "torpedo"
+          "projectile": "shell"
         },
         "sfx": "cannon_boom",
-        "words": [],
-        "emphasis_words": [
-          "torpedoes",
-          "blind"
-        ],
-        "beat_pause_ms": 240
+        "words": []
       },
       {
         "id": "s17",
@@ -3937,27 +3564,10 @@
         "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
-        "actors": [
-          {
-            "id": "admiral",
-            "anchor": "deck_mid",
-            "facing": 1,
-            "expression": "laughing",
-            "pose": "cheering",
-            "mouth_mood": "positive",
-            "gag_fx": "none",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "explosion_big",
-        "words": [],
-        "emphasis_words": [
-          "ship's",
-          "stern"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -3977,7 +3587,7 @@
         "actors": [
           {
             "id": "artist",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "smug",
             "pose": "pointing",
@@ -3989,18 +3599,16 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
         "act": 5,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "Submarine rangefinders align two halves of one mast.",
+        "text": "Submarine rangefinders align two halves of one vertical mast.",
         "start_frame": 1732,
-        "end_frame": 1819,
+        "end_frame": 1830,
         "shot_type": "crane_cutaway",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -4016,9 +3624,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -4026,8 +3632,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Clashing stripes shattered clean lines, faking the heading.",
-        "start_frame": 1822,
-        "end_frame": 1909,
+        "start_frame": 1833,
+        "end_frame": 1920,
         "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -4038,9 +3644,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s21",
@@ -4048,8 +3652,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Ten degrees off meant a guaranteed torpedo miss.",
-        "start_frame": 1912,
-        "end_frame": 1999,
+        "start_frame": 1923,
+        "end_frame": 2010,
         "shot_type": "medium_action",
         "target_id": "uboat",
         "secondary_target_id": null,
@@ -4072,10 +3676,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "scene_mode": "submarine_periscope"
+        "words": []
       },
       {
         "id": "s22",
@@ -4083,13 +3684,13 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Over four thousand Allied vessels wore wild stripes.",
-        "start_frame": 2002,
-        "end_frame": 2089,
-        "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "start_frame": 2013,
+        "end_frame": 2100,
+        "shot_type": "medium_action",
+        "target_id": "admiral",
         "secondary_target_id": null,
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -4107,12 +3708,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "thousand",
-          "stripes"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -4120,19 +3716,19 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "When you cannot hide, become impossible to measure.",
-        "start_frame": 2092,
-        "end_frame": 2179,
+        "start_frame": 2103,
+        "end_frame": 2190,
         "shot_type": "two_shot_connected",
         "target_id": "artist",
         "secondary_target_id": "admiral",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
           {
             "id": "artist",
-            "anchor": "prop_deck",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "smug",
             "pose": "smug_wink",
@@ -4154,15 +3750,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "impossible",
-          "measure"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "The Battleships Painted Like Giant Zebras #Shorts",
+    "youtube_description": "Why WWI navies painted massive steel warships in wild black-and-white Dazzle stripes—not to hide them, but to break U-boat rangefinders. #Shorts",
+    "youtube_tags": [
+      "dazzle camouflage",
+      "ww1 history",
+      "battleships",
+      "optical illusion",
+      "shorts"
+    ],
+    "instagram_caption": "You can't hide a 40,000-ton battleship on open water—so WWI navies painted them like zebras to break submarine math.",
     "metadata": {
       "youtube_title": "The Battleships Painted Like Giant Zebras #Shorts",
       "youtube_description": "Why WWI navies painted massive steel warships in wild black-and-white Dazzle stripes—not to hide them, but to break U-boat rangefinders. #Shorts",
@@ -4203,7 +3804,7 @@
     "lighting": "night_moon",
     "camera_scale": 1.0,
     "fps": 30,
-    "duration_frames": 2144,
+    "duration_frames": 2177,
     "audio_file": "",
     "music_track": "loophole_heist",
     "cast": [
@@ -4272,15 +3873,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "three",
-          "zero"
-        ],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 0.0
-        }
+        "words": []
       },
       {
         "id": "s02",
@@ -4312,15 +3905,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "morning",
-          "neighbors"
-        ],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 0.0
-        }
+        "words": []
       },
       {
         "id": "s03",
@@ -4352,12 +3937,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 0.0
-        }
+        "words": []
       },
       {
         "id": "s04",
@@ -4377,7 +3957,7 @@
         "actors": [
           {
             "id": "boss",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "proud",
             "pose": "holding_briefcase",
@@ -4389,12 +3969,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 0.0
-        }
+        "words": []
       },
       {
         "id": "s05",
@@ -4420,12 +3995,7 @@
           "illustration": "vault"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 0.0
-        }
+        "words": []
       },
       {
         "id": "s06",
@@ -4457,21 +4027,16 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s07",
         "act": 2,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "So the fake landscapers shut blinds and dug.",
+        "text": "So the fake landscapers locked blinds and grabbed shovels.",
         "start_frame": 630,
-        "end_frame": 717,
+        "end_frame": 728,
         "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -4482,12 +4047,7 @@
         "actors": [],
         "rig": null,
         "sfx": "shovel_dig",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s08",
@@ -4495,8 +4055,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "For ninety days, they carved a two hundred fifty foot tunnel.",
-        "start_frame": 720,
-        "end_frame": 840,
+        "start_frame": 731,
+        "end_frame": 851,
         "shot_type": "medium_action",
         "target_id": "digger",
         "secondary_target_id": null,
@@ -4519,12 +4079,7 @@
         ],
         "rig": null,
         "sfx": "shovel_dig",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s09",
@@ -4532,8 +4087,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Vans hauled thirty tons of soil in daylight.",
-        "start_frame": 843,
-        "end_frame": 930,
+        "start_frame": 854,
+        "end_frame": 941,
         "shot_type": "prop_rig",
         "target_id": "prop_rig",
         "secondary_target_id": null,
@@ -4550,13 +4105,8 @@
           "temp_end": 0.95,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 0.0
-        }
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s10",
@@ -4564,8 +4114,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "They even wired lights and air conditioning underground.",
-        "start_frame": 933,
-        "end_frame": 1020,
+        "start_frame": 944,
+        "end_frame": 1031,
         "shot_type": "lateral_track",
         "target_id": "digger",
         "secondary_target_id": null,
@@ -4588,12 +4138,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s11",
@@ -4601,24 +4146,31 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Above waited three feet of steel reinforced concrete.",
-        "start_frame": 1023,
-        "end_frame": 1110,
-        "shot_type": "vertical_dive",
-        "target_id": "hero_prop",
+        "start_frame": 1034,
+        "end_frame": 1121,
+        "shot_type": "medium_action",
+        "target_id": "digger",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.88,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
-        "actors": [],
+        "actors": [
+          {
+            "id": "digger",
+            "anchor": "tunnel_right",
+            "facing": 1,
+            "expression": "focused",
+            "pose": "pointing",
+            "mouth_mood": "positive",
+            "gag_fx": "none",
+            "count": 1,
+            "visible": true
+          }
+        ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s12",
@@ -4626,9 +4178,9 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Over a quiet weekend, saws chewed straight upward.",
-        "start_frame": 1113,
-        "end_frame": 1200,
-        "shot_type": "medium_action",
+        "start_frame": 1124,
+        "end_frame": 1211,
+        "shot_type": "dutch_twist",
         "target_id": "digger",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
@@ -4650,12 +4202,7 @@
         ],
         "rig": null,
         "sfx": "metal_saw",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s13",
@@ -4663,8 +4210,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Inside the vault, cameras stared blindly at doors.",
-        "start_frame": 1203,
-        "end_frame": 1290,
+        "start_frame": 1214,
+        "end_frame": 1301,
         "shot_type": "prop_rig",
         "target_id": "prop_rig",
         "secondary_target_id": null,
@@ -4677,16 +4224,11 @@
           "type": "screen_monitor",
           "mode": "cctv",
           "cam_label": "VAULT CAM 01",
-          "readout_label": "ALL CLEAR",
-          "silhouette": "empty"
+          "readout_label": "DOOR SEALED",
+          "silhouette": "cash_bag"
         },
         "sfx": "xray_beep",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s14",
@@ -4694,20 +4236,20 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Floor sensors were off, so zero alarms sounded.",
-        "start_frame": 1293,
-        "end_frame": 1380,
+        "start_frame": 1304,
+        "end_frame": 1391,
         "shot_type": "two_shot_connected",
         "target_id": "boss",
         "secondary_target_id": "digger",
         "lighting_override": "night_moon",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [
           {
             "id": "boss",
             "anchor": "vault_front",
-            "facing": 1,
+            "facing": -1,
             "expression": "smug",
             "pose": "pointing",
             "mouth_mood": "positive",
@@ -4717,7 +4259,7 @@
           },
           {
             "id": "digger",
-            "anchor": "tunnel_right",
+            "anchor": "tunnel_mid",
             "facing": 1,
             "expression": "laughing",
             "pose": "crawling",
@@ -4729,24 +4271,16 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "zero",
-          "sounded"
-        ],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s15",
         "act": 4,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "They passed three tons of cash down below.",
-        "start_frame": 1383,
-        "end_frame": 1470,
+        "text": "They hauled three tons of cash through the floor.",
+        "start_frame": 1394,
+        "end_frame": 1492,
         "shot_type": "medium_action",
         "target_id": "digger",
         "secondary_target_id": null,
@@ -4760,7 +4294,7 @@
             "anchor": "tunnel_mid",
             "facing": -1,
             "expression": "focused",
-            "pose": "lifting_overhead",
+            "pose": "holding_briefcase",
             "mouth_mood": "positive",
             "gag_fx": "sweat_drop",
             "count": 1,
@@ -4769,24 +4303,16 @@
         ],
         "rig": null,
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [
-          "three",
-          "below"
-        ],
-        "beat_pause_ms": 240,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s16",
         "act": 4,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "Monday morning, the guard unlocked the vault and froze.",
-        "start_frame": 1473,
-        "end_frame": 1571,
+        "text": "On Monday morning, the guard unlocked the vault and froze.",
+        "start_frame": 1495,
+        "end_frame": 1604,
         "shot_type": "impact_shake",
         "target_id": "guard",
         "secondary_target_id": null,
@@ -4809,15 +4335,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "vault",
-          "froze"
-        ],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s17",
@@ -4825,8 +4343,8 @@
         "voice": "character_guard",
         "speaker_id": "guard",
         "text": "Where did seventy million dollars just vanish to?",
-        "start_frame": 1574,
-        "end_frame": 1661,
+        "start_frame": 1607,
+        "end_frame": 1694,
         "shot_type": "closeup_head",
         "target_id": "guard",
         "secondary_target_id": null,
@@ -4848,16 +4366,8 @@
           }
         ],
         "rig": null,
-        "sfx": "record_scratch",
-        "words": [],
-        "emphasis_words": [
-          "seventy",
-          "million"
-        ],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s18",
@@ -4865,8 +4375,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Police traced the tunnel back to the shop.",
-        "start_frame": 1664,
-        "end_frame": 1751,
+        "start_frame": 1697,
+        "end_frame": 1784,
         "shot_type": "closeup_head",
         "target_id": "boss",
         "secondary_target_id": null,
@@ -4889,21 +4399,16 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220,
-        "world_fx": {
-          "cutaway_alpha": 0.0
-        }
+        "words": []
       },
       {
         "id": "s19",
         "act": 5,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "The grass store was an excuse to haul dirt.",
-        "start_frame": 1754,
-        "end_frame": 1852,
+        "text": "The turf shop was an excuse to haul dirt.",
+        "start_frame": 1787,
+        "end_frame": 1885,
         "shot_type": "crane_cutaway",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -4919,9 +4424,7 @@
           "mode": "ground_slice"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -4929,24 +4432,31 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Every truckload rolled past police wearing lawn logos.",
-        "start_frame": 1855,
-        "end_frame": 1942,
-        "shot_type": "closeup_prop_action",
-        "target_id": "hero_prop",
+        "start_frame": 1888,
+        "end_frame": 1975,
+        "shot_type": "medium_action",
+        "target_id": "boss",
         "secondary_target_id": null,
         "lighting_override": "golden",
-        "camera_scale": 0.88,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
-        "actors": [],
+        "actors": [
+          {
+            "id": "boss",
+            "anchor": "surface_left",
+            "facing": 1,
+            "expression": "smug",
+            "pose": "pointing",
+            "mouth_mood": "positive",
+            "gag_fx": "none",
+            "count": 1,
+            "visible": true
+          }
+        ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s21",
@@ -4954,8 +4464,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "They dusted the shop in lime and vanished.",
-        "start_frame": 1945,
-        "end_frame": 2032,
+        "start_frame": 1978,
+        "end_frame": 2065,
         "shot_type": "lateral_track",
         "target_id": "guard",
         "secondary_target_id": null,
@@ -4966,7 +4476,7 @@
         "actors": [
           {
             "id": "guard",
-            "anchor": "surface_mid",
+            "anchor": "surface_right",
             "facing": -1,
             "expression": "angry",
             "pose": "facepalm",
@@ -4978,15 +4488,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "vanished",
-          "lime"
-        ],
-        "beat_pause_ms": 0,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       },
       {
         "id": "s22",
@@ -4994,13 +4496,13 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Stealing seventy million dollars without firing one shot.",
-        "start_frame": 2035,
-        "end_frame": 2122,
+        "start_frame": 2068,
+        "end_frame": 2155,
         "shot_type": "two_shot_connected",
         "target_id": "boss",
         "secondary_target_id": "digger",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -5017,7 +4519,7 @@
           },
           {
             "id": "digger",
-            "anchor": "surface_mid",
+            "anchor": "surface_right",
             "facing": -1,
             "expression": "proud",
             "pose": "holding_briefcase",
@@ -5029,17 +4531,19 @@
         ],
         "rig": null,
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [
-          "seventy",
-          "million"
-        ],
-        "beat_pause_ms": 200,
-        "world_fx": {
-          "cutaway_alpha": 1.0
-        }
+        "words": []
       }
     ],
+    "youtube_title": "The Fake Grass Shop Next to a Bank #Shorts",
+    "youtube_description": "In 2005, a crew opened a fake artificial grass store in Brazil, sold zero grass for 3 months, and tunneled straight into the Central Bank vault for $70 million. #Shorts",
+    "youtube_tags": [
+      "banco central heist",
+      "bank heist",
+      "true crime",
+      "loophole",
+      "shorts"
+    ],
+    "instagram_caption": "They opened a fake grass shop next to a central bank—so nobody questioned why they hauled 30 tons of dirt out the front door.",
     "metadata": {
       "youtube_title": "The Fake Grass Shop Next to a Bank #Shorts",
       "youtube_description": "In 2005, a crew opened a fake artificial grass store in Brazil, sold zero grass for 3 months, and tunneled straight into the Central Bank vault for $70 million. #Shorts",
@@ -5138,12 +4642,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "free",
-          "thousand"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -5175,12 +4674,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "tonight",
-          "entire"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -5212,9 +4706,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -5234,7 +4726,7 @@
         "actors": [
           {
             "id": "david",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "focused",
             "pose": "holding_newspaper",
@@ -5246,9 +4738,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -5274,9 +4764,7 @@
           "illustration": "pudding_deals"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -5296,9 +4784,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -5312,7 +4798,7 @@
         "target_id": "david",
         "secondary_target_id": "clerk",
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -5341,9 +4827,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -5375,9 +4859,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -5397,9 +4879,7 @@
         "actors": [],
         "rig": null,
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -5425,10 +4905,8 @@
           "temp_end": 0.96,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s11",
@@ -5460,9 +4938,7 @@
         ],
         "rig": null,
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -5488,10 +4964,7 @@
           "silhouette": "pudding_stack"
         },
         "sfx": "xray_beep",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0,
-        "scene_mode": "garage_drop"
+        "words": []
       },
       {
         "id": "s13",
@@ -5501,17 +4974,17 @@
         "text": "One catch remained: peeling every label in two days.",
         "start_frame": 1148,
         "end_frame": 1246,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "david",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.92,
+        "camera_scale": 0.9,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [
           {
             "id": "david",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "panic",
             "pose": "facepalm",
@@ -5523,9 +4996,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -5545,7 +5016,7 @@
         "actors": [
           {
             "id": "david",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "angry",
             "pose": "sawing",
@@ -5557,12 +5028,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "deadline",
-          "ticked"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -5594,12 +5060,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "second",
-          "genius"
-        ],
-        "beat_pause_ms": 240
+        "words": []
       },
       {
         "id": "s16",
@@ -5631,13 +5092,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "Salvation",
-          "Army"
-        ],
-        "beat_pause_ms": 0,
-        "scene_mode": "garage_drop"
+        "words": []
       },
       {
         "id": "s17",
@@ -5668,13 +5123,8 @@
           }
         ],
         "rig": null,
-        "sfx": "record_scratch",
-        "words": [],
-        "emphasis_words": [
-          "barcode",
-          "volunteers"
-        ],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s18",
@@ -5706,9 +5156,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -5735,9 +5183,7 @@
           "diagram_kind": "pudding_miles"
         },
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -5762,9 +5208,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s21",
@@ -5784,9 +5228,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -5818,12 +5260,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "free",
-          "worldwide"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -5837,7 +5274,7 @@
         "target_id": "david",
         "secondary_target_id": "clerk",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -5865,15 +5302,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "Pudding",
-          "Airlines"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free #Shorts",
+    "youtube_description": "In 1999, David Phillips bought 12,150 clearance pudding cups, donated them to charity for volunteers to peel the barcodes, and banked 1.25 million frequent flyer miles. #Shorts",
+    "youtube_tags": [
+      "pudding guy",
+      "travel hack",
+      "loophole",
+      "frequent flyer miles",
+      "shorts"
+    ],
+    "instagram_caption": "He spent $3,140 on 12,150 cups of clearance pudding, donated them all to charity, and walked away with 1.25 million frequent flyer miles.",
     "metadata": {
       "youtube_title": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free #Shorts",
       "youtube_description": "In 1999, David Phillips bought 12,150 clearance pudding cups, donated them to charity for volunteers to peel the barcodes, and banked 1.25 million frequent flyer miles. #Shorts",
@@ -5983,12 +5425,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "free",
-          "steaks"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -6020,12 +5457,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "hundred",
-          "three"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -6057,9 +5489,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -6091,9 +5521,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -6119,9 +5547,7 @@
           "illustration": "airport_vip"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -6141,9 +5567,7 @@
         "actors": [],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -6157,7 +5581,7 @@
         "target_id": "flyer",
         "secondary_target_id": "agent",
         "lighting_override": "indoor_warm",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -6186,9 +5610,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -6208,7 +5630,7 @@
         "actors": [
           {
             "id": "flyer",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "laughing",
             "pose": "eating_feast",
@@ -6220,9 +5642,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -6254,9 +5674,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -6276,9 +5694,7 @@
         "actors": [],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s11",
@@ -6310,9 +5726,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -6338,10 +5752,8 @@
           "temp_end": 0.98,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s13",
@@ -6351,11 +5763,11 @@
         "text": "Finally, airline computers flagged his bizarrely rescheduled ticket.",
         "start_frame": 1170,
         "end_frame": 1257,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "agent",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.92,
+        "camera_scale": 0.9,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [
@@ -6373,9 +5785,7 @@
         ],
         "rig": null,
         "sfx": "xray_beep",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -6407,12 +5817,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "confront",
-          "manager"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -6444,12 +5849,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "hundred",
-          "three"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s16",
@@ -6480,13 +5880,8 @@
           }
         ],
         "rig": null,
-        "sfx": "dramatic_sting",
-        "words": [],
-        "emphasis_words": [
-          "calmly",
-          "smiled"
-        ],
-        "beat_pause_ms": 240
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s17",
@@ -6500,7 +5895,7 @@
         "target_id": "flyer",
         "secondary_target_id": "agent",
         "lighting_override": "indoor_warm",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [
@@ -6529,12 +5924,7 @@
         ],
         "rig": null,
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [
-          "dropped",
-          "bomb"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -6566,9 +5956,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -6595,9 +5983,7 @@
           "diagram_kind": "ticket_loop"
         },
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -6622,9 +6008,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s21",
@@ -6644,9 +6028,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -6678,12 +6060,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "loophole",
-          "worldwide"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -6697,7 +6074,7 @@
         "target_id": "flyer",
         "secondary_target_id": "agent",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -6725,15 +6102,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "untouchable",
-          "completely"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "The Man Who Ate Free Airport Buffets for a Year #Shorts",
+    "youtube_description": "He bought one refundable first-class ticket, ate free gourmet meals in the airport VIP lounge over 300 times, then canceled for a full refund. #Shorts",
+    "youtube_tags": [
+      "airport loophole",
+      "vip lounge",
+      "travel hack",
+      "true story",
+      "shorts"
+    ],
+    "instagram_caption": "One refundable first-class ticket. 300+ free luxury VIP lounge meals. Then he canceled it for a 100% refund.",
     "metadata": {
       "youtube_title": "The Man Who Ate Free Airport Buffets for a Year #Shorts",
       "youtube_description": "He bought one refundable first-class ticket, ate free gourmet meals in the airport VIP lounge over 300 times, then canceled for a full refund. #Shorts",
@@ -6832,12 +6214,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "Eiffel",
-          "Tower"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -6869,12 +6246,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "Eiffel",
-          "secretly"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -6906,9 +6278,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -6928,7 +6298,7 @@
         "actors": [
           {
             "id": "lustig",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "focused",
             "pose": "holding_newspaper",
@@ -6940,9 +6310,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -6968,9 +6336,7 @@
           "illustration": "eiffel_tower"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -6990,9 +6356,7 @@
         "actors": [],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -7006,7 +6370,7 @@
         "target_id": "lustig",
         "secondary_target_id": "poisson",
         "lighting_override": "indoor_warm",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -7035,9 +6399,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -7069,9 +6431,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -7091,9 +6451,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -7125,9 +6483,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s11",
@@ -7153,10 +6509,8 @@
           "temp_end": 0.94,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s12",
@@ -7188,9 +6542,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -7200,11 +6552,11 @@
         "text": "Then right before paying, Poisson grew deeply suspicious.",
         "start_frame": 1148,
         "end_frame": 1235,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "poisson",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.92,
+        "camera_scale": 0.9,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [
@@ -7222,9 +6574,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -7256,12 +6606,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "contracts",
-          "rushing"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -7292,13 +6637,8 @@
           }
         ],
         "rig": null,
-        "sfx": "dramatic_sting",
-        "words": [],
-        "emphasis_words": [
-          "genius",
-          "bluff"
-        ],
-        "beat_pause_ms": 240
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s16",
@@ -7330,12 +6670,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "bribe",
-          "official"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s17",
@@ -7349,7 +6684,7 @@
         "target_id": "poisson",
         "secondary_target_id": "lustig",
         "lighting_override": "indoor_warm",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [
@@ -7378,12 +6713,7 @@
         ],
         "rig": null,
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [
-          "bribe",
-          "instantly"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -7415,9 +6745,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -7442,9 +6770,7 @@
           "mode": "shell_peel"
         },
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -7464,9 +6790,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s21",
@@ -7498,12 +6822,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "Zero",
-          "embarrassed"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -7517,7 +6836,7 @@
         "target_id": "lustig",
         "secondary_target_id": "poisson",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -7546,14 +6865,19 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "twice",
-          "selling"
-        ],
-        "beat_pause_ms": 200
+        "words": []
       }
     ],
+    "youtube_title": "The Conman Who Sold the Eiffel Tower for Scrap #Shorts",
+    "youtube_description": "In 1925, Victor Lustig forged government letters, asked for a bribe to prove he was a real politician, and sold the Eiffel Tower for scrap metal. #Shorts",
+    "youtube_tags": [
+      "victor lustig",
+      "eiffel tower",
+      "conman",
+      "history",
+      "shorts"
+    ],
+    "instagram_caption": "He forged Ministry letters, asked for a bribe to seem like a real politician, and sold the Eiffel Tower for scrap metal.",
     "metadata": {
       "youtube_title": "The Conman Who Sold the Eiffel Tower for Scrap #Shorts",
       "youtube_description": "In 1925, Victor Lustig forged government letters, asked for a bribe to prove he was a real politician, and sold the Eiffel Tower for scrap metal. #Shorts",
@@ -7594,7 +6918,7 @@
     "lighting": "day",
     "camera_scale": 1.0,
     "fps": 30,
-    "duration_frames": 2245,
+    "duration_frames": 2256,
     "audio_file": "",
     "music_track": "design_bounce",
     "cast": [
@@ -7652,12 +6976,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "seventy",
-          "inside"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -7689,12 +7008,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "reservoir",
-          "inside"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -7726,9 +7040,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -7738,11 +7050,11 @@
         "text": "In nineteen fifty seven, builders dammed narrow Monticello canyon.",
         "start_frame": 316,
         "end_frame": 414,
-        "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "shot_type": "medium_action",
+        "target_id": "hydro",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -7760,9 +7072,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -7788,9 +7098,7 @@
           "illustration": "dam_vortex"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -7810,9 +7118,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -7826,7 +7132,7 @@
         "target_id": "hydro",
         "secondary_target_id": "inspector",
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -7855,9 +7161,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -7867,19 +7171,17 @@
         "text": "If water topped the arch, erosion would collapse everything.",
         "start_frame": 698,
         "end_frame": 796,
-        "shot_type": "vertical_dive",
+        "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.88,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -7911,9 +7213,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -7933,9 +7233,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s11",
@@ -7961,24 +7259,22 @@
           "temp_end": 0.96,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s12",
         "act": 3,
         "voice": "narrator",
         "speaker_id": null,
-        "text": "Then spring storms swell Lake Berryessa past four forty feet.",
+        "text": "Then spring storms swell Lake Berryessa past four hundred forty feet.",
         "start_frame": 1080,
-        "end_frame": 1189,
-        "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "end_frame": 1200,
+        "shot_type": "medium_action",
+        "target_id": "inspector",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [
@@ -7996,9 +7292,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -8006,33 +7300,19 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Dark floodwater creeps over the concrete rim.",
-        "start_frame": 1192,
-        "end_frame": 1268,
-        "shot_type": "whip_pan",
+        "start_frame": 1203,
+        "end_frame": 1279,
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.92,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
-        "actors": [
-          {
-            "id": "hydro",
-            "anchor": "surface_left",
-            "facing": 1,
-            "expression": "focused",
-            "pose": "peeking_binoculars",
-            "mouth_mood": "positive",
-            "gag_fx": "none",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -8040,8 +7320,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "The inspector froze as a roaring vortex opened.",
-        "start_frame": 1271,
-        "end_frame": 1358,
+        "start_frame": 1282,
+        "end_frame": 1369,
         "shot_type": "medium_action",
         "target_id": "inspector",
         "secondary_target_id": null,
@@ -8064,12 +7344,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "vortex",
-          "roaring"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -8077,8 +7352,8 @@
         "voice": "character_boss",
         "speaker_id": "hydro",
         "text": "Watch gravity drain forty eight thousand cubic feet!",
-        "start_frame": 1361,
-        "end_frame": 1448,
+        "start_frame": 1372,
+        "end_frame": 1459,
         "shot_type": "closeup_head",
         "target_id": "hydro",
         "secondary_target_id": null,
@@ -8100,13 +7375,8 @@
           }
         ],
         "rig": null,
-        "sfx": "dramatic_sting",
-        "words": [],
-        "emphasis_words": [
-          "thousand",
-          "cubic"
-        ],
-        "beat_pause_ms": 240
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s16",
@@ -8114,8 +7384,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Water plunges two hundred feet down a curved shaft.",
-        "start_frame": 1451,
-        "end_frame": 1549,
+        "start_frame": 1462,
+        "end_frame": 1560,
         "shot_type": "impact_shake",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -8123,27 +7393,10 @@
         "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
-        "actors": [
-          {
-            "id": "inspector",
-            "anchor": "surface_right",
-            "facing": -1,
-            "expression": "shocked",
-            "pose": "idle",
-            "mouth_mood": "shocked",
-            "gag_fx": "sweat_drop",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "cannon_boom",
-        "words": [],
-        "emphasis_words": [
-          "hundred",
-          "curved"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s17",
@@ -8151,13 +7404,13 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "It blasts cleanly out past the canyon wall.",
-        "start_frame": 1552,
-        "end_frame": 1639,
-        "shot_type": "lateral_track",
-        "target_id": "hero_prop",
+        "start_frame": 1563,
+        "end_frame": 1650,
+        "shot_type": "medium_action",
+        "target_id": "hydro",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [
@@ -8175,12 +7428,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "canyon",
-          "wall"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -8188,8 +7436,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Best part? Zero gates, switches, or motors exist.",
-        "start_frame": 1642,
-        "end_frame": 1729,
+        "start_frame": 1653,
+        "end_frame": 1740,
         "shot_type": "closeup_head",
         "target_id": "hydro",
         "secondary_target_id": null,
@@ -8212,12 +7460,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "Zero",
-          "motors"
-        ],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -8225,8 +7468,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Beneath the lake hides one massive curved pipe.",
-        "start_frame": 1732,
-        "end_frame": 1819,
+        "start_frame": 1743,
+        "end_frame": 1830,
         "shot_type": "crane_cutaway",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -8242,9 +7485,7 @@
           "mode": "ground_slice"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -8252,8 +7493,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Once water hits maximum height, gravity drains it automatically.",
-        "start_frame": 1822,
-        "end_frame": 1920,
+        "start_frame": 1833,
+        "end_frame": 1931,
         "shot_type": "prop_rig",
         "target_id": "prop_rig",
         "secondary_target_id": null,
@@ -8270,10 +7511,8 @@
           "right_label": "GRAVITY DRAIN TUNNEL",
           "diagram_kind": "dam_spillway"
         },
-        "sfx": "pop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s21",
@@ -8281,8 +7520,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Blackouts cannot jam it, and storms cannot beat it.",
-        "start_frame": 1923,
-        "end_frame": 2021,
+        "start_frame": 1934,
+        "end_frame": 2032,
         "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
@@ -8293,9 +7532,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -8303,8 +7540,8 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Literally a seventy two foot bathtub overflow drain.",
-        "start_frame": 2024,
-        "end_frame": 2111,
+        "start_frame": 2035,
+        "end_frame": 2122,
         "shot_type": "medium_action",
         "target_id": "inspector",
         "secondary_target_id": null,
@@ -8327,12 +7564,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "seventy",
-          "overflow"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -8340,13 +7572,13 @@
         "voice": "narrator",
         "speaker_id": null,
         "text": "Protecting an entire valley with zero power and pure gravity.",
-        "start_frame": 2114,
-        "end_frame": 2223,
+        "start_frame": 2125,
+        "end_frame": 2234,
         "shot_type": "two_shot_connected",
         "target_id": "hydro",
         "secondary_target_id": "inspector",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -8374,15 +7606,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "zero",
-          "gravity"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "The Giant Drain Hole Built Into a Dam #Shorts",
+    "youtube_description": "Why Monticello Dam has a 72-foot-wide Morning Glory Spillway funnel in the middle of Lake Berryessa—draining floods with zero motors or electricity. #Shorts",
+    "youtube_tags": [
+      "monticello dam",
+      "glory hole spillway",
+      "engineering",
+      "design secret",
+      "shorts"
+    ],
+    "instagram_caption": "Engineers built a 72-foot bathtub drain in the middle of a California lake—and it saves the dam using zero electricity.",
     "metadata": {
       "youtube_title": "The Giant Drain Hole Built Into a Dam #Shorts",
       "youtube_description": "Why Monticello Dam has a 72-foot-wide Morning Glory Spillway funnel in the middle of Lake Berryessa—draining floods with zero motors or electricity. #Shorts",
@@ -8481,12 +7718,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "twice",
-          "hammered"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -8518,12 +7750,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "expensive",
-          "smooth"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -8555,9 +7782,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -8577,7 +7802,7 @@
         "actors": [
           {
             "id": "golfer",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "focused",
             "pose": "idle",
@@ -8589,9 +7814,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -8617,9 +7840,7 @@
           "illustration": "golf_ball"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -8639,9 +7860,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -8655,7 +7874,7 @@
         "target_id": "golfer",
         "secondary_target_id": "rival",
         "lighting_override": "day",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -8684,9 +7903,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -8718,9 +7935,7 @@
         ],
         "rig": null,
         "sfx": "wood_chop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -8740,9 +7955,7 @@
         "actors": [],
         "rig": null,
         "sfx": "wood_chop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -8768,10 +7981,8 @@
           "temp_end": 0.92,
           "show_caliper": true
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s11",
@@ -8803,9 +8014,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -8815,31 +8024,17 @@
         "text": "The smooth ball dropped into grass barely halfway.",
         "start_frame": 1113,
         "end_frame": 1200,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "indoor_warm",
-        "camera_scale": 0.92,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
-        "actors": [
-          {
-            "id": "rival",
-            "anchor": "surface_right",
-            "facing": -1,
-            "expression": "laughing",
-            "pose": "laughing_point",
-            "mouth_mood": "positive",
-            "gag_fx": "none",
-            "count": 1,
-            "visible": true
-          }
-        ],
+        "actors": [],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -8850,7 +8045,7 @@
         "start_frame": 1203,
         "end_frame": 1290,
         "shot_type": "impact_shake",
-        "target_id": "hero_prop",
+        "target_id": "golfer",
         "secondary_target_id": null,
         "lighting_override": "day",
         "camera_scale": 0.92,
@@ -8862,7 +8057,7 @@
             "anchor": "surface_left",
             "facing": 1,
             "expression": "focused",
-            "pose": "golf_swing",
+            "pose": "pointing",
             "mouth_mood": "positive",
             "gag_fx": "none",
             "count": 1,
@@ -8871,9 +8066,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -8905,12 +8098,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [
-          "doubling",
-          "distance"
-        ],
-        "beat_pause_ms": 240
+        "words": []
       },
       {
         "id": "s15",
@@ -8941,13 +8129,8 @@
           }
         ],
         "rig": null,
-        "sfx": "record_scratch",
-        "words": [],
-        "emphasis_words": [
-          "faster",
-          "skin"
-        ],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s16",
@@ -8979,12 +8162,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "shapes",
-          "sleek"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s17",
@@ -8994,22 +8172,17 @@
         "text": "Smooth spheres drag an invisible parachute behind them.",
         "start_frame": 1563,
         "end_frame": 1650,
-        "shot_type": "vertical_dive",
+        "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "office_cool",
-        "camera_scale": 0.88,
+        "camera_scale": 0.92,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "parachute",
-          "behind"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -9041,9 +8214,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -9068,9 +8239,7 @@
           "mode": "shell_peel"
         },
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -9096,10 +8265,8 @@
           "right_label": "DIMPLED LOW DRAG",
           "diagram_kind": "airflow_dimples"
         },
-        "sfx": "pop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s21",
@@ -9119,9 +8286,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -9153,12 +8318,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "hundred",
-          "three"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -9172,7 +8332,7 @@
         "target_id": "golfer",
         "secondary_target_id": "rival",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -9200,15 +8360,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "controlled",
-          "roughness"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "Why He Beat Up a Brand-New Golf Ball With a Hammer #Shorts",
+    "youtube_description": "Early smooth golf balls flew half as far as dented old ones—so golfers hammered grooves into new balls, discovering dimple aerodynamics. #Shorts",
+    "youtube_tags": [
+      "golf ball dimples",
+      "aerodynamics",
+      "physics",
+      "design secret",
+      "shorts"
+    ],
+    "instagram_caption": "Smooth golf balls barely fly halfway. Golfers discovered hammering dents into them cuts air drag in half.",
     "metadata": {
       "youtube_title": "Why He Beat Up a Brand-New Golf Ball With a Hammer #Shorts",
       "youtube_description": "Early smooth golf balls flew half as far as dented old ones—so golfers hammered grooves into new balls, discovering dimple aerodynamics. #Shorts",
@@ -9318,12 +8483,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "hurricanes",
-          "indoor"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -9355,12 +8515,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "spinning",
-          "hamster"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -9392,9 +8547,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -9426,9 +8579,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -9454,9 +8605,7 @@
           "illustration": "skyscraper"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -9466,19 +8615,17 @@
         "text": "Warm indoor air rockets up elevator shafts all winter.",
         "start_frame": 529,
         "end_frame": 627,
-        "shot_type": "vertical_dive",
+        "shot_type": "closeup_prop_action",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "indoor_warm",
-        "camera_scale": 0.88,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -9492,7 +8639,7 @@
         "target_id": "doorman",
         "secondary_target_id": "commuter",
         "lighting_override": "office_cool",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -9509,7 +8656,7 @@
           },
           {
             "id": "commuter",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "shocked",
             "pose": "bracing_wind",
@@ -9521,9 +8668,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -9543,9 +8688,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -9571,10 +8714,8 @@
           "temp_end": 0.96,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s10",
@@ -9594,7 +8735,7 @@
         "actors": [
           {
             "id": "commuter",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "panic",
             "pose": "bracing_wind",
@@ -9606,9 +8747,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s11",
@@ -9640,9 +8779,7 @@
         ],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -9662,7 +8799,7 @@
         "actors": [
           {
             "id": "commuter",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "angry",
             "pose": "facepalm",
@@ -9674,9 +8811,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -9686,13 +8821,13 @@
         "text": "Then Theophilus Van Kannel installed four spinning wings.",
         "start_frame": 1225,
         "end_frame": 1312,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "day",
-        "camera_scale": 0.92,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "kannel",
@@ -9708,9 +8843,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -9726,7 +8859,7 @@
         "lighting_override": "office_cool",
         "camera_scale": 0.92,
         "pause_before_reveal": false,
-        "prop_state": "tension_peak",
+        "prop_state": "twist_reveal",
         "actors": [
           {
             "id": "doorman",
@@ -9742,12 +8875,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "circle",
-          "glass"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -9767,7 +8895,7 @@
         "actors": [
           {
             "id": "commuter",
-            "anchor": "surface_mid",
+            "anchor": "surface_left",
             "facing": 1,
             "expression": "shocked",
             "pose": "pointing",
@@ -9778,13 +8906,8 @@
           }
         ],
         "rig": null,
-        "sfx": "dramatic_sting",
-        "words": [],
-        "emphasis_words": [
-          "stopped",
-          "wind"
-        ],
-        "beat_pause_ms": 240
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s16",
@@ -9804,12 +8927,7 @@
         "actors": [],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [
-          "glass",
-          "tower"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s17",
@@ -9841,12 +8959,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "fluttered",
-          "paper"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -9878,9 +8991,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -9905,9 +9016,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -9933,10 +9042,8 @@
           "right_label": "SEALED AIRLOCK SPIN",
           "diagram_kind": "stack_effect_door"
         },
-        "sfx": "pop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s21",
@@ -9956,9 +9063,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -9990,12 +9095,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "inside",
-          "spin"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -10009,7 +9109,7 @@
         "target_id": "kannel",
         "secondary_target_id": "commuter",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -10026,7 +9126,7 @@
           },
           {
             "id": "commuter",
-            "anchor": "surface_mid",
+            "anchor": "surface_right",
             "facing": -1,
             "expression": "proud",
             "pose": "cheering",
@@ -10037,15 +9137,20 @@
           }
         ],
         "rig": null,
-        "sfx": "rimshot",
-        "words": [],
-        "emphasis_words": [
-          "blocked",
-          "hurricane"
-        ],
-        "beat_pause_ms": 200
+        "sfx": null,
+        "words": []
       }
     ],
+    "youtube_title": "Why Skyscrapers Ban Normal Front Doors #Shorts",
+    "youtube_description": "Why tall buildings force you through revolving doors—solving the Stack Effect air pressure hurricane with a permanent spinning airlock. #Shorts",
+    "youtube_tags": [
+      "revolving doors",
+      "stack effect",
+      "skyscraper design",
+      "engineering",
+      "shorts"
+    ],
+    "instagram_caption": "A revolving door isn't a door—it's a permanent airlock stopping skyscrapers from turning into indoor wind tunnels.",
     "metadata": {
       "youtube_title": "Why Skyscrapers Ban Normal Front Doors #Shorts",
       "youtube_description": "Why tall buildings force you through revolving doors—solving the Stack Effect air pressure hurricane with a permanent spinning airlock. #Shorts",
@@ -10144,12 +9249,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "escalator",
-          "Everyone"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -10181,12 +9281,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "shiners",
-          "mall"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -10218,9 +9313,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -10252,9 +9345,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -10277,12 +9368,10 @@
           "paper_name": "SAFETY STANDARD",
           "headline": "SKIRT GAP HAZARD",
           "subhead": "ENGINEERS TARGET ESCALATOR SIDE TRAPS",
-          "illustration": "escalator"
+          "illustration": "blueprint"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -10302,9 +9391,7 @@
         "actors": [],
         "rig": null,
         "sfx": "metal_saw",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -10318,7 +9405,7 @@
         "target_id": "tech",
         "secondary_target_id": "shopper",
         "lighting_override": "office_cool",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -10347,9 +9434,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -10359,19 +9444,17 @@
         "text": "Loose laces, coats, and foam clogs pull straight underneath.",
         "start_frame": 742,
         "end_frame": 840,
-        "shot_type": "vertical_dive",
+        "shot_type": "dutch_twist",
         "target_id": "hero_prop",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.88,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s09",
@@ -10403,9 +9486,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -10431,10 +9512,8 @@
           "temp_end": 0.9,
           "show_caliper": false
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s11",
@@ -10457,7 +9536,7 @@
             "anchor": "prop_step",
             "facing": 1,
             "expression": "eye_roll",
-            "pose": "holding_phone",
+            "pose": "idle",
             "mouth_mood": "positive",
             "gag_fx": "none",
             "count": 1,
@@ -10466,9 +9545,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -10488,9 +9565,7 @@
         "actors": [],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -10500,7 +9575,7 @@
         "text": "Ben drifted toward the wall, completely distracted.",
         "start_frame": 1203,
         "end_frame": 1279,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "shopper",
         "secondary_target_id": null,
         "lighting_override": "office_cool",
@@ -10522,9 +9597,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -10556,12 +9629,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "millimeters",
-          "above"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -10581,12 +9649,7 @@
         "actors": [],
         "rig": null,
         "sfx": "whoosh_fast",
-        "words": [],
-        "emphasis_words": [
-          "bristles",
-          "across"
-        ],
-        "beat_pause_ms": 240
+        "words": []
       },
       {
         "id": "s16",
@@ -10617,13 +9680,8 @@
           }
         ],
         "rig": null,
-        "sfx": "record_scratch",
-        "words": [],
-        "emphasis_words": [
-          "automatically",
-          "jump"
-        ],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s17",
@@ -10655,12 +9713,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "center",
-          "safe"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -10692,9 +9745,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -10719,9 +9770,7 @@
           "mode": "shell_peel"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -10747,10 +9796,8 @@
           "right_label": "BRUSH REFLEX GUARD",
           "diagram_kind": "escalator_skirt"
         },
-        "sfx": "pop",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s21",
@@ -10770,9 +9817,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -10804,12 +9849,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "whole",
-          "guard"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -10823,7 +9863,7 @@
         "target_id": "tech",
         "secondary_target_id": "shopper",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -10852,14 +9892,19 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "bristles",
-          "never"
-        ],
-        "beat_pause_ms": 200
+        "words": []
       }
     ],
+    "youtube_title": "Why Escalators Have Brushes Along Your Shoes #Shorts",
+    "youtube_description": "Everyone uses escalator side brushes to dust their shoes—but they're actually skirt deflectors designed to trigger a reflex that keeps your feet away from the gears. #Shorts",
+    "youtube_tags": [
+      "escalator brushes",
+      "design secret",
+      "safety engineering",
+      "hidden design",
+      "shorts"
+    ],
+    "instagram_caption": "Stop dusting your sneakers on escalator brushes—they're skirt deflectors designed to reflexively keep your feet away from the gears.",
     "metadata": {
       "youtube_title": "Why Escalators Have Brushes Along Your Shoes #Shorts",
       "youtube_description": "Everyone uses escalator side brushes to dust their shoes—but they're actually skirt deflectors designed to trigger a reflex that keeps your feet away from the gears. #Shorts",
@@ -10969,12 +10014,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "haircuts",
-          "giving"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s02",
@@ -11006,12 +10046,7 @@
         ],
         "rig": null,
         "sfx": "metal_saw",
-        "words": [],
-        "emphasis_words": [
-          "shaved",
-          "rims"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s03",
@@ -11043,9 +10078,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s04",
@@ -11065,7 +10098,7 @@
         "actors": [
           {
             "id": "newton",
-            "anchor": "room_mid",
+            "anchor": "room_left",
             "facing": 1,
             "expression": "focused",
             "pose": "idle",
@@ -11077,9 +10110,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s05",
@@ -11102,12 +10133,10 @@
           "paper_name": "LONDON GAZETTE",
           "headline": "SILVER COINS SHRINKING",
           "subhead": "CLIPPERS ROB ROYAL TREASURY BLIND",
-          "illustration": "silver_coin"
+          "illustration": "gold_coin"
         },
         "sfx": "paper_flip",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s06",
@@ -11139,9 +10168,7 @@
         ],
         "rig": null,
         "sfx": "metal_saw",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s07",
@@ -11155,7 +10182,7 @@
         "target_id": "clipper",
         "secondary_target_id": "guard",
         "lighting_override": "night_moon",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "action_build",
         "actors": [
@@ -11184,9 +10211,7 @@
         ],
         "rig": null,
         "sfx": "cash_rustle",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s08",
@@ -11212,10 +10237,8 @@
           "temp_end": 0.96,
           "show_caliper": true
         },
-        "sfx": "whoosh",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s09",
@@ -11247,9 +10270,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s10",
@@ -11269,7 +10290,7 @@
         "actors": [
           {
             "id": "newton",
-            "anchor": "room_mid",
+            "anchor": "room_left",
             "facing": 1,
             "expression": "focused",
             "pose": "pointing",
@@ -11281,9 +10302,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s11",
@@ -11303,9 +10322,7 @@
         "actors": [],
         "rig": null,
         "sfx": "cannon_boom",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s12",
@@ -11331,9 +10348,7 @@
           "silhouette": "coin"
         },
         "sfx": "xray_beep",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s13",
@@ -11343,11 +10358,11 @@
         "text": "That night, a clipper shaved Newton's new coin.",
         "start_frame": 1148,
         "end_frame": 1235,
-        "shot_type": "whip_pan",
+        "shot_type": "dutch_twist",
         "target_id": "clipper",
         "secondary_target_id": null,
         "lighting_override": "night_moon",
-        "camera_scale": 0.92,
+        "camera_scale": 0.9,
         "pause_before_reveal": false,
         "prop_state": "tension_peak",
         "actors": [
@@ -11365,9 +10380,7 @@
         ],
         "rig": null,
         "sfx": "metal_saw",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s14",
@@ -11399,12 +10412,7 @@
         ],
         "rig": null,
         "sfx": "vine_boom",
-        "words": [],
-        "emphasis_words": [
-          "ridges",
-          "uniform"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s15",
@@ -11435,13 +10443,8 @@
           }
         ],
         "rig": null,
-        "sfx": "dramatic_sting",
-        "words": [],
-        "emphasis_words": [
-          "vanished",
-          "ridges"
-        ],
-        "beat_pause_ms": 240
+        "sfx": null,
+        "words": []
       },
       {
         "id": "s16",
@@ -11455,7 +10458,7 @@
         "target_id": "guard",
         "secondary_target_id": "clipper",
         "lighting_override": "indoor_warm",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "twist_reveal",
         "actors": [
@@ -11484,12 +10487,7 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "immediately",
-          "spotted"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s17",
@@ -11509,12 +10507,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "impossible",
-          "disguise"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s18",
@@ -11546,9 +10539,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 220
+        "words": []
       },
       {
         "id": "s19",
@@ -11575,9 +10566,7 @@
           "diagram_kind": "coin_clipping"
         },
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s20",
@@ -11602,9 +10591,7 @@
           "mode": "shell_peel"
         },
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s21",
@@ -11624,9 +10611,7 @@
         "actors": [],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s22",
@@ -11658,12 +10643,7 @@
         ],
         "rig": null,
         "sfx": null,
-        "words": [],
-        "emphasis_words": [
-          "ridges",
-          "quarter"
-        ],
-        "beat_pause_ms": 0
+        "words": []
       },
       {
         "id": "s23",
@@ -11677,7 +10657,7 @@
         "target_id": "newton",
         "secondary_target_id": "guard",
         "lighting_override": "golden",
-        "camera_scale": 1.0,
+        "camera_scale": 0.94,
         "pause_before_reveal": false,
         "prop_state": "mechanism_closeup",
         "actors": [
@@ -11706,14 +10686,19 @@
         ],
         "rig": null,
         "sfx": "ding",
-        "words": [],
-        "emphasis_words": [
-          "hundred",
-          "three"
-        ],
-        "beat_pause_ms": 200
+        "words": []
       }
     ],
+    "youtube_title": "Why Every Coin Has Tiny Grooves on the Edge #Shorts",
+    "youtube_description": "Why quarters and dimes still have ridged edges—how Isaac Newton and the Royal Mint stopped 17th-century coin clippers from shaving gold rims. #Shorts",
+    "youtube_tags": [
+      "coin ridges",
+      "isaac newton",
+      "design secret",
+      "history of money",
+      "shorts"
+    ],
+    "instagram_caption": "Feel the tiny grooves on a quarter—you're touching Isaac Newton's 300-year-old security trick to stop thieves from giving gold coins haircuts.",
     "metadata": {
       "youtube_title": "Why Every Coin Has Tiny Grooves on the Edge #Shorts",
       "youtube_description": "Why quarters and dimes still have ridged edges—how Isaac Newton and the Royal Mint stopped 17th-century coin clippers from shaving gold rims. #Shorts",

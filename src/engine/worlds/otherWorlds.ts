@@ -671,8 +671,10 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
   if (cm === "skyscraper_core") {
     isIndoor = true;
     // Open high-altitude 88th-floor observation deck overlooking a dramatic 3D illuminated skyscraper skyline!
+    // Extended foreground deck (+Z to +22, X ±18) + deep underside parapet so two_shot_connected never exposes an inverted city void!
     const steelDeckM = lam("skySteelDeck", () => ({ map: steelPlateHD(), color: "#94a3b8" }));
-    ground.add(quad(V(-8.5, 0, 8), V(8.5, 0, 8), V(8.5, 0, -4.6), V(-8.5, 0, -4.6), 6, 6), steelDeckM);
+    ground.add(quad(V(-18, 0, 22), V(18, 0, 22), V(18, 0, -4.6), V(-18, 0, -4.6), 12, 10), steelDeckM);
+    props.add(boxGeo(V(-18, -14, -4.85), V(18, -0.02, -4.55)), ironM);
     // Safety edge curb & low waist-high handrail framing the panoramic glass drop-off
     props.add(boxGeo(V(-8.4, 0, -4.75), V(8.4, 0.16, -4.45)), lam("skyCurb", () => ({ color: "#f59e0b" })));
     props.add(boxGeo(V(-8.4, 1.05, -4.66), V(8.4, 1.13, -4.56)), ironM);
@@ -1107,6 +1109,7 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
   let scoutPlane: THREE.Group | null = null;
   let scoutProp: THREE.Mesh | null = null;
   let damCatwalkGroup: THREE.Group | null = null;
+  let pierGroup: THREE.Group | null = null;
   let extraAnchors: Record<string, V3> = {};
 
   if (om === "dam_reservoir") {
@@ -1126,66 +1129,82 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
       damSign.layers.set(NOINK);
       defaultOceanGroup.add(damSign);
     }
-    // Actor-only foreground concrete observation walkway spanning left-to-right so surface_left, surface_mid, deck_mid, surface_right ALL stand on concrete!
+    // Actor-only foreground concrete observation walkway with lowered railing (y=0.52) so it never slices ships or actors!
     damCatwalkGroup = new THREE.Group();
-    const walkDeck = new THREE.Mesh(boxGeo(V(-4.4, -0.25, 0.45), V(2.9, 0.0, 2.0)), damWall);
-    const walkRail = new THREE.Mesh(boxGeo(V(-4.35, 0.78, 0.48), V(2.85, 0.86, 0.56)), hullM);
+    const walkDeck = new THREE.Mesh(boxGeo(V(-4.4, -0.32, 0.55), V(2.9, -0.04, 2.05)), damWall);
+    const walkRail = new THREE.Mesh(boxGeo(V(-4.35, 0.44, 0.58), V(2.85, 0.52, 0.66)), hullM);
     damCatwalkGroup.add(walkDeck, walkRail);
     for (const px of [-4.2, -2.1, 0.0, 2.1, 2.8]) {
-      const post = new THREE.Mesh(boxGeo(V(px - 0.05, 0, 0.48), V(px + 0.05, 0.86, 0.56)), hullM);
+      const post = new THREE.Mesh(boxGeo(V(px - 0.05, -0.04, 0.58), V(px + 0.05, 0.52, 0.66)), hullM);
       damCatwalkGroup.add(post);
     }
     defaultOceanGroup.add(damCatwalkGroup);
     extraAnchors = {
-      surface_left: [-2.6, 0, 0.95],
-      surface_mid: [-1.1, 0, 0.95],
-      deck_mid: [0.35, 0, 0.95],
-      surface_right: [1.85, 0, 0.95],
+      surface_left: [-2.6, -0.04, 1.05],
+      surface_mid: [-1.1, -0.04, 1.05],
+      deck_mid: [-0.65, -0.04, 1.05],
+      surface_right: [1.85, -0.04, 1.05],
       cutaway_center: [0.0, -2.5, -0.5],
     };
   } else if (om === "island_cove") {
-    // Jagged green cliffs + circling detailed scout monoplane + foreground wooden observation pier (y=0, z=+0.2..+1.8)
+    // Jagged green cliffs + circling detailed scout monoplane + lowered actor-only wooden observation pier (never occludes ship!)
     props.add(new THREE.ConeGeometry(8, 12, 5).translate(-12, 4, -18), lam("coveCliffL", () => ({ color: "#2d5a3b" })));
     props.add(new THREE.ConeGeometry(9, 14, 5).translate(13, 5, -22), lam("coveCliffR", () => ({ color: "#264d32" })));
-    props.add(boxGeo(V(-2.8, -0.22, 0.2), V(2.8, 0.0, 1.8), 2), deckM);
+    pierGroup = new THREE.Group();
+    pierGroup.add(new THREE.Mesh(boxGeo(V(-2.9, -0.36, 0.35), V(2.9, -0.14, 1.95), 2), deckM));
     for (const px of [-2.4, 0, 2.4]) {
-      props.add(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -0.95, 1.65), hullM);
+      pierGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -1.08, 1.75), hullM));
     }
     if (config.banner_text) {
-      props.add(boxGeo(V(-2.65, 0, 0.25), V(-2.55, 1.25, 0.35)), hullM);
+      pierGroup.add(new THREE.Mesh(boxGeo(V(-2.75, -0.14, 0.4), V(-2.65, 0.82, 0.5)), hullM));
       const coveSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.5, 0.42),
+        new THREE.PlaneGeometry(1.4, 0.38),
         new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#14532d", "#fef9c3") })
       );
-      coveSign.position.set(-2.1, 1.05, 0.36);
+      coveSign.position.set(-2.15, 0.68, 0.51);
       coveSign.layers.set(NOINK);
-      defaultOceanGroup.add(coveSign);
+      pierGroup.add(coveSign);
     }
+    defaultOceanGroup.add(pierGroup);
+    extraAnchors = {
+      surface_left: [-1.45, -0.14, 0.72],
+      surface_mid: [-0.55, -0.14, 0.72],
+      deck_mid: [-0.65, -0.14, 0.72],
+      surface_right: [1.55, -0.14, 0.72],
+    };
     const builtScout = addPropPlane(defaultOceanGroup, "#475569", "#ef4444", 1.15);
     scoutPlane = builtScout.root;
     scoutProp = builtScout.prop;
     scoutPlane.position.set(0, 6.2, -8.5);
   } else if (om === "open_convoy") {
-    // Clean Atlantic horizon + detailed distant convoy escort ships + foreground wooden observation pier (y=0, z=+0.2..+1.8)
+    // Clean Atlantic horizon + detailed distant convoy escort ships + lowered actor-only wooden observation pier
     for (const [cx, cz] of [[-8.5, -15], [9.5, -18]]) {
       const convoy = buildWarshipModel(defaultOceanGroup, { style: "minesweeper_camo", scale: 0.72 });
       if (convoy.camoGroup) convoy.camoGroup.visible = false;
       convoy.root.position.set(cx, -1.6, cz);
     }
-    props.add(boxGeo(V(-2.8, -0.22, 0.2), V(2.8, 0.0, 1.8), 2), deckM);
+    pierGroup = new THREE.Group();
+    pierGroup.add(new THREE.Mesh(boxGeo(V(-2.9, -0.36, 0.35), V(2.9, -0.14, 1.95), 2), deckM));
     for (const px of [-2.4, 0, 2.4]) {
-      props.add(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -0.95, 1.65), hullM);
+      pierGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.75, 8).translate(px, -1.08, 1.75), hullM));
     }
     if (config.banner_text) {
-      props.add(boxGeo(V(-2.65, 0, 0.25), V(-2.55, 1.25, 0.35)), hullM);
+      pierGroup.add(new THREE.Mesh(boxGeo(V(-2.75, -0.14, 0.4), V(-2.65, 0.82, 0.5)), hullM));
       const convoySign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.55, 0.42),
+        new THREE.PlaneGeometry(1.45, 0.38),
         new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text, "#0f172a", "#e2e8f0") })
       );
-      convoySign.position.set(-2.05, 1.05, 0.36);
+      convoySign.position.set(-2.1, 0.68, 0.51);
       convoySign.layers.set(NOINK);
-      defaultOceanGroup.add(convoySign);
+      pierGroup.add(convoySign);
     }
+    defaultOceanGroup.add(pierGroup);
+    extraAnchors = {
+      surface_left: [-1.45, -0.14, 0.72],
+      surface_mid: [-0.55, -0.14, 0.72],
+      deck_mid: [-0.65, -0.14, 0.72],
+      surface_right: [1.55, -0.14, 0.72],
+    };
   } else {
     // Default ship_deck
     props.add(boxGeo(V(-5.5, -0.25, -2.4), V(5.5, 0.0, 2.2), 2), deckM);
@@ -1353,6 +1372,13 @@ export function buildOceanVessel(root: THREE.Object3D, config: WorldConfig): Bui
         if (scoutProp) scoutProp.rotation.x = timeSec * 24;
         if (damCatwalkGroup && shot) {
           damCatwalkGroup.visible = (shot.actors || []).some((a) => a.visible !== false);
+        }
+        if (pierGroup && shot) {
+          // Only show foreground observation pier when actors stand on pier anchors (not pure ship or prop_deck shots)
+          const pierActors = (shot.actors || []).some(
+            (a) => a.visible !== false && typeof a.anchor === "string" && !a.anchor.startsWith("prop_")
+          );
+          pierGroup.visible = pierActors;
         }
       }
     },

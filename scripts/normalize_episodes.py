@@ -342,7 +342,24 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     count = len(out) if isinstance(out, list) else 1
-    print(f"Normalized {count} episode(s) -> {args.output}")
+
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from generate_batch import lint_episode_staging
+
+    eps_list = out if isinstance(out, list) else [out]
+    all_errors: list[str] = []
+    for ep in eps_list:
+        warns, errs = lint_episode_staging(ep)
+        for w in warns:
+            print(f"[STAGING WARN] {w}", file=sys.stderr)
+        all_errors.extend(errs)
+    if all_errors:
+        for e in all_errors:
+            print(f"[STAGING ERROR] {e}", file=sys.stderr)
+        raise SystemExit(1)
+
+    print(f"Normalized {count} episode(s) -> {args.output} (staging lint PASS)")
 
 
 if __name__ == "__main__":

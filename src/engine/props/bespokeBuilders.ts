@@ -272,12 +272,39 @@ export function buildWarshipModel(
   wakeR: THREE.Mesh;
   turretFore: THREE.Group;
   turretAft: THREE.Group;
+  setDazzleActive: (active: boolean) => void;
 } {
   const root = new THREE.Group();
   const S = opts.scale ?? 1;
   root.scale.setScalar(S);
 
-  const hullTex =
+  const plainHullTex = ctex("minesweeper_hull_hd", 512, 256, (g) => {
+    g.fillStyle = "#526071";
+    g.fillRect(0, 0, 512, 256);
+    // Steel plate seams & rivets
+    g.strokeStyle = "#334155";
+    g.lineWidth = 3;
+    for (let x = 0; x < 512; x += 64) {
+      g.strokeRect(x, 0, 64, 195);
+    }
+    // Subtle pale waterline stripe & dark red lower hull
+    g.fillStyle = "#e2e8f0";
+    g.fillRect(0, 188, 512, 12);
+    g.fillStyle = "#991b1b";
+    g.fillRect(0, 200, 512, 56);
+    // Framed brass/dark steel portholes
+    for (let x = 44; x < 455; x += 48) {
+      g.fillStyle = "#1e293b";
+      g.beginPath();
+      g.arc(x, 78, 9, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#94a3b8";
+      g.lineWidth = 2.5;
+      g.stroke();
+    }
+  });
+
+  const dazzleHullTex =
     opts.style === "dazzle_dreadnought"
       ? ctex("dazzle_hull_hd", 512, 256, (g) => {
           g.fillStyle = "#f8fafc";
@@ -308,54 +335,48 @@ export function buildWarshipModel(
           g.closePath();
           g.fill();
         })
-      : ctex("minesweeper_hull_hd", 512, 256, (g) => {
-          g.fillStyle = "#526071";
-          g.fillRect(0, 0, 512, 256);
-          // Steel plate seams & rivets
-          g.strokeStyle = "#334155";
-          g.lineWidth = 3;
-          for (let x = 0; x < 512; x += 64) {
-            g.strokeRect(x, 0, 64, 195);
-          }
-          // Subtle pale waterline stripe & dark red lower hull
-          g.fillStyle = "#e2e8f0";
-          g.fillRect(0, 188, 512, 12);
-          g.fillStyle = "#991b1b";
-          g.fillRect(0, 200, 512, 56);
-          // Framed brass/dark steel portholes
-          for (let x = 44; x < 455; x += 48) {
-            g.fillStyle = "#1e293b";
-            g.beginPath();
-            g.arc(x, 78, 9, 0, Math.PI * 2);
-            g.fill();
-            g.strokeStyle = "#94a3b8";
-            g.lineWidth = 2.5;
-            g.stroke();
-          }
-        });
+      : plainHullTex;
 
-  const bridgeWinTex = ctex(`ship_bridge_${opts.style}`, 256, 128, (g) => {
-    g.fillStyle = opts.style === "dazzle_dreadnought" ? "#e2e8f0" : "#64748b";
+  const plainBridgeTex = ctex("ship_bridge_plain_grey", 256, 128, (g) => {
+    g.fillStyle = "#64748b";
     g.fillRect(0, 0, 256, 128);
-    if (opts.style === "dazzle_dreadnought") {
-      g.fillStyle = "#0f172a";
-      g.beginPath();
-      g.moveTo(0, 0);
-      g.lineTo(90, 0);
-      g.lineTo(155, 128);
-      g.lineTo(45, 128);
-      g.closePath();
-      g.fill();
-    }
-    // Bridge glass panes
     g.fillStyle = "#0f172a";
     for (let x = 20; x <= 215; x += 38) {
       g.fillRect(x, 22, 26, 32);
     }
   });
 
-  const hullMat = twoTone(new THREE.MeshLambertMaterial({ map: hullTex }));
-  const supMat = twoTone(new THREE.MeshLambertMaterial({ map: bridgeWinTex }));
+  const dazzleBridgeTex =
+    opts.style === "dazzle_dreadnought"
+      ? ctex("ship_bridge_dazzle_dreadnought", 256, 128, (g) => {
+          g.fillStyle = "#e2e8f0";
+          g.fillRect(0, 0, 256, 128);
+          g.fillStyle = "#0f172a";
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(90, 0);
+          g.lineTo(155, 128);
+          g.lineTo(45, 128);
+          g.closePath();
+          g.fill();
+          g.fillStyle = "#0f172a";
+          for (let x = 20; x <= 215; x += 38) {
+            g.fillRect(x, 22, 26, 32);
+          }
+        })
+      : plainBridgeTex;
+
+  const hullMat = twoTone(new THREE.MeshLambertMaterial({ map: dazzleHullTex }));
+  const supMat = twoTone(new THREE.MeshLambertMaterial({ map: dazzleBridgeTex }));
+  let dazzleState = opts.style === "dazzle_dreadnought";
+  const setDazzleActive = (active: boolean) => {
+    if (dazzleState === active) return;
+    dazzleState = active;
+    hullMat.map = active ? dazzleHullTex : plainHullTex;
+    supMat.map = active ? dazzleBridgeTex : plainBridgeTex;
+    hullMat.needsUpdate = true;
+    supMat.needsUpdate = true;
+  };
   const darkMat = toneMat("#1e293b");
   const steelMat = toneMat("#64748b");
   const deckMat = toneMat("#9a7248");
@@ -562,7 +583,7 @@ export function buildWarshipModel(
   }
 
   parent.add(root);
-  return { root, camoGroup, torpedoGroup, wakeL, wakeR, turretFore, turretAft };
+  return { root, camoGroup, torpedoGroup, wakeL, wakeR, turretFore, turretAft, setDazzleActive };
 }
 
 /** Detailed monoplane/bomber aircraft for world skies (replaces bare box planks in island_cove and night_decoy). */

@@ -926,8 +926,8 @@ export function buildHeroProp(
           openRot: new THREE.Euler(-0.28, 0, 0),
         });
       }
-      // Deck anchor aligned flush atop the wooden foredeck (0.67 * 1.28 = 0.86m)
-      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.42, basePos.y + 0.86, basePos.z + 0.24);
+      // Deck anchor aligned flush atop the wooden foredeck (0.67 * 1.28 = 0.86m), X-separated from deck_mid
+      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.78, basePos.y + 0.86, basePos.z + 0.24);
 
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
@@ -946,30 +946,21 @@ export function buildHeroProp(
         ship.wakeR.visible = movingAtSea;
 
         if (ship.camoGroup && !isCut) {
-          if (st === "hook_idle") {
-            // Hook MUST show full tropical palm island disguise!
-            ship.camoGroup.visible = true;
-            ship.camoGroup.position.set(0, 0, 0);
-            ship.camoGroup.rotation.set(0, 0, 0);
-          } else if (st === "action_build") {
+          if (st === "action_build") {
             // Bare steel trapped in Java Sea (s04-s08), then branches drop on in s09+
             const puttingOn = shot.id === "s09" || shot.id === "s10";
             ship.camoGroup.visible = puttingOn;
             ship.camoGroup.position.set(0, puttingOn ? (1 - prog) * 1.2 : 0, 0);
             ship.camoGroup.rotation.set(0, 0, 0);
-          } else if (st === "tension_peak" || st === "twist_reveal") {
-            // Full jungle island disguise locked onto deck
+          } else {
+            // On ALL non-cutaway_reveal shots (hook_idle, tension_peak, twist_reveal, mechanism_closeup, s22 finale),
+            // settle the palm canopy cleanly back onto the hull so it never floats in mid-air!
             ship.camoGroup.visible = true;
             ship.camoGroup.position.set(0, 0, 0);
             ship.camoGroup.rotation.set(0, 0, 0);
-          } else {
-            // mechanism_closeup post-cutaway: peeled cleanly above deck showing steel guns
-            ship.camoGroup.visible = true;
-            ship.camoGroup.position.set(0, 1.85, -0.35);
-            ship.camoGroup.rotation.set(-0.22, 0, 0);
           }
         }
-        dynamicAnchors.prop_deck.set(basePos.x + 0.42, basePos.y + 0.86 + bobY, basePos.z + 0.24);
+        dynamicAnchors.prop_deck.set(basePos.x + 0.78, basePos.y + 0.86 + bobY, basePos.z + 0.24);
         focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
       };
       break;
@@ -1040,35 +1031,62 @@ export function buildHeroProp(
       break;
     }
 
-    // 9. DAZZLE ZEBRA SHIP (sculpted WW1 dreadnought + dynamic prop_deck + peelable grey paint shell + false heading + splash miss!)
+    // 9. DAZZLE ZEBRA SHIP (plain battleship grey -> zebra dazzle at tension_peak + transparent split-rangefinder overlay + scaled HUD badge)
     case "dazzle_zebra_ship": {
       height = 2.6;
       propWidth = 4.2;
       const ship = buildWarshipModel(animated, { style: "dazzle_dreadnought", scale: 1.28 });
 
-      // Peelable battleship-grey hull shell (shows plain grey before dazzle in action_build, and peels away in s19 cutaway_reveal!)
-      const greyPaintShell = new THREE.Group();
-      const greySide = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.82, 0.92), toneMat("#64748b"));
-      greySide.position.set(0, 0.44, 0.02);
-      const greyBridge = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.68, 0.62), toneMat("#475569"));
-      greyBridge.position.set(-0.08, 1.05, 0.02);
-      greyPaintShell.add(greySide, greyBridge);
-      greyPaintShell.visible = false;
-      animated.add(greyPaintShell);
+      // Transparent split-rangefinder optical alignment overlay (replaces opaque box during cutaway_reveal shell_peel!)
+      const rangefinderTex = ctex("dazzle_split_rangefinder", 512, 256, (g) => {
+        g.clearRect(0, 0, 512, 256);
+        g.fillStyle = "rgba(15, 23, 42, 0.22)";
+        g.fillRect(0, 0, 512, 256);
+        // Horizontal coincidence split line
+        g.strokeStyle = "#38bdf8";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(16, 128);
+        g.lineTo(496, 128);
+        g.stroke();
+        // Upper vs lower misaligned mast alignment ticks
+        g.strokeStyle = "#f43f5e";
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(222, 28);
+        g.lineTo(222, 122);
+        g.moveTo(298, 134);
+        g.lineTo(298, 228);
+        g.stroke();
+        // Reticle frame ticks & label
+        g.strokeStyle = "#38bdf8";
+        g.lineWidth = 3;
+        g.strokeRect(14, 14, 484, 228);
+        g.fillStyle = "#fde047";
+        g.font = "bold 20px sans-serif";
+        g.textAlign = "center";
+        g.fillText("SPLIT RANGEFINDER — MAST OFFSET", 256, 42);
+      });
+      const rangefinderOverlay = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 1.55),
+        new THREE.MeshBasicMaterial({ map: rangefinderTex, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })
+      );
+      rangefinderOverlay.position.set(0, 1.22, 0.92);
+      rangefinderOverlay.layers.set(NOINK);
+      rangefinderOverlay.visible = false;
+      animated.add(rangefinderOverlay);
       cutawayPanels.push({
-        mesh: greyPaintShell,
-        closedPos: new THREE.Vector3(0, 0, 0),
-        openOffset: new THREE.Vector3(0, 1.85, 1.45),
-        closedRot: new THREE.Euler(0, 0, 0),
-        openRot: new THREE.Euler(0.32, 0.25, 0),
+        mesh: rangefinderOverlay,
+        closedPos: new THREE.Vector3(0, 1.22, 0.92),
+        openOffset: new THREE.Vector3(0.45, 0.28, 0.35),
       });
 
-      // False-heading vector banner + animated torpedo miss water splash geyser off the bow
+      // Scaled-down (~25% smaller) & higher FALSE HEADING HUD badge so it clears character faces and top edge cleanly
       const headingSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.78, 0.5),
+        new THREE.PlaneGeometry(1.34, 0.38),
         new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("FALSE HEADING ±32°", "#0f172a", "#38bdf8", "#f43f5e", "RANGEFINDER OPTICAL ERROR") })
       );
-      headingSign.position.set(0, 2.65, 0.25);
+      headingSign.position.set(0, 2.95, 0.25);
       headingSign.layers.set(NOINK);
 
       const missGeyser = new THREE.Group();
@@ -1083,8 +1101,8 @@ export function buildHeroProp(
       missGeyser.visible = false;
 
       animated.add(headingSign, missGeyser);
-      // Deck anchor aligned flush atop the dreadnought wooden foredeck (0.67 * 1.28 = 0.86m)
-      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.42, basePos.y + 0.86, basePos.z + 0.24);
+      // Deck anchor aligned flush atop the dreadnought wooden foredeck (0.67 * 1.28 = 0.86m), X-separated from deck_mid
+      dynamicAnchors.prop_deck = new THREE.Vector3(basePos.x + 0.78, basePos.y + 0.86, basePos.z + 0.24);
 
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
@@ -1094,11 +1112,17 @@ export function buildHeroProp(
         animated.position.y = bobY;
         ship.turretFore.rotation.y = Math.sin(t * 1.1) * 0.28;
         ship.turretAft.rotation.y = Math.PI - Math.sin(t * 1.1) * 0.28;
+
+        // Solid battleship grey during hook_idle & action_build; zebra dazzle stripes from tension_peak (s09) onward!
+        const useDazzle = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
+        ship.setDazzleActive(useDazzle);
+
+        // Transparent split-rangefinder overlay ONLY visible during cutaway_reveal
+        rangefinderOverlay.visible = isCut;
         if (!isCut) {
-          greyPaintShell.visible = st === "action_build";
-          greyPaintShell.position.set(0, 0, 0);
-          greyPaintShell.rotation.set(0, 0, 0);
+          rangefinderOverlay.position.set(0, 1.22, 0.92);
         }
+
         const showTorp = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
         if (ship.torpedoGroup) {
           ship.torpedoGroup.visible = showTorp;
@@ -1110,7 +1134,7 @@ export function buildHeroProp(
           missGeyser.scale.set(0.6 + gp * 0.7, Math.sin(gp * Math.PI) * 1.35 + 0.2, 0.6 + gp * 0.7);
         }
         headingSign.visible = st === "twist_reveal" || st === "mechanism_closeup";
-        dynamicAnchors.prop_deck.set(basePos.x + 0.42, basePos.y + 0.86 + bobY, basePos.z + 0.24);
+        dynamicAnchors.prop_deck.set(basePos.x + 0.78, basePos.y + 0.86 + bobY, basePos.z + 0.24);
         focusTarget.set(basePos.x, basePos.y + 1.05, basePos.z);
       };
       break;
@@ -1236,9 +1260,10 @@ export function buildHeroProp(
         trapdoor.rotation.z = open * 1.15;
         soilBags.visible = st !== "hook_idle";
         acDuct.visible = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";
-        drillRig.visible = st === "tension_peak" || st === "twist_reveal";
+        drillRig.visible = st === "tension_peak";
         if (drillRig.visible) drillBit.rotation.y = t * 24;
-        lootGroup.visible = st === "twist_reveal" || st === "mechanism_closeup";
+        // Hide vault cash duffels once prop_state enters twist_reveal or mechanism_closeup so the vault looks emptied!
+        lootGroup.visible = st === "hook_idle" || st === "action_build" || st === "tension_peak";
         sparks.update(st === "tension_peak", (t * 2.1) % 1, 1.85, -3.0, -0.75);
         // Focus surface during surface acts, underground during tunnel/vault acts
         const undergroundAct = st === "tension_peak" || st === "twist_reveal" || st === "mechanism_closeup";

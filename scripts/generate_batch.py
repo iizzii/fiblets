@@ -662,10 +662,47 @@ class GeneratedEpisode(BaseModel):
             prev_type = shot.shot_type
             prev_target = shot.target_id
 
+        # Staging & camera regression lint checks
+        lint_warns, lint_errs = lint_episode_staging(self.model_dump())
+        for w in lint_warns:
+            print(f"  [STAGING WARN] {w}", file=sys.stderr)
+        if lint_errs:
+            raise ValueError("Staging lint failed: " + "; ".join(lint_errs))
+
         # Ensure #Shorts in YouTube title or description
         if "#shorts" not in self.metadata.youtube_title.lower() and "#shorts" not in self.metadata.youtube_description.lower():
             self.metadata.youtube_description = self.metadata.youtube_description.rstrip() + "\n\n#Shorts"
         return self
+
+
+def lint_episode_staging(ep: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Automated visual-to-narration staging linter. Returns (warnings, blocking_errors)."""
+    warnings: list[str] = []
+    errors: list[str] = []
+    world = str(ep.get("world") or "")
+    hero_prop = str(ep.get("hero_prop") or "")
+    ep_id = str(ep.get("episode_id") or ep.get("title") or "episode")
+
+    for s in ep.get("shots") or []:
+        sid = str(s.get("id") or "?")
+        st = str(s.get("shot_type") or "")
+        tid = str(s.get("target_id") or "")
+        cam_scale = float(s.get("camera_scale") or 1.0)
+        anchors = {str(a.get("anchor") or "") for a in (s.get("actors") or []) if a.get("visible", True)}
+
+        if st == "vertical_dive" and tid == "hero_prop":
+            warnings.append(f"{ep_id}/{sid}: vertical_dive targets hero_prop (relying on director bounding-box clamp)")
+        if st == "whip_pan" and tid == "hero_prop" and cam_scale < 1.15:
+            warnings.append(f"{ep_id}/{sid}: whip_pan targets hero_prop with camera_scale={cam_scale:.2f} (<1.15 safe Z-pullback)")
+        if world == "ocean_vessel" and st == "lateral_track" and tid == "hero_prop":
+            errors.append(f"{ep_id}/{sid}: lateral_track targeting hero_prop in ocean_vessel risks pier occlusion")
+        if world == "ocean_vessel" and {"prop_deck", "deck_mid"}.issubset(anchors):
+            errors.append(f"{ep_id}/{sid}: anchor collision prop_deck + deck_mid in ocean_vessel")
+        if world == "underground_cutaway" and {"vault_front", "tunnel_right"}.issubset(anchors):
+            errors.append(f"{ep_id}/{sid}: anchor collision vault_front + tunnel_right in underground_cutaway")
+        if hero_prop == "conical_train_wheels" and "bridge_mid" in anchors:
+            errors.append(f"{ep_id}/{sid}: anchor bridge_mid forbidden when hero_prop=conical_train_wheels")
+    return warnings, errors
 
 
 MIN_CHARACTER_LINES = 5

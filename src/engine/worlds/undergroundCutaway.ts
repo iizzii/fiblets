@@ -32,6 +32,7 @@ export function buildUndergroundCutaway(root: THREE.Object3D, config: WorldConfi
   const silverM = lam("bomberSilver", () => ({ color: "#b8c4d4" }));
 
   const mode = config.underground_mode;
+  let vaultLootGroup: THREE.Group | null = null;
 
   if (mode === "factory_rooftop") {
     // ---- UPPER SURFACE: Sunny Fake Suburb Roof Lawn + Houses + Picket Fence ----
@@ -145,12 +146,14 @@ export function buildUndergroundCutaway(root: THREE.Object3D, config: WorldConfi
       tBulb.layers.set(NOINK);
       root.add(tBulb);
     }
-    // Reinforced steel Bank Vault chamber on the right end + stacked gold bars
+    // Reinforced steel Bank Vault chamber on the right end + dynamic gold bars (emptied on twist_reveal / mechanism_closeup!)
     staticBatch.add(quad(V(1.9, -4.16, 0.95), V(3.9, -4.16, 0.95), V(3.9, -4.16, -2.05), V(1.9, -4.16, -2.05), 2, 2), steelM);
     staticBatch.add(quad(V(1.9, -4.16, -2.05), V(3.9, -4.16, -2.05), V(3.9, -1.72, -2.05), V(1.9, -1.72, -2.05), 2, 2), steelM);
+    vaultLootGroup = new THREE.Group();
     for (let gi = 0; gi < 4; gi++) {
-      staticBatch.add(boxGeo(V(2.15 + gi * 0.34, -4.16, -1.1), V(2.43 + gi * 0.34, -3.96, -0.68)), goldM);
+      vaultLootGroup.add(new THREE.Mesh(boxGeo(V(2.15 + gi * 0.34, -4.16, -1.1), V(2.43 + gi * 0.34, -3.96, -0.68)), goldM));
     }
+    root.add(vaultLootGroup);
     const vaultDoor = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.24, 24).rotateX(Math.PI / 2), goldM);
     vaultDoor.position.set(3.15, -3.0, -1.58);
     vaultDoor.castShadow = true;
@@ -269,6 +272,10 @@ export function buildUndergroundCutaway(root: THREE.Object3D, config: WorldConfi
     thermalTargets,
     cutawayPanels,
     update: (_timeSec, shot, _shotProgress) => {
+      if (vaultLootGroup) {
+        const ps = (shot.prop_state || "").toLowerCase();
+        vaultLootGroup.visible = ps !== "twist_reveal" && ps !== "mechanism_closeup";
+      }
       if (!shot.rig || shot.rig.type !== "cutaway_reveal") {
         const open = shot.world_fx?.cutaway_alpha ?? 1;
         for (const p of cutawayPanels) {

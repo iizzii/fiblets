@@ -261,8 +261,9 @@ export function evaluateCamera(
         const leadX = primary.vx !== 0 ? dirSign * halfW * 0.12 : 0;
         const driftX = primary.vx === 0 ? lerp(-0.32, 0.32, s) : 0;
         const centerY = primary.y + Math.max(0.42, primary.height * 0.54);
-        pos = [primary.x + leadX + driftX, centerY + 0.22, primary.z + dist];
-        look = [primary.x + leadX + driftX, centerY, primary.z];
+        const oceanLift = episode.world === "ocean_vessel" ? 0.55 : 0;
+        pos = [primary.x + leadX + driftX, centerY + 0.22 + oceanLift, primary.z + dist];
+        look = [primary.x + leadX + driftX, centerY + oceanLift * 0.35, primary.z];
         cInf = 4.0;
         pushRate = 0.0012;
         focusPos = [primary.x, centerY, primary.z];
@@ -300,14 +301,21 @@ export function evaluateCamera(
       const fromRef = shot.secondary_target_id ?? prevShot?.target_id;
       const fromEnt = fromRef && registry[fromRef] ? registry[fromRef] : { ...primary, x: primary.x - 1.6, squadCount: 1 };
       const panU = smoother(clamp01(localF / 14));
-      const dist = 4.75 + squadExtra * 1.05;
       fov = 40;
+      const isHeroTarget = shot.target_id === "hero_prop";
+      const minPropDist =
+        isHeroTarget && heroPropSize
+          ? minDistForProp(fov, heroPropSize.width, heroPropSize.height) + 0.85
+          : 0;
+      const dist = Math.max(isHeroTarget ? 5.9 : 4.95, 4.95 + squadExtra * 1.05, minPropDist);
       const fromY = fromEnt.y + fromEnt.height * 0.62;
       const toY = primary.y + primary.height * 0.62;
       const curX = lerp(fromEnt.x, primary.x, panU);
       const curY = lerp(fromY, toY, panU);
       const curZ = lerp(fromEnt.z, primary.z, panU);
-      pos = [curX + 0.10, curY + 0.12, curZ + dist];
+      // Clamp camera Z strictly in front of backdrop/walls so whip_pan never clips inside solid walls
+      const safeCamZ = Math.max(curZ + dist, primary.z + 4.85, 2.6);
+      pos = [curX + 0.10, curY + 0.14, safeCamZ];
       look = [curX, curY, curZ];
       roll = Math.sin(Math.PI * panU) * (primary.x >= fromEnt.x ? -0.035 : 0.035);
       cInf = 5.5;
@@ -393,34 +401,37 @@ export function evaluateCamera(
 
     case "vertical_dive": {
       const hp = registry.hero_prop ?? primary;
+      const propW = heroPropSize?.width ?? 2.2;
+      const propH = heroPropSize?.height ?? Math.max(1.6, hp.height);
+      const centerY = hp.y + Math.max(0.7, propH * 0.52);
       const isAbyss =
-        episode.world_config?.facility_mode === "exhibition_shaft" ||
-        episode.world_config?.ocean_mode === "dam_reservoir" ||
-        episode.world_config?.city_mode === "skyscraper_core" ||
-        episode.world === "canyon_bridge";
+        shot.target_id !== "hero_prop" &&
+        (episode.world_config?.facility_mode === "exhibition_shaft" ||
+          episode.world_config?.ocean_mode === "dam_reservoir" ||
+          episode.world_config?.city_mode === "skyscraper_core" ||
+          episode.world === "canyon_bridge");
       if (isAbyss) {
-        // Dramatic -45 to -60 deg downward plunge from shaft/edge overlooking abyss below!
+        // Dramatic downward plunge from shaft/edge overlooking abyss below (non-hero_prop shots only)
         const edge = worldAnchors.cliff_edge ?? [hp.x - 0.8, 3.2, hp.z + 2.6];
         fov = 45;
-        pos = [edge[0] + lerp(-0.2, 0.25, s), lerp(3.4, 2.2, s), hp.z + lerp(3.4, 2.5, s)];
-        look = [hp.x, lerp(-1.2, -5.8, s), hp.z - 0.4];
+        pos = [edge[0] + lerp(-0.2, 0.25, s), lerp(3.4, 2.2, s), hp.z + lerp(3.8, 2.9, s)];
+        look = [hp.x, lerp(-0.6, -4.2, s), hp.z - 0.4];
         cInf = 2.5;
         pushRate = 0.0010;
         focusPos = [hp.x, 0.2, hp.z];
-      } else if (episode.world_config?.city_mode === "skyscraper_lobby") {
-        // Vertical tilt down towering 7m lobby & elevator wall to show stack-effect height!
-        const centerY = hp.y + Math.max(0.8, hp.height * 0.55);
-        fov = 44;
-        pos = [hp.x + lerp(0.3, -0.15, s), lerp(centerY + 4.5, centerY + 0.35, s), hp.z + lerp(6.8, 5.2, s)];
-        look = [hp.x, lerp(centerY + 1.4, centerY, s), hp.z];
-        cInf = 5.0;
-        pushRate = 0.0014;
-        focusPos = [hp.x, centerY, hp.z];
       } else {
-        const centerY = hp.y + Math.max(0.7, hp.height * 0.52);
+        // Bounding-box clamped vertical crane dive that always settles squarely on the prop/target center
         fov = 42;
-        pos = [hp.x + lerp(0.35, -0.15, s), lerp(centerY + 2.6, centerY + 0.22, s), hp.z + lerp(6.2, 4.65, s)];
-        look = [hp.x, lerp(centerY + 0.5, centerY, s), hp.z];
+        const minPropDist = minDistForProp(fov, propW, propH);
+        const startDist = Math.max(6.2, minPropDist + 1.25);
+        const endDist = Math.max(4.85, minPropDist + 0.25);
+        const topLift = Math.min(3.4, Math.max(1.45, propH * 0.85));
+        const rawPosY = lerp(centerY + topLift, centerY + 0.22, s);
+        const clampedPosY = Math.max(centerY + 0.18, Math.min(centerY + propH + 1.4, rawPosY));
+        const clampedLookY = Math.max(hp.y + 0.3, Math.min(centerY + propH * 0.35, lerp(centerY + 0.45, centerY - 0.04, s)));
+        const clampedZ = Math.max(hp.z + lerp(startDist, endDist, s), hp.z + 4.65);
+        pos = [hp.x + lerp(0.32, -0.14, s), clampedPosY, clampedZ];
+        look = [hp.x, clampedLookY, hp.z];
         cInf = 5.0;
         pushRate = 0.0014;
         focusPos = [hp.x, centerY, hp.z];
