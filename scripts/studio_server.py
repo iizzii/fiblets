@@ -40,6 +40,7 @@ PYTHON_BIN = str(ROOT / ".venv" / "bin" / "python") if (ROOT / ".venv" / "bin" /
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 sys.path.insert(0, str(ROOT / "scripts"))
+import asset_builder  # noqa: E402
 import generate_batch as gb  # noqa: E402
 
 JOB_LOCK = threading.Lock()
@@ -283,13 +284,35 @@ def apply_ai_remake(
     suggestion: str,
     provider: str = "",
     model: str = "",
+    auto_forge: bool = True,
 ) -> dict[str, Any]:
-    """Use configured multi-provider LLM router to revise camera angles, poses, lighting, or dialogue."""
+    """Use configured multi-provider LLM router + Live Asset Catalog + Auto-Forge 3D Asset Builder to revise an episode."""
     load_dotenv(ROOT / ".env", override=True)
     import llm_router
 
+    forged_notes = ""
+    if auto_forge and suggestion.strip():
+        try:
+            with JOB_LOCK:
+                JOB_STATE["progress"] = f"Checking missing 3D assets for {ep_dict.get('episode_id')}..."
+            plan, forged = asset_builder.ensure_missing_assets_for_request(
+                suggestion,
+                current_episode=ep_dict,
+                provider=provider,
+                model=model,
+                log_fn=log_line,
+            )
+            if forged:
+                ids = ", ".join(b["id"] for b in forged)
+                forged_notes = f"\nNEWLY FORGED 3D ASSETS READY TO USE NOW: {ids}. Attach them as `hero_prop` or per-shot `extra_props`!"
+            elif plan.get("use_existing_assets"):
+                forged_notes = f"\nBEST MATCHING EXISTING ASSETS: {', '.join(plan['use_existing_assets'])}"
+        except Exception as exc:
+            log_line(f"[Asset Forge WARN] Skipped auto-forge ({exc}); continuing with existing catalog.")
+
     world = ep_dict["world"]
     anchors = ", ".join(gb.WORLD_ANCHORS[world])
+    live_catalog = asset_builder.format_catalog_for_llm()
 
     compact = {
         "seed_id": ep_dict.get("seed_id"),
@@ -313,19 +336,17 @@ def apply_ai_remake(
     }
 
     sys_prompt = (
-        f"You are revising an existing animated short episode JSON in world='{world}' (valid anchors: {anchors}, hero_prop, prop_deck, prop_upper_beam, prop_lift_1..4, prop_inside_crate, prop_step).\n"
-        "Apply ALL of the user's requested improvement suggestions (camera_scale, shot_type, target_id, lighting_override, world_config sub-modes, prop_state, poses, outfits, hats, expressions, gag_fx, rigs, sfx, or script tweaks) "
-        "while keeping the rest of the episode intact and keeping total words between 145 and 220.\n"
-        "NEW ASSETS AVAILABLE: prop_state (hook_idle | action_build | tension_peak | twist_reveal | mechanism_closeup), "
-        "world_config sub-modes (facility_mode: exhibition_shaft/cargo_warehouse/mint_workshop/workshop/bank_vault/war_room/security_lane/cellblock; "
-        "underground_mode: vault_tunnel/hidden_bunker/brick_chute/turf_shop_bank/factory_rooftop; "
-        "city_mode: train_station/skyscraper_core/skyscraper_lobby/night_decoy/supermarket_aisle/airport_lounge/paris_plaza/mall_escalator; "
-        "ocean_mode: ship_deck/island_cove/open_convoy/dam_reservoir; outpost_mode: ww1_trench/golf_fairway), "
-        "diagram_card rig (diagram_kind: otis_brake/tuned_mass_damper/survivorship_bomber/conical_wheels/airflow_dimples/stack_effect_door/escalator_skirt/coin_clipping/dam_spillway/ticket_loop/pudding_miles), "
-        "screen_monitor modes (cctv/xray/periscope/bomber_sight), outfits (victorian_inventor/pilot_bomber/sailor_navy/athlete_track/chef_server), "
-        "hats (aviator_goggles/sailor_cap/hard_hat/chef_toque/flat_cap), poses (chopping_axe/hammering/lifting_overhead/cheering/holding_briefcase/eating_feast/shaving_knife/curled_hiding/bracing_wind).\n"
-        "CAMERA DISTANCE RULE: To pull the camera farther out / back so characters and surrounding scene aren't cut off, increase episode-level or shot-level camera_scale (e.g. 1.25 to 1.55) AND prefer medium_action / two_shot_connected / crane_cutaway over closeup_head.\n"
-        "BLAST/EXPLOSION REMOVAL: If user says remove blast/explosion, set any explosion_climax rig to null and replace explosion_big sfx with ding or whoosh_fast.\n\n"
+        f"You are the Smart AI Director revising an existing animated short episode JSON in world='{world}' "
+        f"(valid anchors: {anchors}, hero_prop, prop_deck, prop_deck_l, prop_deck_r, prop_upper_beam, prop_lift_1..4, prop_inside_crate, prop_step, prop_roof, prop_side).\n"
+        "Apply ALL of the user's requested improvements (custom 3D props, per-shot extra_props, camera_scale, shot_type, target_id, scene_mode, "
+        "lighting_override, world_config sub-modes, prop_state, poses, outfits, hats, expressions, gag_fx, rigs, sfx, or script tweaks) "
+        "while keeping total words between 145 and 220 and obeying every staging rule.\n"
+        + live_catalog
+        + forged_notes
+        + "\nDIRECTING RULES:\n"
+        "- CAMERA DISTANCE: To pull camera farther out, increase episode/shot camera_scale (1.25–1.55) and prefer medium_action / two_shot_connected / crane_cutaway.\n"
+        "- ADDING OBJECTS/VEHICLES/TREES: Set `hero_prop` to a `custom_*` asset OR add `\"extra_props\": [{\"asset_id\": \"custom_...\", \"pos\": [x, 0, -1.6], \"scale\": 1.0, \"rot_y\": 0}]` on the relevant shots!\n"
+        "- REMOVING THERMOMETER/CALENDAR/BLAST: Set `rig: null` on that shot and switch `shot_type` to `dutch_twist` or `medium_action` targeting `hero_prop` or an actor.\n\n"
         + gb.build_json_schema_instructions()
     )
     user_prompt = f"USER FEEDBACK / SUGGESTION:\n{suggestion}\n\nCURRENT EPISODE JSON:\n{json.dumps(compact)}"
@@ -342,6 +363,96 @@ def apply_ai_remake(
     rebuilt.pop("_history_meta", None)
     log_line(f"AI remake succeeded via {meta['provider']} ({meta['model']})")
     return rebuilt
+
+
+def smart_create_story_worker(
+    prompt_text: str,
+    auto_forge: bool = True,
+    render_now: bool = True,
+    provider: str = "",
+    model: str = "",
+) -> None:
+    """Create a complete new story from any plain-English prompt using .env LLM + Live Catalog + Auto-Forge 3D Assets."""
+    try:
+        load_dotenv(ROOT / ".env", override=True)
+        import llm_router
+
+        env = build_env()
+        ts_slug = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M")
+        batch_name = f"smart_{ts_slug}"
+        ep_id = f"ep_{ts_slug}_01"
+        work_dir = TMP_DIR / batch_name
+        out_dir = OUT_DIR / batch_name
+        work_dir.mkdir(parents=True, exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        forged_hint = ""
+        plan: dict[str, Any] = {}
+        if auto_forge:
+            with JOB_LOCK:
+                JOB_STATE["progress"] = "Planning assets & forging any missing 3D props..."
+            log_line(f"[Smart Director] Analyzing prompt for existing & missing 3D assets...")
+            plan, forged = asset_builder.ensure_missing_assets_for_request(
+                prompt_text,
+                current_episode=None,
+                provider=provider,
+                model=model,
+                log_fn=log_line,
+            )
+            if forged:
+                forged_hint = f"\nNEWLY FORGED 3D ASSETS AVAILABLE NOW: {', '.join(b['id'] for b in forged)} — feature them as `hero_prop` or per-shot `extra_props`!"
+            if plan.get("recommended_world"):
+                forged_hint += f"\nRECOMMENDED WORLD: {plan['recommended_world']} | submode: {plan.get('recommended_submode')} | hero_prop: {plan.get('recommended_hero_prop')}"
+
+        with JOB_LOCK:
+            JOB_STATE["progress"] = "Writing full 22–26 shot viral script with Live Asset Catalog..."
+        live_catalog = asset_builder.format_catalog_for_llm()
+        sys_prompt = (
+            "You are the Smart Viral Shorts Writer & 3D Director for Fiblets.\n"
+            "Turn the user's story prompt into a hilarious, fast-paced 22–26 shot (155–210 words) animated 9:16 vertical Short JSON.\n"
+            "Make MAXIMUM use of the exact matching world, world_config sub-mode, visual_theme, built-in or forged `custom_*` hero_prop, "
+            "and per-shot `extra_props` (`[{\"asset_id\": \"custom_...\", \"pos\": [x, 0, -1.6], \"scale\": 1.0, \"rot_y\": 0}]`) so EVERY visual matches the narration!\n\n"
+            + live_catalog
+            + forged_hint
+            + "\n\n"
+            + gb.build_json_schema_instructions()
+        )
+        user_prompt = f"CREATE THIS STORY:\n{prompt_text}"
+        gen, meta = llm_router.generate_validated_json(
+            system_prompt=sys_prompt,
+            user_prompt=user_prompt,
+            model_cls=gb.GeneratedEpisode,
+            force_provider=provider,
+            force_model=model,
+            temperature=0.65,
+            max_tokens=6000,
+        )
+        ep_json = gb.build_episode_json(gen, ep_id)
+        ep_json.pop("_history_meta", None)
+        log_line(f"[Smart Director] Script generated via {meta['provider']} ({meta['model']}): '{ep_json['title']}' ({len(ep_json['shots'])} shots, hero_prop={ep_json.get('hero_prop')})")
+
+        work_json = work_dir / f"{ep_id}.json"
+        out_json = out_dir / f"{ep_id}.json"
+        work_json.write_text(json.dumps(ep_json, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        out_json.write_text(json.dumps(ep_json, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        if render_now:
+            out_mp4 = out_dir / f"{ep_id}.mp4"
+            render_single_episode(work_json, out_mp4, env, skip_tts=False)
+            out_json.write_text(work_json.read_text(encoding="utf-8"), encoding="utf-8")
+            with JOB_LOCK:
+                JOB_STATE["progress"] = f"Done! Created & rendered '{ep_json['title']}' in {batch_name}"
+        else:
+            with JOB_LOCK:
+                JOB_STATE["progress"] = f"Done! Script created in {batch_name} (ready to preview/render)"
+    except Exception as exc:
+        log_line(f"SMART CREATE ERROR: {exc}")
+        with JOB_LOCK:
+            JOB_STATE["last_error"] = str(exc)
+            JOB_STATE["progress"] = f"Smart Create failed: {exc}"
+    finally:
+        with JOB_LOCK:
+            JOB_STATE["running"] = False
 
 
 def remake_worker(
@@ -706,10 +817,13 @@ def generate_director_suggestions(
                 for s in ep.get("shots", [])
             ]
             parsed, meta = llm_router.generate_validated_json(
-                system_prompt='Return STRICT JSON: {"suggestions":[{"category":"Camera|Pacing|Visual FX|Lighting|Story","title":"...","reason":"...","prompt":"..."}]} (3 to 5 items).',
+                system_prompt=(
+                    'Return STRICT JSON: {"suggestions":[{"category":"Camera|Pacing|Visual FX|Lighting|Story","title":"...","reason":"...","prompt":"..."}]} (3 to 5 items).\n'
+                    + asset_builder.format_catalog_for_llm()
+                ),
                 user_prompt=(
-                    f"Review this animated vertical Short (world={ep.get('world')}, title={ep.get('title')}) "
-                    "and return 4 high-impact, specific, actionable suggestions referencing exact shot IDs (s01..s24):\n"
+                    f"Review this animated vertical Short (world={ep.get('world')}, hero_prop={ep.get('hero_prop')}, title={ep.get('title')}) "
+                    "and return 4 high-impact, specific, actionable suggestions referencing exact shot IDs (s01..s24) and real engine assets/custom props:\n"
                     + json.dumps(compact_shots)
                 ),
                 model_cls=ReviewList,
@@ -996,63 +1110,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/assets":
-            self.send_json({
-                "ok": True,
-                "worlds": [
-                    "underground_cutaway", "canyon_bridge", "facility_interior",
-                    "battlefield_outpost", "city_station", "ocean_vessel",
-                ],
-                "world_config_modes": {
-                    "facility_mode": ["bank_vault", "war_room", "security_lane", "cellblock", "exhibition_shaft", "cargo_warehouse", "mint_workshop", "workshop"],
-                    "underground_mode": ["vault_tunnel", "hidden_bunker", "brick_chute", "turf_shop_bank", "factory_rooftop"],
-                    "city_mode": ["train_station", "skyscraper_core", "skyscraper_lobby", "night_decoy", "supermarket_aisle", "airport_lounge", "paris_plaza", "mall_escalator"],
-                    "ocean_mode": ["ship_deck", "island_cove", "open_convoy", "dam_reservoir"],
-                    "outpost_mode": ["ww1_trench", "golf_fairway"],
-                },
-                "visual_themes": [
-                    "noir_night_heist", "noir_night_raid", "red_canyon_day", "muddy_trench_amber",
-                    "vintage_brass_1854", "modern_steel_storm", "ocean_storm_teal", "tropical_dusk_sea",
-                    "war_room_blueprints", "bright_pop_day", "mall_neon_crisp", "sunny_suburb_vs_factory",
-                    "luxury_lounge_gold", "cargo_industrial_blue", "cobalt_lake_cutaway", "emerald_morning_park",
-                ],
-                "hero_props": [
-                    "elevator_shaft_cable", "giant_golden_pendulum", "bomber_blueprint_board", "hollow_skyscraper_wind",
-                    "conical_train_wheels", "rooftop_fake_houses", "palm_tree_warship", "inflatable_rubber_tank",
-                    "dazzle_zebra_ship", "wooden_eiffel_decoy", "turf_shop_tunnel_vault", "mountain_of_pudding",
-                    "vip_buffet_ticket_loop", "wooden_human_crate", "eiffel_scrap_contract", "dam_glory_hole_funnel",
-                    "dimpled_golf_airflow", "revolving_door_windtunnel", "escalator_brush_gears", "ridged_gold_coin_press",
-                    "generic_artifact",
-                ],
-                "prop_states": ["hook_idle", "action_build", "tension_peak", "twist_reveal", "mechanism_closeup"],
-                "outfits": [
-                    "prison_orange", "prison_striped", "guard_navy", "warden_suit", "soldier_olive",
-                    "officer_trench", "tycoon_suit", "worker_vest", "civilian_hoodie",
-                    "victorian_inventor", "pilot_bomber", "sailor_navy", "athlete_track", "chef_server",
-                ],
-                "hats": [
-                    "none", "warden_cap", "guard_cap", "helmet", "top_hat", "bowler", "beanie",
-                    "aviator_goggles", "sailor_cap", "hard_hat", "chef_toque", "flat_cap", "party_hat",
-                ],
-                "poses": [
-                    "idle", "digging", "sneaking", "sweating", "pointing", "laughing_point", "saluting", "facepalm", "running",
-                    "chopping_axe", "hammering", "lifting_overhead", "cheering", "holding_briefcase", "eating_feast",
-                    "shaving_knife", "curled_hiding", "bracing_wind", "holding_gift",
-                ],
-                "scene_modes": ["default", "plane_sky", "plane_interior", "birthday_party"],
-                "rigs": ["cutaway_reveal", "newspaper", "screen_monitor", "time_gauge", "thermal_glow", "explosion_climax", "bullet_time", "diagram_card"],
-                "screen_monitor_modes": ["cctv", "xray", "periscope", "bomber_sight"],
-                "screen_monitor_silhouettes": ["inmate", "cash_bag", "guard", "crate", "empty", "crate_person", "tank", "warship", "pudding_stack", "coin", "plane"],
-                "diagram_kinds": [
-                    "otis_brake", "tuned_mass_damper", "survivorship_bomber", "conical_wheels",
-                    "airflow_dimples", "stack_effect_door", "escalator_skirt", "coin_clipping",
-                    "dam_spillway", "ticket_loop", "pudding_miles",
-                ],
-                "newspaper_illustrations": [
-                    "prison", "vault", "bridge", "tree", "ship", "elevator_snap", "elevator_safe",
-                    "skyscraper", "bomber_plane", "warship", "tank", "eiffel_tower", "pudding_deals",
-                    "airport_vip", "dam_vortex", "golf_ball", "gold_coin", "blueprint", "suburb_factory",
-                ],
-            })
+            self.send_json(asset_builder.get_live_asset_catalog())
             return
 
         if path == "/api/episodes/prompt-template":
@@ -1110,6 +1168,62 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
+
+        if self.path == "/api/assets/forge":
+            desc = str(body.get("description", "")).strip()
+            asset_id = str(body.get("asset_id", "")).strip()
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            if not desc:
+                self.send_json({"error": "Provide a 3D asset description (e.g. 'black stretch limo')."}, status=400)
+                return
+            try:
+                bp, meta = asset_builder.forge_custom_asset(desc, asset_id=asset_id, provider=provider, model=model)
+                self.send_json({"ok": True, "asset": bp, "provider": meta.get("provider"), "model": meta.get("model")})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/assets/delete":
+            aid = str(body.get("asset_id", "")).strip()
+            assets = asset_builder.load_custom_assets()
+            if aid not in assets:
+                self.send_json({"error": f"Custom asset '{aid}' not found"}, status=404)
+                return
+            del assets[aid]
+            asset_builder.save_custom_assets(assets)
+            self.send_json({"ok": True, "deleted": aid})
+            return
+
+        if self.path == "/api/assets/push":
+            try:
+                sync_and_push_state(["src/data/custom_assets.json"], "feat: sync custom 3D assets from Fiblets Studio Forge", build_env())
+                self.send_json({"ok": True})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/smart/create-story":
+            prompt_text = str(body.get("prompt", "")).strip()
+            if not prompt_text:
+                self.send_json({"error": "Provide a story prompt or task."}, status=400)
+                return
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "A render job is already running."}, status=409)
+                    return
+                auto_forge = bool(body.get("auto_forge", True))
+                render_now = bool(body.get("render_now", True))
+                provider = str(body.get("provider", "")).strip()
+                model = str(body.get("model", "")).strip()
+                JOB_STATE.update({"running": True, "mode": "smart_create", "progress": "Starting Smart Director...", "logs": [], "last_error": None})
+            threading.Thread(
+                target=smart_create_story_worker,
+                args=(prompt_text, auto_forge, render_now, provider, model),
+                daemon=True,
+            ).start()
+            self.send_json({"ok": True})
+            return
 
         if self.path == "/api/generate":
             with JOB_LOCK:

@@ -463,6 +463,13 @@ class RigTriggerModel(BaseModel):
     ] = None
 
 
+class ExtraPropPlacementModel(BaseModel):
+    asset_id: str = Field(min_length=2)
+    pos: list[float] = Field(default_factory=lambda: [0.0, 0.0, -1.2], min_length=3, max_length=3)
+    scale: float = Field(default=1.0, ge=0.2, le=4.0)
+    rot_y: float = 0.0
+
+
 class GeneratedShot(BaseModel):
     id: str
     act: int = Field(ge=1, le=5)
@@ -479,6 +486,7 @@ class GeneratedShot(BaseModel):
     pause_before_reveal: bool = False
     world_fx: Optional[WorldFxModel] = None
     actors: list[ActorShotStateModel] = Field(default_factory=list)
+    extra_props: Optional[list[ExtraPropPlacementModel]] = None
     rig: Optional[RigTriggerModel] = None
     sfx: Optional[SfxCue] = None
     # Comic timing: silence (ms) inserted BEFORE this line so the punchline lands
@@ -1902,6 +1910,8 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
             d["scene_mode"] = s.scene_mode
         if s.lighting_override:
             d["lighting_override"] = s.lighting_override
+        if s.extra_props:
+            d["extra_props"] = [ep_p.model_dump() for ep_p in s.extra_props]
         if s.world_fx:
             wf = {k: v for k, v in s.world_fx.model_dump().items() if v is not None}
             if wf:

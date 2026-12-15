@@ -434,6 +434,14 @@ export const WordTimingSchema = z.object({
 });
 export type WordTiming = z.infer<typeof WordTimingSchema>;
 
+export const ExtraPropPlacementSchema = z.object({
+  asset_id: z.string().min(1),
+  pos: z.tuple([z.number(), z.number(), z.number()]).default([0, 0, -1.2]),
+  scale: z.number().min(0.2).max(4.0).default(1.0),
+  rot_y: z.number().default(0),
+});
+export type ExtraPropPlacement = z.infer<typeof ExtraPropPlacementSchema>;
+
 export const ShotSchema = z.object({
   id: z.string().min(1),
   act: z.number().int().min(1).max(5).default(1),
@@ -462,6 +470,7 @@ export const ShotSchema = z.object({
     })
     .optional(),
   actors: z.array(ActorShotStateSchema).default([]),
+  extra_props: z.array(ExtraPropPlacementSchema).optional(),
   rig: RigTriggerSchema.nullable().optional(),
   sfx: SfxCueSchema.nullable().optional(),
   /** Comic-timing silence (ms) inserted before this line by synthesize_audio.py */

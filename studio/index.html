@@ -349,6 +349,48 @@
       </div>
     </section>
 
+    <!-- 1B. SMART AI DIRECTOR & 3D ASSET FORGE (ZERO ANTIGRAVITY TOKENS) -->
+    <section class="card">
+      <div class="section-head">
+        <div class="row">
+          <h2>Smart AI Director &amp; 3D Asset Forge</h2>
+          <span class="badge accent" id="customAssetCountBadge">0 Custom 3D Assets</span>
+        </div>
+        <div class="row">
+          <button class="small" onclick="toggleSmartForge()">Expand / Collapse</button>
+          <button class="small" onclick="pushCustomAssetsGit()">Push 3D Assets to GitHub</button>
+        </div>
+      </div>
+      <div id="smartForgeWrap" style="display:grid; gap:12px">
+        <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:12px">
+          <!-- Create New Story From Prompt -->
+          <div class="idea-drop-box" style="margin:0">
+            <strong style="font-size:13px">Create Any Story From Prompt (Uses Your .env LLM)</strong>
+            <div class="muted" style="font-size:12px; margin:4px 0 8px">Describe any story or scene (e.g. <em>"A man parked a black stretch limo under a giant oak tree to dodge airport parking fees"</em>). Portal checks all existing worlds/props and auto-forges missing 3D objects before rendering!</div>
+            <textarea id="smartPromptInput" rows="3" style="width:100%" placeholder="Write your story task or scene request here..."></textarea>
+            <div class="row between" style="margin-top:8px">
+              <div class="row" style="gap:10px">
+                <label class="row" style="font-size:12px; gap:4px"><input type="checkbox" id="smartAutoForgeToggle" checked /> Auto-Forge Missing 3D Props</label>
+                <label class="row" style="font-size:12px; gap:4px"><input type="checkbox" id="smartRenderNowToggle" checked /> Render Video Immediately</label>
+              </div>
+              <button class="primary small" onclick="runSmartCreateStory()">Create Story &amp; Build Assets</button>
+            </div>
+          </div>
+
+          <!-- 3D Asset Forge & Library -->
+          <div class="idea-drop-box" style="margin:0">
+            <strong style="font-size:13px">3D Asset Forge (Limo, Car, Tree, Jet, Shop...)</strong>
+            <div class="muted" style="font-size:12px; margin:4px 0 8px">Generate reusable 3D procedural props saved to <code>src/data/custom_assets.json</code>. Every future story &amp; video remake can drop them into any shot automatically.</div>
+            <div class="row" style="gap:6px">
+              <input id="forgeDescInput" style="flex:1" placeholder="e.g. 'golden double-decker bus' or 'tall pine tree'" />
+              <button class="primary small" id="btnForgeAsset" onclick="forgeCustomAssetUI()">Forge 3D Asset</button>
+            </div>
+            <div id="customAssetsList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; max-height:110px; overflow:auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. QUICK BATCH & LIVE PROGRESS -->
     <section class="card">
       <div class="section-head">
@@ -1508,7 +1550,7 @@
         const summaryHtml = [
           `<div><strong>World Sub-Modes:</strong> ${Object.entries(res.world_config_modes || {}).map(([k, vals]) => `<code>${escHtml(k)}</code>: ${vals.map(escHtml).join(", ")}`).join(" | ")}</div>`,
           `<div><strong>Prop States:</strong> ${(res.prop_states || []).map(escHtml).join(", ")}</div>`,
-          `<div><strong>Hero Props (20+):</strong> ${(res.hero_props || []).map(escHtml).join(", ")}</div>`,
+          `<div><strong>Hero Props (Built-in + Forged Custom):</strong> ${(res.hero_props || []).map(escHtml).join(", ")}</div>`,
           `<div><strong>Diagram Kinds:</strong> ${(res.diagram_kinds || []).map(escHtml).join(", ")}</div>`,
           `<div><strong>Monitor Modes:</strong> ${(res.screen_monitor_modes || []).map(escHtml).join(", ")} | <strong>Silhouettes:</strong> ${(res.screen_monitor_silhouettes || []).map(escHtml).join(", ")}</div>`,
           `<div><strong>Outfits:</strong> ${(res.outfits || []).map(escHtml).join(", ")}</div>`,
@@ -1519,7 +1561,94 @@
           const el = document.getElementById(id);
           if (el) el.innerHTML = summaryHtml;
         });
+        renderCustomAssetsList(res.custom_assets || []);
       } catch (e) {}
+    }
+
+    function toggleSmartForge() {
+      const w = document.getElementById("smartForgeWrap");
+      if (w) w.style.display = w.style.display === "none" ? "grid" : "none";
+    }
+
+    function renderCustomAssetsList(list) {
+      const badge = document.getElementById("customAssetCountBadge");
+      if (badge) badge.textContent = `${list.length} Custom 3D Assets`;
+      const box = document.getElementById("customAssetsList");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<span class="muted" style="font-size:12px">No custom 3D assets forged yet.</span>`;
+        return;
+      }
+      box.innerHTML = list.map(a => `
+        <span class="pill" title="${escHtml(a.description || a.name)} (${a.parts_count} parts)" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 8px">
+          <span><strong>${escHtml(a.id)}</strong> (${a.parts_count}p)</span>
+          <a href="#" onclick="event.preventDefault();deleteCustomAssetUI('${escHtml(a.id)}')" style="color:var(--danger);text-decoration:none;font-weight:700">×</a>
+        </span>
+      `).join("");
+    }
+
+    async function forgeCustomAssetUI() {
+      const inp = document.getElementById("forgeDescInput");
+      const btn = document.getElementById("btnForgeAsset");
+      const desc = (inp?.value || "").trim();
+      if (!desc) return toast("Enter a 3D asset description first (e.g. 'black stretch limo')", "error");
+      if (btn) { btn.disabled = true; btn.textContent = "Forging..."; }
+      try {
+        const { provider, model } = getSelectedLLM();
+        const res = await api("/api/assets/forge", {
+          method: "POST",
+          body: JSON.stringify({ description: desc, provider, model }),
+        });
+        if (res.error) throw new Error(res.error);
+        toast(`Forged 3D asset '${res.asset.id}' (${(res.asset.parts || []).length} parts) via ${res.provider}!`, "success");
+        if (inp) inp.value = "";
+        await loadAssetCatalog();
+      } catch (e) {
+        toast("Asset Forge failed: " + e.message, "error");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Forge 3D Asset"; }
+      }
+    }
+
+    async function deleteCustomAssetUI(assetId) {
+      if (!confirm(`Delete custom 3D asset '${assetId}'?`)) return;
+      try {
+        const res = await api("/api/assets/delete", { method: "POST", body: JSON.stringify({ asset_id: assetId }) });
+        if (res.error) throw new Error(res.error);
+        toast(`Deleted ${assetId}`, "success");
+        await loadAssetCatalog();
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    }
+
+    async function pushCustomAssetsGit() {
+      try {
+        const res = await api("/api/assets/push", { method: "POST", body: "{}" });
+        if (res.error) throw new Error(res.error);
+        toast("Pushed custom 3D assets to GitHub!", "success");
+      } catch (e) {
+        toast("Git push failed: " + e.message, "error");
+      }
+    }
+
+    async function runSmartCreateStory() {
+      const prompt = (document.getElementById("smartPromptInput")?.value || "").trim();
+      if (!prompt) return toast("Enter a story prompt first!", "error");
+      const auto_forge = !!document.getElementById("smartAutoForgeToggle")?.checked;
+      const render_now = !!document.getElementById("smartRenderNowToggle")?.checked;
+      const { provider, model } = getSelectedLLM();
+      try {
+        const res = await api("/api/smart/create-story", {
+          method: "POST",
+          body: JSON.stringify({ prompt, auto_forge, render_now, provider, model }),
+        });
+        if (res.error) throw new Error(res.error);
+        toast("Smart AI Director started — watch Live Progress below!", "success");
+        pollState();
+      } catch (e) {
+        toast("Smart Create failed: " + e.message, "error");
+      }
     }
 
     loadAssetCatalog();

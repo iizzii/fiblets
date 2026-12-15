@@ -6,6 +6,7 @@ import { twoTone } from "../world/shade";
 import { ctex } from "../sets/paint";
 import { NOINK } from "../post/ink";
 import { addEiffelTower, addHaussmannBuilding, buildWarshipModel } from "./bespokeBuilders";
+import { buildCustomHeroProp, hasCustomAsset } from "./CustomAssetRenderer";
 import { skyscraperGlassHD } from "../worlds/textures";
 import type { HeroPropId, Shot, WorldName } from "../../schema/episode.schema";
 import type { CutawayPanel } from "../worlds/types";
@@ -199,6 +200,14 @@ export function buildHeroProp(
     animated.position.y = Math.sin(t * 2.2) * 0.06;
     animated.rotation.y = Math.sin(t * 1.1) * 0.18;
   };
+
+  if (hasCustomAsset(id)) {
+    const customInst = buildCustomHeroProp(id, world, parent, basePos);
+    if (customInst) {
+      parent.remove(group);
+      return customInst;
+    }
+  }
 
   switch (id) {
     // 1. OTIS ELEVATOR (1854 Exhibition Shaft + Notched Rails + Leaf Spring + Pawls)

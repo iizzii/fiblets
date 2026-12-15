@@ -14,6 +14,7 @@ import { V } from "../sets/build";
 import { buildStoryWorld } from "../worlds";
 import type { BuiltWorld } from "../worlds/types";
 import { buildHeroProp, type HeroPropInstance } from "../props/HeroPropRegistry";
+import { assembleCustomAssetGroup, getCustomAsset, type BuiltCustomProp } from "../props/CustomAssetRenderer";
 import { StoryRigsManager } from "../rigs";
 import { Actor, Fx, Pool, buildCastStage, isBurstSfx, type ActorFrameInput } from "../characters/cast";
 import {
@@ -44,6 +45,7 @@ export class ComedyWorld {
   private episode: Episode;
   private storyWorld: BuiltWorld;
   private heroProp: HeroPropInstance;
+  private extraPropPool = new Map<string, BuiltCustomProp>();
   private rigs: StoryRigsManager;
   private castMap = new Map<string, CastRole>();
   private pool = new Pool();
@@ -166,6 +168,24 @@ export class ComedyWorld {
       this.heroProp.basePos.z,
     ];
 
+    // Pre-instantiate any per-shot custom 3D extra_props referenced in episode shots
+    for (const sh of episode.shots) {
+      for (const epProp of sh.extra_props ?? []) {
+        const key = `${sh.id}::${epProp.asset_id}::${(epProp.pos ?? [0, 0, 0]).join(",")}`;
+        if (this.extraPropPool.has(key)) continue;
+        const bp = getCustomAsset(epProp.asset_id);
+        if (!bp) continue;
+        const built = assembleCustomAssetGroup(bp);
+        const [px, py, pz] = epProp.pos ?? [0, 0, -1.2];
+        built.group.position.set(px, py, pz);
+        built.group.scale.setScalar(epProp.scale ?? 1.0);
+        built.group.rotation.y = epProp.rot_y ?? 0;
+        built.group.visible = false;
+        R.add(built.group);
+        this.extraPropPool.set(key, built);
+      }
+    }
+
     this.rigs = new StoryRigsManager(R, this.storyWorld);
     this.swapFramesByActor = getActorSwapFrames(episode);
   }
@@ -243,6 +263,15 @@ export class ComedyWorld {
     // Update 3D world + Hero Prop FIRST so live dynamicAnchors (prop_deck, prop_upper_beam, etc.) & focusTarget feed camera!
     this.storyWorld.update(timeSec, preShot, preProg);
     this.heroProp.update(timeSec, preShot, preProg);
+    // Toggle & animate per-shot custom extra_props cleanly
+    const activeExtraKeys = new Set(
+      (preShot.extra_props ?? []).map((p) => `${preShot.id}::${p.asset_id}::${(p.pos ?? [0, 0, 0]).join(",")}`)
+    );
+    for (const [k, inst] of this.extraPropPool.entries()) {
+      const show = activeExtraKeys.has(k);
+      inst.group.visible = show;
+      if (show) inst.update(timeSec, preShot, preProg);
+    }
     const usesPropAnchor = preShot.actors.some(
       (a) => a.visible !== false && typeof a.anchor === "string" && a.anchor.startsWith("prop_")
     );
