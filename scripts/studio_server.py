@@ -279,6 +279,88 @@ def batch_worker(
             JOB_STATE["running"] = False
 
 
+def apply_offline_remake(ep_dict: dict[str, Any], suggestion: str) -> dict[str, Any]:
+    """Deterministic zero-LLM Smart Remake using the Live Asset Catalog + rule-based English parser."""
+    import copy
+    ep = copy.deepcopy(ep_dict)
+    low = (suggestion or "").lower()
+    cat = asset_builder.get_live_asset_catalog()
+    shots = ep.get("shots", [])
+
+    # 1. Target specific shots if mentioned (e.g. s04, s12), otherwise apply globally where relevant
+    mentioned_sids = set(re.findall(r"\bs\d{2}\b", low))
+    target_shots = [s for s in shots if not mentioned_sids or s.get("id") in mentioned_sids]
+
+    # 2. Camera distance & framing tweaks
+    if any(k in low for k in ("zoom out", "farther", "further", "back", "cut off", "too close", "wide")):
+        ep["camera_scale"] = min(2.2, max(1.3, float(ep.get("camera_scale", 1.0)) + 0.25))
+        for s in target_shots:
+            if s.get("shot_type") == "closeup_head":
+                s["shot_type"] = "medium_action"
+    elif any(k in low for k in ("zoom in", "closer", "tighter")):
+        ep["camera_scale"] = max(0.75, float(ep.get("camera_scale", 1.0)) - 0.15)
+
+    # 3. Remove unwanted rigs / FX
+    if any(k in low for k in ("thermometer", "calender", "calendar", "time_gauge")):
+        for s in target_shots:
+            if (s.get("rig") or {}).get("type") == "time_gauge":
+                s["rig"] = None
+                s["shot_type"] = "dutch_twist" if s.get("actors") else "medium_action"
+                s["target_id"] = s["actors"][0]["id"] if s.get("actors") else "hero_prop"
+    if any(k in low for k in ("blast", "explosion", "boom")):
+        for s in target_shots:
+            if (s.get("rig") or {}).get("type") == "explosion_climax":
+                s["rig"] = None
+            if s.get("sfx") == "explosion_big":
+                s["sfx"] = "whoosh_fast"
+    if "no newspaper" in low or "remove newspaper" in low:
+        for s in target_shots:
+            if (s.get("rig") or {}).get("type") == "newspaper":
+                s["rig"] = None
+                s["shot_type"] = "medium_action"
+
+    # 4. Lighting & scene_mode overrides
+    for kw, light in (("night", "night_moon"), ("dark", "night_moon"), ("golden", "golden"), ("sunset", "golden"), ("bright", "day"), ("office", "office_cool")):
+        if kw in low:
+            for s in target_shots:
+                s["lighting_override"] = light
+            break
+    for sm in ("plane_sky", "plane_interior", "submarine_periscope", "birthday_party"):
+        if sm in low or sm.replace("_", " ") in low:
+            for s in target_shots:
+                s["scene_mode"] = sm
+
+    # 5. Match & inject custom 3D assets from Live Catalog (limo, car, taxi, oak, palm, truck, helicopter, etc.)
+    custom_assets = asset_builder.load_custom_assets()
+    matched_custom: list[str] = []
+    for cid, bp in custom_assets.items():
+        tokens = [t for t in re.split(r"[^a-z0-9]+", f"{cid} {bp.get('name', '')}".lower()) if len(t) >= 3 and t != "custom"]
+        if any(t in low for t in tokens):
+            matched_custom.append(cid)
+    if matched_custom:
+        for idx, aid in enumerate(matched_custom[:2]):
+            for s in target_shots:
+                ep_props = list(s.get("extra_props") or [])
+                if not any(p.get("asset_id") == aid for p in ep_props):
+                    ep_props.append({"asset_id": aid, "pos": [-1.8 + idx * 3.6, 0.0, -1.6], "scale": 1.0, "rot_y": 0.0})
+                    s["extra_props"] = ep_props
+
+    # 6. General resource optimization: ensure clean 5-act prop_state progression & remove staging collisions
+    n = max(1, len(shots))
+    for i, s in enumerate(shots):
+        if not s.get("prop_state"):
+            u = i / n
+            s["prop_state"] = (
+                "hook_idle" if u < 0.15 else
+                "action_build" if u < 0.42 else
+                "tension_peak" if u < 0.68 else
+                "twist_reveal" if u < 0.84 else
+                "mechanism_closeup"
+            )
+    log_line(f"Offline Smart Remake applied (0 LLM tokens, catalog={len(cat['hero_props'])} props, custom_injected={matched_custom})")
+    return ep
+
+
 def apply_ai_remake(
     ep_dict: dict[str, Any],
     suggestion: str,
@@ -287,6 +369,8 @@ def apply_ai_remake(
     auto_forge: bool = True,
 ) -> dict[str, Any]:
     """Use configured multi-provider LLM router + Live Asset Catalog + Auto-Forge 3D Asset Builder to revise an episode."""
+    if provider == "none":
+        return apply_offline_remake(ep_dict, suggestion)
     load_dotenv(ROOT / ".env", override=True)
     import llm_router
 
@@ -921,6 +1005,9 @@ CURATED_MODELS: dict[str, list[str]] = {
     "gemini": [
         "gemini-2.5-flash",
         "gemini-2.5-pro",
+    ],
+    "none": [
+        "offline-engine",
     ],
     "ollama": [
         "gemma4:12b-mlx",
