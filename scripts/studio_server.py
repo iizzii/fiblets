@@ -1171,6 +1171,13 @@ class StudioHandler(BaseHTTPRequestHandler):
                     "models": list(dict.fromkeys((cfg.models if cfg else []) + CURATED_MODELS.get(p_name, []))),
                     "default_model": (cfg.models[0] if cfg and cfg.models else CURATED_MODELS.get(p_name, [""])[0]),
                 })
+            providers_out.append({
+                "id": "none",
+                "env_var": "",
+                "configured": True,
+                "models": ["offline-engine"],
+                "default_model": "offline-engine",
+            })
             self.send_json({"providers": providers_out})
             return
 
