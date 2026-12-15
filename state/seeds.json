@@ -70,7 +70,7 @@
         "bomber_holes",
         "plane_armor"
       ],
-      "status": "unused",
+      "status": "queued",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -94,7 +94,7 @@
         "hollow_skyscraper",
         "432_park"
       ],
-      "status": "unused",
+      "status": "queued",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []

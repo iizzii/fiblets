@@ -117,6 +117,49 @@
       "premise_summary": "The Mathematician Who Ignored Every Bullet Hole",
       "punchline_summary": "Wald saved them by studying planes that never returned.",
       "topic_category": "engineering"
+    },
+    {
+      "episode_id": "ep_20261215_seed_02",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-19",
+      "world": "city_station",
+      "cast": [
+        "architect",
+        "developer"
+      ],
+      "title": "The Billion-Dollar Tower With Two Missing Floors",
+      "premise_summary": "The Billion-Dollar Tower With Two Missing Floors",
+      "punchline_summary": "Sometimes the strongest beam in engineering is empty air.",
+      "topic_category": "engineering"
+    },
+    {
+      "episode_id": "ep_20261215_seed_03",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-20",
+      "world": "canyon_bridge",
+      "cast": [
+        "engineer",
+        "rookie"
+      ],
+      "title": "The 10,000-Ton Train With No Steering Wheel",
+      "premise_summary": "The 10,000-Ton Train With No Steering Wheel",
+      "punchline_summary": "Pure cone geometry steering ten thousand tons effortlessly.",
+      "topic_category": "engineering"
+    },
+    {
+      "episode_id": "ep_20261215_seed_04",
+      "created_date": "2026-12-15",
+      "publish_date": "2026-12-21",
+      "world": "ocean_vessel",
+      "cast": [
+        "captain",
+        "lookout",
+        "enemy_pilot"
+      ],
+      "title": "The Warship That Disguised Itself as an Island",
+      "premise_summary": "The Warship That Disguised Itself as an Island",
+      "punchline_summary": "Eight days later, a floating island sailed safely into Australia.",
+      "topic_category": "wartime"
     }
   ]
 }
