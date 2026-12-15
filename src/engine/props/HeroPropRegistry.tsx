@@ -1422,70 +1422,96 @@ export function buildHeroProp(
       break;
     }
 
-    // 13. VIP BUFFET TICKET LOOP (banquet table + gourmet steak/wine + peelable gold cloche cutaway + flipping 300X boarding pass!)
+    // 13. VIP BUFFET TICKET LOOP (5-star luxury banquet table + gourmet feast + cloche clearing VIP heading + flipping 300X boarding pass!)
     case "vip_buffet_ticket_loop": {
-      height = 2.3;
-      propWidth = 2.7;
-      const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.72, 1.08), white);
+      height = 2.65;
+      propWidth = 2.8;
+      // Crisp white linen table + royal burgundy velvet runner + gold trim band
+      const cloth = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.76, 1.18), white);
       cloth.position.y = 0.38;
-      const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.66, 0.07, 20), steel);
-      platter.position.y = 0.78;
-      const steak = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.12, 10), toneMat("#92400e"));
-      steak.position.set(-0.12, 0.86, 0.04);
-      const garnish = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), green);
-      garnish.position.set(0.24, 0.87, -0.06);
-      // Wine goblet & golden table candle
-      const gobletStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.06, 0.22, 8), steel);
-      gobletStem.position.set(0.68, 0.86, 0.22);
-      const gobletCup = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.04, 0.14, 10), red);
-      gobletCup.position.set(0.68, 1.02, 0.22);
-      // Golden silver-service cloche dome wired to cutawayPanels for s20 cutaway_reveal!
+      const runner = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.05, 0.56), toneMat("#881337"));
+      runner.position.y = 0.77;
+      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(2.29, 0.06, 1.2), gold);
+      goldTrim.position.y = 0.72;
+      // Center silver platter with seared steak, golden fries/potatoes & green garnish
+      const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.44, 0.05, 22), steel);
+      platter.position.set(-0.22, 0.82, 0.04);
+      const steak = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.1, 12), toneMat("#7c2d12"));
+      steak.position.set(-0.28, 0.89, 0.05);
+      const garnish = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), green);
+      garnish.position.set(-0.02, 0.89, -0.04);
+      // Right-side champagne ice bucket + gold bottle + twin wine goblets
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.28, 14), steel);
+      bucket.position.set(0.68, 0.92, -0.12);
+      const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.38, 10), toneMat("#14532d"));
+      bottle.position.set(0.68, 1.1, -0.12);
+      bottle.rotation.z = -0.18;
+      for (const gx of [0.36, 0.52]) {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.05, 0.18, 8), steel);
+        stem.position.set(gx, 0.88, 0.26);
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.032, 0.12, 10), red);
+        cup.position.set(gx, 1.01, 0.26);
+        animated.add(stem, cup);
+      }
+      // Left-side golden candelabra with warm glowing flame
+      const candBase = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.1, 0.28, 10), gold);
+      candBase.position.set(-0.84, 0.92, -0.14);
+      const candFlame = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 8, 8),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 2.0, 0.7) })
+      );
+      candFlame.position.set(-0.84, 1.12, -0.14);
+      candFlame.layers.set(NOINK);
+
+      // Compact golden cloche dome (NEVER hides the raised VIP 1ST CLASS heading!)
       const dome = new THREE.Group();
-      const domeBell = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), gold);
-      const domeKnob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), gold);
-      domeKnob.position.y = 0.62;
+      const domeBell = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), gold);
+      const domeKnob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), gold);
+      domeKnob.position.y = 0.42;
       dome.add(domeBell, domeKnob);
-      dome.position.set(0, 0.82, 0);
+      dome.position.set(-0.22, 0.84, 0.04);
       cutawayPanels.push({
         mesh: dome,
-        closedPos: new THREE.Vector3(0, 0.82, 0),
-        openOffset: new THREE.Vector3(0.45, 1.35, -0.35),
+        closedPos: new THREE.Vector3(-0.22, 0.84, 0.04),
+        openOffset: new THREE.Vector3(-0.55, 0.72, -0.35),
         closedRot: new THREE.Euler(0, 0, 0),
-        openRot: new THREE.Euler(0, 0, -0.45),
+        openRot: new THREE.Euler(0, 0, 0.42),
       });
 
+      // Raised VIP 1ST CLASS boarding-pass heading (y = 2.28 — 100% clear of the cloche!)
       const ticket = new THREE.Mesh(
-        new THREE.BoxGeometry(1.38, 0.58, 0.05),
+        new THREE.BoxGeometry(1.42, 0.54, 0.05),
         new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("VIP 1ST CLASS", "#fef3c7", "#92400e", "#d97706", "300+ FREE REBOOKS") })
       );
-      ticket.position.set(0, 1.88, 0.15);
+      ticket.position.set(0, 2.28, 0.12);
       ticket.layers.set(NOINK);
       const dateFlip = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.76, 0.28),
+        new THREE.PlaneGeometry(0.76, 0.26),
         new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("NEXT DAY →", "#0f172a", "#38bdf8", "#38bdf8") })
       );
-      dateFlip.position.set(-0.42, 1.48, 0.24);
+      dateFlip.position.set(-0.42, 1.78, 0.22);
       dateFlip.layers.set(NOINK);
       const refundSeal = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.98, 0.36),
+        new THREE.PlaneGeometry(0.96, 0.34),
         new THREE.MeshBasicMaterial({ map: makeCanvasLabelTex("100% REFUND", "#14532d", "#4ade80", "#22c55e") })
       );
-      refundSeal.position.set(0.38, 1.52, 0.26);
+      refundSeal.position.set(0.42, 1.78, 0.24);
       refundSeal.layers.set(NOINK);
-      animated.add(cloth, platter, steak, garnish, gobletStem, gobletCup, dome, ticket, dateFlip, refundSeal);
+      animated.add(cloth, runner, goldTrim, platter, steak, garnish, bucket, bottle, candBase, candFlame, dome, ticket, dateFlip, refundSeal);
       customUpdate = (t, shot, prog) => {
         const st = normPropState(shot.prop_state, shot);
         const isCut = shot.rig?.type === "cutaway_reveal";
         if (!isCut) {
           dome.visible = true;
-          dome.position.set(0, st === "hook_idle" ? 0.82 : 1.24, 0);
-          dome.rotation.set(0, 0, st === "hook_idle" ? 0 : -0.18);
+          const lifted = st !== "hook_idle";
+          dome.position.set(lifted ? -0.58 : -0.22, lifted ? 1.12 : 0.84, lifted ? -0.14 : 0.04);
+          dome.rotation.set(0, 0, lifted ? 0.32 : 0);
         }
         dateFlip.visible = st === "action_build" || st === "tension_peak" || st === "twist_reveal";
         dateFlip.rotation.x = st === "tension_peak" ? Math.sin(t * 7) * 0.45 : 0;
         refundSeal.visible = st === "twist_reveal" || st === "mechanism_closeup";
-        ticket.rotation.y = (st === "twist_reveal" || st === "mechanism_closeup") ? Math.sin(prog * Math.PI * 2) * 0.28 : 0;
-        focusTarget.set(basePos.x, basePos.y + 1.15, basePos.z);
+        ticket.rotation.y = (st === "twist_reveal" || st === "mechanism_closeup") ? Math.sin(prog * Math.PI * 2) * 0.25 : 0;
+        focusTarget.set(basePos.x, basePos.y + 1.32, basePos.z);
       };
       break;
     }

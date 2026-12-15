@@ -960,38 +960,91 @@ export function buildCityStation(root: THREE.Object3D, config: WorldConfig): Bui
     };
   } else if (cm === "airport_lounge") {
     isIndoor = true;
-    ground.add(quad(V(-8, 0, 8), V(8, 0, 8), V(8, 0, -5), V(-8, 0, -5), 6, 6), lam("loungeCarpet", () => ({ color: "#312e4a" })));
-    props.add(boxGeo(V(-7.5, 0.9, -4.8), V(7.5, 4.8, -4.7)), lam("runwayGlass", () => ({ color: "#bae6fd" })));
-    // Velvet stanchion posts + banquet counter + departure board + warm pendant lamps
-    for (const px of [-2.4, -0.8, 0.8, 2.4]) {
-      props.add(new THREE.CylinderGeometry(0.05, 0.08, 0.95, 8).translate(px, 0.48, -2.3), lam(`stPost_${px}`, () => ({ color: "#eab308" })));
+    // 5-star luxury airport VIP restaurant: polished marble floor, mahogany wainscot, panoramic runway glass, warm chandeliers & rebooking counter
+    ground.add(quad(V(-10, 0, 10), V(10, 0, 10), V(10, 0, -5.2), V(-10, 0, -5.2), 8, 8), lam("loungeMarble", () => ({ color: "#e5dccb" })));
+    // Plush royal burgundy carpet runner down the center
+    ground.add(quad(V(-2.6, 0.01, 6.5), V(2.6, 0.01, 6.5), V(2.6, 0.01, -4.6), V(-2.6, 0.01, -4.6), 2, 5), lam("loungeRunner", () => ({ color: "#6d1b32" })));
+    // Rich mahogany lower wainscot wall + gold trim rail under panoramic glass
+    props.add(boxGeo(V(-9.5, 0, -5.1), V(9.5, 1.15, -4.65)), lam("loungeWood", () => ({ color: "#4a2518" })));
+    props.add(boxGeo(V(-9.5, 1.15, -5.05), V(9.5, 1.24, -4.6)), lam("loungeGoldTrim", () => ({ color: "#d4a438" })));
+    // Translucent panoramic runway glass + dark steel mullions (no flat opaque cyan wall!)
+    const runwayGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(18.5, 4.4),
+      new THREE.MeshBasicMaterial({ color: "#93c5fd", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })
+    );
+    runwayGlass.position.set(0, 3.45, -4.85);
+    runwayGlass.layers.set(NOINK);
+    root.add(runwayGlass);
+    for (const mx of [-6.0, -3.0, 0.0, 3.0, 6.0]) {
+      props.add(boxGeo(V(mx - 0.1, 1.2, -4.95), V(mx + 0.1, 5.8, -4.72)), ironM);
     }
-    props.add(boxGeo(V(-2.4, 0.72, -2.32), V(2.4, 0.78, -2.28)), lam("velvetRope", () => ({ color: "#be123c" })));
-    props.add(boxGeo(V(-4.2, 0, -4.3), V(-1.2, 0.95, -3.5)), lam("banquetBar", () => ({ color: "#78350f" })));
-    // Airline check-in / rebooking terminal desk on left with alert screen
-    props.add(boxGeo(V(-4.4, 0, -2.2), V(-2.7, 1.0, -1.45)), lam("checkinDesk", () => ({ color: "#1e293b" })));
-    props.add(boxGeo(V(-3.95, 1.0, -1.9), V(-3.15, 1.56, -1.78)), ironM);
+    props.add(boxGeo(V(-9.5, 5.5, -5.1), V(9.5, 6.0, -4.5)), lam("loungeCeiling", () => ({ color: "#1e1b2e" })));
+
+    // Warm golden pendant chandeliers hanging over the restaurant
+    const lampGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.0, 0.95) });
+    for (const lx of [-3.4, 0.0, 3.4]) {
+      props.add(new THREE.CylinderGeometry(0.025, 0.025, 1.35, 8).translate(lx, 4.85, -2.0), lam(`lampCord_${lx}`, () => ({ color: "#d4a438" })));
+      props.add(new THREE.ConeGeometry(0.42, 0.28, 14).translate(lx, 4.18, -2.0), lam(`lampShade_${lx}`, () => ({ color: "#eab308" })));
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), lampGlow);
+      bulb.position.set(lx, 4.02, -2.0);
+      bulb.layers.set(NOINK);
+      root.add(bulb);
+    }
+
+    // Flanking luxury dining tables with white tablecloths & glowing table candles
+    const linenM = lam("diningLinen", () => ({ color: "#f8fafc" }));
+    const goldM = lam("diningGold", () => ({ color: "#eab308" }));
+    for (const [tx, tz] of [[3.2, -2.4], [4.6, -0.6]] as const) {
+      props.add(new THREE.CylinderGeometry(0.68, 0.72, 0.76, 16).translate(tx, 0.38, tz), linenM);
+      props.add(new THREE.CylinderGeometry(0.06, 0.08, 0.24, 8).translate(tx, 0.88, tz), goldM);
+      const cFlame = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), lampGlow);
+      cFlame.position.set(tx, 1.04, tz);
+      cFlame.layers.set(NOINK);
+      root.add(cFlame);
+    }
+
+    // Prominent Airline Rebooking Counter on left (x = -2.85, z = -1.35) where flyer walks up to reschedule!
+    props.add(boxGeo(V(-4.1, 0, -1.95), V(-1.75, 1.02, -1.1)), lam("checkinDesk", () => ({ color: "#1e293b" })));
+    props.add(boxGeo(V(-4.15, 1.02, -2.0), V(-1.7, 1.1, -1.05)), goldM);
+    props.add(boxGeo(V(-3.35, 1.1, -1.62), V(-2.55, 1.66, -1.5)), ironM);
+    const counterSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.1, 0.42),
+      new THREE.MeshBasicMaterial({ map: stationBannerTex("REBOOKING COUNTER", "#0f172a", "#fbbf24") })
+    );
+    counterSign.position.set(-2.92, 0.56, -1.08);
+    counterSign.layers.set(NOINK);
+    root.add(counterSign);
     const checkinAlert = new THREE.Mesh(
       new THREE.PlaneGeometry(0.72, 0.46),
       new THREE.MeshBasicMaterial({ map: stationBannerTex("ALERT: 300 REBOOKS!", "#dc2626", "#fef08a") })
     );
-    checkinAlert.position.set(-3.55, 1.28, -1.76);
+    checkinAlert.position.set(-2.95, 1.38, -1.48);
     checkinAlert.layers.set(NOINK);
     root.add(checkinAlert);
+
+    // Velvet stanchion posts & departures board
+    for (const px of [-1.2, 0.6, 2.4]) {
+      props.add(new THREE.CylinderGeometry(0.045, 0.075, 0.9, 8).translate(px, 0.45, -3.1), goldM);
+    }
+    props.add(boxGeo(V(-1.2, 0.68, -3.12), V(2.4, 0.74, -3.08)), lam("velvetRope", () => ({ color: "#be123c" })));
     const depBoard = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.4, 0.7),
+      new THREE.PlaneGeometry(2.5, 0.72),
       new THREE.MeshBasicMaterial({ map: stationBannerTex("FLIGHT 101 // REBOOKED", "#0f172a", "#4ade80") })
     );
-    depBoard.position.set(2.9, 2.6, -4.55);
+    depBoard.position.set(2.9, 2.75, -4.55);
     depBoard.layers.set(NOINK);
     root.add(depBoard);
-    // Stylized jet tailfin outside runway window
-    props.add(new THREE.ConeGeometry(1.1, 2.4, 3).translate(4.5, 2.2, -8.5), lam("jetTail", () => ({ color: "#2563eb" })));
+
+    // Stylized airliner parked outside the runway window
+    const runwayJet = addAirlinerModel(root, "#f8fafc", "#2563eb", 1.1);
+    runwayJet.root.position.set(2.2, 1.65, -9.5);
+    runwayJet.root.rotation.y = -0.35;
+
     const vipSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.2, 0.85),
+      new THREE.PlaneGeometry(4.2, 0.8),
       new THREE.MeshBasicMaterial({ map: stationBannerTex(config.banner_text || "FIRST CLASS VIP LOUNGE", "#1e1b4b", "#fbbf24") })
     );
-    vipSign.position.set(0, 3.8, -3.6);
+    vipSign.position.set(0, 4.75, -4.45);
     vipSign.layers.set(NOINK);
     root.add(vipSign);
     updateFn = (t, shot) => {

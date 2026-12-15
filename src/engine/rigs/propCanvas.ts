@@ -490,16 +490,42 @@ function drawNewspaperIllustration(
     g.fillStyle = "#fef08a";
     fitText(g, "25¢ = MILES!", cx, y + 76, 160, 26, (p) => `900 ${p}px 'Arial Black', sans-serif`);
   } else if (kind === "airport_vip") {
-    g.fillStyle = "#1e1b4b";
-    g.fillRect(x + 6, y + 36, w - 12, h - 44);
-    // Cloche + plane silhouette
+    // Rich editorial illustration: evening airport lounge window + taking-off jetliner + golden cloche steak & wine + VIP boarding pass
+    const sky = g.createLinearGradient(x, y + 34, x, y + h - 8);
+    sky.addColorStop(0, "#1e1b4b");
+    sky.addColorStop(0.55, "#312e81");
+    sky.addColorStop(1, "#7c2d12");
+    g.fillStyle = sky;
+    g.fillRect(x + 6, y + 34, w - 12, h - 42);
+    // Swept-wing jetliner ascending on upper-right
+    g.save();
+    g.translate(cx + 68, y + h * 0.36);
+    g.rotate(-0.22);
+    g.fillStyle = "#f8fafc";
+    g.beginPath(); g.ellipse(0, 0, 56, 11, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-12, 0); g.lineTo(-34, -30); g.lineTo(-14, -30); g.lineTo(14, 0); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-42, -4); g.lineTo(-56, -24); g.lineTo(-44, -24); g.lineTo(-32, -4); g.closePath(); g.fill(); g.stroke();
+    g.restore();
+    // Fine-dining white tablecloth foreground + silver platter + golden cloche + wine glass
+    g.fillStyle = "#f8fafc";
+    g.fillRect(x + 12, y + h * 0.72, w - 24, h * 0.24);
+    g.strokeRect(x + 12, y + h * 0.72, w - 24, h * 0.24);
+    g.fillStyle = "#94a3b8";
+    g.fillRect(cx - 118, y + h * 0.69, 128, 12);
     g.fillStyle = "#fbbf24";
-    g.beginPath(); g.arc(cx - 58, y + h * 0.68, 46, Math.PI, 0); g.fill(); g.stroke();
-    g.fillStyle = "#e0f2fe";
-    g.fillRect(cx + 10, y + h * 0.50, 95, 20);
-    g.fillRect(cx + 42, y + h * 0.36, 24, 52);
-    g.fillStyle = "#4ade80";
-    fitText(g, "VIP 100% FREE!", cx, y + 72, 230, 26, (p) => `900 ${p}px 'Arial Black', sans-serif`);
+    g.beginPath(); g.arc(cx - 54, y + h * 0.69, 48, Math.PI, 0); g.fill(); g.stroke();
+    g.beginPath(); g.arc(cx - 54, y + h * 0.69 - 52, 8, 0, Math.PI * 2); g.fill(); g.stroke();
+    // Wine goblet beside cloche
+    g.fillStyle = "#dc2626";
+    g.beginPath(); g.arc(cx + 38, y + h * 0.56, 16, 0, Math.PI); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(cx + 38, y + h * 0.56 + 16); g.lineTo(cx + 38, y + h * 0.72); g.stroke();
+    // Gold VIP boarding pass ribbon
+    g.fillStyle = "#fef3c7";
+    g.fillRect(cx + 68, y + h * 0.55, 92, 34); g.strokeRect(cx + 68, y + h * 0.55, 92, 34);
+    g.fillStyle = "#92400e";
+    fitText(g, "1ST CLASS", cx + 114, y + h * 0.55 + 22, 82, 14, (p) => `900 ${p}px 'Arial Black', sans-serif`);
+    g.fillStyle = "#fde047";
+    fitText(g, "UNLIMITED VIP REBOOKING!", cx, y + 66, w - 36, 22, (p) => `900 ${p}px 'Arial Black', sans-serif`);
   } else if (kind === "dam_vortex") {
     g.fillStyle = "#0284c7";
     g.fillRect(x + 8, y + 40, w - 16, h - 48);
