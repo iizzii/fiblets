@@ -8,6 +8,7 @@ Features:
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import mimetypes
@@ -104,18 +105,127 @@ def run_cmd_stream(cmd: list[str], env: dict[str, str], label: str) -> None:
         raise RuntimeError(f"Command failed (exit {rc}): {label}")
 
 
+def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
+    """Deterministic fingerprint of every field that affects synthesized narration, SFX, or timing."""
+    shot_sigs = []
+    for s in ep_data.get("shots") or []:
+        speaker = s.get("speaker_id") or ""
+        expr = ""
+        if speaker and (s.get("voice") or "narrator") != "narrator":
+            for a in s.get("actors") or []:
+                if a.get("id") == speaker:
+                    expr = str(a.get("expression") or "")
+                    break
+        rig_t = (s.get("rig") or {}).get("type") if isinstance(s.get("rig"), dict) else None
+        shot_sigs.append(
+            {
+                "id": s.get("id"),
+                "text": str(s.get("text") or "").strip(),
+                "voice": s.get("voice") or "narrator",
+                "speaker_id": speaker,
+                "expr": expr,
+                "sfx": s.get("sfx"),
+                "pause_after_s": round(float(s.get("pause_after_s") or 0.0), 3),
+                "rig_audio": rig_t if rig_t in ("explosion_climax", "time_gauge") else None,
+            }
+        )
+    payload = {
+        "fps": int(ep_data.get("fps") or 30),
+        "music_track": ep_data.get("music_track") or "",
+        "shots": shot_sigs,
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def _has_synced_word_timings(ep_data: dict[str, Any]) -> bool:
+    """Return True only when every spoken shot has valid, monotonic, in-window word timings."""
+    shots = ep_data.get("shots") or []
+    if not shots:
+        return False
+    fps = float(ep_data.get("fps") or 30)
+    dur_frames = int(ep_data.get("duration_frames") or 0)
+    if dur_frames <= 0:
+        return False
+    prev_end = 0
+    for idx, s in enumerate(shots):
+        sf = int(s.get("start_frame", -1))
+        ef = int(s.get("end_frame", -1))
+        if sf < 0 or ef <= sf or (idx > 0 and sf < prev_end - 1):
+            return False
+        prev_end = max(prev_end, ef)
+        if str(s.get("text") or "").strip():
+            words = s.get("words") or []
+            if not words:
+                return False
+            w0 = float(words[0].get("start_s", -1.0))
+            w1 = float(words[-1].get("end_s", -1.0))
+            if w0 < sf / fps - 0.18 or w1 > ef / fps + 0.18:
+                return False
+    return abs(prev_end - dur_frames) <= int(fps * 1.2)
+
+
+def _ffprobe_duration_s(media_path: Path) -> float:
+    try:
+        out = subprocess.check_output(
+            [
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", str(media_path),
+            ],
+            text=True,
+        ).strip()
+        return float(out)
+    except Exception:
+        return 0.0
+
+
+def run_zero_token_qa(out_mp4: Path, ep_json_path: Path | None, env: dict[str, str]) -> dict[str, Any]:
+    """Run deterministic zero-LLM, zero-token QA gate and persist {episode_id}_qa.json beside MP4."""
+    cmd = [PYTHON_BIN, str(ROOT / "scripts" / "qa_gate.py"), str(out_mp4)]
+    if ep_json_path and ep_json_path.exists():
+        cmd += ["--episode", str(ep_json_path)]
+    proc = subprocess.run(cmd, cwd=str(ROOT), env=env, capture_output=True, text=True)
+    try:
+        qa_res = json.loads(proc.stdout)
+    except Exception:
+        qa_res = {
+            "file": str(out_mp4),
+            "passed": False,
+            "score": 0,
+            "checks": {},
+            "warnings": [],
+            "errors": [f"QA runner failed (rc={proc.returncode}): {(proc.stderr or proc.stdout)[:200]}"],
+        }
+    qa_path = out_mp4.parent / f"{out_mp4.stem}_qa.json"
+    qa_path.write_text(json.dumps(qa_res, indent=2) + "\n", encoding="utf-8")
+    return qa_res
+
+
 def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str], skip_tts: bool = False) -> dict[str, Any]:
     ep_data = json.loads(ep_json_path.read_text(encoding="utf-8"))
     ep_id = ep_data["episode_id"]
     mix_wav = ep_json_path.parent / f"{ep_id}_mix.wav"
+    hash_file = ep_json_path.parent / f"{ep_id}_mix.hash"
     silent_mp4 = ep_json_path.parent / f"{ep_id}_video.mp4"
 
-    if skip_tts and mix_wav.exists():
-        log_line(f"Reusing existing audio mix for {ep_id} (camera/visual-only remake)")
+    cur_fp = _episode_audio_fingerprint(ep_data)
+    cached_fp = hash_file.read_text(encoding="utf-8").strip() if hash_file.exists() else ""
+    fps = float(ep_data.get("fps") or 30)
+    ep_dur_s = float(ep_data.get("duration_frames") or 0) / fps
+
+    can_reuse_audio = False
+    if skip_tts and mix_wav.exists() and cached_fp == cur_fp and _has_synced_word_timings(ep_data):
+        wav_dur = _ffprobe_duration_s(mix_wav)
+        if wav_dur > 5.0 and abs(wav_dur - ep_dur_s) <= 0.15:
+            can_reuse_audio = True
+        else:
+            log_line(f"Audio/timeline drift detected for {ep_id} (wav={wav_dur:.2f}s vs json={ep_dur_s:.2f}s) -> re-syncing TTS")
+
+    if can_reuse_audio:
+        log_line(f"Reusing verified synced audio mix for {ep_id} (visual-only remake)")
         (ROOT / "src" / "data" / "episode.json").write_text(ep_json_path.read_text(encoding="utf-8"), encoding="utf-8")
     else:
         with JOB_LOCK:
-            JOB_STATE["progress"] = f"Synthesizing audio for {ep_id}..."
+            JOB_STATE["progress"] = f"Synthesizing & locking audio-scene timeline for {ep_id}..."
         run_cmd_stream(
             [
                 PYTHON_BIN,
@@ -131,9 +241,10 @@ def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str]
             f"synthesize_audio.py ({ep_id})",
         )
         ep_json_path.write_text((ROOT / "src" / "data" / "episode.json").read_text(encoding="utf-8"), encoding="utf-8")
+        hash_file.write_text(cur_fp, encoding="utf-8")
 
     with JOB_LOCK:
-        JOB_STATE["progress"] = f"Rendering 1080x1920 MP4 on M4 GPU for {ep_id}..."
+        JOB_STATE["progress"] = f"Rendering crisp 1080x1920 MP4 (CRF 15) on M4 GPU for {ep_id}..."
     remotion_cmd = [
         "npx",
         "remotion",
@@ -146,6 +257,9 @@ def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str]
         "--image-format=png",
         "--codec=h264",
         "--pixel-format=yuv420p",
+        "--crf=15",
+        "--x264-preset=medium",
+        "--color-space=bt709",
     ]
     if Path(MAC_CHROME).exists():
         remotion_cmd.append(f"--browser-executable={MAC_CHROME}")
@@ -180,6 +294,7 @@ def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str]
             "48000",
             "-ac",
             "2",
+            "-shortest",
             "-movflags",
             "+faststart",
             str(out_mp4),
@@ -190,15 +305,18 @@ def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str]
     silent_mp4.unlink(missing_ok=True)
 
     with JOB_LOCK:
-        JOB_STATE["progress"] = f"Running QA gate on {ep_id}..."
-    qa_out = subprocess.check_output(
-        [PYTHON_BIN, str(ROOT / "scripts" / "qa_gate.py"), str(out_mp4)],
-        cwd=str(ROOT),
-        env=env,
-        text=True,
+        JOB_STATE["progress"] = f"Running zero-token QA gate on {ep_id}..."
+    qa_res = run_zero_token_qa(out_mp4, ep_json_path, env)
+    chk = qa_res.get("checks", {})
+    log_line(
+        f"QA {ep_id} (0 tokens): passed={qa_res['passed']} score={qa_res.get('score', 0)}/100 "
+        f"| {chk.get('duration_s')}s, {chk.get('size_mb')} MB, A/V drift={chk.get('av_sync_diff_s', '?')}s, "
+        f"sharpness={chk.get('sharpness_mean', '?')}, vol={chk.get('mean_volume_db', '?')}dB"
     )
-    qa_res = json.loads(qa_out)
-    log_line(f"QA {ep_id}: passed={qa_res['passed']} ({qa_res['checks'].get('duration_s')}s, {qa_res['checks'].get('size_mb')} MB)")
+    if qa_res.get("errors"):
+        log_line(f"QA ERRORS ({ep_id}): {'; '.join(qa_res['errors'])}")
+    elif qa_res.get("warnings"):
+        log_line(f"QA WARNINGS ({ep_id}): {'; '.join(qa_res['warnings'])}")
     return qa_res
 
 
@@ -597,6 +715,29 @@ def apply_ai_remake(
     gen = gb.GeneratedEpisode.model_validate(gen_input)
     rebuilt = gb.build_episode_json(gen, ep_dict["episode_id"])
     rebuilt.pop("_history_meta", None)
+
+    # CRITICAL: Preserve real audio-locked TTS timings from ep_dict whenever shot texts didn't change,
+    # so build_episode_json()'s placeholder frame estimates never desync visuals from audio!
+    old_shots_by_id = {s["id"]: s for s in ep_dict.get("shots") or [] if "id" in s}
+    all_texts_unchanged = (
+        len(rebuilt.get("shots") or []) == len(ep_dict.get("shots") or [])
+        and all(
+            s["id"] in old_shots_by_id
+            and str(s.get("text", "")).strip() == str(old_shots_by_id[s["id"]].get("text", "")).strip()
+            for s in rebuilt.get("shots") or []
+        )
+    )
+    if all_texts_unchanged and _has_synced_word_timings(ep_dict):
+        rebuilt["duration_frames"] = ep_dict["duration_frames"]
+        if ep_dict.get("audio_file"):
+            rebuilt["audio_file"] = ep_dict["audio_file"]
+        for s in rebuilt.get("shots") or []:
+            old_s = old_shots_by_id[s["id"]]
+            s["start_frame"] = old_s["start_frame"]
+            s["end_frame"] = old_s["end_frame"]
+            if old_s.get("words"):
+                s["words"] = copy.deepcopy(old_s["words"])
+
     log_line(f"AI patch remake succeeded via {meta['provider']} ({meta['model']}, {meta.get('tokens', 0)} tok, {len(patch.shot_patches)} shots patched)")
     return rebuilt
 
@@ -709,7 +850,7 @@ def remake_worker(
             raise FileNotFoundError(f"Episode JSON not found: {ep_json_path}")
 
         old_ep = json.loads(ep_json_path.read_text(encoding="utf-8"))
-        old_texts = [s["text"] for s in old_ep.get("shots", [])]
+        old_audio_fp = _episode_audio_fingerprint(old_ep)
         old_seed_id = old_ep.get("seed_id")
 
         if camera_scale is not None and not suggestion.strip() and not shots_patch and mode != "swap":
@@ -758,8 +899,8 @@ def remake_worker(
             raise ValueError("Provide either a suggestion or shot edits to remake.")
 
         ep_json_path.write_text(json.dumps(new_ep, indent=2) + "\n", encoding="utf-8")
-        new_texts = [s["text"] for s in new_ep.get("shots", [])]
-        text_changed = (mode == "swap") or (old_texts != new_texts)
+        new_audio_fp = _episode_audio_fingerprint(new_ep)
+        needs_tts = (mode == "swap") or (old_audio_fp != new_audio_fp) or (not _has_synced_word_timings(new_ep))
 
         work_dir = TMP_DIR / f"remake_{episode_id}"
         work_dir.mkdir(parents=True, exist_ok=True)
@@ -767,12 +908,12 @@ def remake_worker(
         work_json.write_text(json.dumps(new_ep, indent=2) + "\n", encoding="utf-8")
 
         out_mp4 = batch_out / f"{episode_id}.mp4"
-        qa = render_single_episode(work_json, out_mp4, env, skip_tts=not text_changed)
+        qa = render_single_episode(work_json, out_mp4, env, skip_tts=not needs_tts)
         shutil.copy2(work_json, ep_json_path)
         if qa.get("passed") and new_ep.get("seed_id"):
             gb.update_seed_status(str(new_ep["seed_id"]), "rendered", episode_id=episode_id)
         try:
-            generate_director_suggestions(ep_json_path, use_ai=True, provider=provider, model=model)
+            generate_director_suggestions(ep_json_path, use_ai=False)
         except Exception as sug_err:
             log_line(f"Suggestions refresh warning for {episode_id}: {sug_err}")
 
@@ -1109,7 +1250,9 @@ def collect_batches(exclude_ids: set[str] | None = None) -> list[dict[str, Any]]
                 continue
             jpath = d / f"{ep_id}.json"
             rpath = d / f"{ep_id}.review.json"
+            qpath = d / f"{ep_id}_qa.json"
             ep_meta = json.loads(jpath.read_text(encoding="utf-8")) if jpath.exists() else None
+            qa_meta = json.loads(qpath.read_text(encoding="utf-8")) if qpath.exists() else None
             if rpath.exists():
                 sug = json.loads(rpath.read_text(encoding="utf-8")).get("suggestions", [])
             elif ep_meta:
@@ -1122,6 +1265,7 @@ def collect_batches(exclude_ids: set[str] | None = None) -> list[dict[str, Any]]
                 "size_mb": round(mp4.stat().st_size / (1024 * 1024), 2),
                 "has_json": jpath.exists(),
                 "episode": ep_meta,
+                "qa": qa_meta,
                 "suggestions": sug,
             })
         if videos:
@@ -2024,6 +2168,18 @@ class StudioHandler(BaseHTTPRequestHandler):
 
             threading.Thread(target=_pub_selected, daemon=True).start()
             self.send_json({"ok": True})
+            return
+
+        if self.path == "/api/qa/run":
+            batch = str(body.get("batch", "")).strip()
+            ep_id = str(body.get("episode_id", "")).strip()
+            mp4_path = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.mp4")
+            ep_json = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.json")
+            if not mp4_path or not mp4_path.exists():
+                self.send_json({"error": "MP4 not found"}, status=404)
+                return
+            qa_res = run_zero_token_qa(mp4_path, ep_json, build_env())
+            self.send_json({"ok": True, "qa": qa_res})
             return
 
         if self.path == "/api/queue/sync":

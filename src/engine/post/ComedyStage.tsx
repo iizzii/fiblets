@@ -33,12 +33,12 @@ import type { Episode } from "../../schema/episode.schema";
 const makeBloom = () => {
   const b = new BloomEffect({
     blendFunction: BlendFunction.ADD,
-    intensity: 0.52,
+    intensity: 0.38,
     luminanceThreshold: 1.0,
     luminanceSmoothing: 0.2,
     mipmapBlur: true,
     levels: 6,
-    radius: 0.6,
+    radius: 0.45,
   });
   const mip = b.mipmapBlurPass;
   const setSize = mip.setSize.bind(mip);
@@ -60,7 +60,7 @@ const Inner: React.FC<{ episode: Episode }> = ({ episode }) => {
       ink: new InkPass(scene, camera as THREE.PerspectiveCamera, {
         concaveGain: world.isIndoor ? 0.18 : 0.55,
       }),
-      lens: new LensBlur({ maxCoC: 22, nearScale: 1.2 }),
+      lens: new LensBlur({ maxCoC: 9, nearScale: 0.65 }),
       bloom: makeBloom(),
       tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
       grade: new GradeEffect(
