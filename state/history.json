@@ -29,7 +29,21 @@
       "title": "The Suburb Built on Top of a Factory Roof",
       "premise_summary": "The Suburb Built on Top of a Factory Roof",
       "punchline_summary": "The weirdest fake neighborhood in history.",
-      "topic_category": "wartime"
+      "topic_category": "wartime",
+      "stats": {
+        "views": 0,
+        "likes": 6,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 6,
+          "comments": 1
+        },
+        "score": 210.0,
+        "fetched_at": "2026-12-15T23:39:15Z"
+      }
     },
     {
       "episode_id": "ep_20261212_seed_07",
@@ -44,7 +58,21 @@
       "title": "Four Soldiers Carrying a 30-Ton Tank",
       "premise_summary": "Four Soldiers Carrying a 30-Ton Tank",
       "punchline_summary": "Proving smart theatre can beat raw firepower.",
-      "topic_category": "wartime"
+      "topic_category": "wartime",
+      "stats": {
+        "views": 0,
+        "likes": 10,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 10,
+          "comments": 1
+        },
+        "score": 310.0,
+        "fetched_at": "2026-12-15T23:39:15Z"
+      }
     },
     {
       "episode_id": "ep_20261212_seed_01",
@@ -59,7 +87,21 @@
       "title": "The Man Who Chopped His Own Elevator Rope",
       "premise_summary": "The Man Who Chopped His Own Elevator Rope",
       "punchline_summary": "That simple brake unlocked the age of skyscrapers forever.",
-      "topic_category": "engineering"
+      "topic_category": "engineering",
+      "stats": {
+        "views": 0,
+        "likes": 5,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 5,
+          "comments": 1
+        },
+        "score": 185.0,
+        "fetched_at": "2026-12-15T23:39:15Z"
+      }
     },
     {
       "episode_id": "ep_20261213_seed_14",
@@ -75,7 +117,21 @@
       "title": "The Athlete Who Mailed Himself Across the Ocean",
       "premise_summary": "The Athlete Who Mailed Himself Across the Ocean",
       "punchline_summary": "The only package that ever walked itself home.",
-      "topic_category": "loophole"
+      "topic_category": "loophole",
+      "stats": {
+        "views": 0,
+        "likes": 32,
+        "comments": 3,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 32,
+          "comments": 3
+        },
+        "score": 980.0,
+        "fetched_at": "2026-12-15T23:39:15Z"
+      }
     },
     {
       "episode_id": "ep_20261212_seed_09",
