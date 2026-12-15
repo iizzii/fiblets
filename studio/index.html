@@ -689,6 +689,7 @@
     function activeModel() {
       return document.getElementById("customModelInput").value.trim() || document.getElementById("modelSelect").value;
     }
+    function getSelectedLLM() { return { provider: activeProvider(), model: activeModel() }; }
 
     document.getElementById("providerSelect").addEventListener("change", updateModelDropdown);
     document.getElementById("modelSelect").addEventListener("change", () => {
