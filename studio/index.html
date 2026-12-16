@@ -177,6 +177,27 @@
       background: var(--panel-2); border: 1px solid var(--border); cursor: pointer;
     }
     .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .studio-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 4px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px;
+    }
+    .studio-tab {
+      flex: 1 1 160px; padding: 8px 12px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      text-align: center; transition: all 0.15s ease;
+    }
+    .studio-tab:hover { color: var(--text); background: var(--panel-2); }
+    .studio-tab.active {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, var(--panel-2)), var(--panel-2));
+      color: var(--text); border-color: var(--accent);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .studio-tabpanel { display: none; }
+    .studio-tabpanel.active { display: block; }
+    .clean-panel {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      display: grid; gap: 10px;
+    }
     main { max-width: 1580px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
     @media (min-width: 1060px) {
       main { grid-template-columns: 355px minmax(0, 1fr); }
@@ -349,106 +370,175 @@
       </div>
     </section>
 
-    <!-- 1B. SMART AI DIRECTOR & 3D ASSET FORGE (ZERO ANTIGRAVITY TOKENS) -->
+    <!-- 1B. CREATIVE STUDIO HUB (CLEAN TABBED INTERFACE) -->
     <section class="card">
       <div class="section-head">
-        <div class="row">
-          <h2>Smart AI Director &amp; 3D Asset Forge</h2>
+        <div class="row" style="gap:8px; flex-wrap:wrap">
+          <h2>Creative Studio Hub</h2>
           <span class="badge accent" id="customAssetCountBadge">0 Custom 3D Assets</span>
+          <span class="badge" id="customArenaCountBadge">0 Custom Arenas</span>
         </div>
-        <div class="row">
-          <button class="small" onclick="toggleSmartForge()">Expand / Collapse</button>
-          <button class="small" onclick="pushCustomAssetsGit()">Push 3D Assets to GitHub</button>
+        <div class="row" style="gap:6px">
+          <button class="small" onclick="pushCustomAssetsGit()">Push Assets</button>
+          <button class="small" onclick="pushCustomArenasGit()">Push Arenas</button>
+          <button class="small" onclick="toggleSmartForge()">Hide / Show</button>
         </div>
       </div>
-      <div id="smartForgeWrap" style="display:grid; gap:12px">
-        <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:12px">
-          <!-- Create New Story From Prompt -->
-          <div class="idea-drop-box" style="margin:0">
-            <strong style="font-size:13px">Create Any Story From Prompt (Uses Your .env LLM)</strong>
-            <div class="muted" style="font-size:12px; margin:4px 0 8px">Describe any story or scene (e.g. <em>"A man parked a black stretch limo under a giant oak tree to dodge airport parking fees"</em>). Portal checks all existing worlds/props and auto-forges missing 3D objects before rendering!</div>
+
+      <div id="smartForgeWrap">
+        <div class="studio-tabs" role="tablist">
+          <button class="studio-tab active" data-tab="tab-bundle" onclick="switchStudioTab('tab-bundle')">🚀 One-Shot Gemini Bundle</button>
+          <button class="studio-tab" data-tab="tab-story" onclick="switchStudioTab('tab-story')">🤖 AI Story Creator</button>
+          <button class="studio-tab" data-tab="tab-assets" onclick="switchStudioTab('tab-assets')">🧊 3D Assets &amp; Code</button>
+          <button class="studio-tab" data-tab="tab-arenas" onclick="switchStudioTab('tab-arenas')">🏛 Arenas &amp; Story Types</button>
+        </div>
+
+        <!-- TAB 1: ONE-SHOT GEMINI MASTER BUNDLE (ARENA + ASSETS + STORY TYPE + EPISODE IN 1 CLICK) -->
+        <div id="tab-bundle" class="studio-tabpanel active">
+          <div style="display:grid; grid-template-columns:1fr 1.25fr; gap:14px">
+            <div class="clean-panel">
+              <div class="row between">
+                <strong style="font-size:13.5px">Step 1 · Copy Master Prompt for Gemini</strong>
+                <span class="tag" style="color:#86efac; border-color:rgba(34,197,94,.4)">0 Portal Tokens</span>
+              </div>
+              <div class="muted" style="line-height:1.45">
+                Type your story idea below (optional) and click <strong>Copy Master Instructions</strong>. Paste it into Gemini — Gemini generates your custom 3D <strong>Arena</strong>, <strong>Assets</strong>, <strong>Story Type</strong>, and full <strong>24-shot Episode</strong> as one single JSON bundle!
+              </div>
+              <textarea id="bundleIdeaInput" rows="3" style="width:100%" placeholder="Optional idea (e.g. 'The lawyer who sued himself in a 1920s mahogany courtroom with a giant golden gavel and actually won')..."></textarea>
+              <div class="row" style="gap:8px; flex-wrap:wrap">
+                <button class="primary" style="flex:1" onclick="copyMasterBundlePrompt(this)">📋 Copy Gemini Master Prompt (1 Click)</button>
+                <button class="small" onclick="toggleBundleFormatPreview()">View Format &amp; Example</button>
+              </div>
+              <details id="bundleFormatDetails" style="border-top:1px solid var(--border); padding-top:8px">
+                <summary style="cursor:pointer; font-size:12px; font-weight:600; color:var(--accent)">Expected One-Shot JSON Format &amp; Example</summary>
+                <pre style="margin:8px 0 0; padding:10px; border-radius:8px; background:var(--bg); border:1px solid var(--border); font-size:10.5px; overflow:auto; max-height:220px; line-height:1.4">{
+  "story_types": ["courtroom_drama"],
+  "arenas": [{
+    "id": "arena_grand_courtroom",
+    "name": "Grand 1920s Courtroom",
+    "story_type": "courtroom_drama",
+    "lighting": "indoor_warm",
+    "ground_color": "#3f2e21",
+    "is_indoor": true,
+    "anchors": { "surface_left": [-1.45,0,0.35], "surface_right": [1.45,0,0.35], "hero_prop": [0,0,-1.35] },
+    "code": "// Pure Three.js JS (THREE, root)..."
+  }],
+  "assets": [{
+    "id": "custom_golden_gavel",
+    "name": "Golden Gavel",
+    "code": "// Pure Three.js JS (THREE, root) + optional root.userData.update"
+  }],
+  "episode": {
+    "title": "...", "premise_summary": "...", "punchline_summary": "...",
+    "pillar": "courtroom_drama", "world": "facility_interior",
+    "world_config": { "custom_arena": "arena_grand_courtroom" },
+    "hero_prop": "custom_golden_gavel",
+    "cast": [...], "shots": [/* 22-26 shots, 150-210 words */],
+    "metadata": { "youtube_title": "...", "description": "...", "hashtags": [...] }
+  }
+}</pre>
+              </details>
+            </div>
+
+            <div class="clean-panel" id="bundleDropZone">
+              <div class="row between" style="gap:8px; flex-wrap:wrap">
+                <strong style="font-size:13.5px">Step 2 · Paste Gemini Bundle &amp; Render All</strong>
+                <input id="bundleFileInput" type="file" accept=".json,.txt" style="font-size:11px; max-width:190px; padding:4px 6px" onchange="handleBundleFile(this.files[0])" />
+              </div>
+              <textarea id="bundleJsonInput" rows="8" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px" placeholder="Paste Gemini's All-in-One JSON output here (or drop a .json file)..."></textarea>
+              <div id="bundleValidationBox" style="display:none; padding:8px 10px; border-radius:8px; font-size:12px; line-height:1.45"></div>
+              <div class="row between" style="gap:8px; flex-wrap:wrap">
+                <label class="row" style="font-size:12px; gap:5px; cursor:pointer"><input type="checkbox" id="bundleRenderNowToggle" checked /> Render MP4 + Zero-Token QA Immediately</label>
+                <div class="row" style="gap:6px">
+                  <button class="small" onclick="validateMasterBundleUI()">✓ Validate</button>
+                  <button class="primary" onclick="runMasterBundleUI()">🚀 Install All &amp; Render Episode</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: AI STORY CREATOR (.ENV LLM) -->
+        <div id="tab-story" class="studio-tabpanel">
+          <div class="clean-panel">
+            <strong style="font-size:13.5px">Create Any Story From Prompt (Uses Your .env LLM)</strong>
+            <div class="muted">Describe any story or scene (e.g. <em>"A man parked a black stretch limo under a giant oak tree to dodge airport parking fees"</em>). Portal checks all existing worlds/arenas/props and auto-forges missing 3D objects before rendering.</div>
             <textarea id="smartPromptInput" rows="3" style="width:100%" placeholder="Write your story task or scene request here..."></textarea>
-            <div class="row between" style="margin-top:8px">
-              <div class="row" style="gap:10px">
+            <div class="row between" style="flex-wrap:wrap; gap:8px">
+              <div class="row" style="gap:12px">
                 <label class="row" style="font-size:12px; gap:4px"><input type="checkbox" id="smartAutoForgeToggle" checked /> Auto-Forge Missing 3D Props</label>
                 <label class="row" style="font-size:12px; gap:4px"><input type="checkbox" id="smartRenderNowToggle" checked /> Render Video Immediately</label>
               </div>
               <button class="primary small" onclick="runSmartCreateStory()">Create Story &amp; Build Assets</button>
             </div>
           </div>
+        </div>
 
-          <!-- 3D Asset Forge & Library -->
-          <div class="idea-drop-box" style="margin:0">
-            <strong style="font-size:13px">3D Asset Forge (Limo, Car, Tree, Jet, Shop...)</strong>
-            <div class="muted" style="font-size:12px; margin:4px 0 8px">Generate reusable 3D procedural props saved to <code>src/data/custom_assets.json</code>. Every future story &amp; video remake can drop them into any shot automatically.</div>
-            <div class="row" style="gap:6px">
-              <input id="forgeDescInput" style="flex:1" placeholder="e.g. 'golden double-decker bus' or 'tall pine tree'" />
-              <button class="primary small" id="btnForgeAsset" onclick="forgeCustomAssetUI()">Forge 3D Asset</button>
+        <!-- TAB 3: 3D ASSET FORGE & RAW THREE.JS CODE -->
+        <div id="tab-assets" class="studio-tabpanel">
+          <div style="display:grid; grid-template-columns:1fr 1.15fr; gap:14px">
+            <div class="clean-panel">
+              <strong style="font-size:13.5px">3D Asset Forge &amp; Saved Library</strong>
+              <div class="muted">Generate reusable 3D props via LLM or click any saved pill below to inspect it in interactive 3D.</div>
+              <div class="row" style="gap:6px">
+                <input id="forgeDescInput" style="flex:1" placeholder="e.g. 'golden double-decker bus' or 'tall pine tree'" />
+                <button class="primary small" id="btnForgeAsset" onclick="forgeCustomAssetUI()">Forge 3D Asset</button>
+              </div>
+              <div id="customAssetsList" style="display:flex; flex-wrap:wrap; gap:6px; max-height:175px; overflow:auto"></div>
             </div>
-            <div id="customAssetsList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; max-height:110px; overflow:auto"></div>
-            <details style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px">
-              <summary style="cursor:pointer; font-size:12px; font-weight:600; color:var(--accent)">⚡ Drop / Paste Three.js Asset Code (Instant 3D Render · 0 Tokens)</summary>
-              <div id="codeDropZone" style="margin-top:8px; padding:8px; border:1px dashed var(--border); border-radius:8px; background:rgba(15,23,42,.35)">
-                <div class="row" style="gap:6px; margin-bottom:6px">
-                  <input id="dropAssetIdInput" style="flex:1; font-size:12px" placeholder="Asset ID (optional, e.g. custom_cyber_car)" />
-                  <input id="dropAssetFileInput" type="file" accept=".js,.mjs,.ts,.json,.txt" style="font-size:11px; max-width:190px" onchange="handleAssetCodeFile(this.files[0])" />
-                </div>
-                <textarea id="dropAssetCodeInput" rows="5" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px" placeholder="// Drop a .js / .json file here or paste Three.js code (Available: THREE, root):
+            <div class="clean-panel" id="codeDropZone">
+              <div class="row between">
+                <strong style="font-size:13.5px">⚡ Drop / Paste Three.js Asset Code (0 Tokens)</strong>
+                <input id="dropAssetFileInput" type="file" accept=".js,.mjs,.ts,.json,.txt" style="font-size:11px; max-width:185px; padding:4px 6px" onchange="handleAssetCodeFile(this.files[0])" />
+              </div>
+              <input id="dropAssetIdInput" style="width:100%; font-size:12px" placeholder="Asset ID (optional, e.g. custom_cyber_car)" />
+              <textarea id="dropAssetCodeInput" rows="5" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px" placeholder="// Drop a .js / .json file or paste Three.js code (Available: THREE, root):
 const body = new THREE.Mesh(new THREE.BoxGeometry(2, 0.8, 1), new THREE.MeshStandardMaterial({ color: '#e11d48' }));
 body.position.y = 0.6;
-root.add(body);
-// Optional animation: root.userData.update = (t) => { body.rotation.y = t; };"></textarea>
-                <div class="row between" style="margin-top:6px; gap:6px">
-                  <span class="muted" style="font-size:11px">Supports raw Three.js JS or Blueprint JSON</span>
-                  <div class="row" style="gap:6px">
-                    <button class="small" onclick="previewDroppedAssetCode()">▶ Render Preview Now</button>
-                    <button class="primary small" onclick="saveAndRenderDroppedAsset()">💾 Save &amp; Render 3D</button>
-                  </div>
+root.add(body);"></textarea>
+              <div class="row between" style="gap:6px">
+                <span class="muted" style="font-size:11px">Raw Three.js JS or Blueprint JSON</span>
+                <div class="row" style="gap:6px">
+                  <button class="small" onclick="previewDroppedAssetCode()">▶ Render Preview Now</button>
+                  <button class="primary small" onclick="saveAndRenderDroppedAsset()">💾 Save &amp; Render 3D</button>
                 </div>
               </div>
-            </details>
+            </div>
           </div>
         </div>
 
-        <!-- Custom 3D Arenas & Story Types Builder -->
-        <div class="idea-drop-box" style="margin:0">
-          <div class="row between" style="margin-bottom:6px; flex-wrap:wrap; gap:6px">
-            <strong style="font-size:13px">🏛 Custom 3D Arenas &amp; Story Types (English → LLM or Refine in Gemini)</strong>
-            <div class="row" style="gap:6px">
-              <span id="customArenaCountBadge" class="pill" style="font-size:11px">0 Custom Arenas</span>
-              <button class="small" onclick="pushCustomArenasGit()">Push Arenas to GitHub</button>
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
-            <!-- Left: Write in English -> Portal LLM OR Copy Prompt for Gemini -->
-            <div>
-              <div class="muted" style="font-size:11px; margin-bottom:4px">1. Describe your Arena in plain English + optional Story Type:</div>
-              <div class="row" style="gap:6px; margin-bottom:6px">
+        <!-- TAB 4: CUSTOM 3D ARENAS & STORY TYPES -->
+        <div id="tab-arenas" class="studio-tabpanel">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
+            <div class="clean-panel">
+              <strong style="font-size:13.5px">1. Describe Arena in English + Story Type</strong>
+              <div class="row" style="gap:6px">
                 <input id="arenaStoryTypeInput" style="flex:1; font-size:12px" placeholder="Story Type (e.g. courtroom_drama)" />
                 <input id="arenaIdInput" style="flex:1; font-size:12px" placeholder="Arena ID (optional, e.g. arena_courtroom)" />
               </div>
-              <textarea id="arenaDescInput" rows="3" style="width:100%; font-size:12px" placeholder="e.g. A grand 1920s wooden courtroom with a raised judge bench at the back, witness stand on the left, brass lamps, and tall arched windows..."></textarea>
-              <div class="row" style="gap:6px; margin-top:6px; flex-wrap:wrap">
+              <textarea id="arenaDescInput" rows="3" style="width:100%; font-size:12px" placeholder="e.g. A grand 1920s wooden courtroom with a raised judge bench, witness stand, brass lamps, and tall arched windows..."></textarea>
+              <div class="row" style="gap:6px; flex-wrap:wrap">
                 <button class="primary small" id="btnForgeArena" onclick="forgeCustomArenaUI()">✨ Forge Arena (Portal LLM)</button>
                 <button class="small" onclick="copyGeminiArenaPrompt(this)">📋 Copy Prompt for Gemini</button>
                 <button class="small" onclick="addStoryTypeOnlyUI()">+ Add Story Type</button>
               </div>
             </div>
-            <!-- Right: Paste Gemini's Refined Output -> Construct Arena (0 Tokens) -->
-            <div>
-              <div class="muted" style="font-size:11px; margin-bottom:4px">2. Or paste Gemini's refined JSON / Three.js Arena code here (0 Tokens):</div>
-              <textarea id="arenaRefinedInput" rows="5" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px" placeholder='Paste Gemini output JSON ({"id":"arena_...","story_type":"...","code":"..."}) or raw Three.js code using THREE & root...'></textarea>
-              <div class="row between" style="margin-top:6px; gap:6px">
+            <div class="clean-panel">
+              <strong style="font-size:13.5px">2. Paste Refined Gemini Arena JSON / Code (0 Tokens)</strong>
+              <textarea id="arenaRefinedInput" rows="5" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px" placeholder='Paste Gemini output JSON ({"id":"arena_...","story_type":"...","code":"..."}) or raw Three.js code...'></textarea>
+              <div class="row between" style="gap:6px">
                 <span class="muted" style="font-size:11px">Saves to <code>custom_arenas.json</code> &amp; previews in 3D</span>
                 <button class="primary small" onclick="constructRefinedArenaUI()">🏗 Construct &amp; Preview Arena</button>
               </div>
             </div>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center">
-            <span class="muted" style="font-size:11px"><strong>Arenas:</strong></span>
-            <div id="customArenasList" style="display:flex; flex-wrap:wrap; gap:6px"></div>
-            <span class="muted" style="font-size:11px; margin-left:8px"><strong>Story Types:</strong></span>
-            <div id="customStoryTypesList" style="display:flex; flex-wrap:wrap; gap:6px"></div>
+          <div class="clean-panel" style="margin-top:10px; padding:10px 12px">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center">
+              <span class="muted" style="font-size:11px"><strong>Saved Arenas:</strong></span>
+              <div id="customArenasList" style="display:flex; flex-wrap:wrap; gap:6px"></div>
+              <span class="muted" style="font-size:11px; margin-left:10px"><strong>Custom Story Types:</strong></span>
+              <div id="customStoryTypesList" style="display:flex; flex-wrap:wrap; gap:6px"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1739,9 +1829,95 @@ root.add(body);
       } catch (e) {}
     }
 
+    function switchStudioTab(tabId) {
+      document.querySelectorAll(".studio-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".studio-tabpanel").forEach(p => p.classList.toggle("active", p.id === tabId));
+    }
+
+    function toggleBundleFormatPreview() {
+      const det = document.getElementById("bundleFormatDetails");
+      if (det) det.open = !det.open;
+    }
+
+    function handleBundleFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const ta = document.getElementById("bundleJsonInput");
+        if (ta) ta.value = String(reader.result || "");
+        toast(`Loaded ${file.name} — click Validate or Install All & Render`, false);
+      };
+      reader.readAsText(file);
+    }
+
+    (function wireBundleDropZone() {
+      const dz = document.getElementById("bundleDropZone");
+      if (!dz) return;
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.style.borderColor = "var(--accent)"; });
+      dz.addEventListener("dragleave", () => { dz.style.borderColor = "var(--border)"; });
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.style.borderColor = "var(--border)";
+        if (e.dataTransfer?.files?.length) handleBundleFile(e.dataTransfer.files[0]);
+      });
+    })();
+
+    async function copyMasterBundlePrompt(btn) {
+      try {
+        const idea = (document.getElementById("bundleIdeaInput")?.value || "").trim();
+        const res = await api(`/api/bundle/master-prompt?idea=${encodeURIComponent(idea)}`);
+        if (!res.ok || !res.prompt) throw new Error(res.error || "Failed to load master prompt");
+        await copyTextToClipboard(res.prompt, btn);
+        toast("Copied 1-Click Gemini Master Prompt! Paste into Gemini, then paste the JSON in Step 2.", false);
+      } catch (e) {
+        toast("Copy failed: " + e.message, true);
+      }
+    }
+
+    async function validateMasterBundleUI() {
+      const raw = (document.getElementById("bundleJsonInput")?.value || "").trim();
+      const box = document.getElementById("bundleValidationBox");
+      if (!raw) return toast("Paste Gemini's JSON bundle first!", true);
+      try {
+        const res = await api("/api/bundle/validate", { method: "POST", body: JSON.stringify({ raw_json: raw }) });
+        if (!res.ok) throw new Error(res.error || "Validation failed");
+        const epLines = (res.episodes || []).map(e => `• <strong>${escHtml(e.title)}</strong> (${e.shots} shots, ${e.words} words, arena=${escHtml(e.custom_arena || e.world)}, prop=${escHtml(e.hero_prop)})`).join("<br/>");
+        const warnHtml = (res.warnings || []).length ? `<div style="color:#fde047; margin-top:4px">⚠ ${(res.warnings || []).map(escHtml).join(" · ")}</div>` : "";
+        box.style.display = "block";
+        box.style.background = "rgba(34,197,94,.14)";
+        box.style.border = "1px solid rgba(34,197,94,.4)";
+        box.style.color = "#bbf7d0";
+        box.innerHTML = `<strong>✓ Valid Master Bundle!</strong> Arenas: ${(res.arenas || []).length} (${escHtml((res.arenas || []).join(", ") || "none")}) · Assets: ${(res.assets || []).length} (${escHtml((res.assets || []).join(", ") || "none")}) · Story Types: ${escHtml((res.story_types || []).join(", ") || "none")}${epLines ? `<div style="margin-top:4px">${epLines}</div>` : ""}${warnHtml}`;
+      } catch (e) {
+        box.style.display = "block";
+        box.style.background = "rgba(239,68,68,.14)";
+        box.style.border = "1px solid var(--danger)";
+        box.style.color = "#fca5a5";
+        box.innerHTML = `<strong>✗ Invalid Bundle:</strong> ${escHtml(e.message)}`;
+      }
+    }
+
+    async function runMasterBundleUI() {
+      const raw = (document.getElementById("bundleJsonInput")?.value || "").trim();
+      if (!raw) return toast("Paste Gemini's JSON bundle first!", true);
+      const render_now = !!document.getElementById("bundleRenderNowToggle")?.checked;
+      try {
+        const res = await api("/api/bundle/run", {
+          method: "POST",
+          body: JSON.stringify({ raw_json: raw, render_now }),
+        });
+        if (res.error) throw new Error(res.error);
+        toast("One-Shot Bundle started! Installing Arena, Assets & rendering Episode...", false);
+        setTimeout(() => { loadAssetCatalog(); loadCustomArenas(); }, 1800);
+        pollState();
+      } catch (e) {
+        toast("Bundle failed: " + e.message, true);
+      }
+    }
+
     function toggleSmartForge() {
       const w = document.getElementById("smartForgeWrap");
-      if (w) w.style.display = w.style.display === "none" ? "grid" : "none";
+      if (w) w.style.display = w.style.display === "none" ? "block" : "none";
     }
 
     function renderCustomAssetsList(list) {

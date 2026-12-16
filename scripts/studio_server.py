@@ -363,6 +363,313 @@ def run_zero_token_qa(out_mp4: Path, ep_json_path: Path | None, env: dict[str, s
     return qa_res
 
 
+def _extract_outer_json(raw_text: str) -> Any:
+    """Robustly extract JSON from Gemini output even if wrapped in markdown fences or prose."""
+    txt = str(raw_text or "").strip()
+    if not txt:
+        raise ValueError("Paste Gemini's Master Bundle JSON first.")
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", txt)
+    if fence:
+        txt = fence.group(1).strip()
+    try:
+        return json.loads(txt)
+    except Exception:
+        start = txt.find("{")
+        end = txt.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(txt[start : end + 1])
+        raise
+
+
+def build_gemini_master_prompt(idea: str = "") -> str:
+    """Generate the 1-click All-in-One Gemini Master Prompt with live engine enums + full example."""
+    cat = asset_builder.get_live_asset_catalog()
+    arena_reg = asset_builder.load_custom_arenas_registry()
+    existing_arenas = ", ".join(sorted((arena_reg.get("arenas") or {}).keys())) or "(none yet)"
+    existing_assets = ", ".join(c["id"] for c in cat.get("custom_assets") or []) or "(none yet)"
+    wc_modes = " | ".join(f"{k}: [{', '.join(v)}]" for k, v in (cat.get("world_config_modes") or {}).items())
+    idea_block = (
+        f"STORY IDEA / REQUEST:\n{idea.strip()}\n"
+        if idea.strip()
+        else "STORY IDEA / REQUEST:\n[Replace this with your viral true story / paradox / crazy loophole idea]\n"
+    )
+    return f"""You are a Senior Three.js Technical Artist + Viral YouTube Shorts Showrunner for the Fiblets 1080x1920 animated engine.
+Create EVERYTHING in ONE single valid JSON object (no commentary before or after JSON):
+1) Any new `story_types`,
+2) Any bespoke 3D `arenas` (raw Three.js ES6 code),
+3) Any bespoke 3D `assets` (hero props & secondary props as raw Three.js ES6 code), AND
+4) The complete 22-26 shot `episode` script wired to use those exact new arenas & assets!
+
+{idea_block}
+================================================================================
+EXACT OUTPUT FORMAT (RETURN ONLY THIS JSON STRUCTURE)
+================================================================================
+{{
+  "story_types": ["courtroom_drama"],
+  "arenas": [
+    {{
+      "id": "arena_grand_courtroom",
+      "name": "Grand 1920s Courtroom",
+      "description": "Mahogany courtroom with raised judge bench, witness stand, brass lamps",
+      "story_type": "courtroom_drama",
+      "lighting": "indoor_warm",
+      "sky_color": "#1e293b",
+      "ground_color": "#3f2e21",
+      "is_indoor": true,
+      "anchors": {{
+        "surface_left": [-1.45, 0, 0.35],
+        "surface_right": [1.45, 0, 0.35],
+        "surface_center": [0, 0, 0.25],
+        "hero_prop": [0, 0, -1.35]
+      }},
+      "code": "// Pure Three.js JS (Globals: THREE, root). Floor is y=0. Keep x=-2.2..2.2, z=-0.4..1.5 clear for actors!\\nconst wall = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 0.3), new THREE.MeshStandardMaterial({{ color: '#5c3317', roughness: 0.7, metalness: 0.05 }}));\\nwall.position.set(0, 3.5, -4.0);\\nroot.add(wall);"
+    }}
+  ],
+  "assets": [
+    {{
+      "id": "custom_golden_gavel",
+      "name": "Oversized Golden Gavel",
+      "description": "Polished mahogany and gold courtroom gavel on sound block",
+      "category": "prop",
+      "height": 1.6,
+      "propWidth": 1.8,
+      "focusY": 0.9,
+      "code": "// Pure Three.js JS (Globals: THREE, root). Optional: root.userData.update = (t, shot, prog) => {{ ... }};\\nconst head = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 18).rotateZ(Math.PI/2), new THREE.MeshStandardMaterial({{ color: '#d97706', roughness: 0.35, metalness: 0.15 }}));\\nhead.position.set(0, 1.0, 0);\\nroot.add(head);\\nroot.userData.update = (t, shot, prog) => {{ const st = (shot && shot.prop_state) || 'hook_idle'; head.rotation.z = st === 'tension_peak' ? Math.sin(prog * Math.PI) * -0.8 : 0; }};"
+    }}
+  ],
+  "episode": {{
+    "title": "Short Viral Title",
+    "premise_summary": "1-sentence ironic setup of the story",
+    "punchline_summary": "1-sentence twist/payoff",
+    "pillar": "courtroom_drama",
+    "world": "facility_interior",
+    "world_config": {{ "facility_mode": "workshop", "custom_arena": "arena_grand_courtroom" }},
+    "visual_theme": "vintage_brass_1854",
+    "hero_prop": "custom_golden_gavel",
+    "lighting": "indoor_warm",
+    "camera_scale": 1.0,
+    "music_track": "loophole_heist",
+    "cast": [
+      {{ "id": "protag", "name": "Attorney", "outfit": "tycoon_suit", "hat": "none", "facial_hair": "mustache", "glasses": "round", "skin": "#f1c29b", "seed": 11, "build": "adult" }},
+      {{ "id": "judge", "name": "Judge", "outfit": "victorian_inventor", "hat": "none", "facial_hair": "beard", "glasses": "round", "skin": "#e8b48a", "seed": 22, "build": "stout" }}
+    ],
+    "shots": [
+      {{
+        "id": "s01", "act": 1, "voice": "narrator", "speaker_id": null,
+        "text": "In 1995, a man sued himself in court and actually won.",
+        "shot_type": "medium_action", "target_id": "protag", "camera_scale": 1.0,
+        "prop_state": "hook_idle", "hide_hero_prop": true,
+        "actors": [{{ "id": "protag", "anchor": "surface_center", "facing": 1, "expression": "smug", "pose": "pointing", "mouth_mood": "positive", "gag_fx": "none", "count": 1, "visible": true }}],
+        "extra_props": [], "rig": null, "sfx": "whoosh_fast", "beat_pause_ms": 0, "emphasis_words": ["sued", "himself"]
+      }}
+    ],
+    "metadata": {{
+      "youtube_title": "The Man Who Sued Himself and Won 😳 #Shorts",
+      "description": "True viral story! #shorts #history",
+      "hashtags": ["#Shorts", "#TrueStory", "#ViralFacts"]
+    }}
+  }}
+}}
+
+================================================================================
+CRITICAL ENGINE RULES (OBEY 100% SO RENDER SUCCEEDS ON FIRST CLICK)
+================================================================================
+1. THREE.JS CODE RULES (for BOTH `arenas[].code` and `assets[].code`):
+   - Globals provided: `THREE` and `root` (`THREE.Group`). Add all meshes to `root`.
+   - NEVER use `import`, `export`, external URLs, or `Math.random()` (use deterministic `const rand = (s) => {{ const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); }};` so frames never flicker!).
+   - Floor is `y = 0`. Camera looks from `+Z` (`z = +4..+7`) toward `z = -2..+1`.
+   - For ARENAS: keep actor stage (`x = -2.2..+2.2, z = -0.4..+1.5`) CLEAR; place detailed backdrop at `z = -2.2..-5.5` (15-35 meshes, CanvasTexture signs/posters where helpful).
+   - For ASSETS: ground on `y = 0`, compact bounding box (`width 1.2..4.2, height 0.8..3.6`). Use `THREE.MeshStandardMaterial` with `metalness <= 0.15` and vivid colors.
+   - For CanvasTexture documents/signs: set `tex.colorSpace = THREE.SRGBColorSpace` and attach `map: tex` (engine auto-binds `emissiveMap` so text stays crisp!).
+   - Optional shot-synced animation: `root.userData.update = (t, shot, prog) => {{ ... }};` where `shot.prop_state` is `"hook_idle" | "action_build" | "tension_peak" | "twist_reveal" | "mechanism_closeup"`.
+
+2. EPISODE SCRIPT RULES:
+   - EXACTLY 22 to 26 shots (`s01`..`s24`), total narration word count STRICTLY 150 to 210 words!
+   - Include BOTH `premise_summary` and `punchline_summary`.
+   - Set `world_config.custom_arena` to your newly created `arena_*` ID (and keep `world` as one of: {', '.join(cat['worlds'])}).
+   - Set `hero_prop` to your newly created `custom_*` ID (or built-in), and use `extra_props: [{{"asset_id": "custom_...", "pos": [x, 0, -1.5], "scale": 1.0, "rot_y": 0}}]` on specific shots for secondary custom objects!
+   - Set `"hide_hero_prop": true` on shots BEFORE the hero prop is mentioned in narration; switch `"hide_hero_prop": false` and progress `prop_state` (`hook_idle` -> `action_build` -> `tension_peak` -> `twist_reveal` -> `mechanism_closeup`) strictly when narration discusses it!
+   - Use `"actors": []` on `diagram_card`, `newspaper`, `screen_monitor`, and pure prop closeup shots.
+   - Give the final shot a complete, punchy closing line with `beat_pause_ms: 350` and a closing `sfx` (e.g. `rimshot` or `ding`) so the ending never feels abrupt.
+
+3. LIVE VALID ENUMS:
+   - `world`: {', '.join(cat['worlds'])}
+   - `world_config` sub-modes: {wc_modes}
+   - `visual_theme`: {', '.join(cat['visual_themes'])}
+   - `lighting`: day, golden, indoor_warm, office_cool, night_moon
+   - `music_track`: loophole_heist, engineering_pulse, wartime_tension, design_bounce, heist_pizzicato, adventure_strings
+   - `voice`: narrator, character_boss, character_skeptic, character_guard (when voice != narrator, speaker_id MUST be an actor id in that shot!)
+   - `shot_type`: closeup_head, closeup_prop_action, medium_action, two_shot_connected, lateral_track, crane_cutaway, whip_pan, impact_shake, prop_rig, bullet_cam, dutch_twist, vertical_dive
+   - `outfit`: {', '.join(cat['outfits'])}
+   - `hat`: {', '.join(cat['hats'])}
+   - `glasses`: none, round, aviators, robber_mask | `facial_hair`: none, mustache, beard
+   - `expression`: neutral, deadpan, shocked, smug, angry, laughing, eye_roll, panic, focused, proud
+   - `pose`: {', '.join(cat['poses'])}
+   - `sfx`: {', '.join(cat['sfx'])}
+   - `rig`: null OR `{{"type":"newspaper","headline":"...","subhead":"...","illustration":"..."}}` OR `{{"type":"screen_monitor","mode":"cctv|xray|periscope|bomber_sight","label":"...","silhouette":"..."}}` OR `{{"type":"diagram_card","style":"blueprint|airflow|money_loop|comparison","title":"...","left_label":"...","right_label":"...","diagram_kind":"..."}}` OR `{{"type":"cutaway_reveal","style":"wall_slide|ground_peel|shell_peel"}}`
+   - Existing Custom Arenas already installed: {existing_arenas}
+   - Existing Custom Assets already installed: {existing_assets}
+
+Return ONLY the raw JSON object now."""
+
+
+def _parse_and_validate_bundle(raw_text: str) -> dict[str, Any]:
+    """Parse & validate an All-in-One Gemini Master Bundle without mutating disk yet."""
+    data = _extract_outer_json(raw_text)
+    if not isinstance(data, dict):
+        raise ValueError("Bundle must be a JSON object with keys like 'arenas', 'assets', 'episode'.")
+
+    story_types = [asset_builder.normalize_story_type(s) for s in (data.get("story_types") or []) if str(s).strip()]
+    arenas_in = data.get("arenas") or ([] if not data.get("arena") else [data["arena"]])
+    assets_in = data.get("assets") or ([] if not data.get("asset") else [data["asset"]])
+    episodes_in = data.get("episodes") or ([] if not data.get("episode") else [data["episode"]])
+    if not episodes_in and "shots" in data and "cast" in data:
+        episodes_in = [data]
+
+    validated_arenas: list[dict[str, Any]] = []
+    for a in arenas_in:
+        if not isinstance(a, dict) or not a.get("code"):
+            raise ValueError("Each item in 'arenas' must be an object with a 'code' field.")
+        a_copy = dict(a)
+        a_copy.setdefault("id", f"arena_{len(validated_arenas)+1}")
+        a_copy.setdefault("name", a_copy["id"].replace("arena_", "").replace("_", " ").title())
+        m = asset_builder.CustomArenaModel.model_validate(a_copy)
+        ad = m.model_dump()
+        if ad.get("story_type"):
+            st = asset_builder.normalize_story_type(ad["story_type"])
+            if st and st not in story_types:
+                story_types.append(st)
+        validated_arenas.append(ad)
+
+    validated_assets: list[dict[str, Any]] = []
+    for ast in assets_in:
+        if not isinstance(ast, dict):
+            raise ValueError("Each item in 'assets' must be a JSON object.")
+        ac = dict(ast)
+        aid = str(ac.get("id") or ac.get("name") or f"custom_prop_{len(validated_assets)+1}").strip()
+        slug = re.sub(r"[^a-z0-9_]+", "_", aid.lower()).strip("_") or "asset"
+        if not slug.startswith("custom_"):
+            slug = f"custom_{slug}"
+        ac["id"] = slug
+        ac.setdefault("name", slug.replace("custom_", "").replace("_", " ").title())
+        ac.setdefault("description", "Custom Three.js asset from Gemini Master Bundle")
+        ac.setdefault("category", "prop")
+        ac.setdefault("height", 2.0)
+        ac.setdefault("propWidth", 2.2)
+        ac.setdefault("focusY", 1.0)
+        ac.setdefault("parts", [])
+        if not ac.get("code") and not ac.get("parts"):
+            raise ValueError(f"Asset '{slug}' must include either 'code' (Three.js JS) or 'parts' array.")
+        validated_assets.append(ac)
+
+    validated_episodes: list[dict[str, Any]] = []
+    for idx, ep in enumerate(episodes_in):
+        if not isinstance(ep, dict):
+            raise ValueError(f"Episode #{idx+1} must be a JSON object.")
+        ec = dict(ep)
+        ec.setdefault("premise_summary", ec.get("title") or "Viral animated short")
+        shots_raw = ec.get("shots") or []
+        ec.setdefault("punchline_summary", (shots_raw[-1].get("text") if shots_raw and isinstance(shots_raw[-1], dict) else None) or "Unexpected twist")
+        # Strip runtime-only fields if present
+        ec["shots"] = [
+            {k: v for k, v in s.items() if k not in ("words", "start_frame", "end_frame")}
+            for s in shots_raw
+            if isinstance(s, dict)
+        ]
+        gen = gb.GeneratedEpisode.model_validate(ec)
+        validated_episodes.append({"gen": gen, "raw_title": ec.get("title", f"Episode {idx+1}")})
+
+    # Cross-check references (helpful warnings, never blocking unless truly invalid)
+    warnings: list[str] = []
+    existing_arenas = set((asset_builder.load_custom_arenas_registry().get("arenas") or {}).keys())
+    bundle_arena_ids = {a["id"] for a in validated_arenas}
+    existing_assets = set(asset_builder.load_custom_assets().keys())
+    bundle_asset_ids = {a["id"] for a in validated_assets}
+    for ve in validated_episodes:
+        gen = ve["gen"]
+        ca = getattr(gen.world_config, "custom_arena", None)
+        if ca and ca not in bundle_arena_ids and ca not in existing_arenas:
+            warnings.append(f"Episode '{gen.title}' references custom_arena '{ca}' not in bundle or registry.")
+        hp = str(gen.hero_prop or "")
+        if hp.startswith("custom_") and hp not in bundle_asset_ids and hp not in existing_assets:
+            warnings.append(f"Episode '{gen.title}' references hero_prop '{hp}' not in bundle or registry.")
+
+    return {
+        "story_types": sorted(set(story_types)),
+        "arenas": validated_arenas,
+        "assets": validated_assets,
+        "episodes": validated_episodes,
+        "warnings": warnings,
+    }
+
+
+def run_master_bundle_worker(raw_json: str, render_now: bool = True) -> None:
+    """Install all story_types + arenas + assets from Gemini Master Bundle, then render episode(s) + 0-token QA."""
+    try:
+        env = build_env()
+        parsed = _parse_and_validate_bundle(raw_json)
+
+        # 1. Install Story Types & Custom Arenas
+        if parsed["story_types"] or parsed["arenas"]:
+            reg = asset_builder.load_custom_arenas_registry()
+            for st in parsed["story_types"]:
+                if st not in reg["story_types"]:
+                    reg["story_types"].append(st)
+            for a in parsed["arenas"]:
+                reg["arenas"][a["id"]] = a
+            asset_builder.save_custom_arenas_registry(reg)
+            log_line(f"Installed {len(parsed['arenas'])} custom arena(s) & {len(parsed['story_types'])} story type(s)")
+
+        # 2. Install Custom 3D Assets
+        if parsed["assets"]:
+            assets = asset_builder.load_custom_assets()
+            for ast in parsed["assets"]:
+                assets[ast["id"]] = ast
+            asset_builder.save_custom_assets(assets)
+            log_line(f"Installed {len(parsed['assets'])} custom 3D asset(s): {', '.join(a['id'] for a in parsed['assets'])}")
+
+        # 3. Render Episode(s) if present and requested
+        eps = parsed["episodes"]
+        if not eps or not render_now:
+            with JOB_LOCK:
+                JOB_STATE["progress"] = f"Installed {len(parsed['arenas'])} arena(s), {len(parsed['assets'])} asset(s), {len(parsed['story_types'])} story type(s)!"
+            return
+
+        ts_slug = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M")
+        batch_name = f"bundle_{ts_slug}"
+        work_dir = TMP_DIR / batch_name
+        out_dir = OUT_DIR / batch_name
+        work_dir.mkdir(parents=True, exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        for idx, ve in enumerate(eps, start=1):
+            gen = ve["gen"]
+            ep_id = f"ep_{ts_slug}_{idx:02d}"
+            built = gb.build_episode_json(gen, ep_id)
+            built.pop("_history_meta", None)
+            ep_tmp = work_dir / f"{ep_id}.json"
+            ep_out_json = out_dir / f"{ep_id}.json"
+            out_mp4 = out_dir / f"{ep_id}.mp4"
+            ep_tmp.write_text(json.dumps(built, indent=2) + "\n", encoding="utf-8")
+            with JOB_LOCK:
+                JOB_STATE["progress"] = f"Rendering bundle episode {idx}/{len(eps)}: {gen.title}..."
+            qa = render_single_episode(ep_tmp, out_mp4, env, skip_tts=False)
+            shutil.copy2(ep_tmp, ep_out_json)
+            generate_director_suggestions(ep_out_json, use_ai=False)
+            log_line(f"Bundle episode ready: out/{batch_name}/{ep_id}.mp4 (QA {qa.get('score', 0)}/100)")
+
+        with JOB_LOCK:
+            JOB_STATE["progress"] = f"One-Shot Bundle complete! Rendered {len(eps)} episode(s) in {batch_name}."
+    except Exception as exc:
+        with JOB_LOCK:
+            JOB_STATE["last_error"] = str(exc)
+            JOB_STATE["progress"] = f"Bundle failed: {exc}"
+        log_line(f"BUNDLE ERROR: {exc}")
+    finally:
+        with JOB_LOCK:
+            JOB_STATE["running"] = False
+
+
 def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str], skip_tts: bool = False) -> dict[str, Any]:
     ep_data = json.loads(ep_json_path.read_text(encoding="utf-8"))
     ep_id = ep_data["episode_id"]
@@ -1731,6 +2038,12 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_json(asset_builder.get_live_asset_catalog())
             return
 
+        if path == "/api/bundle/master-prompt":
+            qs = parse_qs(parsed.query)
+            idea = (qs.get("idea") or [""])[0]
+            self.send_json({"ok": True, "prompt": build_gemini_master_prompt(idea)})
+            return
+
         if path == "/api/arenas":
             self.send_json(asset_builder.load_custom_arenas_registry())
             return
@@ -1825,6 +2138,61 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
+
+        if self.path == "/api/bundle/validate":
+            raw_json = str(body.get("raw_json", "")).strip()
+            try:
+                parsed = _parse_and_validate_bundle(raw_json)
+                eps_summary = []
+                for ve in parsed["episodes"]:
+                    g = ve["gen"]
+                    words = sum(len(str(s.text).split()) for s in g.shots)
+                    eps_summary.append({
+                        "title": g.title,
+                        "pillar": g.pillar,
+                        "world": g.world,
+                        "custom_arena": getattr(g.world_config, "custom_arena", None),
+                        "hero_prop": g.hero_prop,
+                        "shots": len(g.shots),
+                        "words": words,
+                    })
+                self.send_json({
+                    "ok": True,
+                    "story_types": parsed["story_types"],
+                    "arenas": [a["id"] for a in parsed["arenas"]],
+                    "assets": [a["id"] for a in parsed["assets"]],
+                    "episodes": eps_summary,
+                    "warnings": parsed["warnings"],
+                })
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=400)
+            return
+
+        if self.path == "/api/bundle/run":
+            raw_json = str(body.get("raw_json", "")).strip()
+            render_now = bool(body.get("render_now", True))
+            if not raw_json:
+                self.send_json({"error": "Paste Gemini's Master Bundle JSON first."}, status=400)
+                return
+            try:
+                _parse_and_validate_bundle(raw_json)
+            except Exception as exc:
+                self.send_json({"error": f"Bundle validation error: {exc}"}, status=400)
+                return
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "A render job is already running."}, status=409)
+                    return
+                JOB_STATE.update({
+                    "running": True,
+                    "mode": "master_bundle",
+                    "progress": "Installing Arenas, 3D Assets & Rendering Episode...",
+                    "logs": [],
+                    "last_error": None,
+                })
+            threading.Thread(target=run_master_bundle_worker, args=(raw_json, render_now), daemon=True).start()
+            self.send_json({"ok": True})
+            return
 
         if self.path == "/api/arenas/forge":
             desc = str(body.get("description", "")).strip()
