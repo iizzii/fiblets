@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 from typing import Any, Literal, Optional
 
@@ -208,11 +209,21 @@ def format_catalog_for_llm() -> str:
         for c in cat["custom_assets"]
     ]
     custom_block = "\n".join(custom_lines) if custom_lines else "  (none yet)"
+    arena_reg = load_custom_arenas_registry()
+    arena_lines = [
+        f"  - {a['id']} (story_type={a.get('story_type') or 'any'}): {a.get('name', a['id'])} — {a.get('description', '')}"
+        for a in (arena_reg.get("arenas") or {}).values()
+    ]
+    arena_block = "\n".join(arena_lines) if arena_lines else "  (none yet)"
+    custom_st = ", ".join(arena_reg.get("story_types") or []) or "(none)"
     wc_lines = [f"  - {k}: {', '.join(v)}" for k, v in cat["world_config_modes"].items()]
     return (
-        "LIVE ENGINE ASSET CATALOG (use the BEST matching existing world, sub-mode, built-in prop, or custom 3D prop):\n"
+        "LIVE ENGINE ASSET CATALOG (use the BEST matching existing world, sub-mode, custom arena, built-in prop, or custom 3D prop):\n"
         f"- Worlds: {', '.join(cat['worlds'])}\n"
         + "\n".join(wc_lines) + "\n"
+        "- Custom 3D Arenas (activate via `world_config: {\"custom_arena\": \"arena_...\"}`):\n"
+        f"{arena_block}\n"
+        f"- Custom Story Types (`pillar`): {custom_st}\n"
         f"- Visual Themes: {', '.join(cat['visual_themes'])}\n"
         f"- Built-in 3D Hero Props: {', '.join(cat['builtin_hero_props'])}\n"
         "- Reusable Forged Custom 3D Assets (can be used as episode `hero_prop` OR inside any shot's `extra_props`: [{\"asset_id\": \"custom_...\", \"pos\": [x, y, z], \"scale\": 1.0, \"rot_y\": 0}]):\n"
@@ -362,3 +373,192 @@ def ensure_missing_assets_for_request(
             log_fn(f"[Asset Forge] Saved '{bp['id']}' ({len(bp.get('parts', []))} 3D parts) via {meta['provider']} ({meta['model']})")
 
     return plan, forged
+
+
+# -------------------- Custom 3D Arenas & Story Types Registry --------------------
+CUSTOM_ARENAS_PATH = ROOT / "src" / "data" / "custom_arenas.json"
+
+
+class CustomArenaModel(BaseModel):
+    id: str
+    name: str
+    description: str = ""
+    story_type: str = ""
+    lighting: str = "day"
+    sky_color: str = "#87ceeb"
+    ground_color: str = "#334155"
+    is_indoor: bool = False
+    anchors: dict[str, list[float]] = Field(default_factory=dict)
+    code: str
+
+    @field_validator("id")
+    @classmethod
+    def normalize_arena_id(cls, v: str) -> str:
+        slug = re.sub(r"[^a-z0-9_]+", "_", str(v or "").lower()).strip("_") or "custom_arena"
+        return slug if slug.startswith("arena_") else f"arena_{slug}"
+
+
+def load_custom_arenas_registry() -> dict[str, Any]:
+    if not CUSTOM_ARENAS_PATH.exists():
+        return {"version": 1, "story_types": [], "arenas": {}}
+    try:
+        data = json.loads(CUSTOM_ARENAS_PATH.read_text(encoding="utf-8"))
+        return {
+            "version": int(data.get("version", 1)),
+            "story_types": list(data.get("story_types") or []),
+            "arenas": dict(data.get("arenas") or {}),
+        }
+    except Exception:
+        return {"version": 1, "story_types": [], "arenas": {}}
+
+
+def save_custom_arenas_registry(reg: dict[str, Any]) -> None:
+    CUSTOM_ARENAS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "version": 1,
+        "story_types": sorted(set(reg.get("story_types") or [])),
+        "arenas": dict(reg.get("arenas") or {}),
+    }
+    CUSTOM_ARENAS_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def normalize_story_type(raw: str) -> str:
+    return re.sub(r"[^a-z0-9_]+", "_", str(raw or "").lower()).strip("_")[:40]
+
+
+def add_custom_story_type(raw: str) -> str:
+    slug = normalize_story_type(raw)
+    if not slug:
+        raise ValueError("Story type name is required (e.g. courtroom_drama)")
+    reg = load_custom_arenas_registry()
+    if slug not in reg["story_types"]:
+        reg["story_types"].append(slug)
+        save_custom_arenas_registry(reg)
+    return slug
+
+
+def delete_custom_story_type(raw: str) -> None:
+    slug = normalize_story_type(raw)
+    reg = load_custom_arenas_registry()
+    reg["story_types"] = [s for s in reg["story_types"] if s != slug]
+    save_custom_arenas_registry(reg)
+
+
+def forge_custom_arena(
+    description: str,
+    story_type: str = "",
+    arena_id: str = "",
+    provider: str = "",
+    model: str = "",
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Turn a plain-English arena description into a complete Three.js Custom Arena + optional Story Type."""
+    load_dotenv(ROOT / ".env", override=True)
+    import llm_router
+
+    slug_hint = arena_id.strip() or ("arena_" + re.sub(r"[^a-z0-9]+", "_", description.lower()).strip("_")[:28])
+    st_slug = normalize_story_type(story_type)
+    sys_prompt = (
+        "You are a Three.js 3D Environment Artist building a reusable vertical-video (9:16) Arena for the Fiblets engine.\n"
+        "Return ONLY valid JSON matching this schema:\n"
+        "{\n"
+        '  "id": "arena_<snake_case>",\n'
+        '  "name": "Human Readable Arena Name",\n'
+        '  "description": "1-sentence visual summary",\n'
+        '  "story_type": "<snake_case_pillar_or_empty>",\n'
+        '  "lighting": "day|golden|indoor_warm|office_cool|night_moon",\n'
+        '  "sky_color": "#hex",\n'
+        '  "ground_color": "#hex",\n'
+        '  "is_indoor": true,\n'
+        '  "anchors": {\n'
+        '    "surface_left": [-1.45, 0, 0.35],\n'
+        '    "surface_right": [1.45, 0, 0.35],\n'
+        '    "surface_center": [0, 0, 0.25],\n'
+        '    "hero_prop": [0, 0, -1.35]\n'
+        "  },\n"
+        '  "code": "// Pure Three.js JS body (Available: THREE, root). Add all meshes to `root`. Optional: root.userData.update = (t) => {...};"\n'
+        "}\n"
+        "THREE.JS ARENA CRAFT RULES:\n"
+        "1. Coordinate system: y=0 is the floor. Camera looks from +Z (around z=+4..+7) toward z=-2..+1.\n"
+        "2. Keep the actor stage zone (x=-2.2..+2.2, z=-0.4..+1.5) CLEAR so characters never clip into walls/furniture.\n"
+        "3. Place main architectural backdrop at z=-2.2..-5.5 (walls, arches, windows, furniture, signs, trees, lighting props) with rich detail (10-30 meshes, crisp CanvasTexture signage if relevant).\n"
+        "4. Use `THREE.MeshStandardMaterial` with `metalness <= 0.15` and vivid hex colors. NEVER use external textures, URLs, or `import` statements.\n"
+        "5. Code must be self-contained plain ES6 JavaScript that adds all objects to `root`."
+    )
+    user_prompt = (
+        f"Build a detailed Three.js 3D Arena from this English description:\n"
+        f"Arena ID hint: {slug_hint}\n"
+        f"Story Type (pillar): {st_slug or '(pick a fitting snake_case story type)'}\n"
+        f"Description: {description}"
+    )
+    arena_model, meta = llm_router.generate_validated_json(
+        system_prompt=sys_prompt,
+        user_prompt=user_prompt,
+        model_cls=CustomArenaModel,
+        force_provider=provider,
+        force_model=model,
+        temperature=0.4,
+        max_tokens=4096,
+    )
+    arena_dict = arena_model.model_dump()
+    if arena_id.strip():
+        arena_dict["id"] = CustomArenaModel.normalize_arena_id(arena_id)
+    if st_slug:
+        arena_dict["story_type"] = st_slug
+
+    reg = load_custom_arenas_registry()
+    reg["arenas"][arena_dict["id"]] = arena_dict
+    final_st = normalize_story_type(arena_dict.get("story_type", ""))
+    if final_st and final_st not in reg["story_types"]:
+        reg["story_types"].append(final_st)
+    save_custom_arenas_registry(reg)
+    return arena_dict, meta
+
+
+def import_custom_arena(
+    raw_input: str,
+    arena_id: str = "",
+    story_type: str = "",
+    name: str = "",
+    description: str = "",
+) -> dict[str, Any]:
+    """Import a Gemini-refined JSON blueprint OR raw Three.js arena JS code (0 LLM tokens)."""
+    txt = str(raw_input or "").strip()
+    if not txt:
+        raise ValueError("Paste Gemini's refined JSON or Three.js arena code first.")
+    fence = re.search(r"```(?:json|js|javascript)?\s*([\s\S]*?)```", txt)
+    if fence:
+        txt = fence.group(1).strip()
+
+    if txt.startswith("{"):
+        parsed = json.loads(txt)
+        if not isinstance(parsed, dict) or not parsed.get("code"):
+            raise ValueError("Arena JSON must include a 'code' field with Three.js JS.")
+        if arena_id.strip():
+            parsed["id"] = arena_id.strip()
+        if story_type.strip():
+            parsed["story_type"] = normalize_story_type(story_type)
+        if name.strip():
+            parsed["name"] = name.strip()
+        if description.strip() and not parsed.get("description"):
+            parsed["description"] = description.strip()
+        parsed.setdefault("id", "arena_custom")
+        parsed.setdefault("name", parsed["id"].replace("arena_", "").replace("_", " ").title())
+        model = CustomArenaModel.model_validate(parsed)
+    else:
+        aid = arena_id.strip() or f"arena_{int(time.time()) % 100000}"
+        model = CustomArenaModel(
+            id=aid,
+            name=name.strip() or aid.replace("arena_", "").replace("_", " ").title(),
+            description=description.strip() or "Custom Three.js Arena",
+            story_type=normalize_story_type(story_type),
+            code=txt,
+        )
+
+    arena_dict = model.model_dump()
+    reg = load_custom_arenas_registry()
+    reg["arenas"][arena_dict["id"]] = arena_dict
+    final_st = normalize_story_type(arena_dict.get("story_type", ""))
+    if final_st and final_st not in reg["story_types"]:
+        reg["story_types"].append(final_st)
+    save_custom_arenas_registry(reg)
+    return arena_dict

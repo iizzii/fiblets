@@ -58,7 +58,7 @@ export const HeroPropSchema = z.enum([
 ]);
 export type HeroPropId = z.infer<typeof HeroPropSchema>;
 
-export const PillarSchema = z.enum([
+export const BuiltinPillarSchema = z.enum([
   "engineering",
   "wartime",
   "loophole",
@@ -75,6 +75,7 @@ export const PillarSchema = z.enum([
   "accidental_invention",
   "epic_fail",
 ]);
+export const PillarSchema = z.union([BuiltinPillarSchema, z.string().min(1)]);
 export type PillarId = z.infer<typeof PillarSchema>;
 
 export const MusicTrackSchema = z.enum([
@@ -280,6 +281,7 @@ export const WorldConfigSchema = z
     landmark: z.enum(["armored_tree", "watchtower", "statue", "crate", "none"]).default("armored_tree"),
     banner_text: z.string().default("CENTRAL TERMINAL"),
     hull_cutaway: z.boolean().default(true),
+    custom_arena: z.string().nullable().optional(),
   })
   .default({});
 export type WorldConfig = z.infer<typeof WorldConfigSchema>;

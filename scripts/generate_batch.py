@@ -199,23 +199,7 @@ SfxCue = Literal[
 GagFxType = Literal[
     "none", "anger_purple", "eye_glint", "bullet_time", "sweat_drop", "impact_sparks", "speech_wink", "decoy_prop"
 ]
-PillarType = Literal[
-    "engineering",
-    "wartime",
-    "loophole",
-    "design_secret",
-    "engineering_loophole",
-    "historical_trick",
-    "heist_loophole",
-    "malicious_compliance",
-    "petty_revenge",
-    "dumb_genius",
-    "absurd_law",
-    "corporate_blunder",
-    "animal_mastermind",
-    "accidental_invention",
-    "epic_fail",
-]
+PillarType = str
 
 PROP_DYNAMIC_ANCHORS = {
     "prop_deck",
@@ -278,6 +262,7 @@ class WorldConfigModel(BaseModel):
     landmark: Literal["armored_tree", "watchtower", "statue", "crate", "none"] = "armored_tree"
     banner_text: str = "CENTRAL TERMINAL"
     hull_cutaway: bool = True
+    custom_arena: Optional[str] = None
 
 
 VALID_OUTFITS = {

@@ -1731,6 +1731,20 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_json(asset_builder.get_live_asset_catalog())
             return
 
+        if path == "/api/arenas":
+            self.send_json(asset_builder.load_custom_arenas_registry())
+            return
+
+        if path.startswith("/api/arenas/"):
+            aid = unquote(path[len("/api/arenas/"):]).strip("/")
+            reg = asset_builder.load_custom_arenas_registry()
+            bp = (reg.get("arenas") or {}).get(aid)
+            if not bp:
+                self.send_json({"error": f"Custom arena '{aid}' not found"}, status=404)
+                return
+            self.send_json({"ok": True, "arena": bp})
+            return
+
         if path.startswith("/api/assets/custom/"):
             aid = unquote(path[len("/api/assets/custom/"):]).strip("/")
             assets = asset_builder.load_custom_assets()
@@ -1811,6 +1825,74 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
+
+        if self.path == "/api/arenas/forge":
+            desc = str(body.get("description", "")).strip()
+            story_type = str(body.get("story_type", "")).strip()
+            arena_id = str(body.get("arena_id", "")).strip()
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            if not desc:
+                self.send_json({"error": "Describe the arena in plain English first."}, status=400)
+                return
+            try:
+                arena, meta = asset_builder.forge_custom_arena(
+                    desc, story_type=story_type, arena_id=arena_id, provider=provider, model=model
+                )
+                log_line(f"Forged custom 3D arena '{arena['id']}' via {meta.get('provider')} ({meta.get('model')})")
+                self.send_json({"ok": True, "arena": arena, "provider": meta.get("provider"), "model": meta.get("model")})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/arenas/import":
+            raw_code = str(body.get("code", "")).strip()
+            arena_id = str(body.get("arena_id", "")).strip()
+            story_type = str(body.get("story_type", "")).strip()
+            name = str(body.get("name", "")).strip()
+            desc = str(body.get("description", "")).strip()
+            try:
+                arena = asset_builder.import_custom_arena(
+                    raw_code, arena_id=arena_id, story_type=story_type, name=name, description=desc
+                )
+                log_line(f"Constructed custom 3D arena '{arena['id']}' (0 tokens)")
+                self.send_json({"ok": True, "arena": arena})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=400)
+            return
+
+        if self.path == "/api/arenas/story-type":
+            st = str(body.get("story_type", "")).strip()
+            action = str(body.get("action", "add")).strip()
+            try:
+                if action == "delete":
+                    asset_builder.delete_custom_story_type(st)
+                    self.send_json({"ok": True, "deleted": st})
+                else:
+                    slug = asset_builder.add_custom_story_type(st)
+                    self.send_json({"ok": True, "story_type": slug})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=400)
+            return
+
+        if self.path == "/api/arenas/delete":
+            aid = str(body.get("arena_id", "")).strip()
+            reg = asset_builder.load_custom_arenas_registry()
+            if aid not in reg.get("arenas", {}):
+                self.send_json({"error": f"Custom arena '{aid}' not found"}, status=404)
+                return
+            del reg["arenas"][aid]
+            asset_builder.save_custom_arenas_registry(reg)
+            self.send_json({"ok": True, "deleted": aid})
+            return
+
+        if self.path == "/api/arenas/push":
+            try:
+                sync_and_push_state(["src/data/custom_arenas.json"], "feat: sync custom 3D arenas & story types from Studio", build_env())
+                self.send_json({"ok": True})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=500)
+            return
 
         if self.path == "/api/assets/import-code":
             raw_code = str(body.get("code", "")).strip()

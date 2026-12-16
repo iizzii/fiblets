@@ -12,6 +12,7 @@ import { NOINK } from "../post/ink";
 import { cloudHD } from "../sets/paint";
 import { V } from "../sets/build";
 import { buildStoryWorld } from "../worlds";
+import { buildCustomArena } from "../worlds/CustomArenaRenderer";
 import type { BuiltWorld } from "../worlds/types";
 import { buildHeroProp, type HeroPropInstance } from "../props/HeroPropRegistry";
 import { assembleCustomAssetGroup, getCustomAsset, type BuiltCustomProp } from "../props/CustomAssetRenderer";
@@ -126,13 +127,15 @@ export class ComedyWorld {
     this.sun.shadow.mapSize.set(2048, 2048);
     R.add(this.hemi, this.sun, this.sun.target);
 
-    this.storyWorld = buildStoryWorld(episode.world, episode.world_config, R);
-    // Apply subtle 35% theme palette tint to world shell geometry only (never heroProp),
+    const customArenaId = episode.world_config?.custom_arena || "";
+    const builtCustom = customArenaId ? buildCustomArena(customArenaId, episode.world, R) : null;
+    this.storyWorld = builtCustom ?? buildStoryWorld(episode.world, episode.world_config, R);
+    // Apply subtle 35% theme palette tint to built-in world shell geometry only (never custom arenas or heroProp),
     // deduplicating shared materials so reused MeshLambertMaterials are never multi-tinted.
     const wallC = new THREE.Color(theme.wallTint);
     const ugC = theme.undergroundTint ? new THREE.Color(theme.undergroundTint) : null;
     const tintedMats = new Map<THREE.Material, "wall" | "ug">();
-    R.traverse((obj) => {
+    if (!builtCustom) R.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       const mat = obj.material;
       if (mat instanceof THREE.MeshLambertMaterial) {
