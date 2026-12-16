@@ -428,8 +428,14 @@ root.add(body);
         </div>
       </div>
       <div id="jobProgress" class="muted" style="margin-bottom:8px">Idle</div>
-      <div id="jobErrorBanner" style="display:none; background:rgba(239,68,68,0.14); border:1px solid var(--danger); color:#fca5a5; border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:13px; font-weight:600"></div>
-      <div id="logBox" class="log-box">Waiting for job...</div>
+      <div id="jobErrorBanner" style="display:none; background:rgba(239,68,68,0.14); border:1px solid var(--danger); color:#fca5a5; border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:13px; font-weight:600; align-items:flex-start; justify-content:space-between; gap:10px">
+        <span id="jobErrorText" style="flex:1; word-break:break-word; user-select:text"></span>
+        <button class="small" title="Copy error to clipboard" onclick="copyTextToClipboard(document.getElementById('jobErrorText').textContent, this)" style="flex-shrink:0; padding:3px 8px">📋 Copy</button>
+      </div>
+      <div style="position:relative">
+        <button class="small" title="Copy logs to clipboard" onclick="copyTextToClipboard(document.getElementById('logBox').textContent, this)" style="position:absolute; top:6px; right:8px; z-index:2; padding:2px 7px; font-size:11px; opacity:.85">📋</button>
+        <div id="logBox" class="log-box">Waiting for job...</div>
+      </div>
     </section>
 
     <!-- 3. RENDERED BATCHES & PREVIEW CONTROLS -->
@@ -672,13 +678,61 @@ root.add(body);
         .replace(/'/g, "&#39;");
     }
 
+    async function copyTextToClipboard(text, btn) {
+      const val = String(text || "");
+      if (!val) return;
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(val);
+          ok = true;
+        }
+      } catch (e) {}
+      if (!ok) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = val;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand("copy");
+          ta.remove();
+        } catch (e) {}
+      }
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = ok ? "✓ Copied" : "Failed";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      }
+    }
+
     function toast(msg, isError = false) {
+      const errFlag = isError === true || isError === "error";
       const wrap = document.getElementById("toastWrap");
       const el = document.createElement("div");
-      el.className = "toast" + (isError ? " err" : "");
-      el.textContent = msg;
+      el.className = "toast" + (errFlag ? " err" : "");
+      el.style.display = "flex";
+      el.style.alignItems = "flex-start";
+      el.style.justifyContent = "space-between";
+      el.style.gap = "8px";
+      const span = document.createElement("span");
+      span.style.userSelect = "text";
+      span.style.wordBreak = "break-word";
+      span.textContent = msg;
+      el.appendChild(span);
+      if (errFlag) {
+        const cp = document.createElement("button");
+        cp.className = "small";
+        cp.title = "Copy error to clipboard";
+        cp.textContent = "📋";
+        cp.style.padding = "2px 6px";
+        cp.style.flexShrink = "0";
+        cp.onclick = (e) => { e.stopPropagation(); copyTextToClipboard(msg, cp); };
+        el.appendChild(cp);
+      }
       wrap.appendChild(el);
-      setTimeout(() => el.remove(), 4500);
+      setTimeout(() => el.remove(), errFlag ? 8500 : 4500);
     }
 
     function applyTheme(theme) {
@@ -1593,9 +1647,11 @@ root.add(body);
 
         document.getElementById("jobProgress").textContent = busy ? `Processing: ${progText}` : (progText || "Idle");
         const errBanner = document.getElementById("jobErrorBanner");
+        const errTextEl = document.getElementById("jobErrorText");
         if (lastErr) {
-          errBanner.textContent = "Run Failed: " + lastErr;
-          errBanner.style.display = "block";
+          const fullErr = "Run Failed: " + lastErr;
+          if (errTextEl && errTextEl.textContent !== fullErr) errTextEl.textContent = fullErr;
+          errBanner.style.display = "flex";
           if ((wasRunning && !busy) || lastErr !== lastSeenError) {
             lastSeenError = lastErr;
             toast("Run failed: " + lastErr, true);
