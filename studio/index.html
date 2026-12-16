@@ -386,6 +386,27 @@
               <button class="primary small" id="btnForgeAsset" onclick="forgeCustomAssetUI()">Forge 3D Asset</button>
             </div>
             <div id="customAssetsList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; max-height:110px; overflow:auto"></div>
+            <details style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px">
+              <summary style="cursor:pointer; font-size:12px; font-weight:600; color:var(--accent)">⚡ Drop / Paste Three.js Asset Code (Instant 3D Render · 0 Tokens)</summary>
+              <div id="codeDropZone" style="margin-top:8px; padding:8px; border:1px dashed var(--border); border-radius:8px; background:rgba(15,23,42,.35)">
+                <div class="row" style="gap:6px; margin-bottom:6px">
+                  <input id="dropAssetIdInput" style="flex:1; font-size:12px" placeholder="Asset ID (optional, e.g. custom_cyber_car)" />
+                  <input id="dropAssetFileInput" type="file" accept=".js,.mjs,.ts,.json,.txt" style="font-size:11px; max-width:190px" onchange="handleAssetCodeFile(this.files[0])" />
+                </div>
+                <textarea id="dropAssetCodeInput" rows="5" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px" placeholder="// Drop a .js / .json file here or paste Three.js code (Available: THREE, root):
+const body = new THREE.Mesh(new THREE.BoxGeometry(2, 0.8, 1), new THREE.MeshStandardMaterial({ color: '#e11d48' }));
+body.position.y = 0.6;
+root.add(body);
+// Optional animation: root.userData.update = (t) => { body.rotation.y = t; };"></textarea>
+                <div class="row between" style="margin-top:6px; gap:6px">
+                  <span class="muted" style="font-size:11px">Supports raw Three.js JS or Blueprint JSON</span>
+                  <div class="row" style="gap:6px">
+                    <button class="small" onclick="previewDroppedAssetCode()">▶ Render Preview Now</button>
+                    <button class="primary small" onclick="saveAndRenderDroppedAsset()">💾 Save &amp; Render 3D</button>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -1745,11 +1766,11 @@
       return new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
     }
 
-    async function openAssetPreview(assetId) {
+    async function openAssetPreview(assetId, inlineBlueprint = null) {
       closeAssetPreview();
       const dlg = document.getElementById("assetPreviewModal");
       const wrap = document.getElementById("assetPreviewCanvasWrap");
-      document.getElementById("assetPrevTitle").textContent = assetId;
+      document.getElementById("assetPrevTitle").textContent = inlineBlueprint ? (inlineBlueprint.name || "Live Code Preview") : assetId;
       document.getElementById("assetPrevSub").textContent = "Loading 3D blueprint...";
       document.getElementById("assetPrevMeta").textContent = "";
       wrap.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px">Loading 3D preview...</div>`;
@@ -1757,15 +1778,18 @@
       dlg.oncancel = () => closeAssetPreview();
 
       try {
-        const [res, THREE] = await Promise.all([
-          api(`/api/assets/custom/${encodeURIComponent(assetId)}`),
+        const [bp, THREE] = await Promise.all([
+          inlineBlueprint
+            ? Promise.resolve(inlineBlueprint)
+            : api(`/api/assets/custom/${encodeURIComponent(assetId)}`).then(res => {
+                if (!res.ok || !res.asset) throw new Error(res.error || "Asset not found");
+                return res.asset;
+              }),
           window._THREE ? Promise.resolve(window._THREE) : import("/vendor/three.module.js").then(m => (window._THREE = m)),
         ]);
-        if (!res.ok || !res.asset) throw new Error(res.error || "Asset not found");
-        const bp = res.asset;
-        assetPrevState.assetId = bp.id;
-        document.getElementById("assetPrevTitle").textContent = `${bp.name || bp.id}`;
-        document.getElementById("assetPrevSub").textContent = `${bp.id} · ${bp.category || "prop"} · ${(bp.parts || []).length} parts · W:${bp.propWidth ?? "?"} H:${bp.height ?? "?"}`;
+        assetPrevState.assetId = bp.id || "";
+        document.getElementById("assetPrevTitle").textContent = `${bp.name || bp.id || "Live 3D Preview"}`;
+        document.getElementById("assetPrevSub").textContent = `${bp.id || "(unsaved)"} · ${bp.code ? "Three.js Code" : (bp.parts || []).length + " parts"} · ${bp.category || "prop"}`;
         const anchorsStr = bp.anchors ? Object.keys(bp.anchors).join(", ") : "none";
         document.getElementById("assetPrevMeta").innerHTML = `${escHtml(bp.description || "")}<br/><strong>Anchors:</strong> <code>${escHtml(anchorsStr)}</code>`;
 
@@ -1792,8 +1816,19 @@
 
         const root = new THREE.Group();
         const animEntries = [];
+        let codeUpdate = null;
+        if (bp.code && bp.code.trim()) {
+          const fn = new Function("THREE", "root", bp.code);
+          const out = fn(THREE, root);
+          if (out && out.isObject3D && out !== root) root.add(out);
+          else if (out && typeof out === "object") {
+            if (out.object && out.object.isObject3D && out.object !== root) root.add(out.object);
+            if (typeof out.update === "function") codeUpdate = out.update;
+          }
+          if (!codeUpdate && typeof root.userData?.update === "function") codeUpdate = root.userData.update;
+        }
         (bp.parts || []).forEach((part) => {
-          const obj = _buildPreviewPart(THREE, part, bp.id);
+          const obj = _buildPreviewPart(THREE, part, bp.id || "preview");
           const [px, py, pz] = part.pos || [0, 0, 0];
           obj.position.set(px, py, pz);
           if (part.rot) obj.rotation.set(part.rot[0], part.rot[1], part.rot[2]);
@@ -1839,6 +1874,9 @@
           const t = (now - t0) * 0.001;
           if (!dragging && document.getElementById("assetPrevSpin")?.checked) yaw += 0.0065;
           const doAnim = !!document.getElementById("assetPrevAnim")?.checked;
+          if (doAnim && codeUpdate) {
+            try { codeUpdate(t); } catch (e) {}
+          }
           for (const e of animEntries) {
             e.obj.position.copy(e.basePos);
             e.obj.rotation.copy(e.baseRot);
@@ -1862,6 +1900,67 @@
         assetPrevState.raf = requestAnimationFrame(tick);
       } catch (err) {
         wrap.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fca5a5;font-size:13px;padding:16px">Preview error: ${escHtml(err.message)}</div>`;
+      }
+    }
+
+    function handleAssetCodeFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const ta = document.getElementById("dropAssetCodeInput");
+        if (ta) ta.value = String(reader.result || "");
+        const idInp = document.getElementById("dropAssetIdInput");
+        if (idInp && !idInp.value.trim()) {
+          idInp.value = "custom_" + file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9_]+/g, "_");
+        }
+        toast(`Loaded ${file.name} — click Render Preview or Save & Render`, "success");
+      };
+      reader.readAsText(file);
+    }
+
+    (function wireCodeDropZone() {
+      const dz = document.getElementById("codeDropZone");
+      if (!dz) return;
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.style.borderColor = "var(--accent)"; });
+      dz.addEventListener("dragleave", () => { dz.style.borderColor = "var(--border)"; });
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.style.borderColor = "var(--border)";
+        if (e.dataTransfer?.files?.length) handleAssetCodeFile(e.dataTransfer.files[0]);
+      });
+    })();
+
+    function previewDroppedAssetCode() {
+      const code = (document.getElementById("dropAssetCodeInput")?.value || "").trim();
+      const idVal = (document.getElementById("dropAssetIdInput")?.value || "").trim() || "live_preview";
+      if (!code) return toast("Paste or drop Three.js code first!", "error");
+      if (code.startsWith("{")) {
+        try {
+          const bp = JSON.parse(code);
+          openAssetPreview(bp.id || idVal, bp);
+        } catch (e) {
+          toast("Invalid JSON: " + e.message, "error");
+        }
+      } else {
+        openAssetPreview(idVal, { id: idVal, name: idVal, description: "Unsaved live Three.js preview", category: "prop", parts: [], code });
+      }
+    }
+
+    async function saveAndRenderDroppedAsset() {
+      const code = (document.getElementById("dropAssetCodeInput")?.value || "").trim();
+      const idVal = (document.getElementById("dropAssetIdInput")?.value || "").trim();
+      if (!code) return toast("Paste or drop Three.js code first!", "error");
+      try {
+        const res = await api("/api/assets/import-code", {
+          method: "POST",
+          body: JSON.stringify({ id: idVal, name: idVal, code }),
+        });
+        if (res.error) throw new Error(res.error);
+        toast(`Saved '${res.asset.id}' (0 tokens)! Opening 3D preview...`, "success");
+        await loadAssetCatalog();
+        openAssetPreview(res.asset.id);
+      } catch (e) {
+        toast("Save failed: " + e.message, "error");
       }
     }
 

@@ -60,6 +60,7 @@ export type CustomAssetBlueprint = {
   focusY?: number;
   anchors?: Record<string, [number, number, number]>;
   parts: CustomAssetPart[];
+  code?: string;
 };
 
 type CustomAssetsRegistry = {
@@ -210,6 +211,34 @@ export function assembleCustomAssetGroup(bp: CustomAssetBlueprint): BuiltCustomP
   };
   const entries: AnimEntry[] = [];
 
+  let codeUpdate: ((t: number, shot: Shot, prog: number) => void) | null = null;
+  if (bp.code && bp.code.trim()) {
+    try {
+      const fn = new Function("THREE", "root", "helpers", bp.code);
+      const res = fn(THREE, root, { twoTone, ctex, NOINK });
+      if (res instanceof THREE.Object3D && res !== root) {
+        root.add(res);
+      } else if (res && typeof res === "object") {
+        if (res.object instanceof THREE.Object3D && res.object !== root) root.add(res.object);
+        if (typeof res.update === "function") codeUpdate = res.update;
+      }
+      if (!codeUpdate && typeof root.userData?.update === "function") {
+        codeUpdate = root.userData.update;
+      }
+      root.traverse((c) => {
+        if (c instanceof THREE.Mesh) {
+          c.castShadow = true;
+          c.receiveShadow = true;
+        }
+      });
+    } catch (err) {
+      console.error(`[CustomAssetRenderer] Failed to execute code for '${bp.id}':`, err);
+      const fallback = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), makeToneMat("#ef4444"));
+      fallback.position.y = 0.5;
+      root.add(fallback);
+    }
+  }
+
   (bp.parts || []).forEach((part, idx) => {
     const obj = buildPartObject(part, bp.id, idx);
     const [px, py, pz] = part.pos || [0, 0, 0];
@@ -240,6 +269,13 @@ export function assembleCustomAssetGroup(bp: CustomAssetBlueprint): BuiltCustomP
   });
 
   const update = (t: number, shot: Shot, prog: number) => {
+    if (codeUpdate) {
+      try {
+        codeUpdate(t, shot, prog);
+      } catch (err) {
+        console.error(`[CustomAssetRenderer] update() error in '${bp.id}':`, err);
+      }
+    }
     const st = (shot?.prop_state || "hook_idle").toLowerCase();
     const isCut = shot?.rig?.type === "cutaway_reveal";
     const moving = st === "action_build" || st === "tension_peak" || st === "twist_reveal";

@@ -1812,6 +1812,53 @@ class StudioHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
 
+        if self.path == "/api/assets/import-code":
+            raw_code = str(body.get("code", "")).strip()
+            raw_id = str(body.get("id", "")).strip()
+            raw_name = str(body.get("name", "")).strip()
+            raw_desc = str(body.get("description", "")).strip()
+            raw_cat = str(body.get("category", "prop")).strip() or "prop"
+            if not raw_code:
+                self.send_json({"error": "Paste or drop Three.js JS code or Custom Asset JSON first."}, status=400)
+                return
+            try:
+                assets = asset_builder.load_custom_assets()
+                bp: dict[str, Any]
+                if raw_code.startswith("{"):
+                    parsed = json.loads(raw_code)
+                    if not isinstance(parsed, dict) or not isinstance(parsed.get("parts"), list):
+                        raise ValueError("JSON must be a CustomAssetBlueprint object with a 'parts' array.")
+                    bp = parsed
+                    aid = str(bp.get("id") or raw_id or raw_name or "dropped_asset").strip()
+                else:
+                    aid = raw_id or raw_name or f"code_{int(time.time()) % 100000}"
+                    bp = {
+                        "id": aid,
+                        "name": raw_name or aid,
+                        "description": raw_desc or "Custom Three.js code asset",
+                        "category": raw_cat,
+                        "height": float(body.get("height") or 2.0),
+                        "propWidth": float(body.get("propWidth") or 2.2),
+                        "focusY": float(body.get("focusY") or 1.0),
+                        "parts": [],
+                        "code": raw_code,
+                    }
+                slug = re.sub(r"[^a-z0-9_]+", "_", aid.lower()).strip("_") or "asset"
+                if not slug.startswith("custom_"):
+                    slug = f"custom_{slug}"
+                bp["id"] = slug
+                bp.setdefault("name", raw_name or slug.replace("custom_", "").replace("_", " ").title())
+                bp.setdefault("description", raw_desc or "Custom Three.js asset")
+                bp.setdefault("category", raw_cat)
+                bp.setdefault("parts", [])
+                assets[slug] = bp
+                asset_builder.save_custom_assets(assets)
+                log_line(f"Saved custom 3D code asset '{slug}' (0 tokens)")
+                self.send_json({"ok": True, "asset": bp})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, status=400)
+            return
+
         if self.path == "/api/assets/forge":
             desc = str(body.get("description", "")).strip()
             asset_id = str(body.get("asset_id", "")).strip()
