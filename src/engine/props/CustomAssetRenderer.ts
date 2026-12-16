@@ -90,10 +90,15 @@ function preserveTrueAssetColor(mat: THREE.Material): void {
   }
   if ("emissive" in m && m.emissive instanceof THREE.Color) {
     // Add true-hue self-fill so warm/golden episode lights never turn custom assets dark yellowish.
+    // CRITICAL: When a texture `map` is present (e.g. CanvasTexture document/label), also bind
+    // `emissiveMap = m.map` so solid white emissive never washes out the texture into a blank page!
     const existingEmissive = m.emissive.r + m.emissive.g + m.emissive.b;
     if (existingEmissive < 0.05) {
+      if (m.map && "emissiveMap" in m && !m.emissiveMap) {
+        m.emissiveMap = m.map;
+      }
       m.emissive.copy(m.color);
-      m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.34);
+      m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, m.map ? 0.22 : 0.28);
     }
   }
 }
