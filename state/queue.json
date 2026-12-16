@@ -729,6 +729,52 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261215_seed_10",
+      "publish_date": "2026-12-28",
+      "uploaded_at": "2026-12-16T17:48:48Z",
+      "release_tag": "batch-2026-12-16-231841",
+      "asset_name": "ep_20261215_seed_10.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-16-231841/ep_20261215_seed_10.mp4",
+      "youtube_title": "The 72-Foot Drain Hole Built Into a California Lake #Shorts",
+      "youtube_description": "Why Monticello Dam has a 72-foot-wide Morning Glory Spillway funnel in the middle of Lake Berryessa\u2014draining 48,000 cubic feet per second with zero motors or electricity. #Shorts",
+      "youtube_tags": [
+        "monticello dam",
+        "glory hole spillway",
+        "lake berryessa",
+        "engineering",
+        "design secret",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets"
+      ],
+      "youtube_comment": "Does the giant Monticello Dam drain hole amaze you or totally freak you out? \ud83d\udc47",
+      "instagram_caption": "Engineers built a 72-foot bathtub drain in the middle of a California lake\u2014and it swallows 48,000 cubic feet per second with zero electricity.\n\nDrop your thoughts below \ud83d\udc47\n\n#monticellodam #gloryholespillway #lakeberryessa #engineering #designsecret #shorts #truestory #animatedstory #didyouknow #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag someone who is terrified of giant drain holes \ud83c\udf0a\ud83d\udd73\ufe0f",
+      "facebook_description": "Built right into California's Lake Berryessa is a 72-foot concrete drain funnel that swallows 48,000 cubic feet of floodwater every second\u2014with zero pumps or motors! #engineering #dam #california #physics",
+      "facebook_comment": "In dry summers the concrete bell-mouth sits completely exposed like a giant stone tower sticking out of the lake.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }

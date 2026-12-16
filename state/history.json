@@ -306,6 +306,20 @@
       "premise_summary": "The President Who Fell Out of His Own Moving Train",
       "punchline_summary": "Always lock the window before a train nap.",
       "topic_category": "historical_comedy"
+    },
+    {
+      "episode_id": "ep_20261215_seed_10",
+      "created_date": "2026-12-16",
+      "publish_date": "2026-12-28",
+      "world": "ocean_vessel",
+      "cast": [
+        "hydro",
+        "inspector"
+      ],
+      "title": "The Giant Drain Hole Built Into a Dam",
+      "premise_summary": "The Giant Drain Hole Built Into a Dam",
+      "punchline_summary": "Smartest engineering on earth, powered by pure gravity.",
+      "topic_category": "design_secret"
     }
   ]
 }

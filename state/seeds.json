@@ -259,7 +259,7 @@
         "wooden_city",
         "bomber_decoy"
       ],
-      "status": "rendered",
+      "status": "queued",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": [
