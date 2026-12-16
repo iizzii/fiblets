@@ -302,6 +302,33 @@ export const CastRoleSchema = z.object({
 });
 export type CastRole = z.infer<typeof CastRoleSchema>;
 
+export const ActorMotionTypeSchema = z.enum([
+  "idle",
+  "walk",
+  "run",
+  "jump",
+  "fall",
+  "launch",
+  "trip_tumble",
+  "climb",
+  "slide",
+  "float",
+]);
+export type ActorMotionType = z.infer<typeof ActorMotionTypeSchema>;
+
+export const ActorMotionSchema = z.object({
+  type: ActorMotionTypeSchema.default("idle"),
+  from_pos: z.tuple([z.number(), z.number(), z.number()]).nullable().optional(),
+  to_pos: z.tuple([z.number(), z.number(), z.number()]).nullable().optional(),
+  arc_height: z.number().nullable().optional(),
+  spin: z.tuple([z.number(), z.number(), z.number()]).nullable().optional(),
+  start_prog: z.number().min(0).max(1).default(0.0),
+  end_prog: z.number().min(0).max(1).default(1.0),
+  detach_at_prog: z.number().min(0).max(1).nullable().optional(),
+  bounce: z.number().min(0).max(1).default(0.0),
+});
+export type ActorMotion = z.infer<typeof ActorMotionSchema>;
+
 export const ActorShotStateSchema = z.object({
   id: z.string().min(1),
   anchor: z.union([z.string(), z.tuple([z.number(), z.number(), z.number()])]).default("surface_left"),
@@ -321,6 +348,8 @@ export const ActorShotStateSchema = z.object({
   mount_point: z.string().nullable().optional(),
   /** Optional local/world offset [x, y, z] applied at the mount point */
   mount_offset: z.tuple([z.number(), z.number(), z.number()]).nullable().optional(),
+  /** Optional reusable locomotion / physics motion (walk, run, jump, fall, launch, trip_tumble, climb, slide, float) */
+  motion: ActorMotionSchema.nullable().optional(),
 });
 export type ActorShotState = z.infer<typeof ActorShotStateSchema>;
 

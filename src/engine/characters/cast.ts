@@ -216,6 +216,8 @@ export type Place = {
   y: number;
   z: number;
   scale?: number;
+  scaleY?: number;
+  rotOffset?: V3;
   size: [number, number, number];
   dirtyExtras?: boolean;
 };
@@ -299,6 +301,8 @@ export type ActorFrameInput = {
   shotTime: number;
   swapFrames: number[];
   sfxBurstU?: number;
+  rotOffset?: V3;
+  scaleY?: number;
 };
 
 const tmp = new THREE.Vector3();
@@ -353,6 +357,8 @@ export function buildCastStage(
       y,
       z,
       size,
+      rotOffset: a.rotOffset,
+      scaleY: a.scaleY,
       dirtyExtras: a.role.outfit === "white_robe_dirty",
       draw: (p) => drawCharacter(p, a.role, poseOpts),
     });

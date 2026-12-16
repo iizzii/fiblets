@@ -342,6 +342,54 @@ class CastRoleModel(BaseModel):
         return data
 
 
+VALID_MOTION_TYPES = {
+    "idle", "walk", "run", "jump", "fall", "launch", "trip_tumble", "climb", "slide", "float",
+}
+
+
+class ActorMotionModel(BaseModel):
+    type: Literal[
+        "idle", "walk", "run", "jump", "fall", "launch", "trip_tumble", "climb", "slide", "float"
+    ] = "idle"
+    from_pos: Optional[list[float]] = None
+    to_pos: Optional[list[float]] = None
+    arc_height: Optional[float] = None
+    spin: Optional[list[float]] = None
+    start_prog: float = Field(default=0.0, ge=0.0, le=1.0)
+    end_prog: float = Field(default=1.0, ge=0.0, le=1.0)
+    detach_at_prog: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    bounce: float = Field(default=0.0, ge=0.0, le=1.0)
+
+    @model_validator(mode="before")
+    @classmethod
+    def sanitize_motion(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            if data.get("type") not in VALID_MOTION_TYPES:
+                data["type"] = "idle"
+            for vec_k in ("from_pos", "to_pos", "spin"):
+                v = data.get(vec_k)
+                if v is not None:
+                    if isinstance(v, (list, tuple)) and len(v) == 3:
+                        try:
+                            data[vec_k] = [float(v[0]), float(v[1]), float(v[2])]
+                        except Exception:
+                            data[vec_k] = None
+                    else:
+                        data[vec_k] = None
+            for f_k in ("start_prog", "end_prog", "detach_at_prog", "bounce"):
+                if data.get(f_k) is not None:
+                    try:
+                        data[f_k] = max(0.0, min(1.0, float(data[f_k])))
+                    except Exception:
+                        data[f_k] = None if f_k == "detach_at_prog" else 0.0
+            if data.get("arc_height") is not None:
+                try:
+                    data["arc_height"] = float(data["arc_height"])
+                except Exception:
+                    data["arc_height"] = None
+        return data
+
+
 class ActorShotStateModel(BaseModel):
     id: str = Field(min_length=1)
     anchor: str = "surface_left"
@@ -356,6 +404,7 @@ class ActorShotStateModel(BaseModel):
     mount_to: Optional[str] = None
     mount_point: Optional[str] = None
     mount_offset: Optional[list[float]] = None
+    motion: Optional[ActorMotionModel] = None
 
     @model_validator(mode="before")
     @classmethod

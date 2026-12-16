@@ -20,11 +20,14 @@ import { StoryRigsManager } from "../rigs";
 import { Actor, Fx, Pool, buildCastStage, isBurstSfx, type ActorFrameInput } from "../characters/cast";
 import {
   computeActorLivePos,
+  evaluateActorMotion,
   evaluateCamera,
   evaluateStrictMouth,
   getActorSwapFrames,
+  resolveWorldAnchor,
   shotIndexAt,
   type DofTarget,
+  type MotionEval,
 } from "../director";
 import type { CastRole, Episode, LightingPreset } from "../../schema/episode.schema";
 
@@ -246,7 +249,12 @@ export class ComedyWorld {
     return [wp.x, wp.y, wp.z];
   }
 
-  private mergedAnchors(shot?: Episode["shots"][number]): Record<string, [number, number, number]> {
+  private mergedAnchors(
+    shot?: Episode["shots"][number],
+    shotProgress = 0,
+    timeSec = 0,
+    motionOut?: Map<string, MotionEval>
+  ): Record<string, [number, number, number]> {
     const out: Record<string, [number, number, number]> = { ...this.storyWorld.anchors };
     if (this.heroProp.dynamicAnchors) {
       for (const [k, v] of Object.entries(this.heroProp.dynamicAnchors)) {
@@ -267,13 +275,32 @@ export class ComedyWorld {
     const ft = this.heroProp.focusTarget;
     out.hero_prop_focus = [ft.x, ft.y, ft.z];
 
-    // Live world positions for actors mounted to moving props/vehicles (feeds BOTH camera & actor staging!)
+    // Live world positions for mounted actors & physics/locomotion motions (feeds BOTH camera & actor staging!)
     if (shot) {
+      const shotDurFrames = Math.max(1, shot.end_frame - shot.start_frame);
       for (const a of shot.actors) {
-        if (a.visible === false || !a.mount_to) continue;
-        const mpos = this.resolveMountWorldPos(a.mount_to, a.mount_point, a.mount_offset, shot);
-        if (mpos) {
-          out[`__mounted_${a.id}`] = mpos;
+        if (a.visible === false) continue;
+        let mountPos: [number, number, number] | null = null;
+        if (a.mount_to) {
+          mountPos = this.resolveMountWorldPos(a.mount_to, a.mount_point, a.mount_offset, shot);
+          if (mountPos) {
+            out[`__mounted_${a.id}`] = mountPos;
+          }
+        }
+        if (a.motion && a.motion.type !== "idle") {
+          const basePos: [number, number, number] = mountPos ?? resolveWorldAnchor(a.anchor, out);
+          let detachOrigin: [number, number, number] | null = null;
+          const dp = a.motion.detach_at_prog;
+          if (dp != null && shotProgress >= dp && a.mount_to && !a.motion.from_pos) {
+            // Deterministically sample prop's exact world position at detach_at_prog, then restore current frame!
+            const detachTime = (shot.start_frame + dp * shotDurFrames) / this.episode.fps;
+            this.heroProp.update(detachTime, shot, dp);
+            detachOrigin = this.resolveMountWorldPos(a.mount_to, a.mount_point, a.mount_offset, shot);
+            this.heroProp.update(timeSec, shot, shotProgress);
+          }
+          const ev = evaluateActorMotion(a, basePos, shotProgress, detachOrigin);
+          out[`__motion_${a.id}`] = ev.pos;
+          motionOut?.set(a.id, ev);
         }
       }
     }
@@ -370,7 +397,8 @@ export class ComedyWorld {
         preShot.target_id !== "hero_prop" &&
         !usesPropAnchor
       );
-    const liveAnchors = this.mergedAnchors(preShot);
+    const actorMotions = new Map<string, MotionEval>();
+    const liveAnchors = this.mergedAnchors(preShot, preProg, timeSec, actorMotions);
 
     const { cam: c, dof, shotIndex, shotProgress } = evaluateCamera(ep, liveAnchors, f, {
       width: this.heroProp.propWidth,
@@ -499,6 +527,7 @@ export class ComedyWorld {
           const u = (f - shot.start_frame) / 8;
           if (u >= 0 && u < 1) sfxBurstU = u;
         }
+        const mEval = actorMotions.get(a.id);
         actorInputs.push({
           role,
           pos: [ax, ay, az],
@@ -512,6 +541,8 @@ export class ComedyWorld {
           shotTime: shotTime + si * 0.08,
           swapFrames: this.swapFramesByActor[a.id] ?? [],
           sfxBurstU,
+          rotOffset: mEval?.rotOffset,
+          scaleY: mEval?.scaleY,
         });
       }
     }
@@ -527,9 +558,11 @@ export class ComedyWorld {
       a.r = this.pool.req(p.key, w, h, k, p.draw);
       a.mesh.visible = true;
       a.mesh.position.set(p.x, p.y, p.z);
-      a.mesh.rotation.set(0, Math.atan2(cam.position.x - p.x, cam.position.z - p.z), 0);
+      const baseYaw = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+      const [rx, ry, rz] = p.rotOffset ?? [0, 0, 0];
+      a.mesh.rotation.set(rx, baseYaw + ry, rz);
       const sc2 = p.scale ?? 1;
-      a.mesh.scale.set(sc2, sc2, sc2);
+      a.mesh.scale.set(sc2, sc2 * (p.scaleY ?? 1), sc2);
       a.mesh.castShadow = L.actorShadow;
       a.dirtyExtras.visible = Boolean(p.dirtyExtras);
       used.push(a);

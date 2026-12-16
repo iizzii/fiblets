@@ -69,32 +69,159 @@ export function resolveWorldAnchor(
   return worldAnchors[ref] ?? fallback;
 }
 
+export type MotionEval = {
+  pos: V3;
+  rotOffset: V3;
+  scaleY: number;
+  active: boolean;
+};
+
+export function evaluateActorMotion(
+  actor: ActorShotState,
+  basePos: V3,
+  shotProgress: number,
+  detachOrigin?: V3 | null
+): MotionEval {
+  const m = actor.motion;
+  if (!m || m.type === "idle") {
+    return { pos: [basePos[0], basePos[1], basePos[2]], rotOffset: [0, 0, 0], scaleY: 1, active: false };
+  }
+
+  const detachP = m.detach_at_prog;
+  if (detachP != null && shotProgress < detachP) {
+    // Still riding mount_to prop before detach_at_prog
+    return { pos: [basePos[0], basePos[1], basePos[2]], rotOffset: [0, 0, 0], scaleY: 1, active: false };
+  }
+
+  const effStart = detachP != null ? Math.max(m.start_prog ?? 0, detachP) : (m.start_prog ?? 0);
+  const effEnd = Math.max(effStart + 0.001, m.end_prog ?? 1);
+  if (shotProgress < effStart) {
+    const startP: V3 = m.from_pos ? [m.from_pos[0], m.from_pos[1], m.from_pos[2]] : [basePos[0], basePos[1], basePos[2]];
+    return { pos: startP, rotOffset: [0, 0, 0], scaleY: 1, active: false };
+  }
+
+  const u = clamp01((shotProgress - effStart) / (effEnd - effStart));
+  const uSmooth = smoother(u);
+  const dir = actor.facing || 1;
+
+  const fromP: V3 = m.from_pos
+    ? [m.from_pos[0], m.from_pos[1], m.from_pos[2]]
+    : detachOrigin
+      ? [detachOrigin[0], detachOrigin[1], detachOrigin[2]]
+      : [basePos[0], basePos[1], basePos[2]];
+  const toP: V3 = m.to_pos
+    ? [m.to_pos[0], m.to_pos[1], m.to_pos[2]]
+    : m.type === "walk"
+      ? [fromP[0] + dir * 1.4, fromP[1], fromP[2]]
+      : m.type === "run"
+        ? [fromP[0] + dir * 2.4, fromP[1], fromP[2]]
+        : m.type === "slide"
+          ? [fromP[0] + dir * 2.0, fromP[1], fromP[2]]
+          : m.type === "fall"
+            ? [fromP[0] + dir * 0.8, 0, fromP[2]]
+            : [fromP[0], fromP[1], fromP[2]];
+
+  const arcH =
+    m.arc_height != null
+      ? m.arc_height
+      : m.type === "jump" || m.type === "launch"
+        ? 1.4
+        : m.type === "trip_tumble"
+          ? 0.75
+          : m.type === "float"
+            ? 0.25
+            : 0;
+
+  let x = lerp(fromP[0], toP[0], u);
+  let y = lerp(fromP[1], toP[1], u);
+  let z = lerp(fromP[2], toP[2], u);
+  let rotX = 0;
+  let rotY = 0;
+  let rotZ = 0;
+
+  if (m.type === "walk" || m.type === "run") {
+    x = lerp(fromP[0], toP[0], uSmooth);
+    z = lerp(fromP[2], toP[2], uSmooth);
+    const steps = m.type === "run" ? 6 : 4;
+    const bob = m.type === "run" ? 0.14 : 0.08;
+    y += Math.abs(Math.sin(u * Math.PI * steps)) * bob;
+  } else if (m.type === "jump" || m.type === "launch") {
+    y += 4 * u * (1 - u) * arcH;
+  } else if (m.type === "fall") {
+    // Gravity-accelerated drop
+    y = lerp(fromP[1], toP[1], u * u) + 4 * u * (1 - u) * arcH * 0.35;
+  } else if (m.type === "trip_tumble") {
+    x = lerp(fromP[0], toP[0], uSmooth);
+    z = lerp(fromP[2], toP[2], uSmooth);
+    y += 4 * u * (1 - u) * arcH;
+    if (!m.spin) {
+      rotZ = -dir * Math.PI * 2 * u;
+    }
+  } else if (m.type === "climb") {
+    x += Math.sin(u * Math.PI * 6) * 0.06;
+    y = lerp(fromP[1], toP[1], uSmooth);
+  } else if (m.type === "slide") {
+    const easeOut = 1 - (1 - u) * (1 - u);
+    x = lerp(fromP[0], toP[0], easeOut);
+    z = lerp(fromP[2], toP[2], easeOut);
+    rotZ = -dir * 0.22 * (1 - u);
+  } else if (m.type === "float") {
+    x = lerp(fromP[0], toP[0], uSmooth);
+    z = lerp(fromP[2], toP[2], uSmooth);
+    y += Math.sin(u * Math.PI * 3) * (arcH || 0.25);
+  }
+
+  if (m.spin) {
+    rotX += m.spin[0] * u;
+    rotY += m.spin[1] * u;
+    rotZ += m.spin[2] * u;
+  }
+
+  let scaleY = 1;
+  const bounce = m.bounce ?? 0;
+  if (bounce > 0 && u >= 0.84) {
+    const bu = (u - 0.84) / 0.16;
+    const sq = Math.sin(bu * Math.PI);
+    scaleY = 1 - sq * bounce * 0.45;
+    if (bu > 0.5) {
+      y += Math.sin((bu - 0.5) * 2 * Math.PI) * bounce * 0.28;
+    }
+  }
+
+  return { pos: [x, y, z], rotOffset: [rotX, rotY, rotZ], scaleY, active: true };
+}
+
 export function computeActorLivePos(
   actor: ActorShotState,
   worldAnchors: Record<string, V3>,
   shotProgress: number
 ): { pos: V3; vx: number; height: number } {
+  const mHeight = actor.pose === "sitting" ? 1.32 : actor.pose === "crawling" ? 0.72 : 1.72;
+
+  // Live physics/motion position takes highest priority (feeds BOTH camera tracking & actor staging!)
+  const motionKey = `__motion_${actor.id}`;
+  if (actor.motion && worldAnchors[motionKey]) {
+    const mp = worldAnchors[motionKey];
+    return { pos: [mp[0], mp[1], mp[2]], vx: 0, height: mHeight };
+  }
+
   // Mounted actors ride their live 3D prop/vehicle world position (never clamped to y=0 or floor anchors!)
   const mountedKey = `__mounted_${actor.id}`;
   if (actor.mount_to && worldAnchors[mountedKey]) {
     const mp = worldAnchors[mountedKey];
-    const mHeight = actor.pose === "sitting" ? 1.32 : actor.pose === "crawling" ? 0.72 : 1.72;
     return { pos: [mp[0], mp[1], mp[2]], vx: 0, height: mHeight };
   }
 
   const base = resolveWorldAnchor(actor.anchor, worldAnchors);
   const dir = actor.facing || 1;
   let travel = 0;
-  let height = 1.72;
+  let height = mHeight;
 
   if (actor.pose === "crawling") {
     travel = dir * 1.45;
-    height = 0.72;
   } else if (actor.pose === "running") {
     travel = dir * 2.1;
     height = 1.68;
-  } else if (actor.pose === "sitting") {
-    height = 1.32;
   }
 
   const u = clamp01(shotProgress);
