@@ -689,15 +689,19 @@ root.add(body);"></textarea>
 
   <!-- SCRIPT PREVIEW MODAL -->
   <dialog id="scriptModal">
-    <div class="row between" style="margin-bottom:8px">
+    <div class="row between" style="margin-bottom:8px; flex-wrap:wrap; gap:6px">
       <h3 id="scriptModalTitle" style="margin:0">Script Preview</h3>
-      <div class="row">
-        <button id="toggleRawJsonBtn" class="small" onclick="toggleScriptRawJson()">Show Raw JSON</button>
-        <button class="small" onclick="copyPreviewScriptJson()">Copy JSON</button>
+      <div class="row" style="gap:6px; flex-wrap:wrap">
+        <button id="btnScriptModeFinal" class="small primary" onclick="setScriptModalMode('final')">Final Script</button>
+        <button id="btnScriptModeBeats" class="small" onclick="setScriptModalMode('beats')">Readable Acts</button>
+        <button id="btnScriptModeJson" class="small" onclick="setScriptModalMode('json')">Raw JSON</button>
+        <button class="small" onclick="copyFinalScriptText(this)">📋 Copy Final Script</button>
+        <button class="small" onclick="copyPreviewScriptJson(this)">📋 Copy JSON</button>
         <button id="renderPreviewSeedBtn" class="primary small">Render Video Now</button>
       </div>
     </div>
-    <div id="scriptBeatsView" class="log-box" style="max-height:420px; font-family:inherit; white-space:normal"></div>
+    <pre id="scriptFinalView" class="log-box" style="max-height:420px; font-family:inherit; white-space:pre-wrap; line-height:1.55; user-select:text"></pre>
+    <div id="scriptBeatsView" class="log-box" style="max-height:420px; font-family:inherit; white-space:normal; display:none"></div>
     <pre id="scriptPreviewPre" class="log-box" style="max-height:420px; display:none"></pre>
     <div class="row" style="justify-content:flex-end; margin-top:12px">
       <button onclick="document.getElementById('scriptModal').close()">Close</button>
@@ -1202,13 +1206,61 @@ root.add(body);"></textarea>
       loadSeeds();
     });
 
-    function toggleScriptRawJson() {
-      const beats = document.getElementById("scriptBeatsView");
-      const pre = document.getElementById("scriptPreviewPre");
-      const showRaw = pre.style.display === "none";
-      pre.style.display = showRaw ? "block" : "none";
-      beats.style.display = showRaw ? "none" : "block";
-      document.getElementById("toggleRawJsonBtn").textContent = showRaw ? "Show Readable Acts" : "Show Raw JSON";
+    function setScriptModalMode(mode) {
+      const finalEl = document.getElementById("scriptFinalView");
+      const beatsEl = document.getElementById("scriptBeatsView");
+      const jsonEl = document.getElementById("scriptPreviewPre");
+      if (finalEl) finalEl.style.display = mode === "final" ? "block" : "none";
+      if (beatsEl) beatsEl.style.display = mode === "beats" ? "block" : "none";
+      if (jsonEl) jsonEl.style.display = mode === "json" ? "block" : "none";
+      document.getElementById("btnScriptModeFinal")?.classList.toggle("primary", mode === "final");
+      document.getElementById("btnScriptModeBeats")?.classList.toggle("primary", mode === "beats");
+      document.getElementById("btnScriptModeJson")?.classList.toggle("primary", mode === "json");
+    }
+
+    function openScriptModalWithEpisode(ep, seedId = null) {
+      previewedSeedId = seedId;
+      const renderBtn = document.getElementById("renderPreviewSeedBtn");
+      if (renderBtn) renderBtn.style.display = seedId ? "inline-flex" : "none";
+      const shots = ep.shots || [];
+      const totalWords = shots.reduce((acc, s) => acc + String(s.text || "").trim().split(/\s+/).filter(Boolean).length, 0);
+      document.getElementById("scriptModalTitle").textContent = `${ep.title || ep.episode_id || "Script"} (${shots.length} shots · ${totalWords} words)`;
+      document.getElementById("scriptPreviewPre").textContent = JSON.stringify(ep, null, 2);
+
+      const lines = [];
+      if (ep.metadata?.youtube_title) lines.push(`TITLE: ${ep.metadata.youtube_title}`);
+      else if (ep.title) lines.push(`TITLE: ${ep.title}`);
+      lines.push(`WORDS: ${totalWords} | SHOTS: ${shots.length}`);
+      lines.push("");
+      let lastAct = null;
+      for (const s of shots) {
+        if (s.act !== lastAct) {
+          lines.push(`--- ACT ${s.act} ---`);
+          lastAct = s.act;
+        }
+        const who = s.voice && s.voice !== "narrator" ? `[${s.speaker_id || s.voice}]` : "[Narrator]";
+        lines.push(`${s.id} ${who}: ${String(s.text || "").trim()}`);
+      }
+      if (ep.metadata?.description) {
+        lines.push("", `DESCRIPTION: ${ep.metadata.description}`);
+      }
+      document.getElementById("scriptFinalView").textContent = lines.join("\n");
+
+      document.getElementById("scriptBeatsView").innerHTML = shots.map(s => {
+        const rigBadge = s.rig ? ` · ${s.rig.type}${s.rig.mode ? `:${s.rig.mode}` : (s.rig.diagram_kind ? `:${s.rig.diagram_kind}` : "")}` : "";
+        const propBadge = s.prop_state ? ` · ${s.prop_state}` : "";
+        return `
+        <div style="border-bottom:1px solid var(--border); padding:6px 0">
+          <div class="row between">
+            <strong>${escHtml(s.id)} · Act ${s.act} · ${escHtml(s.shot_type)}${escHtml(propBadge)}</strong>
+            <span class="tag">${escHtml(s.voice)}${s.sfx ? ` · ${escHtml(s.sfx)}` : ""}${escHtml(rigBadge)}</span>
+          </div>
+          <div style="margin-top:3px">${escHtml(s.text)}</div>
+        </div>
+      `;
+      }).join("");
+      setScriptModalMode("final");
+      document.getElementById("scriptModal").showModal();
     }
 
     async function previewScript(seedId) {
@@ -1225,24 +1277,7 @@ root.add(body);"></textarea>
       });
       document.getElementById("statusText").textContent = "Ready";
       if (!res.ok) return toast(res.error, true);
-      const ep = res.episode;
-      previewedSeedId = seedId;
-      document.getElementById("scriptModalTitle").textContent = `${ep.title} (${ep.shots?.length || 0} shots)`;
-      document.getElementById("scriptPreviewPre").textContent = JSON.stringify(ep, null, 2);
-      document.getElementById("scriptBeatsView").innerHTML = (ep.shots || []).map(s => {
-        const rigBadge = s.rig ? ` · ${s.rig.type}${s.rig.mode ? `:${s.rig.mode}` : (s.rig.diagram_kind ? `:${s.rig.diagram_kind}` : "")}` : "";
-        const propBadge = s.prop_state ? ` · ${s.prop_state}` : "";
-        return `
-        <div style="border-bottom:1px solid var(--border); padding:6px 0">
-          <div class="row between">
-            <strong>${escHtml(s.id)} · Act ${s.act} · ${escHtml(s.shot_type)}${escHtml(propBadge)}</strong>
-            <span class="tag">${escHtml(s.voice)}${s.sfx ? ` · ${escHtml(s.sfx)}` : ""}${escHtml(rigBadge)}</span>
-          </div>
-          <div style="margin-top:3px">${escHtml(s.text)}</div>
-        </div>
-      `;
-      }).join("");
-      document.getElementById("scriptModal").showModal();
+      openScriptModalWithEpisode(res.episode, seedId);
       loadSeeds();
     }
 
@@ -1283,16 +1318,31 @@ root.add(body);"></textarea>
       pollState();
     });
 
-    function copyPreviewScriptJson() {
+    function copyFinalScriptText(btn) {
+      const txt = document.getElementById("scriptFinalView").textContent || "";
+      if (!txt) return toast("No script to copy", true);
+      copyTextToClipboard(txt, btn);
+      toast("Copied final script to clipboard!", false);
+    }
+
+    function copyPreviewScriptJson(btn) {
       const txt = document.getElementById("scriptPreviewPre").textContent || "";
       if (!txt) return toast("No script to copy", true);
-      navigator.clipboard.writeText(txt).then(() => toast("Copied script JSON to clipboard!"));
+      copyTextToClipboard(txt, btn);
+      toast("Copied script JSON to clipboard!", false);
+    }
+
+    function viewVideoScript(batch, epId) {
+      const ep = videoEpisodesCache[`${batch}::${epId}`];
+      if (!ep) return toast("Episode JSON not available for this video", true);
+      openScriptModalWithEpisode(ep, null);
     }
 
     function copyVideoScriptJson(batch, epId) {
       const ep = videoEpisodesCache[`${batch}::${epId}`];
       if (!ep) return toast("Episode JSON not available for this video", true);
-      navigator.clipboard.writeText(JSON.stringify(ep, null, 2)).then(() => toast(`Copied ${epId} script JSON!`));
+      copyTextToClipboard(JSON.stringify(ep, null, 2));
+      toast(`Copied ${epId} script JSON!`, false);
     }
 
     function openImportBatchModal() {
@@ -1630,6 +1680,7 @@ root.add(body);"></textarea>
                     <button class="small" onclick="runZeroTokenQa('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Run QA (0 Tokens)</button>
                     <button class="small" onclick="askDirector('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Ask AI Director</button>
                     <button class="small" onclick="regenerateStory('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Regenerate Story</button>
+                    ${v.has_json ? `<button class="small" onclick="viewVideoScript('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">📜 View Script</button>` : ""}
                     ${v.has_json ? `<button class="small" onclick="copyVideoScriptJson('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Copy Script JSON</button>` : ""}
                   </div>
                   <div class="row" style="gap:6px">
