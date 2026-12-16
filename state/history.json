@@ -320,6 +320,36 @@
       "premise_summary": "The Giant Drain Hole Built Into a Dam",
       "punchline_summary": "Smartest engineering on earth, powered by pure gravity.",
       "topic_category": "design_secret"
+    },
+    {
+      "episode_id": "ep_20261215_seed_14",
+      "created_date": "2026-12-16",
+      "publish_date": "2026-12-29",
+      "world": "facility_interior",
+      "cast": [
+        "newton",
+        "clipper",
+        "guard"
+      ],
+      "title": "Why Every Coin Has Tiny Grooves on the Edge",
+      "premise_summary": "Why Every Coin Has Tiny Grooves on the Edge",
+      "punchline_summary": "You are touching Isaac Newton's three hundred year security hack.",
+      "topic_category": "design_secret"
+    },
+    {
+      "episode_id": "ep_20261215_seed_12",
+      "created_date": "2026-12-16",
+      "publish_date": "2026-12-30",
+      "world": "city_station",
+      "cast": [
+        "kannel",
+        "doorman",
+        "commuter"
+      ],
+      "title": "Why Skyscrapers Ban Normal Front Doors",
+      "premise_summary": "Why Skyscrapers Ban Normal Front Doors",
+      "punchline_summary": "Next push, thank the lobby hurricane it just blocked.",
+      "topic_category": "design_secret"
     }
   ]
 }

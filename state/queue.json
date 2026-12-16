@@ -775,6 +775,97 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261215_seed_14",
+      "publish_date": "2026-12-29",
+      "uploaded_at": "2026-12-16T18:07:18Z",
+      "release_tag": "batch-2026-12-16-233708",
+      "asset_name": "ep_20261215_seed_14.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-16-233708/ep_20261215_seed_14.mp4",
+      "youtube_title": "Why Every Coin Has Tiny Grooves on the Edge #Shorts",
+      "youtube_description": "Why quarters and dimes still have ridged edges\u2014how Isaac Newton and the Royal Mint stopped 17th-century coin clippers from shaving gold rims. #Shorts",
+      "youtube_tags": [
+        "coin ridges",
+        "isaac newton",
+        "design secret",
+        "history of money",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets"
+      ],
+      "youtube_comment": "Did you know the tiny ridges on quarters are a 300-year-old anti-theft hack by Isaac Newton? \ud83d\udc47",
+      "instagram_caption": "Feel the tiny grooves on a quarter\u2014you're touching Isaac Newton's 300-year-old security trick to stop thieves from giving gold coins haircuts.\n\nDrop your thoughts below \ud83d\udc47\n\n#coinridges #isaacnewton #designsecret #historyofmoney #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag a friend who loves hidden everyday history \ud83e\ude99\ud83d\udc51",
+      "facebook_description": "In 1696, Royal Mint Warden Isaac Newton stopped silver coin clippers cold by stamping uniform vertical ridges onto every coin edge! #history #newton #design #coins",
+      "facebook_comment": "Even after coins stopped using pure silver, mints kept the reeding so visually impaired people can tell denominations apart by touch.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
+      "episode_id": "ep_20261215_seed_12",
+      "publish_date": "2026-12-30",
+      "uploaded_at": "2026-12-16T18:07:18Z",
+      "release_tag": "batch-2026-12-16-233708",
+      "asset_name": "ep_20261215_seed_12.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-16-233708/ep_20261215_seed_12.mp4",
+      "youtube_title": "Why Skyscrapers Ban Normal Front Doors #Shorts",
+      "youtube_description": "Why tall buildings force you through revolving doors\u2014solving the Stack Effect air pressure hurricane with a permanent spinning airlock. #Shorts",
+      "youtube_tags": [
+        "revolving doors",
+        "stack effect",
+        "skyscraper design",
+        "engineering",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets",
+        "design secret"
+      ],
+      "youtube_comment": "Ever walked into a skyscraper lobby and wondered why there's always a revolving door? \ud83d\udc47",
+      "instagram_caption": "A revolving door isn't a door\u2014it's a permanent airlock stopping skyscrapers from turning into indoor wind tunnels.\n\nDrop your thoughts below \ud83d\udc47\n\n#revolvingdoors #stackeffect #skyscraperdesign #engineering #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag someone who always gets nervous timing revolving doors \ud83d\udeaa\ud83d\udca8",
+      "facebook_description": "Skyscrapers act like giant vertical chimneys\u2014and normal hinged doors would blast lobby winds like a jet engine without revolving airlocks! #architecture #engineering #design #physics",
+      "facebook_comment": "They're literally always open for people and always closed to outside air\u2014cutting building heating loss by ~30%.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }
