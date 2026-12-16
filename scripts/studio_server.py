@@ -55,6 +55,10 @@ JOB_STATE: dict[str, Any] = {
 }
 
 
+JOB_PROCS: list[subprocess.Popen] = []
+JOB_CANCEL_EVENT = threading.Event()
+
+
 def log_line(msg: str) -> None:
     ts = datetime.now().strftime("%H:%M:%S")
     line = f"[{ts}] {msg}"
@@ -85,6 +89,8 @@ def purge_remotion_bundles() -> None:
 
 
 def run_cmd_stream(cmd: list[str], env: dict[str, str], label: str) -> None:
+    if JOB_CANCEL_EVENT.is_set():
+        raise RuntimeError(f"Cancelled by user before {label}")
     log_line(f"$ {label}")
     proc = subprocess.Popen(
         cmd,
@@ -94,15 +100,31 @@ def run_cmd_stream(cmd: list[str], env: dict[str, str], label: str) -> None:
         stderr=subprocess.STDOUT,
         text=True,
         bufsize=1,
+        start_new_session=True,
     )
-    assert proc.stdout is not None
-    for raw in proc.stdout:
-        s = raw.rstrip()
-        if s and not s.startswith("Rendered ") or s.endswith("/100") or "Stitched" in s or "Synthesized" in s or "passed" in s or "ERROR" in s:
-            log_line(s)
-    rc = proc.wait()
-    if rc != 0:
-        raise RuntimeError(f"Command failed (exit {rc}): {label}")
+    with JOB_LOCK:
+        JOB_PROCS.append(proc)
+    try:
+        assert proc.stdout is not None
+        for raw in proc.stdout:
+            if JOB_CANCEL_EVENT.is_set():
+                try:
+                    os.killpg(os.getpgid(proc.pid), 15)
+                except Exception:
+                    proc.terminate()
+                raise RuntimeError(f"Stopped by user during {label}")
+            s = raw.rstrip()
+            if s and not s.startswith("Rendered ") or s.endswith("/100") or "Stitched" in s or "Synthesized" in s or "passed" in s or "ERROR" in s:
+                log_line(s)
+        rc = proc.wait()
+        if JOB_CANCEL_EVENT.is_set():
+            raise RuntimeError(f"Stopped by user during {label}")
+        if rc != 0:
+            raise RuntimeError(f"Command failed (exit {rc}): {label}")
+    finally:
+        with JOB_LOCK:
+            if proc in JOB_PROCS:
+                JOB_PROCS.remove(proc)
 
 
 def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
@@ -603,36 +625,44 @@ def _parse_and_validate_bundle(raw_text: str) -> dict[str, Any]:
     }
 
 
-def run_master_bundle_worker(raw_json: str, render_now: bool = True) -> None:
-    """Install all story_types + arenas + assets from Gemini Master Bundle, then render episode(s) + 0-token QA."""
+def run_master_bundle_worker(bundles: list[dict[str, str]], render_now: bool = True) -> None:
+    """Install all story_types + arenas + assets from 1 or more Gemini Master Bundles, then render all episodes sequentially."""
     try:
         env = build_env()
-        parsed = _parse_and_validate_bundle(raw_json)
+        parsed_list = [_parse_and_validate_bundle(b["raw_json"]) for b in bundles]
 
-        # 1. Install Story Types & Custom Arenas
-        if parsed["story_types"] or parsed["arenas"]:
-            reg = asset_builder.load_custom_arenas_registry()
+        total_arenas = 0
+        total_assets = 0
+        total_stypes = 0
+        reg = asset_builder.load_custom_arenas_registry()
+        assets = asset_builder.load_custom_assets()
+        for parsed in parsed_list:
             for st in parsed["story_types"]:
                 if st not in reg["story_types"]:
                     reg["story_types"].append(st)
+                    total_stypes += 1
             for a in parsed["arenas"]:
                 reg["arenas"][a["id"]] = a
-            asset_builder.save_custom_arenas_registry(reg)
-            log_line(f"Installed {len(parsed['arenas'])} custom arena(s) & {len(parsed['story_types'])} story type(s)")
-
-        # 2. Install Custom 3D Assets
-        if parsed["assets"]:
-            assets = asset_builder.load_custom_assets()
+                total_arenas += 1
             for ast in parsed["assets"]:
                 assets[ast["id"]] = ast
+                total_assets += 1
+        if total_stypes or total_arenas:
+            asset_builder.save_custom_arenas_registry(reg)
+        if total_assets:
             asset_builder.save_custom_assets(assets)
-            log_line(f"Installed {len(parsed['assets'])} custom 3D asset(s): {', '.join(a['id'] for a in parsed['assets'])}")
+        if total_arenas or total_assets or total_stypes:
+            log_line(f"Installed {total_arenas} arena(s), {total_assets} 3D asset(s), {total_stypes} story type(s) across {len(bundles)} bundle(s)")
 
-        # 3. Render Episode(s) if present and requested
-        eps = parsed["episodes"]
-        if not eps or not render_now:
+        all_eps = []
+        for b_idx, parsed in enumerate(parsed_list):
+            b_name = bundles[b_idx].get("name") or f"bundle_{b_idx+1}"
+            for ve in parsed["episodes"]:
+                all_eps.append((b_name, ve))
+
+        if not all_eps or not render_now:
             with JOB_LOCK:
-                JOB_STATE["progress"] = f"Installed {len(parsed['arenas'])} arena(s), {len(parsed['assets'])} asset(s), {len(parsed['story_types'])} story type(s)!"
+                JOB_STATE["progress"] = f"Installed {total_arenas} arena(s), {total_assets} asset(s), {total_stypes} story type(s)!"
             return
 
         ts_slug = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M")
@@ -642,7 +672,10 @@ def run_master_bundle_worker(raw_json: str, render_now: bool = True) -> None:
         work_dir.mkdir(parents=True, exist_ok=True)
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        for idx, ve in enumerate(eps, start=1):
+        rendered_ok = 0
+        for idx, (b_name, ve) in enumerate(all_eps, start=1):
+            if JOB_CANCEL_EVENT.is_set():
+                raise RuntimeError("Stopped by user")
             gen = ve["gen"]
             ep_id = f"ep_{ts_slug}_{idx:02d}"
             built = gb.build_episode_json(gen, ep_id)
@@ -652,20 +685,22 @@ def run_master_bundle_worker(raw_json: str, render_now: bool = True) -> None:
             out_mp4 = out_dir / f"{ep_id}.mp4"
             ep_tmp.write_text(json.dumps(built, indent=2) + "\n", encoding="utf-8")
             with JOB_LOCK:
-                JOB_STATE["progress"] = f"Rendering bundle episode {idx}/{len(eps)}: {gen.title}..."
+                JOB_STATE["progress"] = f"Rendering {idx}/{len(all_eps)} ({b_name}): {gen.title}..."
             qa = render_single_episode(ep_tmp, out_mp4, env, skip_tts=False)
             shutil.copy2(ep_tmp, ep_out_json)
             generate_director_suggestions(ep_out_json, use_ai=False)
-            log_line(f"Bundle episode ready: out/{batch_name}/{ep_id}.mp4 (QA {qa.get('score', 0)}/100)")
+            rendered_ok += 1
+            log_line(f"Bundle episode {idx}/{len(all_eps)} ready: out/{batch_name}/{ep_id}.mp4 (QA {qa.get('score', 0)}/100)")
 
         with JOB_LOCK:
-            JOB_STATE["progress"] = f"One-Shot Bundle complete! Rendered {len(eps)} episode(s) in {batch_name}."
+            JOB_STATE["progress"] = f"One-Shot Bundle complete! Rendered {rendered_ok}/{len(all_eps)} episode(s) in {batch_name}."
     except Exception as exc:
         with JOB_LOCK:
             JOB_STATE["last_error"] = str(exc)
-            JOB_STATE["progress"] = f"Bundle failed: {exc}"
+            JOB_STATE["progress"] = f"Bundle stopped/failed: {exc}"
         log_line(f"BUNDLE ERROR: {exc}")
     finally:
+        JOB_CANCEL_EVENT.clear()
         with JOB_LOCK:
             JOB_STATE["running"] = False
 
@@ -2139,43 +2174,76 @@ class StudioHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
 
+        if self.path == "/api/job/stop":
+            JOB_CANCEL_EVENT.set()
+            killed = 0
+            with JOB_LOCK:
+                for p in list(JOB_PROCS):
+                    try:
+                        os.killpg(os.getpgid(p.pid), 15)
+                        killed += 1
+                    except Exception:
+                        try:
+                            p.terminate()
+                            killed += 1
+                        except Exception:
+                            pass
+                JOB_STATE["progress"] = "Stopping current job..."
+            log_line(f"STOP requested by user (signaled {killed} active process(es))")
+            self.send_json({"ok": True, "signaled": killed})
+            return
+
         if self.path == "/api/bundle/validate":
-            raw_json = str(body.get("raw_json", "")).strip()
+            bundles_in = body.get("bundles")
+            if not bundles_in:
+                raw_json = str(body.get("raw_json", "")).strip()
+                bundles_in = [{"name": "pasted.json", "raw_json": raw_json}] if raw_json else []
             try:
-                parsed = _parse_and_validate_bundle(raw_json)
-                eps_summary = []
-                for ve in parsed["episodes"]:
-                    g = ve["gen"]
-                    words = sum(len(str(s.text).split()) for s in g.shots)
-                    eps_summary.append({
-                        "title": g.title,
-                        "pillar": g.pillar,
-                        "world": g.world,
-                        "custom_arena": getattr(g.world_config, "custom_arena", None),
-                        "hero_prop": g.hero_prop,
-                        "shots": len(g.shots),
-                        "words": words,
-                    })
+                if not bundles_in:
+                    raise ValueError("Paste or upload at least 1 Gemini Master Bundle JSON.")
+                all_st, all_ar, all_as, eps_summary, all_warn = [], [], [], [], []
+                for b in bundles_in:
+                    parsed = _parse_and_validate_bundle(b.get("raw_json", ""))
+                    all_st.extend(parsed["story_types"])
+                    all_ar.extend(a["id"] for a in parsed["arenas"])
+                    all_as.extend(a["id"] for a in parsed["assets"])
+                    all_warn.extend(parsed["warnings"])
+                    for ve in parsed["episodes"]:
+                        g = ve["gen"]
+                        words = sum(len(str(s.text).split()) for s in g.shots)
+                        eps_summary.append({
+                            "title": f"[{b.get('name', 'file')}] {g.title}" if len(bundles_in) > 1 else g.title,
+                            "pillar": g.pillar,
+                            "world": g.world,
+                            "custom_arena": getattr(g.world_config, "custom_arena", None),
+                            "hero_prop": g.hero_prop,
+                            "shots": len(g.shots),
+                            "words": words,
+                        })
                 self.send_json({
                     "ok": True,
-                    "story_types": parsed["story_types"],
-                    "arenas": [a["id"] for a in parsed["arenas"]],
-                    "assets": [a["id"] for a in parsed["assets"]],
+                    "story_types": sorted(set(all_st)),
+                    "arenas": list(dict.fromkeys(all_ar)),
+                    "assets": list(dict.fromkeys(all_as)),
                     "episodes": eps_summary,
-                    "warnings": parsed["warnings"],
+                    "warnings": all_warn,
                 })
             except Exception as exc:
                 self.send_json({"ok": False, "error": str(exc)}, status=400)
             return
 
         if self.path == "/api/bundle/run":
-            raw_json = str(body.get("raw_json", "")).strip()
+            bundles_in = body.get("bundles")
+            if not bundles_in:
+                raw_json = str(body.get("raw_json", "")).strip()
+                bundles_in = [{"name": "pasted.json", "raw_json": raw_json}] if raw_json else []
             render_now = bool(body.get("render_now", True))
-            if not raw_json:
-                self.send_json({"error": "Paste Gemini's Master Bundle JSON first."}, status=400)
+            if not bundles_in:
+                self.send_json({"error": "Paste or upload at least 1 Gemini Master Bundle JSON first."}, status=400)
                 return
             try:
-                _parse_and_validate_bundle(raw_json)
+                for b in bundles_in:
+                    _parse_and_validate_bundle(b.get("raw_json", ""))
             except Exception as exc:
                 self.send_json({"error": f"Bundle validation error: {exc}"}, status=400)
                 return
@@ -2183,15 +2251,16 @@ class StudioHandler(BaseHTTPRequestHandler):
                 if JOB_STATE["running"]:
                     self.send_json({"error": "A render job is already running."}, status=409)
                     return
+                JOB_CANCEL_EVENT.clear()
                 JOB_STATE.update({
                     "running": True,
                     "mode": "master_bundle",
-                    "progress": "Installing Arenas, 3D Assets & Rendering Episode...",
+                    "progress": f"Installing & rendering {len(bundles_in)} Gemini bundle(s)...",
                     "logs": [],
                     "last_error": None,
                 })
-            threading.Thread(target=run_master_bundle_worker, args=(raw_json, render_now), daemon=True).start()
-            self.send_json({"ok": True})
+            threading.Thread(target=run_master_bundle_worker, args=(bundles_in, render_now), daemon=True).start()
+            self.send_json({"ok": True, "count": len(bundles_in)})
             return
 
         if self.path == "/api/arenas/forge":

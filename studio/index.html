@@ -442,16 +442,17 @@
 
             <div class="clean-panel" id="bundleDropZone">
               <div class="row between" style="gap:8px; flex-wrap:wrap">
-                <strong style="font-size:13.5px">Step 2 · Paste Gemini Bundle &amp; Render All</strong>
-                <input id="bundleFileInput" type="file" accept=".json,.txt" style="font-size:11px; max-width:190px; padding:4px 6px" onchange="handleBundleFile(this.files[0])" />
+                <strong style="font-size:13.5px">Step 2 · Paste / Upload Multiple Gemini Bundles &amp; Render All</strong>
+                <input id="bundleFileInput" type="file" accept=".json,.txt" multiple style="font-size:11px; max-width:210px; padding:4px 6px" onchange="handleBundleFiles(this.files)" />
               </div>
-              <textarea id="bundleJsonInput" rows="8" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px" placeholder="Paste Gemini's All-in-One JSON output here (or drop a .json file)..."></textarea>
+              <div id="bundleFilesQueueBox" style="display:none; flex-wrap:wrap; gap:6px; align-items:center"></div>
+              <textarea id="bundleJsonInput" rows="7" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px" placeholder="Paste Gemini's All-in-One JSON output here, or select/drop MULTIPLE .json files above to queue overnight..."></textarea>
               <div id="bundleValidationBox" style="display:none; padding:8px 10px; border-radius:8px; font-size:12px; line-height:1.45"></div>
               <div class="row between" style="gap:8px; flex-wrap:wrap">
                 <label class="row" style="font-size:12px; gap:5px; cursor:pointer"><input type="checkbox" id="bundleRenderNowToggle" checked /> Render MP4 + Zero-Token QA Immediately</label>
                 <div class="row" style="gap:6px">
                   <button class="small" onclick="validateMasterBundleUI()">✓ Validate</button>
-                  <button class="primary" onclick="runMasterBundleUI()">🚀 Install All &amp; Render Episode</button>
+                  <button class="primary" onclick="runMasterBundleUI()">🚀 Install All &amp; Render Episode(s)</button>
                 </div>
               </div>
             </div>
@@ -550,6 +551,7 @@ root.add(body);"></textarea>
         <div class="row">
           <h2>2. Quick Generate &amp; Live Render Progress</h2>
           <span id="jobStateBadge" class="state-badge">Idle</span>
+          <button id="stopJobBtn" class="small danger" style="display:none" onclick="stopCurrentJob()">⏹ Stop</button>
         </div>
         <div class="row">
           <button class="small" onclick="openImportScriptModal()">Paste Script JSON &amp; Render</button>
@@ -1776,6 +1778,11 @@ root.add(body);"></textarea>
         const badge = document.getElementById("jobStateBadge");
         badge.className = "state-badge " + (busy ? "processing" : (lastErr ? "failed" : (isDone ? "done" : "")));
         badge.textContent = busy ? "Processing" : (lastErr ? "Failed" : (isDone ? "Done" : "Idle"));
+        const stopBtn = document.getElementById("stopJobBtn");
+        if (stopBtn) {
+          stopBtn.style.display = busy ? "inline-flex" : "none";
+          if (!busy) { stopBtn.disabled = false; stopBtn.textContent = "⏹ Stop"; }
+        }
 
         document.getElementById("jobProgress").textContent = busy ? `Processing: ${progText}` : (progText || "Idle");
         const errBanner = document.getElementById("jobErrorBanner");
@@ -1839,15 +1846,34 @@ root.add(body);"></textarea>
       if (det) det.open = !det.open;
     }
 
-    function handleBundleFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const ta = document.getElementById("bundleJsonInput");
-        if (ta) ta.value = String(reader.result || "");
-        toast(`Loaded ${file.name} — click Validate or Install All & Render`, false);
-      };
-      reader.readAsText(file);
+    let bundleFilesQueue = [];
+
+    function renderBundleFilesQueue() {
+      const box = document.getElementById("bundleFilesQueueBox");
+      if (!box) return;
+      if (!bundleFilesQueue.length) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      box.style.display = "flex";
+      box.innerHTML = bundleFilesQueue.map((f, i) => `
+        <span class="pill" style="font-size:11px; padding:3px 8px">
+          <span>📄 ${escHtml(f.name)}</span>
+          <a href="#" onclick="event.preventDefault();bundleFilesQueue.splice(${i},1);renderBundleFilesQueue();" style="color:var(--danger);text-decoration:none;font-weight:700">×</a>
+        </span>
+      `).join("") + `<button class="small danger" onclick="bundleFilesQueue=[];renderBundleFilesQueue();">Clear All</button>`;
+    }
+
+    async function handleBundleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const text = await file.text();
+        bundleFilesQueue.push({ name: file.name, raw_json: text });
+      }
+      renderBundleFilesQueue();
+      toast(`Queued ${files.length} bundle file(s) (${bundleFilesQueue.length} total)`, false);
     }
 
     (function wireBundleDropZone() {
@@ -1858,9 +1884,16 @@ root.add(body);"></textarea>
       dz.addEventListener("drop", (e) => {
         e.preventDefault();
         dz.style.borderColor = "var(--border)";
-        if (e.dataTransfer?.files?.length) handleBundleFile(e.dataTransfer.files[0]);
+        if (e.dataTransfer?.files?.length) handleBundleFiles(e.dataTransfer.files);
       });
     })();
+
+    function collectBundlesPayload() {
+      const pasted = (document.getElementById("bundleJsonInput")?.value || "").trim();
+      const out = [...bundleFilesQueue];
+      if (pasted) out.push({ name: "pasted.json", raw_json: pasted });
+      return out;
+    }
 
     async function copyMasterBundlePrompt(btn) {
       try {
@@ -1875,11 +1908,11 @@ root.add(body);"></textarea>
     }
 
     async function validateMasterBundleUI() {
-      const raw = (document.getElementById("bundleJsonInput")?.value || "").trim();
+      const bundles = collectBundlesPayload();
       const box = document.getElementById("bundleValidationBox");
-      if (!raw) return toast("Paste Gemini's JSON bundle first!", true);
+      if (!bundles.length) return toast("Paste or upload at least 1 Gemini JSON bundle first!", true);
       try {
-        const res = await api("/api/bundle/validate", { method: "POST", body: JSON.stringify({ raw_json: raw }) });
+        const res = await api("/api/bundle/validate", { method: "POST", body: JSON.stringify({ bundles }) });
         if (!res.ok) throw new Error(res.error || "Validation failed");
         const epLines = (res.episodes || []).map(e => `• <strong>${escHtml(e.title)}</strong> (${e.shots} shots, ${e.words} words, arena=${escHtml(e.custom_arena || e.world)}, prop=${escHtml(e.hero_prop)})`).join("<br/>");
         const warnHtml = (res.warnings || []).length ? `<div style="color:#fde047; margin-top:4px">⚠ ${(res.warnings || []).map(escHtml).join(" · ")}</div>` : "";
@@ -1887,7 +1920,7 @@ root.add(body);"></textarea>
         box.style.background = "rgba(34,197,94,.14)";
         box.style.border = "1px solid rgba(34,197,94,.4)";
         box.style.color = "#bbf7d0";
-        box.innerHTML = `<strong>✓ Valid Master Bundle!</strong> Arenas: ${(res.arenas || []).length} (${escHtml((res.arenas || []).join(", ") || "none")}) · Assets: ${(res.assets || []).length} (${escHtml((res.assets || []).join(", ") || "none")}) · Story Types: ${escHtml((res.story_types || []).join(", ") || "none")}${epLines ? `<div style="margin-top:4px">${epLines}</div>` : ""}${warnHtml}`;
+        box.innerHTML = `<strong>✓ Valid (${bundles.length} bundle${bundles.length > 1 ? "s" : ""})!</strong> Arenas: ${(res.arenas || []).length} · Assets: ${(res.assets || []).length} · Episodes: ${(res.episodes || []).length}${epLines ? `<div style="margin-top:4px">${epLines}</div>` : ""}${warnHtml}`;
       } catch (e) {
         box.style.display = "block";
         box.style.background = "rgba(239,68,68,.14)";
@@ -1898,20 +1931,31 @@ root.add(body);"></textarea>
     }
 
     async function runMasterBundleUI() {
-      const raw = (document.getElementById("bundleJsonInput")?.value || "").trim();
-      if (!raw) return toast("Paste Gemini's JSON bundle first!", true);
+      const bundles = collectBundlesPayload();
+      if (!bundles.length) return toast("Paste or upload at least 1 Gemini JSON bundle first!", true);
       const render_now = !!document.getElementById("bundleRenderNowToggle")?.checked;
       try {
         const res = await api("/api/bundle/run", {
           method: "POST",
-          body: JSON.stringify({ raw_json: raw, render_now }),
+          body: JSON.stringify({ bundles, render_now }),
         });
         if (res.error) throw new Error(res.error);
-        toast("One-Shot Bundle started! Installing Arena, Assets & rendering Episode...", false);
+        toast(`Queued ${bundles.length} bundle(s)! Installing & rendering sequentially...`, false);
         setTimeout(() => { loadAssetCatalog(); loadCustomArenas(); }, 1800);
         pollState();
       } catch (e) {
         toast("Bundle failed: " + e.message, true);
+      }
+    }
+
+    async function stopCurrentJob() {
+      const btn = document.getElementById("stopJobBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Stopping..."; }
+      try {
+        const res = await api("/api/job/stop", { method: "POST", body: "{}" });
+        toast(`Stop signal sent (${res.signaled ?? 0} active process(es))`, false);
+      } catch (e) {
+        toast("Stop failed: " + e.message, true);
       }
     }
 
