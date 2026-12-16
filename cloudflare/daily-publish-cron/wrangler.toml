@@ -1,0 +1,13 @@
+name = "fiblets-daily-publish"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+# Exact 6:00 PM IST (12:30 UTC) daily
+crons = ["30 12 * * *"]
+
+[vars]
+GITHUB_OWNER = "iizzii"
+GITHUB_REPO = "fiblets"
+WORKFLOW_FILE = "daily-publish.yml"
+GITHUB_REF = "main"

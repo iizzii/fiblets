@@ -1,9 +1,6 @@
 name: Daily Publish Shorts & Reels
 
 on:
-  schedule:
-    # 6:00 PM IST (UTC+5:30) daily
-    - cron: '30 12 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
