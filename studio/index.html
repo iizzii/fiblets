@@ -325,8 +325,10 @@
           <h2>1. Story Vault &amp; Quick Idea Composer</h2>
           <button id="toggleVaultBtn" class="small">Expand</button>
         </div>
-        <div class="row">
+        <div class="row" style="flex-wrap:wrap; gap:6px">
           <button id="brainstormBtn" class="small">Brainstorm +10 Fresh Ideas</button>
+          <button id="scriptsOnlySelectedBtn" class="small" onclick="generateScriptsOnlySelected()">📜 Scripts Only (0)</button>
+          <button id="copySelectedGeminiBtn" class="small" onclick="copySelectedForGemini(this)">✨ Copy Selected for Gemini</button>
           <label class="row muted" style="gap:4px; cursor:pointer">
             <input type="checkbox" id="scriptOnlyToggle" /> Script-Only Review First
           </label>
@@ -696,6 +698,7 @@ root.add(body);"></textarea>
         <button id="btnScriptModeBeats" class="small" onclick="setScriptModalMode('beats')">Readable Acts</button>
         <button id="btnScriptModeJson" class="small" onclick="setScriptModalMode('json')">Raw JSON</button>
         <button class="small" onclick="copyFinalScriptText(this)">📋 Copy Final Script</button>
+        <button class="small" onclick="copyScriptForGeminiRefine(this)">✨ Copy for Gemini Refine</button>
         <button class="small" onclick="copyPreviewScriptJson(this)">📋 Copy JSON</button>
         <button id="renderPreviewSeedBtn" class="primary small">Render Video Now</button>
       </div>
@@ -794,6 +797,7 @@ root.add(body);"></textarea>
     let lastSeenError = "";
     let wasRunning = false;
     let previewedSeedId = null;
+    const previewedScriptsCache = {};
 
     // Preserved per-video Director selections & custom notes across polling ticks
     const checkedSuggestions = {}; // key -> Set(index)
@@ -1032,6 +1036,10 @@ root.add(body);"></textarea>
         `;
       }).join("") || `<div class="muted">No ideas match your current filter.</div>`;
       document.getElementById("generateSelectedBtn").textContent = `Generate Selected (${selectedSeeds.size})`;
+      const soBtn = document.getElementById("scriptsOnlySelectedBtn");
+      if (soBtn) soBtn.textContent = `📜 Scripts Only (${selectedSeeds.size})`;
+      const cgBtn = document.getElementById("copySelectedGeminiBtn");
+      if (cgBtn) cgBtn.textContent = selectedSeeds.size ? `✨ Copy ${selectedSeeds.size} for Gemini` : "✨ Copy Selected for Gemini";
     }
 
     function toggleIdeaCard(id) {
@@ -1263,7 +1271,82 @@ root.add(body);"></textarea>
       document.getElementById("scriptModal").showModal();
     }
 
+    async function generateScriptsOnlySelected() {
+      const ids = Array.from(selectedSeeds);
+      if (!ids.length) return toast("Select at least 1 idea first!", true);
+      const btn = document.getElementById("scriptsOnlySelectedBtn");
+      if (btn) btn.disabled = true;
+      let okCount = 0;
+      for (let i = 0; i < ids.length; i++) {
+        const sid = ids[i];
+        const seed = seedsCache.find(x => x.id === sid);
+        document.getElementById("statusText").textContent = `Generating script ${i + 1}/${ids.length} (${sid})...`;
+        try {
+          const res = await api("/api/episodes/preview-script", {
+            method: "POST",
+            body: JSON.stringify({
+              seed_id: sid,
+              provider: activeProvider(),
+              model: activeModel(),
+              custom_notes: seed?.custom_notes || "",
+            }),
+          });
+          if (res.ok && res.episode) {
+            previewedScriptsCache[sid] = res.episode;
+            okCount++;
+          } else {
+            toast(`Script failed for ${sid}: ${res.error || "unknown"}`, true);
+          }
+        } catch (e) {
+          toast(`Script failed for ${sid}: ${e.message}`, true);
+        }
+      }
+      if (btn) btn.disabled = false;
+      document.getElementById("statusText").textContent = `Generated ${okCount}/${ids.length} scripts`;
+      toast(`Generated ${okCount}/${ids.length} script(s) without video! Click "✨ Copy ${ids.length} for Gemini" to send all to Gemini.`, false);
+      if (okCount === 1 && ids.length === 1 && previewedScriptsCache[ids[0]]) {
+        openScriptModalWithEpisode(previewedScriptsCache[ids[0]], ids[0]);
+      }
+      loadSeeds();
+    }
+
+    async function copySelectedForGemini(btn) {
+      const ids = Array.from(selectedSeeds);
+      if (!ids.length) return toast("Select at least 1 idea first!", true);
+      try {
+        const masterRes = await api("/api/bundle/master-prompt");
+        const masterPrompt = masterRes.ok ? masterRes.prompt : "";
+        const items = ids.map((sid, idx) => {
+          const seed = seedsCache.find(x => x.id === sid) || { id: sid };
+          const ep = previewedScriptsCache[sid];
+          const scriptText = ep
+            ? (ep.shots || []).map(s => `${s.id} [${s.voice === "narrator" ? "Narrator" : (s.speaker_id || s.voice)}]: ${s.text}`).join("\n")
+            : "(No script generated yet — write a 22-26 shot, 150-210 word script from this idea)";
+          return `=== STORY ${idx + 1}: ${seed.title || sid} ===\nIDEA SUMMARY: ${seed.premise || seed.summary || seed.hook || JSON.stringify(seed)}\nSCRIPT:\n${scriptText}`;
+        }).join("\n\n");
+
+        const fullPayload = `I have ${ids.length} Fiblets stories below. For EACH story, refine the script/comedy/pacing and output a valid One-Shot Gemini Master Bundle JSON (with "story_types", "arenas", "assets", and "episodes": [ ... ] containing all ${ids.length} complete episodes) following the exact engine rules below:\n\n${items}\n\n${masterPrompt}`;
+        await copyTextToClipboard(fullPayload, btn);
+        toast(`Copied ${ids.length} idea(s) + scripts + Gemini instructions to clipboard!`, false);
+      } catch (e) {
+        toast("Copy failed: " + e.message, true);
+      }
+    }
+
+    function copyScriptForGeminiRefine(btn) {
+      const finalTxt = document.getElementById("scriptFinalView").textContent || "";
+      const jsonTxt = document.getElementById("scriptPreviewPre").textContent || "";
+      if (!finalTxt && !jsonTxt) return toast("No script to copy", true);
+      const payload = `Refine this Fiblets 9:16 animated short script to make the hook punchier, the visual gags sharper, and the ending hilarious (keep 22-26 shots and 150-210 words total). Return ONLY the updated valid JSON (or One-Shot Master Bundle JSON if you add custom 3D arenas/assets):\n\nREADABLE SCRIPT:\n${finalTxt}\n\nCURRENT JSON:\n${jsonTxt}`;
+      copyTextToClipboard(payload, btn);
+      toast("Copied script + Gemini refine prompt to clipboard!", false);
+    }
+
     async function previewScript(seedId) {
+      if (previewedScriptsCache[seedId]) {
+        openScriptModalWithEpisode(previewedScriptsCache[seedId], seedId);
+        return;
+      }
       document.getElementById("statusText").textContent = `Generating script preview for ${seedId}...`;
       const seed = seedsCache.find(x => x.id === seedId);
       const res = await api("/api/episodes/preview-script", {
@@ -1277,6 +1360,7 @@ root.add(body);"></textarea>
       });
       document.getElementById("statusText").textContent = "Ready";
       if (!res.ok) return toast(res.error, true);
+      previewedScriptsCache[seedId] = res.episode;
       openScriptModalWithEpisode(res.episode, seedId);
       loadSeeds();
     }
