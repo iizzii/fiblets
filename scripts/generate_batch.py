@@ -100,6 +100,8 @@ OutfitId = Literal[
     "sailor_navy",
     "athlete_track",
     "chef_server",
+    "white_robe",
+    "white_robe_dirty",
 ]
 HatId = Literal[
     "none",
@@ -164,6 +166,7 @@ ActionPose = Literal[
     "holding_gift",
     "holding_phone",
     "golf_swing",
+    "sitting",
 ]
 SceneMode = Literal[
     "default",
@@ -269,6 +272,7 @@ VALID_OUTFITS = {
     "prison_jumpsuit", "guard_uniform", "rail_engineer", "tycoon_suit",
     "soldier_olive", "soldier_grey", "lab_coat", "civilian_hoodie",
     "victorian_inventor", "pilot_bomber", "sailor_navy", "athlete_track", "chef_server",
+    "white_robe", "white_robe_dirty",
 }
 VALID_HATS = {
     "none", "headlamp", "guard_cap", "engineer_cap", "top_hat", "bowler",
@@ -283,6 +287,7 @@ VALID_POSES = {
     "holding_mug", "running", "saluting", "facepalm", "smug_wink", "pointing", "laughing_point",
     "chopping_axe", "hammering", "lifting_overhead", "cheering", "holding_briefcase",
     "eating_feast", "shaving_knife", "curled_hiding", "bracing_wind", "holding_gift",
+    "holding_phone", "golf_swing", "sitting",
 }
 VALID_MOODS = {"positive", "negative", "shocked"}
 VALID_GAGS = {"none", "anger_purple", "eye_glint", "bullet_time", "sweat_drop", "impact_sparks", "speech_wink", "decoy_prop"}
@@ -347,6 +352,10 @@ class ActorShotStateModel(BaseModel):
     gag_fx: GagFxType = "none"
     count: int = Field(default=1, ge=1, le=5)
     visible: bool = True
+    outfit_override: Optional[OutfitId] = None
+    mount_to: Optional[str] = None
+    mount_point: Optional[str] = None
+    mount_offset: Optional[list[float]] = None
 
     @model_validator(mode="before")
     @classmethod
@@ -360,6 +369,17 @@ class ActorShotStateModel(BaseModel):
                 data["mouth_mood"] = "positive"
             if data.get("gag_fx") not in VALID_GAGS:
                 data["gag_fx"] = "none"
+            if data.get("outfit_override") not in VALID_OUTFITS:
+                data["outfit_override"] = None
+            mo = data.get("mount_offset")
+            if mo is not None:
+                if isinstance(mo, (list, tuple)) and len(mo) == 3:
+                    try:
+                        data["mount_offset"] = [float(mo[0]), float(mo[1]), float(mo[2])]
+                    except Exception:
+                        data["mount_offset"] = None
+                else:
+                    data["mount_offset"] = None
             try:
                 f = int(data.get("facing", 1))
                 data["facing"] = -1 if f < 0 else (1 if f > 0 else 0)
@@ -1882,7 +1902,7 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
             "secondary_target_id": s.secondary_target_id,
             "camera_scale": s.camera_scale,
             "pause_before_reveal": s.pause_before_reveal,
-            "actors": [a.model_dump() for a in s.actors],
+            "actors": [a.model_dump(exclude_none=True) for a in s.actors],
             "sfx": s.sfx,
             "words": [],
         }

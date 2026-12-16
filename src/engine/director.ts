@@ -74,6 +74,14 @@ export function computeActorLivePos(
   worldAnchors: Record<string, V3>,
   shotProgress: number
 ): { pos: V3; vx: number; height: number } {
+  // Mounted actors ride their live 3D prop/vehicle world position (never clamped to y=0 or floor anchors!)
+  const mountedKey = `__mounted_${actor.id}`;
+  if (actor.mount_to && worldAnchors[mountedKey]) {
+    const mp = worldAnchors[mountedKey];
+    const mHeight = actor.pose === "sitting" ? 1.32 : actor.pose === "crawling" ? 0.72 : 1.72;
+    return { pos: [mp[0], mp[1], mp[2]], vx: 0, height: mHeight };
+  }
+
   const base = resolveWorldAnchor(actor.anchor, worldAnchors);
   const dir = actor.facing || 1;
   let travel = 0;
@@ -85,6 +93,8 @@ export function computeActorLivePos(
   } else if (actor.pose === "running") {
     travel = dir * 2.1;
     height = 1.68;
+  } else if (actor.pose === "sitting") {
+    height = 1.32;
   }
 
   const u = clamp01(shotProgress);

@@ -46,6 +46,8 @@ const OUTFIT_PALETTES: Record<OutfitId, OutfitPalette> = {
   sailor_navy: { top: "#f0f4f8", pants: "#25385c", shoes: "#1e222b", accent: "#254b8c", hair: "#4a3832" },
   athlete_track: { top: "#2563eb", pants: "#1e3a8a", shoes: "#f8fafc", accent: "#fde047", hair: "#2b211e" },
   chef_server: { top: "#f8fafc", pants: "#27272a", shoes: "#18181b", accent: "#e11d48", hair: "#3d2a25" },
+  white_robe: { top: "#f8fafc", pants: "#f1f5f9", shoes: "#785a40", accent: "#cbd5e1", hair: "#3d2a25" },
+  white_robe_dirty: { top: "#e6dfd0", pants: "#c7bca5", shoes: "#4a3322", accent: "#5c3d24", hair: "#3d2a25" },
 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -884,6 +886,11 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
     torsoLean = dir * (6 + sw * 14);
     headTilt = dir * 5;
     bodyBob = 4 + Math.abs(sw) * 4;
+  } else if (pose === "sitting") {
+    crouch = 0.28 * HH;
+    bodyBob = Math.sin(time * 2.4 + role.seed) * 2.5;
+    torsoLean = dir * 2.5 + Math.sin(time * 1.6 + role.seed) * 1.4;
+    headTilt = Math.sin(time * 1.4 + role.seed) * 2.0;
   } else if (speaking) {
     bodyBob = -10 * Math.abs(Math.sin(time * 9.5 + role.seed));
     torsoLean = 2.5 * dir + 1.5 * Math.sin(time * 4.5);
@@ -902,13 +909,23 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   p.rot = null;
   for (const side of [-1, 1]) {
     const hx = 300 + side * 15 * u;
-    const runOff = pose === "running" ? side * stride * 42 * u : 0;
-    const fx = 300 + side * 22 * u + runOff;
-    const fy = sole - 4 * u - (pose === "running" ? Math.max(0, side * stride) * 22 * u : 0);
-    const kneeBend = side * (2 * u + crouch * 0.25) + (pose === "running" ? dir * 14 * u : 0);
-    const knee: P2 = [(hx + fx) / 2 + kneeBend, (hipY + fy) / 2];
-    p.stroke(curve([hx, hipY], knee, [fx, fy]), legW, legCol);
-    footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, pal.shoes);
+    if (pose === "sitting") {
+      // Bent seated legs: thighs forward in facing direction, shins hanging down to shoes
+      const kx = hx + dir * (30 * u) + side * 6 * u;
+      const ky = hipY + 8 * u;
+      const fx = kx + dir * (6 * u);
+      const fy = sole - 4 * u;
+      p.stroke([[hx, hipY], [kx, ky], [fx, fy]], legW, legCol);
+      footStroke(p, [fx - dir * 3 * u, fy], [fx + dir * 14 * u, fy + 0.5 * u], footW, pal.shoes);
+    } else {
+      const runOff = pose === "running" ? side * stride * 42 * u : 0;
+      const fx = 300 + side * 22 * u + runOff;
+      const fy = sole - 4 * u - (pose === "running" ? Math.max(0, side * stride) * 22 * u : 0);
+      const kneeBend = side * (2 * u + crouch * 0.25) + (pose === "running" ? dir * 14 * u : 0);
+      const knee: P2 = [(hx + fx) / 2 + kneeBend, (hipY + fy) / 2];
+      p.stroke(curve([hx, hipY], knee, [fx, fy]), legW, legCol);
+      footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, pal.shoes);
+    }
   }
 
   // ---- 2. Torso bean + action pose arms ----
@@ -1248,17 +1265,69 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       pts: [S, [tcx + dir * (1.16 * T.a + 8 * u), S[1] + 0.24 * HH], [tcx + dir * (1.34 * T.a + 24 * u), S[1] + 0.05 * HH + gest]],
       front: false,
     });
+  } else if (pose === "sitting") {
+    // Relaxed arms resting onto lap / armrests with subtle breathing sway
+    const br = Math.sin(time * 2.4 + role.seed) * 2.5 * u;
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const elbow: P2 = [tcx + side * (1.08 * T.a + 5 * u), chin + 0.52 * HH + br];
+      const hand: P2 = [tcx + dir * (0.45 * T.a) + side * (0.42 * T.a), torsoBot - 0.04 * HH + br];
+      arms.push({ pts: [S, elbow, hand], front: side === dir });
+    }
   } else {
     arms.push({ pts: hang(-1), front: false });
     arms.push({ pts: hang(1), front: false });
   }
 
+  const isRobe = role.outfit === "white_robe" || role.outfit === "white_robe_dirty";
   const drawArm = (a: Arm) => {
-    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
+    const crv = curve(a.pts[0], a.pts[1], a.pts[2]);
+    if (isRobe) {
+      // Crisp linen robe sleeves with dark ink edge that follow every arm animation
+      p.stroke(crv, 11.5 * u, INK);
+      p.stroke(crv, 7.6 * u, pal.top);
+      if (role.outfit === "white_robe_dirty") {
+        // Mud & grass smudge near sleeve cuff
+        p.dot(a.pts[2][0] - dir * 4 * u, a.pts[2][1] - 4 * u, 4.2 * u, "#5c3a21");
+      }
+    } else {
+      p.stroke(crv, 5.2 * u, armCol);
+    }
     p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
   };
 
   for (const a of arms) if (!a.front) drawArm(a);
+
+  // Flared lower tunic hem for white_robe / white_robe_dirty
+  if (isRobe) {
+    const hemDrop = pose === "sitting" ? 0.22 * HH : 0.42 * HH;
+    const hemPts: P2[] = [
+      [tcx - 0.88 * T.a, torsoBot - 0.14 * HH],
+      [tcx + 0.88 * T.a, torsoBot - 0.14 * HH],
+      [tcx + 1.18 * T.a, torsoBot + hemDrop],
+      [tcx - 1.18 * T.a, torsoBot + hemDrop],
+    ];
+    p.gradFill(hemPts, pal.top, mul(pal.top, SH_CLOTH), light);
+    if (role.outfit === "white_robe_dirty") {
+      p.clip(hemPts, () => {
+        // Mud-soaked dark brown lower hem band + splashes
+        p.poly(
+          [
+            [tcx - 1.3 * T.a, torsoBot + hemDrop - 0.18 * HH],
+            [tcx + 1.3 * T.a, torsoBot + hemDrop - 0.18 * HH],
+            [tcx + 1.3 * T.a, torsoBot + hemDrop + 4 * u],
+            [tcx - 1.3 * T.a, torsoBot + hemDrop + 4 * u],
+          ],
+          "#4a2f1b",
+          0
+        );
+        p.ell(tcx - 0.52 * T.a, torsoBot + hemDrop - 0.2 * HH, 16 * u, 9 * u, "#5c3b22", 0);
+        p.ell(tcx + 0.48 * T.a, torsoBot + hemDrop - 0.16 * HH, 20 * u, 10 * u, "#3f2614", 0);
+        p.ell(tcx + 0.12 * T.a, torsoBot + hemDrop - 0.24 * HH, 13 * u, 7 * u, "#4d7c3f", 0);
+      });
+    }
+    p.inkRing(hemPts, ow, thick * 0.9);
+  }
 
   // Shaded torso fill + modular outfit details clipped to torso bean
   p.gradFill(tp, pal.top, mul(pal.top, SH_CLOTH), light);
@@ -1324,6 +1393,30 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       p.stroke([[tcx, chin], [tcx, torsoBot]], 4 * u, pal.accent);
     } else if (role.outfit === "chef_server") {
       for (const by of [0.2, 0.42, 0.64]) p.dot(tcx + 8 * u, chin + by * HH, 4.5 * u, pal.accent);
+    } else if (role.outfit === "white_robe" || role.outfit === "white_robe_dirty") {
+      // Soft open linen V-collar + subtle center button placket
+      p.poly(
+        [[tcx - 16 * u, chin - 0.04 * HH], [tcx + 16 * u, chin - 0.04 * HH], [tcx, chin + 0.24 * HH]],
+        role.skin,
+        2.0 * u
+      );
+      p.stroke([[tcx, chin + 0.24 * HH], [tcx, torsoBot - 0.06 * HH]], 2.0 * u, pal.accent);
+      for (const by of [0.34, 0.50, 0.66]) p.dot(tcx + 3 * u, chin + by * HH, 2.8 * u, pal.accent);
+      if (role.outfit === "white_robe_dirty") {
+        // Deterministic mud splatters + green grass stains across torso
+        const mudSpots: [number, number, number, number, string][] = [
+          [-0.45, 0.48, 13, 8, "#5c3a21"],
+          [0.36, 0.62, 16, 10, "#4a2f1b"],
+          [-0.18, 0.78, 18, 9, "#6b4423"],
+          [0.52, 0.34, 9, 6, "#5c3a21"],
+          [-0.52, 0.68, 12, 7, "#4d7c3f"],
+          [0.22, 0.40, 11, 6, "#3f6a32"],
+          [-0.08, 0.56, 7, 5, "#4d7c3f"],
+        ];
+        for (const [ox, oy, rx, ry, col] of mudSpots) {
+          p.ell(tcx + ox * T.a, chin + oy * HH, rx * u, ry * u, col, 0);
+        }
+      }
     } else {
       // civilian_hoodie
       p.stroke([[tcx - 10 * u, chin + 0.04 * HH], [tcx - 12 * u, chin + 0.34 * HH]], 2.2 * u, pal.accent);

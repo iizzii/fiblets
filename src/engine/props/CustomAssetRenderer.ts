@@ -373,6 +373,14 @@ export function buildCustomHeroProp(
     }
   }
   const focusTarget = new THREE.Vector3(basePos.x, basePos.y + built.focusY, basePos.z);
+  const _wp = new THREE.Vector3();
+
+  // Mirror userData.mounts & userData.motionTarget onto outer heroProp.group for uniform lookup
+  const syncUserData = () => {
+    if (built.group.userData?.mounts) group.userData.mounts = built.group.userData.mounts;
+    if (built.group.userData?.motionTarget) group.userData.motionTarget = built.group.userData.motionTarget;
+  };
+  syncUserData();
 
   return {
     id: assetId,
@@ -383,10 +391,25 @@ export function buildCustomHeroProp(
     focusTarget,
     dynamicAnchors,
     cutawayPanels: built.cutawayPanels,
-    getWorldPos: () => basePos.clone(),
+    getWorldPos: () => {
+      group.updateMatrixWorld(true);
+      const mt = group.userData?.motionTarget;
+      if (mt instanceof THREE.Object3D) {
+        return mt.getWorldPosition(new THREE.Vector3());
+      }
+      return group.getWorldPosition(new THREE.Vector3());
+    },
     update: (t, shot, prog) => {
       built.update(t, shot, prog);
-      focusTarget.set(basePos.x, basePos.y + built.focusY, basePos.z);
+      syncUserData();
+      group.updateMatrixWorld(true);
+      const mt = group.userData?.motionTarget;
+      if (mt instanceof THREE.Object3D) {
+        mt.getWorldPosition(_wp);
+        focusTarget.set(_wp.x, _wp.y + built.focusY, _wp.z);
+      } else {
+        focusTarget.set(basePos.x, basePos.y + built.focusY, basePos.z);
+      }
     },
   };
 }

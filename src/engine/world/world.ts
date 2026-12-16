@@ -193,15 +193,90 @@ export class ComedyWorld {
     this.swapFramesByActor = getActorSwapFrames(episode);
   }
 
-  private mergedAnchors(): Record<string, [number, number, number]> {
+  private resolveMountWorldPos(
+    mountTo: string,
+    mountPoint: string | null | undefined,
+    mountOffset: [number, number, number] | null | undefined,
+    shot: Episode["shots"][number]
+  ): [number, number, number] | null {
+    let targetRoot: THREE.Object3D | null = null;
+    if (mountTo === "hero_prop") {
+      if (!this.heroProp.group.visible) return null;
+      targetRoot = this.heroProp.group;
+    } else {
+      for (const epProp of shot.extra_props ?? []) {
+        if (epProp.asset_id !== mountTo) continue;
+        const key = `${shot.id}::${epProp.asset_id}::${(epProp.pos ?? [0, 0, 0]).join(",")}`;
+        const inst = this.extraPropPool.get(key);
+        if (inst && inst.group.visible) {
+          targetRoot = inst.group;
+          break;
+        }
+      }
+    }
+    if (!targetRoot) return null;
+
+    targetRoot.updateMatrixWorld(true);
+    const wp = new THREE.Vector3();
+    const mounts =
+      targetRoot.userData?.mounts ??
+      (targetRoot.children[0]?.userData?.mounts as Record<string, unknown> | undefined);
+
+    if (mountPoint && mounts && mounts[mountPoint] != null) {
+      const mp = mounts[mountPoint];
+      if (mp instanceof THREE.Object3D) {
+        mp.updateMatrixWorld(true);
+        mp.getWorldPosition(wp);
+      } else if (mp instanceof THREE.Vector3) {
+        wp.copy(mp).applyMatrix4(targetRoot.matrixWorld);
+      } else if (Array.isArray(mp) && mp.length === 3) {
+        wp.set(Number(mp[0]), Number(mp[1]), Number(mp[2])).applyMatrix4(targetRoot.matrixWorld);
+      } else {
+        targetRoot.getWorldPosition(wp);
+      }
+    } else {
+      targetRoot.getWorldPosition(wp);
+    }
+
+    if (mountOffset && mountOffset.length === 3) {
+      wp.x += mountOffset[0];
+      wp.y += mountOffset[1];
+      wp.z += mountOffset[2];
+    }
+    return [wp.x, wp.y, wp.z];
+  }
+
+  private mergedAnchors(shot?: Episode["shots"][number]): Record<string, [number, number, number]> {
     const out: Record<string, [number, number, number]> = { ...this.storyWorld.anchors };
     if (this.heroProp.dynamicAnchors) {
       for (const [k, v] of Object.entries(this.heroProp.dynamicAnchors)) {
         out[k] = [v.x, v.y, v.z];
       }
     }
+    // Live moving hero_prop tracking via userData.motionTarget (or live world position)
+    this.heroProp.group.updateMatrixWorld(true);
+    const mt =
+      this.heroProp.group.userData?.motionTarget ??
+      this.heroProp.group.children[0]?.userData?.motionTarget;
+    if (mt instanceof THREE.Object3D) {
+      const mwp = new THREE.Vector3();
+      mt.updateMatrixWorld(true);
+      mt.getWorldPosition(mwp);
+      out.hero_prop = [mwp.x, mwp.y, mwp.z];
+    }
     const ft = this.heroProp.focusTarget;
     out.hero_prop_focus = [ft.x, ft.y, ft.z];
+
+    // Live world positions for actors mounted to moving props/vehicles (feeds BOTH camera & actor staging!)
+    if (shot) {
+      for (const a of shot.actors) {
+        if (a.visible === false || !a.mount_to) continue;
+        const mpos = this.resolveMountWorldPos(a.mount_to, a.mount_point, a.mount_offset, shot);
+        if (mpos) {
+          out[`__mounted_${a.id}`] = mpos;
+        }
+      }
+    }
     return out;
   }
 
@@ -276,7 +351,9 @@ export class ComedyWorld {
       if (show) inst.update(timeSec, preShot, preProg);
     }
     const usesPropAnchor = preShot.actors.some(
-      (a) => a.visible !== false && typeof a.anchor === "string" && a.anchor.startsWith("prop_")
+      (a) =>
+        a.visible !== false &&
+        ((typeof a.anchor === "string" && a.anchor.startsWith("prop_")) || a.mount_to === "hero_prop")
     );
     const altSceneMode =
       preShot.scene_mode === "plane_sky" ||
@@ -293,7 +370,7 @@ export class ComedyWorld {
         preShot.target_id !== "hero_prop" &&
         !usesPropAnchor
       );
-    const liveAnchors = this.mergedAnchors();
+    const liveAnchors = this.mergedAnchors(preShot);
 
     const { cam: c, dof, shotIndex, shotProgress } = evaluateCamera(ep, liveAnchors, f, {
       width: this.heroProp.propWidth,
@@ -396,6 +473,7 @@ export class ComedyWorld {
       if (a.visible === false) continue;
       const baseRole = this.castMap.get(a.id);
       if (!baseRole) continue;
+      const effectiveBaseRole: CastRole = a.outfit_override ? { ...baseRole, outfit: a.outfit_override } : baseRole;
       const live = computeActorLivePos(a, liveAnchors, shotProgress);
       const { mouth, speaking } = evaluateStrictMouth(shot, a.id, f);
       const squadCount = Math.max(1, Math.min(5, a.count ?? 1));
@@ -407,13 +485,15 @@ export class ComedyWorld {
         const liftKey = `prop_lift_${si + 1}`;
         if (squadCount > 1 && liveAnchors[liftKey]) {
           [ax, ay, az] = liveAnchors[liftKey];
-        } else {
+        } else if (!a.mount_to || si > 0) {
           const [ox, oz] = getSquadOffset(si, squadCount);
           ax += ox;
           az += oz;
         }
         const role: CastRole =
-          si === 0 ? baseRole : { ...baseRole, id: `${baseRole.id}_${si}`, seed: baseRole.seed + si * 17 };
+          si === 0
+            ? effectiveBaseRole
+            : { ...effectiveBaseRole, id: `${effectiveBaseRole.id}_${si}`, seed: effectiveBaseRole.seed + si * 17 };
         let sfxBurstU: number | undefined;
         if (si === 0 && isBurstSfx(shot.sfx) && (speaking || a.gag_fx === "anger_purple")) {
           const u = (f - shot.start_frame) / 8;
@@ -451,6 +531,7 @@ export class ComedyWorld {
       const sc2 = p.scale ?? 1;
       a.mesh.scale.set(sc2, sc2, sc2);
       a.mesh.castShadow = L.actorShadow;
+      a.dirtyExtras.visible = Boolean(p.dirtyExtras);
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;

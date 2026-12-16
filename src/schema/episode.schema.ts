@@ -102,6 +102,8 @@ export const OutfitSchema = z.enum([
   "sailor_navy",
   "athlete_track",
   "chef_server",
+  "white_robe",
+  "white_robe_dirty",
 ]);
 export type OutfitId = z.infer<typeof OutfitSchema>;
 
@@ -195,6 +197,7 @@ export const ActionPoseSchema = z.enum([
   "holding_gift",
   "holding_phone",
   "golf_swing",
+  "sitting",
 ]);
 export type ActionPose = z.infer<typeof ActionPoseSchema>;
 
@@ -310,6 +313,14 @@ export const ActorShotStateSchema = z.object({
   /** Spawn 1..5 synchronized characters (e.g., squad of guards sprinting together) */
   count: z.number().int().min(1).max(5).default(1),
   visible: z.boolean().default(true),
+  /** Optional per-shot outfit override (e.g. switch from white_robe to white_robe_dirty mid-episode) */
+  outfit_override: OutfitSchema.nullable().optional(),
+  /** Mount actor inside/onto a moving prop ("hero_prop" or an extra_prop asset_id) */
+  mount_to: z.string().nullable().optional(),
+  /** Optional named mount inside propRoot.userData.mounts (e.g. "seat") */
+  mount_point: z.string().nullable().optional(),
+  /** Optional local/world offset [x, y, z] applied at the mount point */
+  mount_offset: z.tuple([z.number(), z.number(), z.number()]).nullable().optional(),
 });
 export type ActorShotState = z.infer<typeof ActorShotStateSchema>;
 

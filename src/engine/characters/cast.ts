@@ -99,6 +99,7 @@ export class Actor {
   mesh: THREE.Mesh;
   mat: THREE.MeshLambertMaterial;
   dmat: THREE.MeshDepthMaterial;
+  dirtyExtras: THREE.Group;
   r: Req | null = null;
 
   constructor(parent: THREE.Object3D, geo: THREE.BufferGeometry = BODY) {
@@ -122,6 +123,38 @@ export class Actor {
     this.mesh.rotation.order = "YXZ";
     this.mesh.renderOrder = 1;
     this.mesh.layers.set(NOINK);
+
+    // 3D mud clods & small leaves attached to torso group (shown only when wearing white_robe_dirty)
+    this.dirtyExtras = new THREE.Group();
+    const mudMat = new THREE.MeshLambertMaterial({ color: "#4a2f1b" });
+    const leafMat = new THREE.MeshLambertMaterial({ color: "#3f7a32" });
+    const clods: [number, number, number, number][] = [
+      [-0.14, 0.72, 0.03, 0.045],
+      [0.12, 0.64, 0.03, 0.038],
+      [-0.04, 0.92, 0.03, 0.032],
+      [0.16, 0.85, 0.03, 0.03],
+    ];
+    for (const [cx, cy, cz, cr] of clods) {
+      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(cr, 0), mudMat);
+      m.position.set(cx, cy, cz);
+      m.layers.set(NOINK);
+      this.dirtyExtras.add(m);
+    }
+    const leaves: [number, number, number, number][] = [
+      [-0.16, 0.96, 0.035, 0.45],
+      [0.09, 0.78, 0.035, -0.55],
+    ];
+    for (const [lx, ly, lz, rz] of leaves) {
+      const lf = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6), leafMat);
+      lf.scale.set(1.4, 0.55, 0.35);
+      lf.position.set(lx, ly, lz);
+      lf.rotation.z = rz;
+      lf.layers.set(NOINK);
+      this.dirtyExtras.add(lf);
+    }
+    this.dirtyExtras.visible = false;
+    this.mesh.add(this.dirtyExtras);
+
     parent.add(this.mesh);
   }
 
@@ -184,6 +217,7 @@ export type Place = {
   z: number;
   scale?: number;
   size: [number, number, number];
+  dirtyExtras?: boolean;
 };
 
 export type FxPlace = {
@@ -312,13 +346,14 @@ export function buildCastStage(
       light,
     };
 
-    const key = `char|${a.role.id}|${a.expr}|${a.pose}|${a.mouth}|${a.mouthMood}|${a.gagFx}|${a.facing}|${blink}|${q(light, 16)}|${tQ}|${stQ}`;
+    const key = `char|${a.role.id}|${a.role.outfit}|${a.expr}|${a.pose}|${a.mouth}|${a.mouthMood}|${a.gagFx}|${a.facing}|${blink}|${q(light, 16)}|${tQ}|${stQ}`;
     out.places.push({
       key,
       x,
       y,
       z,
       size,
+      dirtyExtras: a.role.outfit === "white_robe_dirty",
       draw: (p) => drawCharacter(p, a.role, poseOpts),
     });
 
