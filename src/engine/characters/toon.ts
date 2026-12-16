@@ -934,38 +934,7 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   let crouch = 0;
   let stride = 0;
 
-  if (mActive === "launch" || mActive === "fall") {
-    // Windmill arms wildly while airborne
-    for (const side of [-1, 1]) {
-      const S = sh(side);
-      const ang = time * 18 * side + role.seed;
-      const ex = S[0] + Math.cos(ang) * 32 * u;
-      const ey = S[1] + Math.sin(ang) * 32 * u;
-      const hx = S[0] + Math.cos(ang + 0.35) * 62 * u;
-      const hy = S[1] + Math.sin(ang + 0.35) * 62 * u;
-      arms.push({ pts: [S, [ex, ey], [hx, hy]], front: side === dir });
-    }
-  } else if (mActive === "walk" || mActive === "run") {
-    // Opposite arm/leg pumping swing
-    const amp = mActive === "run" ? 34 : 22;
-    for (const side of [-1, 1]) {
-      const S = sh(side);
-      const sw = -side * stride * amp * u;
-      arms.push({
-        pts: [S, [S[0] + side * 12 * u + sw * 0.5, S[1] + 0.38 * HH], [S[0] + side * 8 * u + sw, S[1] + 0.72 * HH - Math.abs(sw) * 0.25]],
-        front: side === dir,
-      });
-    }
-  } else if (mActive === "climb") {
-    for (const side of [-1, 1]) {
-      const S = sh(side);
-      const reach = side * stride * 28 * u;
-      arms.push({
-        pts: [S, [S[0] + side * 18 * u, S[1] - 12 * u + reach * 0.4], [S[0] + dir * 20 * u, S[1] - 36 * u + reach]],
-        front: side === dir,
-      });
-    }
-  } else if (pose === "digging") {
+  if (pose === "digging") {
     const cyc = Math.sin(time * 8.5 + role.seed);
     bodyBob = 14 + cyc * 14;
     torsoLean = dir * (10 + cyc * 6);
