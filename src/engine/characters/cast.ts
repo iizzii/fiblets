@@ -303,6 +303,9 @@ export type ActorFrameInput = {
   sfxBurstU?: number;
   rotOffset?: V3;
   scaleY?: number;
+  motionType?: string;
+  motionU?: number;
+  landingPuff?: boolean;
 };
 
 const tmp = new THREE.Vector3();
@@ -332,9 +335,10 @@ export function buildCastStage(
     const size = tier(d);
     const blink = lidAt(frame, a.role.seed, a.swapFrames);
 
-    const dynamic = a.pose !== "idle" || a.speaking || a.gagFx !== "none";
+    const dynamic = a.pose !== "idle" || a.speaking || a.gagFx !== "none" || Boolean(a.motionType && a.motionType !== "idle");
     const tQ = dynamic ? q(time, 30) : q(time, 12);
     const stQ = q(a.shotTime, 30);
+    const mUQ = a.motionU != null ? q(a.motionU, 20) : 0;
 
     const poseOpts: CharacterPoseOpts = {
       expr: a.expr,
@@ -348,9 +352,11 @@ export function buildCastStage(
       facing: a.facing,
       blink,
       light,
+      motionType: a.motionType,
+      motionU: a.motionU,
     };
 
-    const key = `char|${a.role.id}|${a.role.outfit}|${a.expr}|${a.pose}|${a.mouth}|${a.mouthMood}|${a.gagFx}|${a.facing}|${blink}|${q(light, 16)}|${tQ}|${stQ}`;
+    const key = `char|${a.role.id}|${a.role.outfit}|${a.role.hair ?? ""}|${a.expr}|${a.pose}|${a.motionType ?? ""}|${mUQ}|${a.mouth}|${a.mouthMood}|${a.gagFx}|${a.facing}|${blink}|${q(light, 16)}|${tQ}|${stQ}`;
     out.places.push({
       key,
       x,
@@ -362,6 +368,28 @@ export function buildCastStage(
       dirtyExtras: a.role.outfit === "white_robe_dirty",
       draw: (p) => drawCharacter(p, a.role, poseOpts),
     });
+
+    // Brief deterministic mud/dust landing puff when actor lands from launch/fall/tumble (u >= 0.92)
+    if (a.landingPuff) {
+      const pu = Math.max(0, Math.min(1, ((a.motionU ?? 0.95) - 0.92) / 0.08));
+      out.fx.push({
+        key: `puff|land|${q(pu, 12)}`,
+        cw: 256,
+        ch: 160,
+        soft: true,
+        draw: (p) => {
+          const r = 24 + pu * 36;
+          p.ell(128 - 44 * pu, 108 - 18 * pu, r, r * 0.72, "rgba(138,108,78,0.62)", 0);
+          p.ell(128 + 44 * pu, 108 - 14 * pu, r * 0.92, r * 0.68, "rgba(155,126,94,0.58)", 0);
+          p.ell(128, 98 - 26 * pu, r * 0.85, r * 0.65, "rgba(182,158,128,0.52)", 0);
+        },
+        x,
+        y: y + 0.32,
+        z: z + 0.08,
+        w: 1.45,
+        h: 0.9,
+      });
+    }
 
     // Contact shadow under feet
     out.fx.push({

@@ -294,9 +294,23 @@ export class ComedyWorld {
           if (dp != null && shotProgress >= dp && a.mount_to && !a.motion.from_pos) {
             // Deterministically sample prop's exact world position at detach_at_prog, then restore current frame!
             const detachTime = (shot.start_frame + dp * shotDurFrames) / this.episode.fps;
-            this.heroProp.update(detachTime, shot, dp);
-            detachOrigin = this.resolveMountWorldPos(a.mount_to, a.mount_point, a.mount_offset, shot);
-            this.heroProp.update(timeSec, shot, shotProgress);
+            if (a.mount_to === "hero_prop") {
+              this.heroProp.update(detachTime, shot, dp);
+              detachOrigin = this.resolveMountWorldPos(a.mount_to, a.mount_point, a.mount_offset, shot);
+              this.heroProp.update(timeSec, shot, shotProgress);
+            } else {
+              for (const epProp of shot.extra_props ?? []) {
+                if (epProp.asset_id !== a.mount_to) continue;
+                const key = `${shot.id}::${epProp.asset_id}::${(epProp.pos ?? [0, 0, 0]).join(",")}`;
+                const inst = this.extraPropPool.get(key);
+                if (inst) {
+                  inst.update(detachTime, shot, dp);
+                  detachOrigin = this.resolveMountWorldPos(a.mount_to, a.mount_point, a.mount_offset, shot);
+                  inst.update(timeSec, shot, shotProgress);
+                  break;
+                }
+              }
+            }
           }
           const ev = evaluateActorMotion(a, basePos, shotProgress, detachOrigin);
           out[`__motion_${a.id}`] = ev.pos;
@@ -531,7 +545,7 @@ export class ComedyWorld {
         actorInputs.push({
           role,
           pos: [ax, ay, az],
-          facing: a.facing,
+          facing: mEval?.autoFacing ?? a.facing,
           expr: a.expression,
           pose: a.pose,
           mouth: si === 0 ? mouth : "closed",
@@ -543,6 +557,9 @@ export class ComedyWorld {
           sfxBurstU,
           rotOffset: mEval?.rotOffset,
           scaleY: mEval?.scaleY,
+          motionType: mEval?.active ? mEval.motionType : undefined,
+          motionU: mEval?.active ? mEval.motionU : undefined,
+          landingPuff: mEval?.landingPuff,
         });
       }
     }

@@ -74,6 +74,10 @@ export type MotionEval = {
   rotOffset: V3;
   scaleY: number;
   active: boolean;
+  motionType: string;
+  motionU: number;
+  landingPuff: boolean;
+  autoFacing?: -1 | 1;
 };
 
 export function evaluateActorMotion(
@@ -84,24 +88,49 @@ export function evaluateActorMotion(
 ): MotionEval {
   const m = actor.motion;
   if (!m || m.type === "idle") {
-    return { pos: [basePos[0], basePos[1], basePos[2]], rotOffset: [0, 0, 0], scaleY: 1, active: false };
+    return {
+      pos: [basePos[0], basePos[1], basePos[2]],
+      rotOffset: [0, 0, 0],
+      scaleY: 1,
+      active: false,
+      motionType: "idle",
+      motionU: 0,
+      landingPuff: false,
+    };
   }
 
   const detachP = m.detach_at_prog;
   if (detachP != null && shotProgress < detachP) {
     // Still riding mount_to prop before detach_at_prog
-    return { pos: [basePos[0], basePos[1], basePos[2]], rotOffset: [0, 0, 0], scaleY: 1, active: false };
+    return {
+      pos: [basePos[0], basePos[1], basePos[2]],
+      rotOffset: [0, 0, 0],
+      scaleY: 1,
+      active: false,
+      motionType: "idle",
+      motionU: 0,
+      landingPuff: false,
+    };
   }
 
   const effStart = detachP != null ? Math.max(m.start_prog ?? 0, detachP) : (m.start_prog ?? 0);
   const effEnd = Math.max(effStart + 0.001, m.end_prog ?? 1);
   if (shotProgress < effStart) {
     const startP: V3 = m.from_pos ? [m.from_pos[0], m.from_pos[1], m.from_pos[2]] : [basePos[0], basePos[1], basePos[2]];
-    return { pos: startP, rotOffset: [0, 0, 0], scaleY: 1, active: false };
+    return {
+      pos: startP,
+      rotOffset: [0, 0, 0],
+      scaleY: 1,
+      active: false,
+      motionType: "idle",
+      motionU: 0,
+      landingPuff: false,
+    };
   }
 
   const u = clamp01((shotProgress - effStart) / (effEnd - effStart));
   const uSmooth = smoother(u);
+  const uEaseOut = 1 - (1 - u) * (1 - u);
   const dir = actor.facing || 1;
 
   const fromP: V3 = m.from_pos
@@ -120,6 +149,10 @@ export function evaluateActorMotion(
           : m.type === "fall"
             ? [fromP[0] + dir * 0.8, 0, fromP[2]]
             : [fromP[0], fromP[1], fromP[2]];
+
+  const dx = toP[0] - fromP[0];
+  const autoFacing: -1 | 1 | undefined =
+    (m.type === "walk" || m.type === "run") && Math.abs(dx) > 0.08 ? (dx > 0 ? 1 : -1) : undefined;
 
   const arcH =
     m.arc_height != null
@@ -148,22 +181,20 @@ export function evaluateActorMotion(
   } else if (m.type === "jump" || m.type === "launch") {
     y += 4 * u * (1 - u) * arcH;
   } else if (m.type === "fall") {
-    // Gravity-accelerated drop
     y = lerp(fromP[1], toP[1], u * u) + 4 * u * (1 - u) * arcH * 0.35;
   } else if (m.type === "trip_tumble") {
     x = lerp(fromP[0], toP[0], uSmooth);
     z = lerp(fromP[2], toP[2], uSmooth);
     y += 4 * u * (1 - u) * arcH;
     if (!m.spin) {
-      rotZ = -dir * Math.PI * 2 * u;
+      rotZ = -dir * Math.PI * 2 * uEaseOut;
     }
   } else if (m.type === "climb") {
     x += Math.sin(u * Math.PI * 6) * 0.06;
     y = lerp(fromP[1], toP[1], uSmooth);
   } else if (m.type === "slide") {
-    const easeOut = 1 - (1 - u) * (1 - u);
-    x = lerp(fromP[0], toP[0], easeOut);
-    z = lerp(fromP[2], toP[2], easeOut);
+    x = lerp(fromP[0], toP[0], uEaseOut);
+    z = lerp(fromP[2], toP[2], uEaseOut);
     rotZ = -dir * 0.22 * (1 - u);
   } else if (m.type === "float") {
     x = lerp(fromP[0], toP[0], uSmooth);
@@ -172,9 +203,9 @@ export function evaluateActorMotion(
   }
 
   if (m.spin) {
-    rotX += m.spin[0] * u;
-    rotY += m.spin[1] * u;
-    rotZ += m.spin[2] * u;
+    rotX += m.spin[0] * uEaseOut;
+    rotY += m.spin[1] * uEaseOut;
+    rotZ += m.spin[2] * uEaseOut;
   }
 
   let scaleY = 1;
@@ -188,7 +219,19 @@ export function evaluateActorMotion(
     }
   }
 
-  return { pos: [x, y, z], rotOffset: [rotX, rotY, rotZ], scaleY, active: true };
+  const landingPuff =
+    u >= 0.92 && (m.type === "launch" || m.type === "fall" || m.type === "trip_tumble" || (m.type === "jump" && bounce > 0));
+
+  return {
+    pos: [x, y, z],
+    rotOffset: [rotX, rotY, rotZ],
+    scaleY,
+    active: true,
+    motionType: m.type,
+    motionU: u,
+    landingPuff,
+    autoFacing,
+  };
 }
 
 export function computeActorLivePos(

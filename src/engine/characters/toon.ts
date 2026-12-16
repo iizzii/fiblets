@@ -48,6 +48,8 @@ const OUTFIT_PALETTES: Record<OutfitId, OutfitPalette> = {
   chef_server: { top: "#f8fafc", pants: "#27272a", shoes: "#18181b", accent: "#e11d48", hair: "#3d2a25" },
   white_robe: { top: "#f8fafc", pants: "#f1f5f9", shoes: "#785a40", accent: "#cbd5e1", hair: "#3d2a25" },
   white_robe_dirty: { top: "#e6dfd0", pants: "#c7bca5", shoes: "#4a3322", accent: "#5c3d24", hair: "#3d2a25" },
+  cottage_dress: { top: "#8c3b32", pants: "#722d26", shoes: "#3b2820", accent: "#f8fafc", hair: "#3b281c" },
+  royal_guard: { top: "#1b2a4a", pants: "#142038", shoes: "#17141a", accent: "#eab308", hair: "#2e221b" },
 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -507,14 +509,53 @@ const drawMouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number) => {
   }
 };
 
-// ---------------- hats (9 modular storytelling silhouettes) ----------------
+// ---------------- hats (modular storytelling silhouettes + royal_guard kepi) ----------------
 const drawHat = (p: Pen, role: CastRole, H: Blob, cx: number, hc: number, light: number, facing: number) => {
-  if (role.hat === "none") return;
+  const isRoyalKepi = role.hat === "none" && role.outfit === "royal_guard";
+  if (role.hat === "none" && !isRoyalKepi) return;
   const W = 2 * H.a;
   const u = W / 100;
   const crown = hc - H.b;
   const ow = 4.2 * u;
   const dir = facing || 1;
+
+  if (isRoyalKepi) {
+    // 1920s French ceremonial royal guard kepi / shako cap (navy body, crimson band, gold crest & visor)
+    const kepiPts: P2[] = [
+      [cx - 44 * u, crown + 18 * u],
+      [cx - 48 * u, crown - 22 * u],
+      [cx + 48 * u, crown - 22 * u],
+      [cx + 44 * u, crown + 18 * u],
+    ];
+    p.gradFill(kepiPts, "#1b2a4a", mul("#1b2a4a", SH_CLOTH), light);
+    p.poly(kepiPts, null, ow);
+    // Crimson trim band
+    p.poly(
+      [
+        [cx - 45 * u, crown + 4 * u],
+        [cx + 45 * u, crown + 4 * u],
+        [cx + 44 * u, crown + 16 * u],
+        [cx - 44 * u, crown + 16 * u],
+      ],
+      "#b91c1c",
+      2 * u
+    );
+    // Gold vertical cord & medallion
+    p.stroke([[cx - 46 * u, crown - 14 * u], [cx + 46 * u, crown - 14 * u]], 2.6 * u, "#eab308");
+    p.dot(cx + dir * 6 * u, crown - 6 * u, 6.5 * u, "#eab308");
+    // Black lacquered visor
+    p.poly(
+      [
+        [cx - 42 * u, crown + 14 * u],
+        [cx + 42 * u + dir * 20 * u, crown + 14 * u],
+        [cx + 40 * u + dir * 18 * u, crown + 24 * u],
+        [cx - 42 * u, crown + 22 * u],
+      ],
+      "#111827",
+      ow * 0.75
+    );
+    return;
+  }
 
   if (role.hat === "headlamp") {
     // Elastic band across forehead + glowing yellow LED headlamp
@@ -647,6 +688,47 @@ const drawHat = (p: Pen, role: CastRole, H: Blob, cx: number, hc: number, light:
 };
 
 // ---------------- hair when no full helmet ----------------
+const drawHairBack = (
+  p: Pen,
+  role: CastRole,
+  hairCol: string,
+  H: Blob,
+  cx: number,
+  hc: number,
+  light: number,
+  facing: number
+) => {
+  const style = role.hair ?? (role.build === "woman" ? "bun" : "short");
+  if (style === "none" || style === "short") return;
+  if (role.hat === "steel_helmet" || role.hat === "pickelhaube" || role.hat === "sniper_wrap") return;
+  const W = 2 * H.a;
+  const u = W / 100;
+  const ow = 0.85 * 5 * u;
+  const dir = facing || 1;
+
+  if (style === "bun") {
+    // Neat spherical bun tucked at the back of the head
+    const bx = cx - dir * 50 * u;
+    const by = hc - 18 * u;
+    p.ell(bx, by, 21 * u, 19 * u, hairCol, ow);
+    p.ell(bx - dir * 3 * u, by - 4 * u, 10 * u, 7 * u, mul(hairCol, [1.18, 1.18, 1.18]), 0);
+  } else if (style === "long_wavy") {
+    // Layered side & back waves flowing down to shoulder level
+    const wavePts: P2[] = [
+      [cx - 56 * u, hc - 14 * u],
+      [cx - 64 * u, hc + 26 * u],
+      [cx - 58 * u, hc + 68 * u],
+      [cx - 34 * u, hc + 82 * u],
+      [cx + 34 * u, hc + 82 * u],
+      [cx + 58 * u, hc + 68 * u],
+      [cx + 64 * u, hc + 26 * u],
+      [cx + 56 * u, hc - 14 * u],
+    ];
+    p.shadedFill(wavePts, hairCol, mul(hairCol, SH_HAIR), light, H.a, 0.35);
+    p.poly(wavePts, null, ow);
+  }
+};
+
 const drawHairFront = (
   p: Pen,
   role: CastRole,
@@ -657,13 +739,16 @@ const drawHairFront = (
   hc: number,
   light: number
 ) => {
+  if (role.hair === "none") return;
   if (role.hat === "steel_helmet" || role.hat === "pickelhaube" || role.hat === "sniper_wrap") return;
+  if (role.hat === "none" && role.outfit === "royal_guard") return;
   const W = 2 * H.a;
   const HH = 2 * H.b;
   const u = W / 100;
   const crown = hc - H.b;
   const ow = 0.85 * 5 * u;
-  const cut = crown + 0.36 * HH;
+  const style = role.hair ?? (role.build === "woman" ? "bun" : "short");
+  const cut = crown + (style === "long_wavy" ? 0.42 : 0.36) * HH;
   const keep = (_x: number, y: number) => y < cut;
   const n = hp.length;
   const startIdx = Math.max(
@@ -678,17 +763,19 @@ const drawHairFront = (
   const [x1, y1] = arc[0];
   for (let i = 1; i < 6; i++) {
     const t = i / 6;
-    arc.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + (i % 2 ? 7 * u : -2 * u)]);
+    const partDip = style === "bun" || style === "long_wavy" ? (i === 3 ? -6 * u : 4 * u) : (i % 2 ? 7 * u : -2 * u);
+    arc.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + partDip]);
   }
   p.shadedFill(arc, hairCol, mul(hairCol, SH_HAIR), light, H.a, 0.35);
   p.poly(arc, null, ow);
 };
 
 // ---------------- character full body builder ----------------
-const BUILD: Record<"adult" | "stout" | "kid", { a: number; torso: number; legs: number; tw: number }> = {
+const BUILD: Record<"adult" | "stout" | "kid" | "woman", { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
   stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.9 },
   kid: { a: 102, torso: 0.74, legs: 0.76, tw: 0.72 },
+  woman: { a: 112, torso: 1.06, legs: 1.38, tw: 0.68 },
 };
 
 export type CharacterPoseOpts = {
@@ -703,6 +790,8 @@ export type CharacterPoseOpts = {
   facing: -1 | 0 | 1;
   blink: number;
   light?: number;
+  motionType?: string;
+  motionU?: number;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -711,9 +800,24 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 };
 
 export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) => {
-  const { expr, pose, mouth, mouthMood, speaking, gagFx, shotTime, time, facing, blink, light = DEF_LIGHT } = opts;
-  const pal = OUTFIT_PALETTES[role.outfit];
-  const Bd = BUILD[role.build];
+  const {
+    expr,
+    pose,
+    mouth,
+    mouthMood,
+    speaking,
+    gagFx,
+    shotTime,
+    time,
+    facing,
+    blink,
+    light = DEF_LIGHT,
+    motionType,
+    motionU = 0,
+  } = opts;
+  const pal = OUTFIT_PALETTES[role.outfit] ?? OUTFIT_PALETTES.civilian_hoodie;
+  const effectiveHairCol = role.hair_color || pal.hair || "#3b281c";
+  const Bd = BUILD[role.build] ?? BUILD.adult;
   const H = headBlob(role.seed, Bd.a, facing);
   const W = 2 * H.a;
   const HH = 2 * H.b;
@@ -830,7 +934,38 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   let crouch = 0;
   let stride = 0;
 
-  if (pose === "digging") {
+  if (mActive === "launch" || mActive === "fall") {
+    // Windmill arms wildly while airborne
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const ang = time * 18 * side + role.seed;
+      const ex = S[0] + Math.cos(ang) * 32 * u;
+      const ey = S[1] + Math.sin(ang) * 32 * u;
+      const hx = S[0] + Math.cos(ang + 0.35) * 62 * u;
+      const hy = S[1] + Math.sin(ang + 0.35) * 62 * u;
+      arms.push({ pts: [S, [ex, ey], [hx, hy]], front: side === dir });
+    }
+  } else if (mActive === "walk" || mActive === "run") {
+    // Opposite arm/leg pumping swing
+    const amp = mActive === "run" ? 34 : 22;
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const sw = -side * stride * amp * u;
+      arms.push({
+        pts: [S, [S[0] + side * 12 * u + sw * 0.5, S[1] + 0.38 * HH], [S[0] + side * 8 * u + sw, S[1] + 0.72 * HH - Math.abs(sw) * 0.25]],
+        front: side === dir,
+      });
+    }
+  } else if (mActive === "climb") {
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const reach = side * stride * 28 * u;
+      arms.push({
+        pts: [S, [S[0] + side * 18 * u, S[1] - 12 * u + reach * 0.4], [S[0] + dir * 20 * u, S[1] - 36 * u + reach]],
+        front: side === dir,
+      });
+    }
+  } else if (pose === "digging") {
     const cyc = Math.sin(time * 8.5 + role.seed);
     bodyBob = 14 + cyc * 14;
     torsoLean = dir * (10 + cyc * 6);
@@ -896,6 +1031,40 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
     torsoLean = 2.5 * dir + 1.5 * Math.sin(time * 4.5);
   }
 
+  const mActive = motionType && motionType !== "idle" ? motionType : null;
+  if (mActive === "walk") {
+    stride = Math.sin(time * 8.5 + role.seed);
+    bodyBob = -8 * Math.abs(stride);
+    torsoLean = dir * 5;
+  } else if (mActive === "run") {
+    stride = Math.sin(time * 14.5 + role.seed);
+    bodyBob = -14 * Math.abs(stride);
+    torsoLean = dir * 13;
+  } else if (mActive === "jump") {
+    if (motionU < 0.18) {
+      crouch = 0.24 * HH;
+      torsoLean = dir * 10;
+    } else {
+      bodyBob = -16;
+      torsoLean = dir * 6;
+    }
+  } else if (mActive === "launch" || mActive === "fall") {
+    stride = Math.sin(time * 22 + role.seed);
+    torsoLean = -dir * 12;
+  } else if (mActive === "trip_tumble") {
+    crouch = 0.32 * HH;
+    torsoLean = dir * 20;
+  } else if (mActive === "climb") {
+    stride = Math.sin(time * 9 + role.seed);
+    torsoLean = dir * 8;
+  } else if (mActive === "slide") {
+    crouch = 0.22 * HH;
+    torsoLean = -dir * 18;
+  } else if (mActive === "float") {
+    bodyBob = Math.sin(time * 3.5 + role.seed) * 10;
+    torsoLean = Math.sin(time * 2.2 + role.seed) * 5;
+  }
+
   const torsoBot = sole - Bd.legs * HH + bodyBob + crouch;
   const chin = torsoBot - Bd.torso * HH;
   const hc = chin - H.b;
@@ -909,7 +1078,24 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   p.rot = null;
   for (const side of [-1, 1]) {
     const hx = 300 + side * 15 * u;
-    if (pose === "sitting") {
+    if (mActive === "launch" || mActive === "fall") {
+      // Wild airborne kicking legs
+      const kick = Math.sin(time * 22 + side * 2.1 + role.seed);
+      const kx = hx + side * 24 * u + kick * 28 * u;
+      const ky = hipY + 34 * u + kick * 18 * u;
+      const fx = kx + side * 18 * u - kick * 24 * u;
+      const fy = ky + 28 * u - Math.abs(kick) * 18 * u;
+      p.stroke([[hx, hipY], [kx, ky], [fx, fy]], legW, legCol);
+      footStroke(p, [fx - side * 4 * u, fy], [fx + side * 12 * u, fy + 2 * u], footW, pal.shoes);
+    } else if (mActive === "jump" && motionU >= 0.18 && motionU <= 0.88) {
+      // Mid-air knee tuck
+      const kx = hx + dir * 24 * u + side * 8 * u;
+      const ky = hipY + 12 * u;
+      const fx = hx - dir * 10 * u + side * 12 * u;
+      const fy = hipY + 46 * u;
+      p.stroke([[hx, hipY], [kx, ky], [fx, fy]], legW, legCol);
+      footStroke(p, [fx - side * 3 * u, fy], [fx + dir * 12 * u, fy + 2 * u], footW, pal.shoes);
+    } else if (pose === "sitting") {
       // Bent seated legs: thighs forward in facing direction, shins hanging down to shoes
       const kx = hx + dir * (30 * u) + side * 6 * u;
       const ky = hipY + 8 * u;
@@ -918,10 +1104,12 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       p.stroke([[hx, hipY], [kx, ky], [fx, fy]], legW, legCol);
       footStroke(p, [fx - dir * 3 * u, fy], [fx + dir * 14 * u, fy + 0.5 * u], footW, pal.shoes);
     } else {
-      const runOff = pose === "running" ? side * stride * 42 * u : 0;
+      const isWalkRun = pose === "running" || mActive === "walk" || mActive === "run" || mActive === "climb";
+      const runAmp = mActive === "walk" ? 28 : 42;
+      const runOff = isWalkRun ? side * stride * runAmp * u : 0;
       const fx = 300 + side * 22 * u + runOff;
-      const fy = sole - 4 * u - (pose === "running" ? Math.max(0, side * stride) * 22 * u : 0);
-      const kneeBend = side * (2 * u + crouch * 0.25) + (pose === "running" ? dir * 14 * u : 0);
+      const fy = sole - 4 * u - (isWalkRun ? Math.max(0, side * stride) * (mActive === "walk" ? 14 : 22) * u : 0);
+      const kneeBend = side * (2 * u + crouch * 0.25) + (isWalkRun ? dir * 14 * u : 0);
       const knee: P2 = [(hx + fx) / 2 + kneeBend, (hipY + fy) / 2];
       p.stroke(curve([hx, hipY], knee, [fx, fy]), legW, legCol);
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, pal.shoes);
@@ -956,7 +1144,38 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   const arms: Arm[] = [];
   let propDraw: (() => void) | null = null;
 
-  if (pose === "digging") {
+  if (mActive === "launch" || mActive === "fall") {
+    // Windmill arms wildly while airborne
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const ang = time * 18 * side + role.seed;
+      const ex = S[0] + Math.cos(ang) * 32 * u;
+      const ey = S[1] + Math.sin(ang) * 32 * u;
+      const hx = S[0] + Math.cos(ang + 0.35) * 62 * u;
+      const hy = S[1] + Math.sin(ang + 0.35) * 62 * u;
+      arms.push({ pts: [S, [ex, ey], [hx, hy]], front: side === dir });
+    }
+  } else if (mActive === "walk" || mActive === "run") {
+    // Opposite arm/leg pumping swing
+    const amp = mActive === "run" ? 34 : 22;
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const sw = -side * stride * amp * u;
+      arms.push({
+        pts: [S, [S[0] + side * 12 * u + sw * 0.5, S[1] + 0.38 * HH], [S[0] + side * 8 * u + sw, S[1] + 0.72 * HH - Math.abs(sw) * 0.25]],
+        front: side === dir,
+      });
+    }
+  } else if (mActive === "climb") {
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const reach = side * stride * 28 * u;
+      arms.push({
+        pts: [S, [S[0] + side * 18 * u, S[1] - 12 * u + reach * 0.4], [S[0] + dir * 20 * u, S[1] - 36 * u + reach]],
+        front: side === dir,
+      });
+    }
+  } else if (pose === "digging") {
     const cyc = Math.sin(time * 8.5 + role.seed);
     const handA: P2 = [tcx + dir * (1.35 * T.a + 18 * u), chin + (0.48 + cyc * 0.16) * HH];
     const handB: P2 = [tcx + dir * (0.95 * T.a + 28 * u), chin + (0.72 + cyc * 0.2) * HH];
@@ -1280,15 +1499,23 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   }
 
   const isRobe = role.outfit === "white_robe" || role.outfit === "white_robe_dirty";
+  const isDress = role.outfit === "cottage_dress";
+  const isRoyal = role.outfit === "royal_guard";
   const drawArm = (a: Arm) => {
     const crv = curve(a.pts[0], a.pts[1], a.pts[2]);
-    if (isRobe) {
-      // Crisp linen robe sleeves with dark ink edge that follow every arm animation
-      p.stroke(crv, 11.5 * u, INK);
-      p.stroke(crv, 7.6 * u, pal.top);
+    if (isRobe || isDress || isRoyal) {
+      // Full-width sleeves with dark ink outline
+      const sw = isDress ? 12.5 * u : 11.5 * u;
+      p.stroke(crv, sw, INK);
+      p.stroke(crv, sw - 3.8 * u, pal.top);
       if (role.outfit === "white_robe_dirty") {
-        // Mud & grass smudge near sleeve cuff
         p.dot(a.pts[2][0] - dir * 4 * u, a.pts[2][1] - 4 * u, 4.2 * u, "#5c3a21");
+      } else if (isRoyal) {
+        // Crimson ceremonial cuff trim
+        p.dot(a.pts[2][0] - dir * 3 * u, a.pts[2][1] - 2 * u, 4.8 * u, "#b91c1c");
+      } else if (isDress) {
+        // Puffed upper sleeve shoulder cap
+        p.ell(a.pts[0][0], a.pts[0][1] + 4 * u, 11 * u, 10 * u, pal.top, 2.6 * u);
       }
     } else {
       p.stroke(crv, 5.2 * u, armCol);
@@ -1298,8 +1525,26 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
 
   for (const a of arms) if (!a.front) drawArm(a);
 
-  // Flared lower tunic hem for white_robe / white_robe_dirty
-  if (isRobe) {
+  // Flared lower skirt (cottage_dress) or tunic hem (white_robe / white_robe_dirty)
+  if (isDress) {
+    const skirtDrop = pose === "sitting" ? 0.3 * HH : 0.62 * HH;
+    const skirtPts: P2[] = [
+      [tcx - 0.85 * T.a, torsoBot - 0.16 * HH],
+      [tcx + 0.85 * T.a, torsoBot - 0.16 * HH],
+      [tcx + 1.48 * T.a, torsoBot + skirtDrop],
+      [tcx - 1.48 * T.a, torsoBot + skirtDrop],
+    ];
+    p.gradFill(skirtPts, pal.top, mul(pal.top, SH_CLOTH), light);
+    // Crisp white waist apron skirt over front of dress
+    const apronPts: P2[] = [
+      [tcx - 0.62 * T.a, torsoBot - 0.16 * HH],
+      [tcx + 0.62 * T.a, torsoBot - 0.16 * HH],
+      [tcx + 0.82 * T.a, torsoBot + skirtDrop * 0.82],
+      [tcx - 0.82 * T.a, torsoBot + skirtDrop * 0.82],
+    ];
+    p.poly(apronPts, "#f8fafc", 2.4 * u);
+    p.inkRing(skirtPts, ow, thick * 0.9);
+  } else if (isRobe) {
     const hemDrop = pose === "sitting" ? 0.22 * HH : 0.42 * HH;
     const hemPts: P2[] = [
       [tcx - 0.88 * T.a, torsoBot - 0.14 * HH],
@@ -1417,6 +1662,43 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
           p.ell(tcx + ox * T.a, chin + oy * HH, rx * u, ry * u, col, 0);
         }
       }
+    } else if (role.outfit === "cottage_dress") {
+      // Tidy white collar + crisp white apron bib & waist tie
+      p.poly([[tcx - 22 * u, chin - 0.04 * HH], [tcx + 22 * u, chin - 0.04 * HH], [tcx, chin + 0.2 * HH]], "#f8fafc", 2 * u);
+      p.poly(
+        [
+          [tcx - 0.48 * T.a, chin + 0.26 * HH],
+          [tcx + 0.48 * T.a, chin + 0.26 * HH],
+          [tcx + 0.56 * T.a, torsoBot],
+          [tcx - 0.56 * T.a, torsoBot],
+        ],
+        "#f8fafc",
+        2.0 * u
+      );
+      p.poly(
+        [[tcx - T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.1 * HH], [tcx - T.a, torsoBot - 0.1 * HH]],
+        "#f8fafc",
+        1.8 * u
+      );
+    } else if (role.outfit === "royal_guard") {
+      // Crimson high collar + gold shoulder epaulets + double-breasted brass buttons + dark belt
+      p.poly([[tcx - 24 * u, chin - 0.05 * HH], [tcx + 24 * u, chin - 0.05 * HH], [tcx + 20 * u, chin + 0.14 * HH], [tcx - 20 * u, chin + 0.14 * HH]], "#b91c1c", 2 * u);
+      p.poly([[tcx - T.a, chin + 0.04 * HH], [tcx - 0.52 * T.a, chin + 0.04 * HH], [tcx - 0.56 * T.a, chin + 0.18 * HH], [tcx - T.a, chin + 0.18 * HH]], "#eab308", 1.8 * u);
+      p.poly([[tcx + 0.52 * T.a, chin + 0.04 * HH], [tcx + T.a, chin + 0.04 * HH], [tcx + T.a, chin + 0.18 * HH], [tcx + 0.56 * T.a, chin + 0.18 * HH]], "#eab308", 1.8 * u);
+      for (const by of [0.28, 0.46, 0.64]) {
+        p.dot(tcx - 12 * u, chin + by * HH, 4.2 * u, "#eab308");
+        p.dot(tcx + 12 * u, chin + by * HH, 4.2 * u, "#eab308");
+      }
+      p.poly(
+        [[tcx - T.a, torsoBot - 0.24 * HH], [tcx + T.a, torsoBot - 0.24 * HH], [tcx + T.a, torsoBot - 0.11 * HH], [tcx - T.a, torsoBot - 0.11 * HH]],
+        "#111827",
+        1.8 * u
+      );
+      p.poly(
+        [[tcx - 9 * u, torsoBot - 0.24 * HH], [tcx + 9 * u, torsoBot - 0.24 * HH], [tcx + 9 * u, torsoBot - 0.11 * HH], [tcx - 9 * u, torsoBot - 0.11 * HH]],
+        "#eab308",
+        1.6 * u
+      );
     } else {
       // civilian_hoodie
       p.stroke([[tcx - 10 * u, chin + 0.04 * HH], [tcx - 12 * u, chin + 0.34 * HH]], 2.2 * u, pal.accent);
@@ -1435,9 +1717,10 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   const angerMix = gagFx === "anger_purple" ? clamp(0.45 + 0.5 * Math.min(1, shotTime * 2.2), 0, 0.92) : 0;
   const effectiveSkin = angerMix > 0 ? mix(role.skin, "#8d48c4", angerMix) : role.skin;
 
+  drawHairBack(p, role, effectiveHairCol, H, 300, hc, light, facing);
   p.shadedFill(hp, effectiveSkin, mul(effectiveSkin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
-  drawHairFront(p, role, pal.hair, hp, H, 300, hc, light);
+  drawHairFront(p, role, effectiveHairCol, hp, H, 300, hc, light);
 
   // Draw Face
   const F = FACE[expr];

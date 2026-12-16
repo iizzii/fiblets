@@ -36,6 +36,15 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
     "character_boss": {"voice": "en-US-ChristopherNeural", "fallback": "en-US-GuyNeural", "rate": "+6%", "pitch": "-6Hz"},
     "character_skeptic": {"voice": "en-US-BrianNeural", "fallback": "en-US-AndrewNeural", "rate": "+9%", "pitch": "+3Hz"},
     "character_guard": {"voice": "en-US-GuyNeural", "fallback": "en-US-ChristopherNeural", "rate": "+8%", "pitch": "-4Hz"},
+    "character_female": {"voice": "en-US-JennyNeural", "fallback": "en-US-AriaNeural", "rate": "+8%", "pitch": "+2Hz"},
+}
+
+KOKORO_VOICES: dict[str, dict[str, str]] = {
+    "narrator": {"voice": "am_michael", "fallback": "am_adam"},
+    "character_boss": {"voice": "am_adam", "fallback": "am_michael"},
+    "character_skeptic": {"voice": "am_fenrir", "fallback": "am_michael"},
+    "character_guard": {"voice": "am_onyx", "fallback": "am_adam"},
+    "character_female": {"voice": "af_bella", "fallback": "af_heart"},
 }
 
 # Per-line emotional delivery for character voices: (rate delta %, pitch delta Hz) keyed by the speaker's expression
@@ -356,6 +365,7 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
         "character_boss": os.getenv("ELEVENLABS_VOICE_BOSS", "").strip(),
         "character_skeptic": os.getenv("ELEVENLABS_VOICE_SKEPTIC", "").strip(),
         "character_guard": os.getenv("ELEVENLABS_VOICE_GUARD", "").strip(),
+        "character_female": os.getenv("ELEVENLABS_VOICE_FEMALE", "").strip(),
     }
 
     with tempfile.TemporaryDirectory(prefix="tts_ricks_") as tmpdir:

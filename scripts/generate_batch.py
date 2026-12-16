@@ -102,6 +102,8 @@ OutfitId = Literal[
     "chef_server",
     "white_robe",
     "white_robe_dirty",
+    "cottage_dress",
+    "royal_guard",
 ]
 HatId = Literal[
     "none",
@@ -122,7 +124,7 @@ HatId = Literal[
 ]
 FacialHairId = Literal["none", "mustache", "beard"]
 GlassesId = Literal["none", "round", "aviators", "robber_mask"]
-VoiceRole = Literal["narrator", "character_boss", "character_skeptic", "character_guard"]
+VoiceRole = Literal["narrator", "character_boss", "character_skeptic", "character_guard", "character_female"]
 ShotType = Literal[
     "closeup_head",
     "closeup_prop_action",
@@ -272,7 +274,7 @@ VALID_OUTFITS = {
     "prison_jumpsuit", "guard_uniform", "rail_engineer", "tycoon_suit",
     "soldier_olive", "soldier_grey", "lab_coat", "civilian_hoodie",
     "victorian_inventor", "pilot_bomber", "sailor_navy", "athlete_track", "chef_server",
-    "white_robe", "white_robe_dirty",
+    "white_robe", "white_robe_dirty", "cottage_dress", "royal_guard",
 }
 VALID_HATS = {
     "none", "headlamp", "guard_cap", "engineer_cap", "top_hat", "bowler",
@@ -311,7 +313,8 @@ VALID_SHOT_TYPES = {
     "vertical_dive",
 }
 VALID_LIGHTS = {"day", "golden", "indoor_warm", "office_cool", "night_moon"}
-VALID_VOICES = {"narrator", "character_boss", "character_skeptic", "character_guard"}
+VALID_VOICES = {"narrator", "character_boss", "character_skeptic", "character_guard", "character_female"}
+VALID_HAIRS = {"none", "short", "bun", "long_wavy"}
 
 
 class CastRoleModel(BaseModel):
@@ -323,7 +326,9 @@ class CastRoleModel(BaseModel):
     glasses: GlassesId = "none"
     skin: str = "#f6d4b2"
     seed: int = 11
-    build: Literal["adult", "stout", "kid"] = "adult"
+    build: Literal["adult", "stout", "kid", "woman"] = "adult"
+    hair: Optional[Literal["none", "short", "bun", "long_wavy"]] = None
+    hair_color: Optional[str] = None
 
     @model_validator(mode="before")
     @classmethod
@@ -337,8 +342,10 @@ class CastRoleModel(BaseModel):
                 data["facial_hair"] = "none"
             if data.get("glasses") not in VALID_GLASSES:
                 data["glasses"] = "none"
-            if data.get("build") not in ("adult", "stout"):
+            if data.get("build") not in ("adult", "stout", "kid", "woman"):
                 data["build"] = "adult"
+            if data.get("hair") is not None and data.get("hair") not in VALID_HAIRS:
+                data["hair"] = None
         return data
 
 

@@ -104,6 +104,8 @@ export const OutfitSchema = z.enum([
   "chef_server",
   "white_robe",
   "white_robe_dirty",
+  "cottage_dress",
+  "royal_guard",
 ]);
 export type OutfitId = z.infer<typeof OutfitSchema>;
 
@@ -137,6 +139,7 @@ export const VoiceRoleSchema = z.enum([
   "character_boss",
   "character_skeptic",
   "character_guard",
+  "character_female",
 ]);
 export type VoiceRole = z.infer<typeof VoiceRoleSchema>;
 
@@ -298,7 +301,9 @@ export const CastRoleSchema = z.object({
   glasses: GlassesSchema.default("none"),
   skin: z.string().default("#f6d4b2"),
   seed: z.number().int().default(11),
-  build: z.enum(["adult", "stout", "kid"]).default("adult"),
+  build: z.enum(["adult", "stout", "kid", "woman"]).default("adult"),
+  hair: z.enum(["none", "short", "bun", "long_wavy"]).nullable().optional(),
+  hair_color: z.string().nullable().optional(),
 });
 export type CastRole = z.infer<typeof CastRoleSchema>;
 
