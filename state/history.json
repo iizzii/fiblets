@@ -275,6 +275,20 @@
       "premise_summary": "The Man Who Ate Free Airport Buffets for a Year",
       "punchline_summary": "And he left full, refunded, and completely untouchable.",
       "topic_category": "loophole"
+    },
+    {
+      "episode_id": "ep_20261215_seed_09",
+      "created_date": "2026-12-16",
+      "publish_date": "2026-12-26",
+      "world": "city_station",
+      "cast": [
+        "lustig",
+        "poisson"
+      ],
+      "title": "The Conman Who Sold the Eiffel Tower for Scrap",
+      "premise_summary": "The Conman Who Sold the Eiffel Tower for Scrap",
+      "punchline_summary": "So Lustig marched right back to Paris, and tried selling it again.",
+      "topic_category": "loophole"
     }
   ]
 }

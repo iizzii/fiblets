@@ -634,6 +634,54 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261215_seed_09",
+      "publish_date": "2026-12-26",
+      "uploaded_at": "2026-12-16T11:22:48Z",
+      "release_tag": "batch-2026-12-16-165235",
+      "asset_name": "ep_20261215_seed_09.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-16-165235/ep_20261215_seed_09.mp4",
+      "youtube_title": "The Conman Who Sold the Eiffel Tower for Scrap \ud83d\uddfc #Shorts",
+      "youtube_description": "In 1925, Victor Lustig forged a single government approval document and convinced a Paris scrap dealer to buy the Eiffel Tower. Even wilder\u2014he came back and tried it twice. #Shorts",
+      "youtube_tags": [
+        "victor lustig",
+        "eiffel tower",
+        "conman",
+        "history",
+        "shorts",
+        "1925",
+        "paris",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets",
+        "loophole"
+      ],
+      "youtube_comment": "Demanding a bribe was the exact move that sealed the deal. Would you have fallen for it? \ud83d\udc47",
+      "instagram_caption": "One forged approval stamp, a rented limo, and a fake bribe\u2014that's all it took to sell the Eiffel Tower for scrap in 1925. #history #conman #eiffel #shorts #paris #1925",
+      "instagram_comment": "Tag a friend who could sell a monument for cash!",
+      "facebook_description": "In 1925, Victor Lustig forged official Ministry papers and demanded a bribe to convince a scrap dealer he was selling the Eiffel Tower. He even returned later to try it again! #history #conman #paris",
+      "facebook_comment": "The bribe was the genius bluff\u2014making the victim think he was dealing with a real corrupt official.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }
