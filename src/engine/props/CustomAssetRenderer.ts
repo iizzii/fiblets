@@ -78,16 +78,40 @@ export function hasCustomAsset(assetId: string): boolean {
   return Boolean(REGISTRY?.assets?.[assetId]);
 }
 
+function preserveTrueAssetColor(mat: THREE.Material): void {
+  const m = mat as THREE.MeshStandardMaterial & THREE.MeshLambertMaterial;
+  if (!m || !("color" in m) || !(m.color instanceof THREE.Color)) return;
+  if ("metalness" in m && typeof m.metalness === "number") {
+    // ComedyWorld has no IBL envMap; high metalness reflects black and looks dark/muddy.
+    m.metalness = Math.min(m.metalness, 0.15);
+    if ("roughness" in m && typeof m.roughness === "number") {
+      m.roughness = Math.max(0.35, m.roughness);
+    }
+  }
+  if ("emissive" in m && m.emissive instanceof THREE.Color) {
+    // Add true-hue self-fill so warm/golden episode lights never turn custom assets dark yellowish.
+    const existingEmissive = m.emissive.r + m.emissive.g + m.emissive.b;
+    if (existingEmissive < 0.05) {
+      m.emissive.copy(m.color);
+      m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.34);
+    }
+  }
+}
+
 function makeToneMat(color: string, tex?: CustomAssetPart["tex"]): THREE.MeshLambertMaterial {
-  if (tex === "steel") return twoTone(new THREE.MeshLambertMaterial({ map: steelPlateHD(), color }));
-  if (tex === "brick") return twoTone(new THREE.MeshLambertMaterial({ map: brickWallHD(), color }));
-  if (tex === "concrete") return twoTone(new THREE.MeshLambertMaterial({ map: concreteBlockHD(), color }));
-  if (tex === "glass_tower") {
-    return new THREE.MeshLambertMaterial({
+  let mat: THREE.MeshLambertMaterial;
+  if (tex === "steel") mat = new THREE.MeshLambertMaterial({ map: steelPlateHD(), color });
+  else if (tex === "brick") mat = new THREE.MeshLambertMaterial({ map: brickWallHD(), color });
+  else if (tex === "concrete") mat = new THREE.MeshLambertMaterial({ map: concreteBlockHD(), color });
+  else if (tex === "glass_tower") {
+    mat = new THREE.MeshLambertMaterial({
       map: skyscraperGlassHD(`customGlass_${color}`, color, "#fde68a", "#7dd3fc"),
     });
+  } else {
+    mat = new THREE.MeshLambertMaterial({ color });
   }
-  return twoTone(new THREE.MeshLambertMaterial({ color }));
+  preserveTrueAssetColor(mat);
+  return mat;
 }
 
 function makeLabelTex(id: string, title: string, bg: string, fg: string, sub?: string): THREE.CanvasTexture {
@@ -228,7 +252,9 @@ export function assembleCustomAssetGroup(bp: CustomAssetBlueprint): BuiltCustomP
       root.traverse((c) => {
         if (c instanceof THREE.Mesh) {
           c.castShadow = true;
-          c.receiveShadow = true;
+          c.receiveShadow = false;
+          const mats = Array.isArray(c.material) ? c.material : [c.material];
+          mats.forEach((mt) => mt && preserveTrueAssetColor(mt));
         }
       });
     } catch (err) {
@@ -247,7 +273,7 @@ export function assembleCustomAssetGroup(bp: CustomAssetBlueprint): BuiltCustomP
     obj.traverse((c) => {
       if (c instanceof THREE.Mesh) {
         c.castShadow = true;
-        c.receiveShadow = true;
+        c.receiveShadow = false;
       }
     });
     root.add(obj);
