@@ -682,6 +682,53 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261216_1954_01",
+      "publish_date": "2026-12-27",
+      "uploaded_at": "2026-12-16T16:57:41Z",
+      "release_tag": "batch-2026-12-16-222729",
+      "asset_name": "ep_20261216_1954_01.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-16-222729/ep_20261216_1954_01.mp4",
+      "youtube_title": "The President Who Fell Out of His Own Moving Train #Shorts",
+      "youtube_description": "In 1920, French President Paul Deschanel sat inside his long luxury express train in white robes, got launched out the window into muddy bushes, and had to be recognized by a railway worker's wife! #Shorts #TrueStory #Fiblets",
+      "youtube_tags": [
+        "fiblets",
+        "weird history",
+        "paul deschanel",
+        "train",
+        "france",
+        "comedy",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "historical comedy"
+      ],
+      "youtube_comment": "Imagine mocking a mud-soaked stranger at 2 AM until your wife yells that he is the President of France. What would you do?",
+      "instagram_caption": "In 1920, the President of France got launched out of his moving luxury train in white robes while armed guards protected his empty cabin all night! #Shorts #TrueStory #WeirdHistory #Comedy #Fiblets",
+      "instagram_comment": "Tag a friend who would miss their stop like this!",
+      "facebook_description": "In 1920, French President Paul Deschanel fell out of his long overnight express train into muddy bushes while his guards protected an empty VIP cabin until dawn. #history #comedy #fiblets",
+      "facebook_comment": "The track worker's wife saved the day the second she spotted France's President standing in her cottage in muddy robes!",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }

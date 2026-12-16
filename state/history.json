@@ -42,7 +42,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-16T14:43:52Z"
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -61,17 +61,17 @@
       "topic_category": "wartime",
       "stats": {
         "views": 0,
-        "likes": 12,
+        "likes": 10,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 12,
+          "likes": 10,
           "comments": 1
         },
-        "score": 360.0,
-        "fetched_at": "2026-12-16T14:43:52Z"
+        "score": 310.0,
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -100,7 +100,7 @@
           "comments": 1
         },
         "score": 185.0,
-        "fetched_at": "2026-12-16T14:43:52Z"
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -130,7 +130,7 @@
           "comments": 3
         },
         "score": 980.0,
-        "fetched_at": "2026-12-16T14:43:52Z"
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -146,21 +146,7 @@
       "title": "The Fake Paris Built 15 Miles Outside Paris",
       "premise_summary": "The Fake Paris Built 15 Miles Outside Paris",
       "punchline_summary": "Leaving behind history's grandest cardboard decoy.",
-      "topic_category": "wartime",
-      "stats": {
-        "views": 0,
-        "likes": 1,
-        "comments": 1,
-        "shares": 0,
-        "saves": 0,
-        "youtube": {},
-        "instagram": {
-          "likes": 1,
-          "comments": 1
-        },
-        "score": 85.0,
-        "fetched_at": "2026-12-16T14:43:52Z"
-      }
+      "topic_category": "wartime"
     },
     {
       "episode_id": "ep_20261214_01",
@@ -303,6 +289,23 @@
       "premise_summary": "The Conman Who Sold the Eiffel Tower for Scrap",
       "punchline_summary": "So Lustig marched right back to Paris, and tried selling it again.",
       "topic_category": "loophole"
+    },
+    {
+      "episode_id": "ep_20261216_1954_01",
+      "created_date": "2026-12-16",
+      "publish_date": "2026-12-27",
+      "world": "city_station",
+      "cast": [
+        "deschanel",
+        "radeau",
+        "madame_radeau",
+        "guard1",
+        "guard2"
+      ],
+      "title": "The President Who Fell Out of His Own Moving Train",
+      "premise_summary": "The President Who Fell Out of His Own Moving Train",
+      "punchline_summary": "Always lock the window before a train nap.",
+      "topic_category": "historical_comedy"
     }
   ]
 }

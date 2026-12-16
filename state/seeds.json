@@ -2,6 +2,31 @@
   "version": 1,
   "seeds": [
     {
+      "id": "seed_21",
+      "title": "The Custom Train Conspiracy",
+      "pillar": "engineering",
+      "world": "canyon_bridge",
+      "visual_theme": "red_canyon_day",
+      "hero_prop": "conical_train_wheels",
+      "rigs": [
+        "CutawayRevealRig",
+        "DiagramCardRig"
+      ],
+      "hook": "A rogue engineer designs a train with secret compartments to smuggle priceless artifacts across the canyon bridge.",
+      "reveal": "The train’s hidden engine is actually a prototype AI that can rewrite its own blueprint, turning the mission into a battle of wits.",
+      "banned_concepts": [
+        "violence",
+        "drugs",
+        "politics",
+        "religion",
+        "sexual_content"
+      ],
+      "status": "unused",
+      "custom_notes": "Original prompt: create a story with custom_train asset",
+      "created_at": "2026-12-16T11:38:20Z",
+      "linked_episodes": []
+    },
+    {
       "id": "seed_01",
       "title": "The Man Who Chopped His Own Elevator Rope",
       "pillar": "engineering",
@@ -210,7 +235,7 @@
         "periscope_illusion",
         "torpedo_miss"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -234,10 +259,12 @@
         "wooden_city",
         "bomber_decoy"
       ],
-      "status": "published",
+      "status": "rendered",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
-      "linked_episodes": []
+      "linked_episodes": [
+        "ep_20261215_seed_10"
+      ]
     },
     {
       "id": "seed_11",
@@ -258,7 +285,7 @@
         "tunnel_vault",
         "bank_tunnel"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -282,7 +309,7 @@
         "airline_miles_loophole",
         "barcode_coupon"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -306,7 +333,7 @@
         "free_airport_food",
         "reschedule_scam"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -354,7 +381,7 @@
         "scrap_metal_con",
         "bribe_psychology"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
