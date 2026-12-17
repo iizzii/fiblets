@@ -39,6 +39,14 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
     "character_female": {"voice": "en-US-JennyNeural", "fallback": "en-US-AriaNeural", "rate": "+8%", "pitch": "+2Hz"},
 }
 
+EDGE_VOICES_HI: dict[str, dict[str, str]] = {
+    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+10%", "pitch": "+0Hz"},
+    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+4%", "pitch": "-5Hz"},
+    "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+8%", "pitch": "+3Hz"},
+    "character_guard": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+6%", "pitch": "-4Hz"},
+    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+8%", "pitch": "+2Hz"},
+}
+
 KOKORO_VOICES: dict[str, dict[str, str]] = {
     "narrator": {"voice": "am_michael", "fallback": "am_adam"},
     "character_boss": {"voice": "am_adam", "fallback": "am_michael"},
@@ -168,10 +176,11 @@ def fallback_word_timings(text: str, duration_s: float) -> list[dict[str, Any]]:
     return out
 
 
-async def synth_edge_tts(text: str, voice_role: str, raw_mp3: Path, expression: str = "") -> list[dict[str, Any]]:
+async def synth_edge_tts(text: str, voice_role: str, raw_mp3: Path, expression: str = "", language: str = "en") -> list[dict[str, Any]]:
     import edge_tts
 
-    cfg = EDGE_VOICES.get(voice_role, EDGE_VOICES["narrator"])
+    voice_map = EDGE_VOICES_HI if language == "hi" else EDGE_VOICES
+    cfg = voice_map.get(voice_role, voice_map["narrator"])
     rate, pitch = emotional_prosody(cfg["rate"], cfg["pitch"], expression)
     voices_to_try = [cfg["voice"], cfg["voice"], cfg.get("fallback", "en-US-ChristopherNeural")]
     last_err: Exception | None = None
@@ -378,18 +387,20 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
         prev_voice = ""
 
         shots = ep["shots"]
+        ep_lang = str(ep.get("language") or "en")
         for idx, shot in enumerate(shots):
             voice_role = shot.get("voice", "narrator")
             raw_mp3 = tmp / f"{shot['id']}.mp3"
             wav_clip = tmp / f"{shot['id']}.wav"
 
-            if el_key and el_voices.get(voice_role):
+            if el_key and el_voices.get(voice_role) and ep_lang != "hi":
                 raw_words = synth_elevenlabs(shot["text"], el_voices[voice_role], el_key, raw_mp3)
             else:
-                raw_words = await synth_edge_tts(shot["text"], voice_role, raw_mp3, speaker_expression(shot))
+                raw_words = await synth_edge_tts(shot["text"], voice_role, raw_mp3, speaker_expression(shot), language=ep_lang)
 
             clip_dur, lead_trim = convert_and_trim_wav48(raw_mp3, wav_clip)
-            words_sec = align_words(shot["text"], raw_words, clip_dur, lead_trim)
+            caption_src = str(shot.get("subtitle_text") or "").strip() or shot["text"]
+            words_sec = align_words(caption_src, raw_words, clip_dur, lead_trim)
 
             # Enforce >= 0.15s clean buffer on narrator <-> character voice switches; 0.28s on reveal pause
             if idx > 0:

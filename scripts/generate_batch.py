@@ -553,6 +553,7 @@ class GeneratedShot(BaseModel):
     sfx: Optional[SfxCue] = None
     # Comic timing: silence (ms) inserted BEFORE this line so the punchline lands
     beat_pause_ms: int = Field(default=0, ge=0, le=900)
+    subtitle_text: Optional[str] = None
     # 1-3 punchline words to pop in the captions (bigger, yellow, shake)
     emphasis_words: list[str] = Field(default_factory=list)
 
@@ -628,6 +629,8 @@ class GeneratedEpisode(BaseModel):
         "heist_pizzicato",
         "adventure_strings",
     ] = "loophole_heist"
+    language: Literal["en", "hi"] = "en"
+    subtitle_mode: Literal["en", "hinglish", "hi"] = "en"
     cast: list[CastRoleModel] = Field(min_length=2, max_length=5)
     shots: list[GeneratedShot] = Field(min_length=22, max_length=30)
     metadata: GeneratedMetadata
@@ -1964,6 +1967,8 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
         }
         if s.beat_pause_ms:
             d["beat_pause_ms"] = s.beat_pause_ms
+        if s.subtitle_text:
+            d["subtitle_text"] = s.subtitle_text
         if s.emphasis_words:
             d["emphasis_words"] = list(s.emphasis_words)
         if s.prop_state is not None:

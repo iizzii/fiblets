@@ -1297,6 +1297,8 @@ def smart_create_story_worker(
     render_now: bool = True,
     provider: str = "",
     model: str = "",
+    language: str = "en",
+    subtitle_mode: str = "en",
 ) -> None:
     """Create a complete new story from any plain-English prompt using .env LLM + Live Catalog + Auto-Forge 3D Assets."""
     try:
@@ -1333,6 +1335,14 @@ def smart_create_story_worker(
         with JOB_LOCK:
             JOB_STATE["progress"] = "Writing full 22–26 shot viral script with Live Asset Catalog..."
         live_catalog = asset_builder.format_catalog_for_llm()
+        lang_hint = ""
+        if language == "hi":
+            lang_hint = (
+                "\n\nLANGUAGE & SUBTITLE MODE (HINDI + HINGLISH):\n"
+                "- Set episode `language: \"hi\"` and `subtitle_mode: \"hinglish\"`.\n"
+                "- Write every shot's spoken `text` in natural conversational Hindi (Devanagari script, punchy storytelling tone, 155–210 words total) for Hindi TTS.\n"
+                "- Write every shot's `subtitle_text` in clean, easy-to-read Hinglish (Romanized Hindi, e.g. \"1925 mein ek shaks ne Eiffel Tower bech diya!\") matching the exact meaning & word count of `text`!"
+            )
         sys_prompt = (
             "You are the Smart Viral Shorts Writer & 3D Director for Fiblets.\n"
             "Turn the user's story prompt into a hilarious, fast-paced 22–26 shot (155–210 words) animated 9:16 vertical Short JSON.\n"
@@ -1340,6 +1350,7 @@ def smart_create_story_worker(
             "and per-shot `extra_props` (`[{\"asset_id\": \"custom_...\", \"pos\": [x, 0, -1.6], \"scale\": 1.0, \"rot_y\": 0}]`) so EVERY visual matches the narration!\n\n"
             + live_catalog
             + forged_hint
+            + lang_hint
             + "\n\n"
             + gb.build_json_schema_instructions()
         )
@@ -2425,10 +2436,12 @@ class StudioHandler(BaseHTTPRequestHandler):
                 render_now = bool(body.get("render_now", True))
                 provider = str(body.get("provider", "")).strip()
                 model = str(body.get("model", "")).strip()
+                language = str(body.get("language", "en")).strip() or "en"
+                subtitle_mode = str(body.get("subtitle_mode", "hinglish" if language == "hi" else "en")).strip()
                 JOB_STATE.update({"running": True, "mode": "smart_create", "progress": "Starting Smart Director...", "logs": [], "last_error": None})
             threading.Thread(
                 target=smart_create_story_worker,
-                args=(prompt_text, auto_forge, render_now, provider, model),
+                args=(prompt_text, auto_forge, render_now, provider, model, language, subtitle_mode),
                 daemon=True,
             ).start()
             self.send_json({"ok": True})

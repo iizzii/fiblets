@@ -472,7 +472,10 @@
                 <label class="row" style="font-size:12px; gap:4px"><input type="checkbox" id="smartAutoForgeToggle" checked /> Auto-Forge Missing 3D Props</label>
                 <label class="row" style="font-size:12px; gap:4px"><input type="checkbox" id="smartRenderNowToggle" checked /> Render Video Immediately</label>
               </div>
-              <button class="primary small" onclick="runSmartCreateStory()">Create Story &amp; Build Assets</button>
+              <div class="row" style="gap:6px">
+                <button class="primary small" onclick="runSmartCreateStory('en', 'en')">Create English Video</button>
+                <button class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="runSmartCreateStory('hi', 'hinglish')">🇮🇳 Create Hindi Video (Hinglish Subs)</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2462,22 +2465,22 @@ root.add(body);"></textarea>
       }
     }
 
-    async function runSmartCreateStory() {
+    async function runSmartCreateStory(language = "en", subtitle_mode = "en") {
       const prompt = (document.getElementById("smartPromptInput")?.value || "").trim();
-      if (!prompt) return toast("Enter a story prompt first!", "error");
+      if (!prompt) return toast("Enter a story prompt first!", true);
       const auto_forge = !!document.getElementById("smartAutoForgeToggle")?.checked;
       const render_now = !!document.getElementById("smartRenderNowToggle")?.checked;
       const { provider, model } = getSelectedLLM();
       try {
         const res = await api("/api/smart/create-story", {
           method: "POST",
-          body: JSON.stringify({ prompt, auto_forge, render_now, provider, model }),
+          body: JSON.stringify({ prompt, auto_forge, render_now, provider, model, language, subtitle_mode }),
         });
         if (res.error) throw new Error(res.error);
-        toast("Smart AI Director started — watch Live Progress below!", "success");
+        toast(language === "hi" ? "Hindi + Hinglish Story Director started!" : "Smart AI Director started — watch Live Progress below!", false);
         pollState();
       } catch (e) {
-        toast("Smart Create failed: " + e.message, "error");
+        toast("Smart Create failed: " + e.message, true);
       }
     }
 

@@ -523,6 +523,8 @@ export const ShotSchema = z.object({
   sfx: SfxCueSchema.nullable().optional(),
   /** Comic-timing silence (ms) inserted before this line by synthesize_audio.py */
   beat_pause_ms: z.number().int().min(0).max(900).default(0),
+  /** Optional Hinglish/translated caption text when audio is in Hindi */
+  subtitle_text: z.string().nullable().optional(),
   /** 1-3 punchline words that pop (bigger, yellow, shake) in CaptionsOverlay */
   emphasis_words: z.array(z.string()).default([]),
   words: z.array(WordTimingSchema).default([]),
@@ -558,6 +560,8 @@ export const EpisodeSchema = z.object({
   duration_frames: z.number().int().positive(),
   audio_file: z.string().default(""),
   music_track: MusicTrackSchema.default("loophole_heist"),
+  language: z.enum(["en", "hi"]).default("en"),
+  subtitle_mode: z.enum(["en", "hinglish", "hi"]).default("en"),
   cast: z.array(CastRoleSchema).min(1).max(6),
   shots: z.array(ShotSchema).min(1),
   metadata: EpisodeMetadataSchema,
