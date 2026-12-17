@@ -868,53 +868,8 @@
       }
     },
     {
-      "episode_id": "ep_20261217_0008_01",
-      "publish_date": "2027-01-01",
-      "uploaded_at": "2026-12-16T19:03:19Z",
-      "release_tag": "batch-2026-12-17-003309",
-      "asset_name": "ep_20261217_0008_01.mp4",
-      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-17-003309/ep_20261217_0008_01.mp4",
-      "youtube_title": "Why Escalators Have Brushes Along Your Shoes #Shorts",
-      "youtube_description": "Everyone uses escalator side brushes to dust their shoes—but they're actually skirt deflectors designed to trigger a reflex that keeps your feet away from the gears. #Shorts",
-      "youtube_tags": [
-        "escalator brushes",
-        "design secret",
-        "safety engineering",
-        "hidden design",
-        "shorts",
-        "true story",
-        "animated story",
-        "did you know",
-        "mind blown",
-        "fiblets"
-      ],
-      "youtube_comment": "Be honest—have you ever used escalator brushes to shine your sneakers? 👇",
-      "instagram_caption": "Stop dusting your sneakers on escalator brushes—they're skirt deflectors designed to reflexively keep your feet away from the gears.\n\nDrop your thoughts below 👇\n\n#escalatorbrushes #designsecret #safetyengineering #hiddendesign #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
-      "instagram_comment": "Tag someone who totally thought those brushes were shoe polishers 👟⚡",
-      "facebook_description": "Those stiff black brushes along the sides of escalators aren't for cleaning your shoes—they're a clever psychological safety hack protecting your laces from hidden gears! #design #engineering #safety #didyouknow",
-      "facebook_comment": "When nylon bristles tickle your ankle, your foot reflexively pulls back toward the center of the step.",
-      "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": null
-      },
-      "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
-        "error": null
-      },
-      "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": null
-      }
-    },
-    {
       "episode_id": "ep_20261217_1215_01",
-      "publish_date": "2027-01-02",
+      "publish_date": "2027-01-01",
       "uploaded_at": "2026-12-17T20:27:02Z",
       "release_tag": "batch-2026-12-18-015649",
       "asset_name": "ep_20261217_1215_01.mp4",
@@ -941,6 +896,51 @@
       "instagram_comment": "Three hours of ringing and she called it soothing wind chimes 💀🔔",
       "facebook_description": "A loan fraudster faked his own death and got buried 6 feet underground holding a rope tied to a surface safety bell—expecting his wife to dig him up at midnight. Instead, she sipped wine for three hours until the bell went silent, then ran away with her secret lover! #plottwist #karma #fiblets",
       "facebook_comment": "Literally dug his own grave—talk about twist after twist!",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
+      "episode_id": "ep_20261217_0008_01",
+      "publish_date": "2027-01-02",
+      "uploaded_at": "2026-12-16T19:03:19Z",
+      "release_tag": "batch-2026-12-17-003309",
+      "asset_name": "ep_20261217_0008_01.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-17-003309/ep_20261217_0008_01.mp4",
+      "youtube_title": "Why Escalators Have Brushes Along Your Shoes #Shorts",
+      "youtube_description": "Everyone uses escalator side brushes to dust their shoes—but they're actually skirt deflectors designed to trigger a reflex that keeps your feet away from the gears. #Shorts",
+      "youtube_tags": [
+        "escalator brushes",
+        "design secret",
+        "safety engineering",
+        "hidden design",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets"
+      ],
+      "youtube_comment": "Be honest—have you ever used escalator brushes to shine your sneakers? 👇",
+      "instagram_caption": "Stop dusting your sneakers on escalator brushes—they're skirt deflectors designed to reflexively keep your feet away from the gears.\n\nDrop your thoughts below 👇\n\n#escalatorbrushes #designsecret #safetyengineering #hiddendesign #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag someone who totally thought those brushes were shoe polishers 👟⚡",
+      "facebook_description": "Those stiff black brushes along the sides of escalators aren't for cleaning your shoes—they're a clever psychological safety hack protecting your laces from hidden gears! #design #engineering #safety #didyouknow",
+      "facebook_comment": "When nylon bristles tickle your ankle, your foot reflexively pulls back toward the center of the step.",
       "youtube": {
         "status": "queued",
         "video_id": null,
