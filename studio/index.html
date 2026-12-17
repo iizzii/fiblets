@@ -305,6 +305,13 @@
   <main>
     <!-- LEFT SIDE PANE: FINALISED & UPLOADED TO GIT -->
     <aside class="card finalized-pane">
+      <div class="row between" style="margin-bottom:10px; padding:6px 10px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; gap:6px">
+        <span class="muted" style="font-size:11px; font-weight:600">⏰ Daily Publish (IST)</span>
+        <div class="row" style="gap:4px">
+          <input type="time" id="publishTimeInput" value="18:00" style="padding:3px 6px; font-size:11.5px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--text)" />
+          <button class="small" onclick="savePublishTime(this)">Save &amp; CF</button>
+        </div>
+      </div>
       <div style="display:flex; gap:6px; padding:4px; background:var(--panel-2, rgba(255,255,255,.04)); border:1px solid var(--border); border-radius:10px; margin-bottom:12px">
         <button id="tabBtnFiblets" class="small" style="flex:1; border-radius:7px; font-weight:600; background:rgba(99,102,241,.22); border-color:var(--accent); color:#fff" onclick="switchFinalizedTab('fiblets')">
           🇺🇸 Fiblets <span class="tag" id="finalizedCount" style="margin-left:4px">0</span>
@@ -1988,6 +1995,16 @@ root.add(body);"></textarea>
     }
     enableQueueDragDrop("finalizedList", "/api/queue/reorder");
     enableQueueDragDrop("kisseFinalizedList", "/api/kisse/reorder");
+
+    async function savePublishTime(btn) {
+      const inp = document.getElementById("publishTimeInput");
+      if (!inp || !inp.value) return;
+      if (btn) { btn.disabled = true; btn.textContent = "Deploying..."; }
+      const res = await api("/api/publish-time", { method: "POST", body: JSON.stringify({ time_ist: inp.value }) });
+      if (btn) { btn.disabled = false; btn.textContent = "Save & CF"; }
+      if (!res.ok) return toast(`Failed: ${res.error}`, true);
+      toast(res.message || `Publish time set to ${inp.value} IST`);
+    }
 
     function switchFinalizedTab(tab) {
       const isKisse = tab === "kisse";

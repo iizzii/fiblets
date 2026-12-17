@@ -64,6 +64,17 @@ UNPUBLISHED_ARCHIVE_PATH = ROOT / "state" / "unpublished_archive.json"
 KISSE_REPO = "iizzii/fiblets-kisse"
 
 
+def get_publish_time_ist() -> str:
+    wrangler_path = ROOT / "cloudflare" / "daily-publish-cron" / "wrangler.toml"
+    if wrangler_path.exists():
+        m = re.search(r'crons\s*=\s*\["(\d+)\s+(\d+)\s+\*\s+\*\s+\*"\]', wrangler_path.read_text(encoding="utf-8"))
+        if m:
+            utc_m, utc_h = int(m.group(1)), int(m.group(2))
+            total_min = (utc_h * 60 + utc_m + 330) % (24 * 60)
+            return f"{total_min // 60:02d}:{total_min % 60:02d}"
+    return "18:00"
+
+
 def load_kisse_queue() -> dict[str, Any]:
     if not KISSE_QUEUE_PATH.exists():
         return {"items": []}
@@ -2293,6 +2304,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "queue_count": sum(1 for x in q_items if x.get("youtube", {}).get("status") == "queued"),
                 "kisse_queue": kisse_items,
                 "kisse_git": get_kisse_git_status(),
+                "publish_time_ist": get_publish_time_ist(),
             })
             return
 
@@ -3484,6 +3496,39 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
             return
 
+        if self.path == "/api/publish-time":
+            time_ist = str(body.get("time_ist", "")).strip()
+            if not re.match(r"^\d{2}:\d{2}$", time_ist):
+                self.send_json({"error": "time_ist must be HH:MM (24h)"}, status=400)
+                return
+            try:
+                hh, mm = map(int, time_ist.split(":"))
+                total_min = (hh * 60 + mm - 330) % (24 * 60)
+                utc_h, utc_m = divmod(total_min, 60)
+                cron_expr = f"{utc_m} {utc_h} * * *"
+                wrangler_path = ROOT / "cloudflare" / "daily-publish-cron" / "wrangler.toml"
+                if wrangler_path.exists():
+                    txt = wrangler_path.read_text(encoding="utf-8")
+                    txt = re.sub(r'crons\s*=\s*\["[^"]+"\]', f'crons = ["{cron_expr}"]', txt)
+                    wrangler_path.write_text(txt, encoding="utf-8")
+                    cf_res = subprocess.run(
+                        ["npx", "wrangler", "deploy"],
+                        cwd=str(wrangler_path.parent),
+                        env=build_env(),
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    cf_ok = cf_res.returncode == 0
+                    cf_msg = "Deployed to Cloudflare!" if cf_ok else f"Updated wrangler.toml (CF deploy: {(cf_res.stderr or cf_res.stdout or '').strip()[:160]})"
+                else:
+                    cf_ok = False
+                    cf_msg = "wrangler.toml not found"
+                self.send_json({"ok": True, "time_ist": time_ist, "cron": cron_expr, "cf_deployed": cf_ok, "message": cf_msg})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
         if self.path == "/api/kisse/unpublish":
             ep_id = str(body.get("episode_id", "")).strip()
             if not ep_id:
@@ -3566,6 +3611,39 @@ class StudioHandler(BaseHTTPRequestHandler):
                     save_queue(data)
                     sync_and_push_state(["state/queue.json"], "chore: reorder publish priority", env)
                 self.send_json({"ok": True})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/publish-time":
+            time_ist = str(body.get("time_ist", "")).strip()
+            if not re.match(r"^\d{2}:\d{2}$", time_ist):
+                self.send_json({"error": "time_ist must be HH:MM (24h)"}, status=400)
+                return
+            try:
+                hh, mm = map(int, time_ist.split(":"))
+                total_min = (hh * 60 + mm - 330) % (24 * 60)
+                utc_h, utc_m = divmod(total_min, 60)
+                cron_expr = f"{utc_m} {utc_h} * * *"
+                wrangler_path = ROOT / "cloudflare" / "daily-publish-cron" / "wrangler.toml"
+                if wrangler_path.exists():
+                    txt = wrangler_path.read_text(encoding="utf-8")
+                    txt = re.sub(r'crons\s*=\s*\["[^"]+"\]', f'crons = ["{cron_expr}"]', txt)
+                    wrangler_path.write_text(txt, encoding="utf-8")
+                    cf_res = subprocess.run(
+                        ["npx", "wrangler", "deploy"],
+                        cwd=str(wrangler_path.parent),
+                        env=build_env(),
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    cf_ok = cf_res.returncode == 0
+                    cf_msg = "Deployed to Cloudflare!" if cf_ok else f"Updated wrangler.toml (CF deploy: {(cf_res.stderr or cf_res.stdout or '').strip()[:160]})"
+                else:
+                    cf_ok = False
+                    cf_msg = "wrangler.toml not found"
+                self.send_json({"ok": True, "time_ist": time_ist, "cron": cron_expr, "cf_deployed": cf_ok, "message": cf_msg})
             except Exception as exc:
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
             return
