@@ -40,11 +40,11 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
 }
 
 EDGE_VOICES_HI: dict[str, dict[str, str]] = {
-    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+10%", "pitch": "+0Hz"},
-    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+4%", "pitch": "-5Hz"},
-    "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+8%", "pitch": "+3Hz"},
-    "character_guard": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+6%", "pitch": "-4Hz"},
-    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+8%", "pitch": "+2Hz"},
+    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+24%", "pitch": "+4Hz"},
+    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+16%", "pitch": "-8Hz"},
+    "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+22%", "pitch": "+7Hz"},
+    "character_guard": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+18%", "pitch": "-5Hz"},
+    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+20%", "pitch": "+5Hz"},
 }
 
 KOKORO_VOICES: dict[str, dict[str, str]] = {
@@ -412,7 +412,7 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
                 elif voice_switched:
                     cursor_s += 0.16
                 else:
-                    cursor_s += 0.08
+                    cursor_s += 0.05 if ep_lang == "hi" else 0.08
                 # Comic beat: deliberate silence before a punchline (music ducks so the silence reads)
                 beat_ms = int(shot.get("beat_pause_ms") or 0)
                 if beat_ms > 0:
