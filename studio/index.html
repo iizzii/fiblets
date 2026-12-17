@@ -424,8 +424,8 @@
               </div>
               <textarea id="bundleIdeaInput" rows="3" style="width:100%" placeholder="Optional idea (e.g. 'The lawyer who sued himself in a 1920s mahogany courtroom with a giant golden gavel and actually won')..."></textarea>
               <div class="row" style="gap:8px; flex-wrap:wrap">
-                <button class="primary" style="flex:1" onclick="copyMasterBundlePrompt(this, 'en')">🇺🇸 Copy English Prompt</button>
-                <button class="small" style="flex:1; background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="copyMasterBundlePrompt(this, 'hi')">🇮🇳 Copy Hindi Prompt</button>
+                <button class="primary" style="flex:1" onclick="copyMasterBundlePrompt(this, 'en')" title="Copy US English Master Prompt">🇺🇸 Prompt</button>
+                <button class="small" style="flex:1; background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="copyMasterBundlePrompt(this, 'hi')" title="Copy India Hindi + Hinglish Master Prompt">🇮🇳 Prompt</button>
                 <button class="small" onclick="toggleBundleFormatPreview()">Format</button>
               </div>
               <details id="bundleFormatDetails" style="border-top:1px solid var(--border); padding-top:8px">
@@ -471,8 +471,9 @@
                 <label class="row" style="font-size:12px; gap:5px; cursor:pointer"><input type="checkbox" id="bundleRenderNowToggle" checked /> Render MP4 + Zero-Token QA Immediately</label>
                 <div class="row" style="gap:6px; flex-wrap:wrap">
                   <button class="small" onclick="validateMasterBundleUI()">✓ Validate</button>
-                  <button class="primary" onclick="runMasterBundleUI('en')">🇺🇸 Render English</button>
-                  <button class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74; padding:7px 12px" onclick="runMasterBundleUI('hi')">🇮🇳 Render Hindi (Hinglish Subs)</button>
+                  <button class="primary" onclick="runMasterBundleUI('en')" title="Render US English">🇺🇸</button>
+                  <button class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74; padding:7px 12px" onclick="runMasterBundleUI('hi')" title="Render India Hindi + Hinglish Subs">🇮🇳</button>
+                  <button class="small" style="background:rgba(34,197,94,.18); border-color:#22c55e; color:#86efac; padding:7px 12px" onclick="runMasterBundleUI('both')" title="Render Both US & India">🇺🇸🇮🇳 Both</button>
                 </div>
               </div>
             </div>

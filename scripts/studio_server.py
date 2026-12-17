@@ -763,74 +763,78 @@ def run_master_bundle_worker(
         work_dir.mkdir(parents=True, exist_ok=True)
         out_dir.mkdir(parents=True, exist_ok=True)
 
+        langs_to_render = ["en", "hi"] if target_lang == "both" else [target_lang]
+        total_jobs = len(all_eps) * len(langs_to_render)
         rendered_ok = 0
+
         for idx, (b_name, ve) in enumerate(all_eps, start=1):
-            if JOB_CANCEL_EVENT.is_set():
-                raise RuntimeError("Stopped by user")
-            gen = ve["gen"]
-            ep_id = f"ep_{ts_slug}_{idx:02d}{'_hi' if target_lang == 'hi' else ''}"
-            built = gb.build_episode_json(gen, ep_id)
-            built.pop("_history_meta", None)
-            if target_lang == "hi" and built.get("language") != "hi":
+            for lang_cur in langs_to_render:
+                if JOB_CANCEL_EVENT.is_set():
+                    raise RuntimeError("Stopped by user")
+                gen = ve["gen"]
+                ep_id = f"ep_{ts_slug}_{idx:02d}{'_hi' if lang_cur == 'hi' else ''}"
+                built = gb.build_episode_json(gen, ep_id)
+                built.pop("_history_meta", None)
+                if lang_cur == "hi" and built.get("language") != "hi":
+                    with JOB_LOCK:
+                        JOB_STATE["progress"] = f"Adapting {idx}/{len(all_eps)} ({b_name}) to Hindi + Hinglish..."
+                    from pydantic import BaseModel, Field
+                    import llm_router
+
+                    class _HiShot(BaseModel):
+                        id: str
+                        text: str
+                        subtitle_text: str
+
+                    class _HiPack(BaseModel):
+                        title: str
+                        youtube_title: str
+                        description: str
+                        shots: list[_HiShot] = Field(default_factory=list)
+
+                    shot_lines = "\n".join(f"{s['id']}: {s.get('text', '')}" for s in built.get("shots") or [])
+                    pack, _ = llm_router.generate_validated_json(
+                        system_prompt=(
+                            "Translate every shot into natural conversational Hindi (Devanagari `text` for TTS) "
+                            "and clean Romanized Hinglish (`subtitle_text` for captions). Also translate `title`, `youtube_title` (#Shorts), and `description`. "
+                            "Return ONLY JSON: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
+                        ),
+                        user_prompt=f"TITLE: {built.get('title','')}\nSHOTS:\n{shot_lines}",
+                        model_cls=_HiPack,
+                        force_provider=provider,
+                        force_model=model,
+                        temperature=0.35,
+                        max_tokens=4096,
+                    )
+                    built["language"] = "hi"
+                    built["subtitle_mode"] = "hinglish"
+                    built["title"] = pack.title
+                    meta_d = dict(built.get("metadata") or {})
+                    meta_d["youtube_title"] = pack.youtube_title
+                    meta_d["description"] = pack.description
+                    built["metadata"] = meta_d
+                    by_id = {hs.id: hs for hs in pack.shots}
+                    for s in built.get("shots") or []:
+                        hs = by_id.get(s["id"])
+                        if hs:
+                            s["text"] = hs.text
+                            s["subtitle_text"] = hs.subtitle_text
+                            s["words"] = []
+
+                ep_tmp = work_dir / f"{ep_id}.json"
+                ep_out_json = out_dir / f"{ep_id}.json"
+                out_mp4 = out_dir / f"{ep_id}.mp4"
+                ep_tmp.write_text(json.dumps(built, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 with JOB_LOCK:
-                    JOB_STATE["progress"] = f"Adapting {idx}/{len(all_eps)} ({b_name}) to Hindi + Hinglish..."
-                from pydantic import BaseModel, Field
-                import llm_router
-
-                class _HiShot(BaseModel):
-                    id: str
-                    text: str
-                    subtitle_text: str
-
-                class _HiPack(BaseModel):
-                    title: str
-                    youtube_title: str
-                    description: str
-                    shots: list[_HiShot] = Field(default_factory=list)
-
-                shot_lines = "\n".join(f"{s['id']}: {s.get('text', '')}" for s in built.get("shots") or [])
-                pack, _ = llm_router.generate_validated_json(
-                    system_prompt=(
-                        "Translate every shot into natural conversational Hindi (Devanagari `text` for TTS) "
-                        "and clean Romanized Hinglish (`subtitle_text` for captions). Also translate `title`, `youtube_title` (#Shorts), and `description`. "
-                        "Return ONLY JSON: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
-                    ),
-                    user_prompt=f"TITLE: {built.get('title','')}\nSHOTS:\n{shot_lines}",
-                    model_cls=_HiPack,
-                    force_provider=provider,
-                    force_model=model,
-                    temperature=0.35,
-                    max_tokens=4096,
-                )
-                built["language"] = "hi"
-                built["subtitle_mode"] = "hinglish"
-                built["title"] = pack.title
-                meta_d = dict(built.get("metadata") or {})
-                meta_d["youtube_title"] = pack.youtube_title
-                meta_d["description"] = pack.description
-                built["metadata"] = meta_d
-                by_id = {hs.id: hs for hs in pack.shots}
-                for s in built.get("shots") or []:
-                    hs = by_id.get(s["id"])
-                    if hs:
-                        s["text"] = hs.text
-                        s["subtitle_text"] = hs.subtitle_text
-                        s["words"] = []
-
-            ep_tmp = work_dir / f"{ep_id}.json"
-            ep_out_json = out_dir / f"{ep_id}.json"
-            out_mp4 = out_dir / f"{ep_id}.mp4"
-            ep_tmp.write_text(json.dumps(built, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            with JOB_LOCK:
-                JOB_STATE["progress"] = f"Rendering {idx}/{len(all_eps)} ({b_name}): {gen.title}..."
-            qa = render_single_episode(ep_tmp, out_mp4, env, skip_tts=False)
-            shutil.copy2(ep_tmp, ep_out_json)
-            generate_director_suggestions(ep_out_json, use_ai=False)
-            rendered_ok += 1
-            log_line(f"Bundle episode {idx}/{len(all_eps)} ready: out/{batch_name}/{ep_id}.mp4 (QA {qa.get('score', 0)}/100)")
+                    JOB_STATE["progress"] = f"Rendering {rendered_ok + 1}/{total_jobs} ({b_name} · {lang_cur.upper()}): {built.get('title', gen.title)}..."
+                qa = render_single_episode(ep_tmp, out_mp4, env, skip_tts=False)
+                shutil.copy2(ep_tmp, ep_out_json)
+                generate_director_suggestions(ep_out_json, use_ai=False)
+                rendered_ok += 1
+                log_line(f"Bundle episode {rendered_ok}/{total_jobs} ready: out/{batch_name}/{ep_id}.mp4 (QA {qa.get('score', 0)}/100)")
 
         with JOB_LOCK:
-            JOB_STATE["progress"] = f"One-Shot Bundle complete! Rendered {rendered_ok}/{len(all_eps)} episode(s) in {batch_name}."
+            JOB_STATE["progress"] = f"One-Shot Bundle complete! Rendered {rendered_ok}/{total_jobs} episode(s) in {batch_name}."
     except Exception as exc:
         with JOB_LOCK:
             JOB_STATE["last_error"] = str(exc)
