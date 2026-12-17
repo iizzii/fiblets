@@ -223,6 +223,51 @@
       }
     },
     {
+      "episode_id": "ep_20261215_seed_01",
+      "publish_date": "2026-12-18",
+      "uploaded_at": "2026-12-15T06:50:19Z",
+      "release_tag": "batch-2026-12-15-122010",
+      "asset_name": "ep_20261215_seed_01.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-15-122010/ep_20261215_seed_01.mp4",
+      "youtube_title": "The Mathematician Who Ignored Every Bullet Hole #Shorts",
+      "youtube_description": "Why Abraham Wald told WWII generals to armor the spotless areas on returning bombers—the classic origin of survivorship bias. #Shorts",
+      "youtube_tags": [
+        "survivorship bias",
+        "abraham wald",
+        "ww2 history",
+        "engineering",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets"
+      ],
+      "youtube_comment": "Would you have noticed the missing bullet holes, or armored the wings? 👇",
+      "instagram_caption": "Every bomber came home riddled with bullet holes—so he armored the spotless parts instead. Classic survivorship bias.\n\nDrop your thoughts below 👇\n\n#survivorshipbias #abrahamwald #ww2history #engineering #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
+      "instagram_comment": "Tag someone who always spots the flaw nobody else sees 🧠",
+      "facebook_description": "In 1943, mathematician Abraham Wald saved thousands of pilots by armoring the exact spots where returning bombers had ZERO bullet holes. What's your favorite survivorship bias example? #history #math #ww2 #engineering",
+      "facebook_comment": "The wildest part: the military almost threw his report out until he asked where the missing planes were.",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
       "episode_id": "ep_20261214_01",
       "publish_date": "2026-12-17",
       "uploaded_at": "2026-12-14T09:02:48Z",
@@ -252,51 +297,6 @@
       "instagram_comment": "Tag someone who would quit their job on day one!",
       "facebook_description": "When engineers built a skyscraper, they decided to hang a massive 660-ton unbolted sphere right near the top. Here is why it actually saves the building during hurricanes!\n\nWhat is the wildest engineering feat you have ever seen? #Shorts #Engineering #Architecture",
       "facebook_comment": "Physics never ceases to amaze! Did you expect this ending?",
-      "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": null
-      },
-      "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
-        "error": null
-      },
-      "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": null
-      }
-    },
-    {
-      "episode_id": "ep_20261215_seed_01",
-      "publish_date": "2026-12-18",
-      "uploaded_at": "2026-12-15T06:50:19Z",
-      "release_tag": "batch-2026-12-15-122010",
-      "asset_name": "ep_20261215_seed_01.mp4",
-      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-15-122010/ep_20261215_seed_01.mp4",
-      "youtube_title": "The Mathematician Who Ignored Every Bullet Hole #Shorts",
-      "youtube_description": "Why Abraham Wald told WWII generals to armor the spotless areas on returning bombers—the classic origin of survivorship bias. #Shorts",
-      "youtube_tags": [
-        "survivorship bias",
-        "abraham wald",
-        "ww2 history",
-        "engineering",
-        "shorts",
-        "true story",
-        "animated story",
-        "did you know",
-        "mind blown",
-        "fiblets"
-      ],
-      "youtube_comment": "Would you have noticed the missing bullet holes, or armored the wings? 👇",
-      "instagram_caption": "Every bomber came home riddled with bullet holes—so he armored the spotless parts instead. Classic survivorship bias.\n\nDrop your thoughts below 👇\n\n#survivorshipbias #abrahamwald #ww2history #engineering #shorts #truestory #animatedstory #didyouknow #mindblown #reels #reelsinstagram #storytime",
-      "instagram_comment": "Tag someone who always spots the flaw nobody else sees 🧠",
-      "facebook_description": "In 1943, mathematician Abraham Wald saved thousands of pilots by armoring the exact spots where returning bombers had ZERO bullet holes. What's your favorite survivorship bias example? #history #math #ww2 #engineering",
-      "facebook_comment": "The wildest part: the military almost threw his report out until he asked where the missing planes were.",
       "youtube": {
         "status": "queued",
         "video_id": null,
