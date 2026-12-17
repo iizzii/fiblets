@@ -305,28 +305,32 @@
   <main>
     <!-- LEFT SIDE PANE: FINALISED & UPLOADED TO GIT -->
     <aside class="card finalized-pane">
-      <div class="section-head" style="margin-bottom:10px">
-        <h2 style="margin:0; font-size:15px">Finalised and uploaded to git</h2>
-        <span class="tag" id="finalizedCount">0</span>
-      </div>
-      <div class="muted" style="font-size:11px; margin-bottom:10px">
-        Videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
-      </div>
-      <div id="finalizedList" style="display:grid; gap:10px">
-        <div class="muted">No uploaded videos on GitHub.</div>
-      </div>
+      <details open>
+        <summary class="section-head" style="margin-bottom:8px; cursor:pointer; list-style:none">
+          <h2 style="margin:0; font-size:15px">▾ Finalised and uploaded to git</h2>
+          <span class="tag" id="finalizedCount">0</span>
+        </summary>
+        <div class="muted" style="font-size:11px; margin-bottom:10px">
+          Videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
+        </div>
+        <div id="finalizedList" style="display:grid; gap:10px">
+          <div class="muted">No uploaded videos on GitHub.</div>
+        </div>
+      </details>
 
       <hr style="border:0; border-top:1px solid var(--border); margin:14px 0" />
-      <div class="section-head" style="margin-bottom:8px">
-        <div>
-          <h2 style="font-size:15px; margin:0">🇮🇳 Fiblets Kisse (Hindi)</h2>
-          <div id="kisseGitStatus" class="muted" style="font-size:11px; margin-top:2px">Checking kisse/main...</div>
+      <details open>
+        <summary class="section-head" style="margin-bottom:8px; cursor:pointer; list-style:none">
+          <div>
+            <h2 style="font-size:15px; margin:0">▾ 🇮🇳 Fiblets Kisse (Hindi)</h2>
+            <div id="kisseGitStatus" class="muted" style="font-size:11px; margin-top:2px">Checking kisse/main...</div>
+          </div>
+          <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="event.preventDefault();event.stopPropagation();uploadSelectedToKisse()">Upload to Kisse (0)</button>
+        </summary>
+        <div id="kisseFinalizedList" style="display:grid; gap:8px">
+          <div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>
         </div>
-        <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">Upload to Kisse (0)</button>
-      </div>
-      <div id="kisseFinalizedList" style="display:grid; gap:8px">
-        <div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>
-      </div>
+      </details>
     </aside>
 
     <div class="studio-main">
