@@ -305,32 +305,33 @@
   <main>
     <!-- LEFT SIDE PANE: FINALISED & UPLOADED TO GIT -->
     <aside class="card finalized-pane">
-      <details open>
-        <summary class="section-head" style="margin-bottom:8px; cursor:pointer; list-style:none">
-          <h2 style="margin:0; font-size:15px">▾ Finalised and uploaded to git</h2>
-          <span class="tag" id="finalizedCount">0</span>
-        </summary>
+      <div style="display:flex; gap:6px; padding:4px; background:var(--panel-2, rgba(255,255,255,.04)); border:1px solid var(--border); border-radius:10px; margin-bottom:12px">
+        <button id="tabBtnFiblets" class="small" style="flex:1; border-radius:7px; font-weight:600; background:rgba(99,102,241,.22); border-color:var(--accent); color:#fff" onclick="switchFinalizedTab('fiblets')">
+          🇺🇸 Fiblets <span class="tag" id="finalizedCount" style="margin-left:4px">0</span>
+        </button>
+        <button id="tabBtnKisse" class="small" style="flex:1; border-radius:7px; font-weight:600; background:transparent; border-color:transparent; color:var(--muted)" onclick="switchFinalizedTab('kisse')">
+          🇮🇳 Kisse <span class="tag" id="kisseCount" style="margin-left:4px">0</span>
+        </button>
+      </div>
+
+      <div id="tabPaneFiblets">
         <div class="muted" style="font-size:11px; margin-bottom:10px">
-          Videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
+          English videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
         </div>
         <div id="finalizedList" style="display:grid; gap:10px">
           <div class="muted">No uploaded videos on GitHub.</div>
         </div>
-      </details>
+      </div>
 
-      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0" />
-      <details open>
-        <summary class="section-head" style="margin-bottom:8px; cursor:pointer; list-style:none">
-          <div>
-            <h2 style="font-size:15px; margin:0">▾ 🇮🇳 Fiblets Kisse (Hindi)</h2>
-            <div id="kisseGitStatus" class="muted" style="font-size:11px; margin-top:2px">Checking kisse/main...</div>
-          </div>
-          <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="event.preventDefault();event.stopPropagation();uploadSelectedToKisse()">Upload to Kisse (0)</button>
-        </summary>
-        <div id="kisseFinalizedList" style="display:grid; gap:8px">
+      <div id="tabPaneKisse" style="display:none">
+        <div class="row between" style="margin-bottom:10px; gap:8px">
+          <div id="kisseGitStatus" class="muted" style="font-size:11px">Checking kisse/main...</div>
+          <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">Upload to Kisse (0)</button>
+        </div>
+        <div id="kisseFinalizedList" style="display:grid; gap:10px">
           <div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>
         </div>
-      </details>
+      </div>
     </aside>
 
     <div class="studio-main">
@@ -1897,23 +1898,46 @@ root.add(body);"></textarea>
           stEl.textContent = `${gitInfo.repo} · ${syncTxt}`;
         }
       }
+      const kCount = document.getElementById("kisseCount");
+      if (kCount) kCount.textContent = String((items || []).length);
       const box = document.getElementById("kisseFinalizedList");
       if (!box) return;
       if (!items || !items.length) {
         box.innerHTML = `<div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>`;
         return;
       }
-      box.innerHTML = items.map(it => `
-        <div class="finalized-item">
-          <strong style="font-size:12.5px">${escHtml(it.youtube_title || it.title || it.episode_id)}</strong>
-          <div class="muted" style="font-size:11px">Release: ${escHtml(it.publish_date || "?")} · Tag: ${escHtml(it.release_tag || "?")}</div>
-          <div class="tag-row">
-            <span class="tag">YO: ${escHtml(it.youtube?.status || "queued")}</span>
-            <span class="tag">IN: ${escHtml(it.instagram?.status || "queued")}</span>
-            <span class="tag">FA: ${escHtml(it.facebook?.status || "queued")}</span>
+      box.innerHTML = items.map(it => {
+        const plats = ["youtube", "instagram", "facebook"].map(p => {
+          const st = it[p] || {};
+          const status = st.status || "queued";
+          const pubTime = st.published_at ? ` (${fmtDateTime(st.published_at)})` : "";
+          const badgeCol = status === "published" ? "color:var(--accent-2);border-color:var(--accent-2)" : "";
+          return `<span class="tag" style="${badgeCol}">${p.toUpperCase().slice(0,2)}: ${escHtml(status)}${escHtml(pubTime)}</span>`;
+        }).join("");
+        return `
+          <div class="finalized-item">
+            <div style="font-weight:600; font-size:13px">${escHtml(it.youtube_title || it.title || it.episode_id)}</div>
+            <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
+            <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
+            <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
+            <div class="tag-row">${plats}</div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+    }
+
+    function switchFinalizedTab(tab) {
+      const isKisse = tab === "kisse";
+      document.getElementById("tabPaneFiblets").style.display = isKisse ? "none" : "block";
+      document.getElementById("tabPaneKisse").style.display = isKisse ? "block" : "none";
+      const fBtn = document.getElementById("tabBtnFiblets");
+      const kBtn = document.getElementById("tabBtnKisse");
+      fBtn.style.background = isKisse ? "transparent" : "rgba(99,102,241,.22)";
+      fBtn.style.borderColor = isKisse ? "transparent" : "var(--accent)";
+      fBtn.style.color = isKisse ? "var(--muted)" : "#fff";
+      kBtn.style.background = isKisse ? "rgba(249,115,22,.22)" : "transparent";
+      kBtn.style.borderColor = isKisse ? "#f97316" : "transparent";
+      kBtn.style.color = isKisse ? "#fdba74" : "var(--muted)";
     }
 
     async function uploadSelectedToKisse() {

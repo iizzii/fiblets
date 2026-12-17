@@ -2277,7 +2277,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             active_providers = list(llm_router.get_provider_configs().keys())
             queue = load_queue()
             q_items = queue.get("items", [])
-            uploaded_ids = {x.get("episode_id") for x in q_items if x.get("episode_id")}
+            kisse_items = load_kisse_queue().get("items", [])
+            uploaded_ids = {x.get("episode_id") for x in q_items if x.get("episode_id")} | {
+                x.get("episode_id") for x in kisse_items if x.get("episode_id")
+            }
             with JOB_LOCK:
                 job_copy = dict(JOB_STATE)
                 job_copy["logs"] = list(JOB_STATE["logs"])
@@ -2288,7 +2291,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "batches": collect_batches(uploaded_ids),
                 "finalized": q_items,
                 "queue_count": sum(1 for x in q_items if x.get("youtube", {}).get("status") == "queued"),
-                "kisse_queue": load_kisse_queue().get("items", []),
+                "kisse_queue": kisse_items,
                 "kisse_git": get_kisse_git_status(),
             })
             return
