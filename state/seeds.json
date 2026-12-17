@@ -2,28 +2,165 @@
   "version": 1,
   "seeds": [
     {
-      "id": "seed_21",
-      "title": "The Custom Train Conspiracy",
-      "pillar": "engineering",
-      "world": "canyon_bridge",
-      "visual_theme": "red_canyon_day",
+      "title": "Accidental Invention: Revolving Door Wind Tunnel Powers a Suburban Grid",
+      "pillar": "accidental_invention",
+      "world": "sunny_suburb_vs_factory",
+      "visual_theme": "sunny_suburb_vs_factory",
+      "hero_prop": "revolving_door_windtunnel",
+      "rigs": [
+        "ScreenMonitorRig"
+      ],
+      "hook": "A mall’s revolving door creates enough airflow to generate electricity.",
+      "reveal": "The wind tunnel is hooked up to the neighborhood’s micro‑grid, cutting bills.",
+      "banned_concepts": [],
+      "id": "seed_29",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "Corporate Blunder: Factory Mistakenly Assembles a Wooden Eiffel Decoy",
+      "pillar": "corporate_blunder",
+      "world": "facility_interior",
+      "visual_theme": "vintage_brass_1854",
+      "hero_prop": "wooden_eiffel_decoy",
+      "rigs": [
+        "CutawayRevealRig"
+      ],
+      "hook": "A mis‑programmed CNC carves a replica of the Eiffel Tower out of pine.",
+      "reveal": "The decoy becomes a viral tourist attraction, boosting sales unintentionally.",
+      "banned_concepts": [],
+      "id": "seed_28",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "Absurd Law Requires Every Boat to Carry a Mini Dazzle Zebra Ship Model",
+      "pillar": "absurd_law",
+      "world": "ocean_vessel",
+      "visual_theme": "ocean_storm_teal",
+      "hero_prop": "dazzle_zebra_ship",
+      "rigs": [
+        "NewspaperPropRig"
+      ],
+      "hook": "A coastal ordinance forces sailors to mount a flashy zebra‑shaped model on every vessel.",
+      "reveal": "The models double as low‑cost radar reflectors that improve safety in fog.",
+      "banned_concepts": [],
+      "id": "seed_27",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "Dumb Genius Inflates a Rubber Tank to Stop a Flooding City Station",
+      "pillar": "dumb_genius",
+      "world": "city_station",
+      "visual_theme": "bright_pop_day",
+      "hero_prop": "inflatable_rubber_tank",
+      "rigs": [
+        "TimeGaugeRig"
+      ],
+      "hook": "When pumps fail, an engineer blows up a giant rubber tank to redirect water.",
+      "reveal": "The tank’s burst creates a temporary dam that buys time for evacuation.",
+      "banned_concepts": [],
+      "id": "seed_26",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "Petty Revenge: Conveyor Belt Re‑routed to the CEO’s Office",
+      "pillar": "petty_revenge",
+      "world": "facility_interior",
+      "visual_theme": "modern_steel_storm",
       "hero_prop": "conical_train_wheels",
       "rigs": [
-        "CutawayRevealRig",
+        "ExplosionClimaxRig"
+      ],
+      "hook": "A disgruntled manager flips the main conveyor to deliver packages straight to the boss.",
+      "reveal": "The packages contain harmless but noisy fireworks that expose the CEO’s secret stash.",
+      "banned_concepts": [],
+      "id": "seed_25",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "Malicious Compliance: Soldier Follows Every Sign Into Enemy Trenches",
+      "pillar": "malicious_compliance",
+      "world": "battlefield_outpost",
+      "visual_theme": "war_room_blueprints",
+      "hero_prop": "hollow_skyscraper_wind",
+      "rigs": [
+        "CartoonGagFX"
+      ],
+      "hook": "He obeys every warning sign—right into the enemy’s line.",
+      "reveal": "His compliance triggers a chain reaction that disables the enemy’s communications.",
+      "banned_concepts": [],
+      "id": "seed_24",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "Camouflaged Radar Dome Hidden in a Battlefield Outpost",
+      "pillar": "design_secret",
+      "world": "battlefield_outpost",
+      "visual_theme": "muddy_trench_amber",
+      "hero_prop": "bomber_blueprint_board",
+      "rigs": [
+        "ScreenMonitorRig"
+      ],
+      "hook": "A battered blueprint reveals a dome that blends into the mud.",
+      "reveal": "The dome was a prototype stealth radar abandoned after the war.",
+      "banned_concepts": [],
+      "id": "seed_23",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "Midnight Market on a Canyon Bridge Exploits a Legal Loophole",
+      "pillar": "loophole",
+      "world": "canyon_bridge",
+      "visual_theme": "red_canyon_day",
+      "hero_prop": "giant_golden_pendulum",
+      "rigs": [
         "DiagramCardRig"
       ],
-      "hook": "A rogue engineer designs a train with secret compartments to smuggle priceless artifacts across the canyon bridge.",
-      "reveal": "The train’s hidden engine is actually a prototype AI that can rewrite its own blueprint, turning the mission into a battle of wits.",
-      "banned_concepts": [
-        "violence",
-        "drugs",
-        "politics",
-        "religion",
-        "sexual_content"
-      ],
+      "hook": "A pendulum used to time the bridge’s toll gates opens a loophole for a hidden bazaar.",
+      "reveal": "The market operates under an old mining charter that never expired.",
+      "banned_concepts": [],
+      "id": "seed_22",
       "status": "unused",
-      "custom_notes": "Original prompt: create a story with custom_train asset",
-      "created_at": "2026-12-16T11:38:20Z",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
+      "linked_episodes": []
+    },
+    {
+      "title": "The Elevator Shaft Cable That Became a Secret Rocket Launch Pad",
+      "pillar": "engineering",
+      "world": "underground_cutaway",
+      "visual_theme": "noir_night_heist",
+      "hero_prop": "elevator_shaft_cable",
+      "rigs": [
+        "CutawayRevealRig"
+      ],
+      "hook": "A maintenance crew discovers the forgotten cable can catapult payloads straight to the surface.",
+      "reveal": "The cable was part of a Cold War experiment to hide a micro‑rocket launch system.",
+      "banned_concepts": [],
+      "id": "seed_21",
+      "status": "unused",
+      "custom_notes": "",
+      "created_at": "2026-12-16T19:18:22Z",
       "linked_episodes": []
     },
     {
@@ -406,7 +543,7 @@
         "lake_drain",
         "dam_overflow"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -454,7 +591,7 @@
         "lobby_suction",
         "airlock_chimney"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -477,7 +614,7 @@
         "shoelace_safety",
         "step_gap"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []
@@ -501,7 +638,7 @@
         "gold_shaving",
         "milled_edges"
       ],
-      "status": "unused",
+      "status": "published",
       "custom_notes": "",
       "created_at": "2026-12-12T00:00:00Z",
       "linked_episodes": []

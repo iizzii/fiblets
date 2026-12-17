@@ -42,7 +42,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-17T10:18:34Z"
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -61,17 +61,17 @@
       "topic_category": "wartime",
       "stats": {
         "views": 0,
-        "likes": 13,
+        "likes": 10,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 13,
+          "likes": 10,
           "comments": 1
         },
-        "score": 385.0,
-        "fetched_at": "2026-12-17T10:18:34Z"
+        "score": 310.0,
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -100,7 +100,7 @@
           "comments": 1
         },
         "score": 185.0,
-        "fetched_at": "2026-12-17T10:18:34Z"
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -130,7 +130,7 @@
           "comments": 3
         },
         "score": 980.0,
-        "fetched_at": "2026-12-17T10:18:34Z"
+        "fetched_at": "2026-12-15T23:39:15Z"
       }
     },
     {
@@ -146,21 +146,7 @@
       "title": "The Fake Paris Built 15 Miles Outside Paris",
       "premise_summary": "The Fake Paris Built 15 Miles Outside Paris",
       "punchline_summary": "Leaving behind history's grandest cardboard decoy.",
-      "topic_category": "wartime",
-      "stats": {
-        "views": 0,
-        "likes": 2,
-        "comments": 1,
-        "shares": 0,
-        "saves": 0,
-        "youtube": {},
-        "instagram": {
-          "likes": 2,
-          "comments": 1
-        },
-        "score": 110.0,
-        "fetched_at": "2026-12-17T10:18:34Z"
-      }
+      "topic_category": "wartime"
     },
     {
       "episode_id": "ep_20261214_01",
@@ -393,6 +379,23 @@
       "premise_summary": "Why Escalators Have Brushes Along Your Shoes",
       "punchline_summary": "Those bristles never clean shoes. They save your feet.",
       "topic_category": "design_secret"
+    },
+    {
+      "episode_id": "ep_20261218_0002_01_hi",
+      "created_date": "2026-12-18",
+      "publish_date": "2027-01-02",
+      "world": "underground_cutaway",
+      "cast": [
+        "victor",
+        "wife",
+        "lover",
+        "banker",
+        "constable"
+      ],
+      "title": "\u092a\u093e\u0901\u091a \u092e\u093f\u0932\u093f\u092f\u0928 \u0915\u093e \u0920\u0917 \u0914\u0930 \u0915\u092c\u094d\u0930 \u0935\u093e\u0932\u0940 \u0918\u0902\u091f\u0940",
+      "premise_summary": "\u092a\u093e\u0901\u091a \u092e\u093f\u0932\u093f\u092f\u0928 \u0915\u093e \u0920\u0917 \u0914\u0930 \u0915\u092c\u094d\u0930 \u0935\u093e\u0932\u0940 \u0918\u0902\u091f\u0940",
+      "punchline_summary": "\u0938\u0939\u0940 \u0907\u0902\u0938\u093e\u092b\u093c, \u0920\u0917 \u0928\u0947 \u0905\u092a\u0928\u0940 \u0915\u092c\u094d\u0930 \u0916\u093c\u0941\u0926 \u0916\u094b\u0926 \u0932\u0940!",
+      "topic_category": "karma_twist"
     }
   ]
 }
