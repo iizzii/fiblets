@@ -1931,9 +1931,22 @@ root.add(body);"></textarea>
             <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
             <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
             <div class="tag-row">${plats}</div>
+            <button class="small" style="margin-top:4px" onclick="returnKisseToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
           </div>
         `;
       }).join("");
+    }
+
+    async function returnKisseToLocal(episodeId, btn) {
+      if (btn) { btn.disabled = true; btn.textContent = "Returning..."; }
+      const res = await api("/api/kisse/unpublish", { method: "POST", body: JSON.stringify({ episode_id: episodeId }) });
+      if (!res.ok) {
+        toast(`Return failed: ${res.error}`, true);
+        if (btn) { btn.disabled = false; btn.textContent = "Return to Local & Remove from GitHub"; }
+        return;
+      }
+      toast(`${episodeId} returned to local studio and removed from Kisse GitHub.`);
+      pollState();
     }
 
     function switchFinalizedTab(tab) {

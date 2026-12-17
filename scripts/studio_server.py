@@ -3438,6 +3438,46 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
             return
 
+        if self.path == "/api/kisse/unpublish":
+            ep_id = str(body.get("episode_id", "")).strip()
+            if not ep_id:
+                self.send_json({"error": "episode_id is required"}, status=400)
+                return
+            try:
+                env = build_env()
+                kq = load_kisse_queue()
+                target = next((it for it in kq.get("items", []) if it.get("episode_id") == ep_id), None)
+                if not target:
+                    self.send_json({"error": f"{ep_id} not found in kisse_queue.json"}, status=404)
+                    return
+                tag = target.get("release_tag", "")
+                asset_name = target.get("asset_name", f"{ep_id}.mp4")
+                if tag and asset_name:
+                    subprocess.run(
+                        ["gh", "release", "delete-asset", tag, asset_name, "--repo", KISSE_REPO, "--yes"],
+                        cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
+                    )
+                    rel_chk = subprocess.run(
+                        ["gh", "release", "view", tag, "--repo", KISSE_REPO, "--json", "assets"],
+                        cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
+                    )
+                    if rel_chk.returncode == 0:
+                        rem_assets = json.loads(rel_chk.stdout or "{}").get("assets", [])
+                        if not rem_assets:
+                            subprocess.run(
+                                ["gh", "release", "delete", tag, "--repo", KISSE_REPO, "--cleanup-tag", "--yes"],
+                                cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
+                            )
+                kq["items"] = [it for it in kq.get("items", []) if it.get("episode_id") != ep_id]
+                save_kisse_queue(kq)
+                subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
+                subprocess.run(["git", "commit", "-m", f"chore(kisse): return {ep_id} to local studio"], cwd=str(ROOT), env=env, check=False)
+                subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, check=False)
+                self.send_json({"ok": True, "episode_id": ep_id})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def do_PATCH(self) -> None:
