@@ -223,8 +223,56 @@
       }
     },
     {
-      "episode_id": "ep_20261215_seed_01",
+      "episode_id": "ep_20261217_1215_01",
       "publish_date": "2026-12-17",
+      "uploaded_at": "2026-12-17T20:27:02Z",
+      "release_tag": "batch-2026-12-18-015649",
+      "asset_name": "ep_20261217_1215_01.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-18-015649/ep_20261217_1215_01.mp4",
+      "youtube_title": "He Faked His Death With a Grave Bell—Then His Wife Stopped Answering 🔔😳 #Shorts",
+      "youtube_description": "To dodge $5 million in loan fraud, Victor got buried 6 feet underground smiling in his coffin with a safety bell rope and told his wife to dig him up. She listened to the bell ring for 3 hours straight—then ran away with her secret lover! #Shorts #PlotTwist #Karma",
+      "youtube_tags": [
+        "Grave Bell",
+        "Plot Twist",
+        "Loan Fraud",
+        "Karma Story",
+        "Fiblets",
+        "Shorts",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets",
+        "karma twist"
+      ],
+      "youtube_comment": "Was that the ultimate plot-twist karma for a $5M loan fraudster? 🔔👇",
+      "instagram_caption": "He rigged a coffin bell so his wife would dig him up after faking his death. She listened for 3 hours... then drove off with her secret lover. 🔔🍷🚗 #PlotTwist #Karma #Storytime #Reels",
+      "instagram_comment": "Three hours of ringing and she called it soothing wind chimes 💀🔔",
+      "facebook_description": "A loan fraudster faked his own death and got buried 6 feet underground holding a rope tied to a surface safety bell—expecting his wife to dig him up at midnight. Instead, she sipped wine for three hours until the bell went silent, then ran away with her secret lover! #plottwist #karma #fiblets",
+      "facebook_comment": "Literally dug his own grave—talk about twist after twist!",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
+    },
+    {
+      "episode_id": "ep_20261215_seed_01",
+      "publish_date": "2026-12-18",
       "uploaded_at": "2026-12-15T06:50:19Z",
       "release_tag": "batch-2026-12-15-122010",
       "asset_name": "ep_20261215_seed_01.mp4",
@@ -269,7 +317,7 @@
     },
     {
       "episode_id": "ep_20261214_01",
-      "publish_date": "2026-12-18",
+      "publish_date": "2026-12-19",
       "uploaded_at": "2026-12-14T09:02:48Z",
       "release_tag": "batch-2026-12-14-1433",
       "asset_name": "ep_20261214_01.mp4",
@@ -318,7 +366,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_02",
-      "publish_date": "2026-12-19",
+      "publish_date": "2026-12-20",
       "uploaded_at": "2026-12-15T08:46:54Z",
       "release_tag": "batch-2026-12-15-141644",
       "asset_name": "ep_20261215_seed_02.mp4",
@@ -364,7 +412,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_03",
-      "publish_date": "2026-12-20",
+      "publish_date": "2026-12-21",
       "uploaded_at": "2026-12-15T08:46:54Z",
       "release_tag": "batch-2026-12-15-141644",
       "asset_name": "ep_20261215_seed_03.mp4",
@@ -410,7 +458,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_04",
-      "publish_date": "2026-12-21",
+      "publish_date": "2026-12-22",
       "uploaded_at": "2026-12-15T08:46:54Z",
       "release_tag": "batch-2026-12-15-141644",
       "asset_name": "ep_20261215_seed_04.mp4",
@@ -456,7 +504,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_07",
-      "publish_date": "2026-12-22",
+      "publish_date": "2026-12-23",
       "uploaded_at": "2026-12-15T08:57:26Z",
       "release_tag": "batch-2026-12-15-142720",
       "asset_name": "ep_20261215_seed_07.mp4",
@@ -501,7 +549,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_06",
-      "publish_date": "2026-12-23",
+      "publish_date": "2026-12-24",
       "uploaded_at": "2026-12-15T08:57:26Z",
       "release_tag": "batch-2026-12-15-142720",
       "asset_name": "ep_20261215_seed_06.mp4",
@@ -546,7 +594,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_05",
-      "publish_date": "2026-12-24",
+      "publish_date": "2026-12-25",
       "uploaded_at": "2026-12-15T16:40:39Z",
       "release_tag": "batch-2026-12-15-221030",
       "asset_name": "ep_20261215_seed_05.mp4",
@@ -592,7 +640,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_08",
-      "publish_date": "2026-12-25",
+      "publish_date": "2026-12-26",
       "uploaded_at": "2026-12-15T16:40:39Z",
       "release_tag": "batch-2026-12-15-221030",
       "asset_name": "ep_20261215_seed_08.mp4",
@@ -637,7 +685,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_09",
-      "publish_date": "2026-12-26",
+      "publish_date": "2026-12-27",
       "uploaded_at": "2026-12-16T11:22:48Z",
       "release_tag": "batch-2026-12-16-165235",
       "asset_name": "ep_20261215_seed_09.mp4",
@@ -685,7 +733,7 @@
     },
     {
       "episode_id": "ep_20261216_1954_01",
-      "publish_date": "2026-12-27",
+      "publish_date": "2026-12-28",
       "uploaded_at": "2026-12-16T16:57:41Z",
       "release_tag": "batch-2026-12-16-222729",
       "asset_name": "ep_20261216_1954_01.mp4",
@@ -732,7 +780,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_10",
-      "publish_date": "2026-12-28",
+      "publish_date": "2026-12-30",
       "uploaded_at": "2026-12-16T17:48:48Z",
       "release_tag": "batch-2026-12-16-231841",
       "asset_name": "ep_20261215_seed_10.mp4",
@@ -778,7 +826,7 @@
     },
     {
       "episode_id": "ep_20261215_seed_12",
-      "publish_date": "2026-12-30",
+      "publish_date": "2026-12-31",
       "uploaded_at": "2026-12-16T18:07:18Z",
       "release_tag": "batch-2026-12-16-233708",
       "asset_name": "ep_20261215_seed_12.mp4",
@@ -824,7 +872,7 @@
     },
     {
       "episode_id": "ep_20261217_0024_01",
-      "publish_date": "2026-12-31",
+      "publish_date": "2027-01-01",
       "uploaded_at": "2026-12-16T19:03:19Z",
       "release_tag": "batch-2026-12-17-003309",
       "asset_name": "ep_20261217_0024_01.mp4",
@@ -848,54 +896,6 @@
       "instagram_comment": "Tag a friend who loves hidden everyday history 🪙👑",
       "facebook_description": "In 1696, Royal Mint Warden Isaac Newton stopped silver coin clippers cold by stamping uniform vertical ridges onto every coin edge! #history #newton #design #coins",
       "facebook_comment": "Even after coins stopped using pure silver, mints kept the reeding so visually impaired people can tell denominations apart by touch.",
-      "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": null
-      },
-      "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
-        "error": null
-      },
-      "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": null
-      }
-    },
-    {
-      "episode_id": "ep_20261217_1215_01",
-      "publish_date": "2027-01-01",
-      "uploaded_at": "2026-12-17T20:27:02Z",
-      "release_tag": "batch-2026-12-18-015649",
-      "asset_name": "ep_20261217_1215_01.mp4",
-      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-18-015649/ep_20261217_1215_01.mp4",
-      "youtube_title": "He Faked His Death With a Grave Bell—Then His Wife Stopped Answering 🔔😳 #Shorts",
-      "youtube_description": "To dodge $5 million in loan fraud, Victor got buried 6 feet underground smiling in his coffin with a safety bell rope and told his wife to dig him up. She listened to the bell ring for 3 hours straight—then ran away with her secret lover! #Shorts #PlotTwist #Karma",
-      "youtube_tags": [
-        "Grave Bell",
-        "Plot Twist",
-        "Loan Fraud",
-        "Karma Story",
-        "Fiblets",
-        "Shorts",
-        "shorts",
-        "true story",
-        "animated story",
-        "did you know",
-        "mind blown",
-        "fiblets",
-        "karma twist"
-      ],
-      "youtube_comment": "Was that the ultimate plot-twist karma for a $5M loan fraudster? 🔔👇",
-      "instagram_caption": "He rigged a coffin bell so his wife would dig him up after faking his death. She listened for 3 hours... then drove off with her secret lover. 🔔🍷🚗 #PlotTwist #Karma #Storytime #Reels",
-      "instagram_comment": "Three hours of ringing and she called it soothing wind chimes 💀🔔",
-      "facebook_description": "A loan fraudster faked his own death and got buried 6 feet underground holding a rope tied to a surface safety bell—expecting his wife to dig him up at midnight. Instead, she sipped wine for three hours until the bell went silent, then ran away with her secret lover! #plottwist #karma #fiblets",
-      "facebook_comment": "Literally dug his own grave—talk about twist after twist!",
       "youtube": {
         "status": "queued",
         "video_id": null,
