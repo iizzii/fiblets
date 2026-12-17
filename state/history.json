@@ -42,7 +42,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-15T23:39:15Z"
+        "fetched_at": "2026-12-17T10:18:34Z"
       }
     },
     {
@@ -61,17 +61,17 @@
       "topic_category": "wartime",
       "stats": {
         "views": 0,
-        "likes": 10,
+        "likes": 13,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 10,
+          "likes": 13,
           "comments": 1
         },
-        "score": 310.0,
-        "fetched_at": "2026-12-15T23:39:15Z"
+        "score": 385.0,
+        "fetched_at": "2026-12-17T10:18:34Z"
       }
     },
     {
@@ -100,7 +100,7 @@
           "comments": 1
         },
         "score": 185.0,
-        "fetched_at": "2026-12-15T23:39:15Z"
+        "fetched_at": "2026-12-17T10:18:34Z"
       }
     },
     {
@@ -130,7 +130,7 @@
           "comments": 3
         },
         "score": 980.0,
-        "fetched_at": "2026-12-15T23:39:15Z"
+        "fetched_at": "2026-12-17T10:18:34Z"
       }
     },
     {
@@ -146,7 +146,21 @@
       "title": "The Fake Paris Built 15 Miles Outside Paris",
       "premise_summary": "The Fake Paris Built 15 Miles Outside Paris",
       "punchline_summary": "Leaving behind history's grandest cardboard decoy.",
-      "topic_category": "wartime"
+      "topic_category": "wartime",
+      "stats": {
+        "views": 0,
+        "likes": 2,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 2,
+          "comments": 1
+        },
+        "score": 110.0,
+        "fetched_at": "2026-12-17T10:18:34Z"
+      }
     },
     {
       "episode_id": "ep_20261214_01",
