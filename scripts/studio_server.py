@@ -479,7 +479,7 @@ def _extract_outer_json(raw_text: str) -> Any:
         raise
 
 
-def build_gemini_master_prompt(idea: str = "") -> str:
+def build_gemini_master_prompt(idea: str = "", language: str = "en") -> str:
     """Generate the 1-click All-in-One Gemini Master Prompt with live engine enums + full example."""
     cat = asset_builder.get_live_asset_catalog()
     arena_reg = asset_builder.load_custom_arenas_registry()
@@ -606,7 +606,16 @@ CRITICAL ENGINE RULES (OBEY 100% SO RENDER SUCCEEDS ON FIRST CLICK)
    - `sfx`: {', '.join(cat['sfx'])}
    - `rig`: null OR `{{"type":"newspaper","headline":"...","subhead":"...","illustration":"..."}}` OR `{{"type":"screen_monitor","mode":"cctv|xray|periscope|bomber_sight","label":"...","silhouette":"..."}}` OR `{{"type":"diagram_card","style":"blueprint|airflow|money_loop|comparison","title":"...","left_label":"...","right_label":"...","diagram_kind":"..."}}` OR `{{"type":"cutaway_reveal","style":"wall_slide|ground_peel|shell_peel"}}`
    - Existing Custom Arenas already installed: {existing_arenas}
-   - Existing Custom Assets already installed: {existing_assets}
+   - Existing Custom Assets already installed: {existing_assets}""" + (
+        """
+
+4. HINDI AUDIO + HINGLISH SUBTITLE MODE (REQUIRED FOR THIS BUNDLE):
+   - Set `episode.language`: `"hi"` and `episode.subtitle_mode`: `"hinglish"`.
+   - Write every shot's `text` in natural, punchy conversational Hindi (Devanagari script, 150-210 words total) for Hindi TTS.
+   - Write every shot's `subtitle_text` in clean, easy-to-read Hinglish (Romanized Hindi, e.g. "1925 mein ek shaks ne Eiffel Tower bech diya!") matching the exact meaning & beat."""
+        if language == "hi"
+        else ""
+    ) + """
 
 Return ONLY the raw JSON object now."""
 
@@ -701,7 +710,13 @@ def _parse_and_validate_bundle(raw_text: str) -> dict[str, Any]:
     }
 
 
-def run_master_bundle_worker(bundles: list[dict[str, str]], render_now: bool = True) -> None:
+def run_master_bundle_worker(
+    bundles: list[dict[str, str]],
+    render_now: bool = True,
+    target_lang: str = "en",
+    provider: str = "",
+    model: str = "",
+) -> None:
     """Install all story_types + arenas + assets from 1 or more Gemini Master Bundles, then render all episodes sequentially."""
     try:
         env = build_env()
@@ -742,7 +757,7 @@ def run_master_bundle_worker(bundles: list[dict[str, str]], render_now: bool = T
             return
 
         ts_slug = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M")
-        batch_name = f"bundle_{ts_slug}"
+        batch_name = f"bundle_{'hi_' if target_lang == 'hi' else ''}{ts_slug}"
         work_dir = TMP_DIR / batch_name
         out_dir = OUT_DIR / batch_name
         work_dir.mkdir(parents=True, exist_ok=True)
@@ -753,13 +768,59 @@ def run_master_bundle_worker(bundles: list[dict[str, str]], render_now: bool = T
             if JOB_CANCEL_EVENT.is_set():
                 raise RuntimeError("Stopped by user")
             gen = ve["gen"]
-            ep_id = f"ep_{ts_slug}_{idx:02d}"
+            ep_id = f"ep_{ts_slug}_{idx:02d}{'_hi' if target_lang == 'hi' else ''}"
             built = gb.build_episode_json(gen, ep_id)
             built.pop("_history_meta", None)
+            if target_lang == "hi" and built.get("language") != "hi":
+                with JOB_LOCK:
+                    JOB_STATE["progress"] = f"Adapting {idx}/{len(all_eps)} ({b_name}) to Hindi + Hinglish..."
+                from pydantic import BaseModel, Field
+                import llm_router
+
+                class _HiShot(BaseModel):
+                    id: str
+                    text: str
+                    subtitle_text: str
+
+                class _HiPack(BaseModel):
+                    title: str
+                    youtube_title: str
+                    description: str
+                    shots: list[_HiShot] = Field(default_factory=list)
+
+                shot_lines = "\n".join(f"{s['id']}: {s.get('text', '')}" for s in built.get("shots") or [])
+                pack, _ = llm_router.generate_validated_json(
+                    system_prompt=(
+                        "Translate every shot into natural conversational Hindi (Devanagari `text` for TTS) "
+                        "and clean Romanized Hinglish (`subtitle_text` for captions). Also translate `title`, `youtube_title` (#Shorts), and `description`. "
+                        "Return ONLY JSON: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
+                    ),
+                    user_prompt=f"TITLE: {built.get('title','')}\nSHOTS:\n{shot_lines}",
+                    model_cls=_HiPack,
+                    force_provider=provider,
+                    force_model=model,
+                    temperature=0.35,
+                    max_tokens=4096,
+                )
+                built["language"] = "hi"
+                built["subtitle_mode"] = "hinglish"
+                built["title"] = pack.title
+                meta_d = dict(built.get("metadata") or {})
+                meta_d["youtube_title"] = pack.youtube_title
+                meta_d["description"] = pack.description
+                built["metadata"] = meta_d
+                by_id = {hs.id: hs for hs in pack.shots}
+                for s in built.get("shots") or []:
+                    hs = by_id.get(s["id"])
+                    if hs:
+                        s["text"] = hs.text
+                        s["subtitle_text"] = hs.subtitle_text
+                        s["words"] = []
+
             ep_tmp = work_dir / f"{ep_id}.json"
             ep_out_json = out_dir / f"{ep_id}.json"
             out_mp4 = out_dir / f"{ep_id}.mp4"
-            ep_tmp.write_text(json.dumps(built, indent=2) + "\n", encoding="utf-8")
+            ep_tmp.write_text(json.dumps(built, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             with JOB_LOCK:
                 JOB_STATE["progress"] = f"Rendering {idx}/{len(all_eps)} ({b_name}): {gen.title}..."
             qa = render_single_episode(ep_tmp, out_mp4, env, skip_tts=False)
@@ -2272,7 +2333,8 @@ class StudioHandler(BaseHTTPRequestHandler):
         if path == "/api/bundle/master-prompt":
             qs = parse_qs(parsed.query)
             idea = (qs.get("idea") or [""])[0]
-            self.send_json({"ok": True, "prompt": build_gemini_master_prompt(idea)})
+            lang = (qs.get("lang") or ["en"])[0]
+            self.send_json({"ok": True, "prompt": build_gemini_master_prompt(idea, language=lang)})
             return
 
         if path == "/api/arenas":
@@ -2434,6 +2496,9 @@ class StudioHandler(BaseHTTPRequestHandler):
                 raw_json = str(body.get("raw_json", "")).strip()
                 bundles_in = [{"name": "pasted.json", "raw_json": raw_json}] if raw_json else []
             render_now = bool(body.get("render_now", True))
+            target_lang = str(body.get("target_lang", "en")).strip() or "en"
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
             if not bundles_in:
                 self.send_json({"error": "Paste or upload at least 1 Gemini Master Bundle JSON first."}, status=400)
                 return
@@ -2451,11 +2516,15 @@ class StudioHandler(BaseHTTPRequestHandler):
                 JOB_STATE.update({
                     "running": True,
                     "mode": "master_bundle",
-                    "progress": f"Installing & rendering {len(bundles_in)} Gemini bundle(s)...",
+                    "progress": f"Installing & rendering {len(bundles_in)} Gemini bundle(s) ({'Hindi + Hinglish' if target_lang == 'hi' else 'English'})...",
                     "logs": [],
                     "last_error": None,
                 })
-            threading.Thread(target=run_master_bundle_worker, args=(bundles_in, render_now), daemon=True).start()
+            threading.Thread(
+                target=run_master_bundle_worker,
+                args=(bundles_in, render_now, target_lang, provider, model),
+                daemon=True,
+            ).start()
             self.send_json({"ok": True, "count": len(bundles_in)})
             return
 

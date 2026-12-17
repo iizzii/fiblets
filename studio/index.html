@@ -424,8 +424,9 @@
               </div>
               <textarea id="bundleIdeaInput" rows="3" style="width:100%" placeholder="Optional idea (e.g. 'The lawyer who sued himself in a 1920s mahogany courtroom with a giant golden gavel and actually won')..."></textarea>
               <div class="row" style="gap:8px; flex-wrap:wrap">
-                <button class="primary" style="flex:1" onclick="copyMasterBundlePrompt(this)">📋 Copy Gemini Master Prompt (1 Click)</button>
-                <button class="small" onclick="toggleBundleFormatPreview()">View Format &amp; Example</button>
+                <button class="primary" style="flex:1" onclick="copyMasterBundlePrompt(this, 'en')">🇺🇸 Copy English Prompt</button>
+                <button class="small" style="flex:1; background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="copyMasterBundlePrompt(this, 'hi')">🇮🇳 Copy Hindi Prompt</button>
+                <button class="small" onclick="toggleBundleFormatPreview()">Format</button>
               </div>
               <details id="bundleFormatDetails" style="border-top:1px solid var(--border); padding-top:8px">
                 <summary style="cursor:pointer; font-size:12px; font-weight:600; color:var(--accent)">Expected One-Shot JSON Format &amp; Example</summary>
@@ -468,9 +469,10 @@
               <div id="bundleValidationBox" style="display:none; padding:8px 10px; border-radius:8px; font-size:12px; line-height:1.45"></div>
               <div class="row between" style="gap:8px; flex-wrap:wrap">
                 <label class="row" style="font-size:12px; gap:5px; cursor:pointer"><input type="checkbox" id="bundleRenderNowToggle" checked /> Render MP4 + Zero-Token QA Immediately</label>
-                <div class="row" style="gap:6px">
+                <div class="row" style="gap:6px; flex-wrap:wrap">
                   <button class="small" onclick="validateMasterBundleUI()">✓ Validate</button>
-                  <button class="primary" onclick="runMasterBundleUI()">🚀 Install All &amp; Render Episode(s)</button>
+                  <button class="primary" onclick="runMasterBundleUI('en')">🇺🇸 Render English</button>
+                  <button class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74; padding:7px 12px" onclick="runMasterBundleUI('hi')">🇮🇳 Render Hindi (Hinglish Subs)</button>
                 </div>
               </div>
             </div>
@@ -2113,13 +2115,13 @@ root.add(body);"></textarea>
       return out;
     }
 
-    async function copyMasterBundlePrompt(btn) {
+    async function copyMasterBundlePrompt(btn, lang = "en") {
       try {
         const idea = (document.getElementById("bundleIdeaInput")?.value || "").trim();
-        const res = await api(`/api/bundle/master-prompt?idea=${encodeURIComponent(idea)}`);
+        const res = await api(`/api/bundle/master-prompt?idea=${encodeURIComponent(idea)}&lang=${encodeURIComponent(lang)}`);
         if (!res.ok || !res.prompt) throw new Error(res.error || "Failed to load master prompt");
         await copyTextToClipboard(res.prompt, btn);
-        toast("Copied 1-Click Gemini Master Prompt! Paste into Gemini, then paste the JSON in Step 2.", false);
+        toast(`Copied ${lang === "hi" ? "🇮🇳 Hindi + Hinglish" : "🇺🇸 English"} Master Prompt!`, false);
       } catch (e) {
         toast("Copy failed: " + e.message, true);
       }
@@ -2148,17 +2150,18 @@ root.add(body);"></textarea>
       }
     }
 
-    async function runMasterBundleUI() {
+    async function runMasterBundleUI(target_lang = "en") {
       const bundles = collectBundlesPayload();
       if (!bundles.length) return toast("Paste or upload at least 1 Gemini JSON bundle first!", true);
       const render_now = !!document.getElementById("bundleRenderNowToggle")?.checked;
+      const { provider, model } = getSelectedLLM();
       try {
         const res = await api("/api/bundle/run", {
           method: "POST",
-          body: JSON.stringify({ bundles, render_now }),
+          body: JSON.stringify({ bundles, render_now, target_lang, provider, model }),
         });
         if (res.error) throw new Error(res.error);
-        toast(`Queued ${bundles.length} bundle(s)! Installing & rendering sequentially...`, false);
+        toast(`Queued ${bundles.length} ${target_lang === "hi" ? "🇮🇳 Hindi" : "🇺🇸 English"} bundle(s)!`, false);
         setTimeout(() => { loadAssetCatalog(); loadCustomArenas(); }, 1800);
         pollState();
       } catch (e) {
