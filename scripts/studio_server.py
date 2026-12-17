@@ -3451,9 +3451,17 @@ class StudioHandler(BaseHTTPRequestHandler):
                 data = load_kisse_queue() if is_kisse else load_queue()
                 items = list(data.get("items", []))
                 by_id = {it.get("episode_id"): it for it in items if it.get("episode_id")}
-                reordered = [by_id[eid] for eid in order if eid in by_id]
-                seen = {it.get("episode_id") for it in reordered}
-                reordered.extend(it for it in items if it.get("episode_id") not in seen)
+                reordered = []
+                seen = set()
+                for eid in order:
+                    if eid in by_id and eid not in seen:
+                        reordered.append(by_id[eid])
+                        seen.add(eid)
+                for it in items:
+                    eid = it.get("episode_id")
+                    if eid and eid not in seen:
+                        reordered.append(it)
+                        seen.add(eid)
 
                 # Reassign publish_date slots across queued items in the new priority order
                 queued = [it for it in reordered if (it.get("youtube") or {}).get("status", "queued") == "queued"]
@@ -3529,9 +3537,17 @@ class StudioHandler(BaseHTTPRequestHandler):
                 data = load_kisse_queue() if is_kisse else load_queue()
                 items = list(data.get("items", []))
                 by_id = {it.get("episode_id"): it for it in items if it.get("episode_id")}
-                reordered = [by_id[eid] for eid in order if eid in by_id]
-                seen = {it.get("episode_id") for it in reordered}
-                reordered.extend(it for it in items if it.get("episode_id") not in seen)
+                reordered = []
+                seen = set()
+                for eid in order:
+                    if eid in by_id and eid not in seen:
+                        reordered.append(by_id[eid])
+                        seen.add(eid)
+                for it in items:
+                    eid = it.get("episode_id")
+                    if eid and eid not in seen:
+                        reordered.append(it)
+                        seen.add(eid)
 
                 # Reassign publish_date slots across queued items in the new priority order
                 queued = [it for it in reordered if (it.get("youtube") or {}).get("status", "queued") == "queued"]
