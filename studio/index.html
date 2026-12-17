@@ -602,7 +602,10 @@ root.add(body);"></textarea>
       <div class="section-head">
         <h2>3. Rendered Batches, Multi-Suggestion Remake &amp; Upload</h2>
         <div class="row">
-          <button id="uploadSelectedBtn" class="success small">Upload Selected to GitHub (0)</button>
+        <div class="row" style="gap:8px">
+          <button id="uploadSelectedBtn" class="success small">🇺🇸 Upload Selected to Fiblets (0)</button>
+          <button id="uploadKisseMainBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">🇮🇳 Upload Selected to Kisse (0)</button>
+        </div>
         </div>
       </div>
       <div id="batchesContainer" style="display:grid; gap:16px"></div>
@@ -1538,7 +1541,9 @@ root.add(body);"></textarea>
       const key = `${batch}::${epId}`;
       if (checked) selectedVideos.add(key); else selectedVideos.delete(key);
       const selCount = selectedVideos.size;
-      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selCount})`;
+      document.getElementById("uploadSelectedBtn").textContent = `🇺🇸 Upload Selected to Fiblets (${selCount})`;
+      const kMainBtn = document.getElementById("uploadKisseMainBtn");
+      if (kMainBtn) kMainBtn.textContent = `🇮🇳 Upload Selected to Kisse (${selCount})`;
       const kBtn = document.getElementById("uploadKisseSelectedBtn");
       if (kBtn) kBtn.textContent = `Upload to Kisse (${selCount})`;
     }
@@ -1558,7 +1563,9 @@ root.add(body);"></textarea>
       await api(`/api/videos/${encodeURIComponent(batch)}/${encodeURIComponent(epId)}?discard_seed=${discard}`, { method: "DELETE" });
       selectedVideos.delete(`${batch}::${epId}`);
       const selCount = selectedVideos.size;
-      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selCount})`;
+      document.getElementById("uploadSelectedBtn").textContent = `🇺🇸 Upload Selected to Fiblets (${selCount})`;
+      const kMainBtn = document.getElementById("uploadKisseMainBtn");
+      if (kMainBtn) kMainBtn.textContent = `🇮🇳 Upload Selected to Kisse (${selCount})`;
       const kBtn = document.getElementById("uploadKisseSelectedBtn");
       if (kBtn) kBtn.textContent = `Upload to Kisse (${selCount})`;
       pendingDelete = null;
