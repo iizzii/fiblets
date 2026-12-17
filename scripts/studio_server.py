@@ -59,6 +59,82 @@ JOB_PROCS: list[subprocess.Popen] = []
 JOB_CANCEL_EVENT = threading.Event()
 
 
+KISSE_QUEUE_PATH = ROOT / "state" / "kisse_queue.json"
+UNPUBLISHED_ARCHIVE_PATH = ROOT / "state" / "unpublished_archive.json"
+KISSE_REPO = "iizzii/fiblets-kisse"
+
+
+def load_kisse_queue() -> dict[str, Any]:
+    if not KISSE_QUEUE_PATH.exists():
+        return {"items": []}
+    try:
+        return json.loads(KISSE_QUEUE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {"items": []}
+
+
+def save_kisse_queue(q: dict[str, Any]) -> None:
+    KISSE_QUEUE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    KISSE_QUEUE_PATH.write_text(json.dumps(q, indent=2) + "\n", encoding="utf-8")
+
+
+def get_kisse_git_status() -> dict[str, Any]:
+    try:
+        rem = subprocess.run(["git", "remote", "get-url", "kisse"], cwd=str(ROOT), capture_output=True, text=True, check=False)
+        if rem.returncode != 0:
+            return {"configured": False, "repo": KISSE_REPO, "status": "remote 'kisse' not configured"}
+        ab = subprocess.run(["git", "rev-list", "--left-right", "--count", "HEAD...kisse/main"], cwd=str(ROOT), capture_output=True, text=True, check=False)
+        ahead, behind = 0, 0
+        if ab.returncode == 0 and ab.stdout.strip():
+            parts = ab.stdout.strip().split()
+            if len(parts) == 2:
+                ahead, behind = int(parts[0]), int(parts[1])
+        return {"configured": True, "repo": KISSE_REPO, "remote": rem.stdout.strip(), "ahead": ahead, "behind": behind}
+    except Exception as exc:
+        return {"configured": False, "repo": KISSE_REPO, "status": str(exc)}
+
+
+def _save_unpublished_snapshot(item: dict[str, Any]) -> None:
+    ep_id = item.get("episode_id")
+    if not ep_id:
+        return
+    try:
+        arch = json.loads(UNPUBLISHED_ARCHIVE_PATH.read_text(encoding="utf-8")) if UNPUBLISHED_ARCHIVE_PATH.exists() else {}
+    except Exception:
+        arch = {}
+    arch[ep_id] = {
+        "publish_date": item.get("publish_date"),
+        "scheduled_date": item.get("scheduled_date"),
+        "youtube": item.get("youtube"),
+        "instagram": item.get("instagram"),
+        "facebook": item.get("facebook"),
+    }
+    UNPUBLISHED_ARCHIVE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    UNPUBLISHED_ARCHIVE_PATH.write_text(json.dumps(arch, indent=2) + "\n", encoding="utf-8")
+
+
+def _restore_unpublished_snapshot(queue_path: Path, ep_ids: list[str]) -> None:
+    if not UNPUBLISHED_ARCHIVE_PATH.exists() or not queue_path.exists():
+        return
+    try:
+        arch = json.loads(UNPUBLISHED_ARCHIVE_PATH.read_text(encoding="utf-8"))
+        q = json.loads(queue_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    changed = False
+    for it in q.get("items", []):
+        eid = it.get("episode_id")
+        if eid in ep_ids and eid in arch:
+            snap = arch.pop(eid)
+            for k in ("publish_date", "scheduled_date", "youtube", "instagram", "facebook"):
+                if snap.get(k) is not None:
+                    it[k] = snap[k]
+            changed = True
+    if changed:
+        queue_path.write_text(json.dumps(q, indent=2) + "\n", encoding="utf-8")
+        UNPUBLISHED_ARCHIVE_PATH.write_text(json.dumps(arch, indent=2) + "\n", encoding="utf-8")
+
+
 def log_line(msg: str) -> None:
     ts = datetime.now().strftime("%H:%M:%S")
     line = f"[{ts}] {msg}"
@@ -2135,6 +2211,8 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "batches": collect_batches(uploaded_ids),
                 "finalized": q_items,
                 "queue_count": sum(1 for x in q_items if x.get("youtube", {}).get("status") == "queued"),
+                "kisse_queue": load_kisse_queue().get("items", []),
+                "kisse_git": get_kisse_git_status(),
             })
             return
 
@@ -3092,6 +3170,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                         env,
                         "update_queue_state.py",
                     )
+                    _restore_unpublished_snapshot(QUEUE_PATH, passed_ids)
                     sync_and_push_state(
                         ["state/queue.json", "state/history.json", "state/seeds.json"],
                         f"chore: queue {len(passed_ids)} selected episodes ({tag})",
@@ -3163,6 +3242,74 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.send_json({"ok": False, "stdout": "", "stderr": str(exc)}, status=500)
             return
 
+        if self.path == "/api/kisse/publish":
+            items_req = body.get("items") or []
+            if not items_req:
+                self.send_json({"error": "Select at least 1 video to upload to Fiblets Kisse."}, status=400)
+                return
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "A render/upload job is already running."}, status=409)
+                    return
+                JOB_CANCEL_EVENT.clear()
+                JOB_STATE.update({"running": True, "mode": "kisse_upload", "progress": "Uploading to Fiblets Kisse...", "logs": [], "last_error": None})
+
+            def _pub_kisse() -> None:
+                try:
+                    env = build_env()
+                    ts_tag = f"kisse-{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y%m%d-%H%M')}"
+                    mp4s: list[Path] = []
+                    kq = load_kisse_queue()
+                    existing_ids = {it.get("episode_id") for it in kq.get("items", [])}
+                    new_items = []
+                    for req in items_req:
+                        b = str(req.get("batch", "")).strip()
+                        eid = str(req.get("episode_id", "")).strip()
+                        mp4 = safe_resolve_under(OUT_DIR, b, f"{eid}.mp4")
+                        jpath = safe_resolve_under(OUT_DIR, b, f"{eid}.json")
+                        if mp4 and mp4.exists():
+                            mp4s.append(mp4)
+                            ep_meta = json.loads(jpath.read_text(encoding="utf-8")) if (jpath and jpath.exists()) else {}
+                            if eid not in existing_ids:
+                                new_items.append({
+                                    "episode_id": eid,
+                                    "title": ep_meta.get("title", eid),
+                                    "youtube_title": (ep_meta.get("metadata") or {}).get("youtube_title", ep_meta.get("title", eid)),
+                                    "release_tag": ts_tag,
+                                    "publish_date": datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d"),
+                                    "uploaded_at": datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(timespec="seconds"),
+                                    "youtube": {"status": "queued"},
+                                    "instagram": {"status": "queued"},
+                                    "facebook": {"status": "queued"},
+                                })
+                    if not mp4s:
+                        raise RuntimeError("No valid MP4 files found for Fiblets Kisse upload.")
+                    run_cmd_stream(
+                        ["gh", "release", "create", ts_tag, "--repo", KISSE_REPO, "--title", f"Fiblets Kisse ({ts_tag})", "--notes", "Hindi + Hinglish Shorts", *[str(p) for p in mp4s]],
+                        env,
+                        f"gh release create ({KISSE_REPO})",
+                    )
+                    kq["items"] = list(kq.get("items", [])) + new_items
+                    save_kisse_queue(kq)
+                    run_cmd_stream(["git", "add", "state/kisse_queue.json"], env, "git add kisse_queue.json")
+                    subprocess.run(["git", "commit", "-m", f"chore(kisse): queue {len(new_items)} Hindi episode(s) ({ts_tag})"], cwd=str(ROOT), env=env, check=False)
+                    run_cmd_stream(["git", "push", "kisse", "main"], env, "git push kisse main")
+                    with JOB_LOCK:
+                        JOB_STATE["progress"] = f"Uploaded {len(mp4s)} Hindi video(s) to {KISSE_REPO} ({ts_tag})!"
+                except Exception as exc:
+                    with JOB_LOCK:
+                        JOB_STATE["last_error"] = str(exc)
+                        JOB_STATE["progress"] = f"Fiblets Kisse upload failed: {exc}"
+                    log_line(f"KISSE UPLOAD ERROR: {exc}")
+                finally:
+                    JOB_CANCEL_EVENT.clear()
+                    with JOB_LOCK:
+                        JOB_STATE["running"] = False
+
+            threading.Thread(target=_pub_kisse, daemon=True).start()
+            self.send_json({"ok": True})
+            return
+
         if self.path == "/api/queue/unpublish":
             ep_id = str(body.get("episode_id", "")).strip()
             if not ep_id:
@@ -3176,6 +3323,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 if not target:
                     self.send_json({"error": f"{ep_id} not found in queue.json"}, status=404)
                     return
+                _save_unpublished_snapshot(target)
                 tag = target.get("release_tag", "")
                 asset_name = target.get("asset_name", f"{ep_id}.mp4")
                 if tag and asset_name:

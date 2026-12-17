@@ -315,6 +315,18 @@
       <div id="finalizedList" style="display:grid; gap:10px">
         <div class="muted">No uploaded videos on GitHub.</div>
       </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0" />
+      <div class="section-head" style="margin-bottom:8px">
+        <div>
+          <h2 style="font-size:15px; margin:0">🇮🇳 Fiblets Kisse (Hindi)</h2>
+          <div id="kisseGitStatus" class="muted" style="font-size:11px; margin-top:2px">Checking kisse/main...</div>
+        </div>
+        <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">Upload to Kisse (0)</button>
+      </div>
+      <div id="kisseFinalizedList" style="display:grid; gap:8px">
+        <div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>
+      </div>
     </aside>
 
     <div class="studio-main">
@@ -1517,7 +1529,10 @@ root.add(body);"></textarea>
     function toggleVideo(batch, epId, checked) {
       const key = `${batch}::${epId}`;
       if (checked) selectedVideos.add(key); else selectedVideos.delete(key);
-      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selectedVideos.size})`;
+      const selCount = selectedVideos.size;
+      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selCount})`;
+      const kBtn = document.getElementById("uploadKisseSelectedBtn");
+      if (kBtn) kBtn.textContent = `Upload to Kisse (${selCount})`;
     }
 
     function openDeleteVideo(batch, epId) {
@@ -1534,7 +1549,10 @@ root.add(body);"></textarea>
       document.getElementById("deleteVideoModal").close();
       await api(`/api/videos/${encodeURIComponent(batch)}/${encodeURIComponent(epId)}?discard_seed=${discard}`, { method: "DELETE" });
       selectedVideos.delete(`${batch}::${epId}`);
-      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selectedVideos.size})`;
+      const selCount = selectedVideos.size;
+      document.getElementById("uploadSelectedBtn").textContent = `Upload Selected to GitHub (${selCount})`;
+      const kBtn = document.getElementById("uploadKisseSelectedBtn");
+      if (kBtn) kBtn.textContent = `Upload to Kisse (${selCount})`;
       pendingDelete = null;
       lastBatchesSig = "";
       toast(`Deleted ${epId}`);
@@ -1862,6 +1880,47 @@ root.add(body);"></textarea>
       return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
     }
 
+    function renderKissePanel(items, gitInfo) {
+      const stEl = document.getElementById("kisseGitStatus");
+      if (stEl) {
+        if (!gitInfo || !gitInfo.configured) {
+          stEl.textContent = gitInfo?.status || "kisse remote not configured";
+        } else {
+          const syncTxt = gitInfo.ahead === 0 && gitInfo.behind === 0 ? "✓ in sync" : `↑${gitInfo.ahead} ↓${gitInfo.behind}`;
+          stEl.textContent = `${gitInfo.repo} · ${syncTxt}`;
+        }
+      }
+      const box = document.getElementById("kisseFinalizedList");
+      if (!box) return;
+      if (!items || !items.length) {
+        box.innerHTML = `<div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(it => `
+        <div class="finalized-item">
+          <strong style="font-size:12.5px">${escHtml(it.youtube_title || it.title || it.episode_id)}</strong>
+          <div class="muted" style="font-size:11px">Release: ${escHtml(it.publish_date || "?")} · Tag: ${escHtml(it.release_tag || "?")}</div>
+          <div class="tag-row">
+            <span class="tag">YO: ${escHtml(it.youtube?.status || "queued")}</span>
+            <span class="tag">IN: ${escHtml(it.instagram?.status || "queued")}</span>
+            <span class="tag">FA: ${escHtml(it.facebook?.status || "queued")}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function uploadSelectedToKisse() {
+      const items = Array.from(selectedVideos).map(k => {
+        const [batch, episode_id] = k.split("::");
+        return { batch, episode_id };
+      });
+      if (!items.length) return toast("Select at least 1 Hindi video first!", true);
+      const res = await api("/api/kisse/publish", { method: "POST", body: JSON.stringify({ items }) });
+      if (res.error) return toast(res.error, true);
+      toast(`Uploading ${items.length} video(s) to Fiblets Kisse!`, false);
+      pollState();
+    }
+
     function renderFinalizedPane(items) {
       const list = items || [];
       document.getElementById("finalizedCount").textContent = String(list.length);
@@ -1917,6 +1976,7 @@ root.add(body);"></textarea>
         const s = await api("/api/state");
         document.getElementById("queueCount").textContent = s.queue_count ?? 0;
         renderFinalizedPane(s.finalized || []);
+        renderKissePanel(s.kisse_queue, s.kisse_git);
         const busy = !!s.job?.running;
         const lastErr = s.job?.last_error || "";
         const progText = s.job?.progress || "";
