@@ -3438,6 +3438,44 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
             return
 
+        if self.path in ("/api/queue/reorder", "/api/kisse/reorder"):
+            order = body.get("order") or []
+            if not isinstance(order, list) or not order:
+                self.send_json({"error": "order list is required"}, status=400)
+                return
+            is_kisse = self.path == "/api/kisse/reorder"
+            try:
+                env = build_env()
+                if not is_kisse:
+                    pull_remote_main_safe(env)
+                data = load_kisse_queue() if is_kisse else load_queue()
+                items = list(data.get("items", []))
+                by_id = {it.get("episode_id"): it for it in items if it.get("episode_id")}
+                reordered = [by_id[eid] for eid in order if eid in by_id]
+                seen = {it.get("episode_id") for it in reordered}
+                reordered.extend(it for it in items if it.get("episode_id") not in seen)
+
+                # Reassign publish_date slots across queued items in the new priority order
+                queued = [it for it in reordered if (it.get("youtube") or {}).get("status", "queued") == "queued"]
+                dates = sorted([it.get("publish_date", "") for it in queued if it.get("publish_date")])
+                for idx, it in enumerate(queued):
+                    if idx < len(dates):
+                        it["publish_date"] = dates[idx]
+
+                data["items"] = reordered
+                if is_kisse:
+                    save_kisse_queue(data)
+                    subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
+                    subprocess.run(["git", "commit", "-m", "chore(kisse): reorder publish priority"], cwd=str(ROOT), env=env, check=False)
+                    subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, check=False)
+                else:
+                    save_queue(data)
+                    sync_and_push_state(["state/queue.json"], "chore: reorder publish priority", env)
+                self.send_json({"ok": True})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
         if self.path == "/api/kisse/unpublish":
             ep_id = str(body.get("episode_id", "")).strip()
             if not ep_id:
@@ -3474,6 +3512,44 @@ class StudioHandler(BaseHTTPRequestHandler):
                 subprocess.run(["git", "commit", "-m", f"chore(kisse): return {ep_id} to local studio"], cwd=str(ROOT), env=env, check=False)
                 subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, check=False)
                 self.send_json({"ok": True, "episode_id": ep_id})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
+        if self.path in ("/api/queue/reorder", "/api/kisse/reorder"):
+            order = body.get("order") or []
+            if not isinstance(order, list) or not order:
+                self.send_json({"error": "order list is required"}, status=400)
+                return
+            is_kisse = self.path == "/api/kisse/reorder"
+            try:
+                env = build_env()
+                if not is_kisse:
+                    pull_remote_main_safe(env)
+                data = load_kisse_queue() if is_kisse else load_queue()
+                items = list(data.get("items", []))
+                by_id = {it.get("episode_id"): it for it in items if it.get("episode_id")}
+                reordered = [by_id[eid] for eid in order if eid in by_id]
+                seen = {it.get("episode_id") for it in reordered}
+                reordered.extend(it for it in items if it.get("episode_id") not in seen)
+
+                # Reassign publish_date slots across queued items in the new priority order
+                queued = [it for it in reordered if (it.get("youtube") or {}).get("status", "queued") == "queued"]
+                dates = sorted([it.get("publish_date", "") for it in queued if it.get("publish_date")])
+                for idx, it in enumerate(queued):
+                    if idx < len(dates):
+                        it["publish_date"] = dates[idx]
+
+                data["items"] = reordered
+                if is_kisse:
+                    save_kisse_queue(data)
+                    subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
+                    subprocess.run(["git", "commit", "-m", "chore(kisse): reorder publish priority"], cwd=str(ROOT), env=env, check=False)
+                    subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, check=False)
+                else:
+                    save_queue(data)
+                    sync_and_push_state(["state/queue.json"], "chore: reorder publish priority", env)
+                self.send_json({"ok": True})
             except Exception as exc:
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
             return
