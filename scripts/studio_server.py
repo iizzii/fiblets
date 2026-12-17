@@ -231,6 +231,8 @@ def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
     payload = {
         "fps": int(ep_data.get("fps") or 30),
         "music_track": ep_data.get("music_track") or "",
+        "language": ep_data.get("language") or "en",
+        "voice_ver": "hi_v2_fast" if ep_data.get("language") == "hi" else "en_v1",
         "shots": shot_sigs,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
@@ -611,8 +613,8 @@ CRITICAL ENGINE RULES (OBEY 100% SO RENDER SUCCEEDS ON FIRST CLICK)
 
 4. HINDI AUDIO + HINGLISH SUBTITLE MODE (REQUIRED FOR THIS BUNDLE):
    - Set `episode.language`: `"hi"` and `episode.subtitle_mode`: `"hinglish"`.
-   - Write every shot's `text` in natural, punchy conversational Hindi (Devanagari script, 150-210 words total) for Hindi TTS.
-   - Write every shot's `subtitle_text` in clean, easy-to-read Hinglish (Romanized Hindi, e.g. "1925 mein ek shaks ne Eiffel Tower bech diya!") matching the exact meaning & beat."""
+   - Write every shot's `text` in fast, witty, conversational Indian Hinglish (Devanagari + natural English words Indians actually use like train, ticket, court, police, boss, manager, camera, hotel, plan, trap, viral, shocked — NEVER stiff pure-Hindi translations!) for funny, punchy Hindi TTS.
+   - Write every shot's `subtitle_text` in clean, easy-to-read Romanized Hinglish (e.g. "1925 mein is bande ne Eiffel Tower hi bech diya!") matching the exact meaning & beat."""
         if language == "hi"
         else ""
     ) + """
@@ -795,9 +797,10 @@ def run_master_bundle_worker(
                     shot_lines = "\n".join(f"{s['id']}: {s.get('text', '')}" for s in built.get("shots") or [])
                     pack, _ = llm_router.generate_validated_json(
                         system_prompt=(
-                            "Translate every shot into natural conversational Hindi (Devanagari `text` for TTS) "
-                            "and clean Romanized Hinglish (`subtitle_text` for captions). Also translate `title`, `youtube_title` (#Shorts), and `description`. "
-                            "Return ONLY JSON: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
+                            "Adapt every shot into fast, funny, conversational Indian Hinglish for a viral comedy Short:\n"
+                            "- `text`: Spoken line in Devanagari Hindi, KEEPING common English words Indians naturally use in Latin or Devanagari (train, ticket, court, police, boss, manager, camera, hotel, plan, trap, shocked, viral — never stiff pure-Hindi!).\n"
+                            "- `subtitle_text`: Clean Romanized Hinglish (e.g. '1925 mein is bande ne Eiffel Tower hi bech diya!').\n"
+                            "Also adapt `title`, `youtube_title` (#Shorts), and `description`. Return ONLY JSON: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
                         ),
                         user_prompt=f"TITLE: {built.get('title','')}\nSHOTS:\n{shot_lines}",
                         model_cls=_HiPack,
@@ -1395,6 +1398,8 @@ def apply_ai_remake(
         "lighting": merged.get("lighting", "day"),
         "camera_scale": merged.get("camera_scale", 1.0),
         "music_track": merged.get("music_track", "loophole_heist"),
+        "language": merged.get("language", "en"),
+        "subtitle_mode": merged.get("subtitle_mode", "hinglish" if merged.get("language") == "hi" else "en"),
         "cast": merged.get("cast", []),
         "shots": [
             {k: v for k, v in s.items() if k not in ("words", "start_frame", "end_frame")}
@@ -1481,8 +1486,8 @@ def smart_create_story_worker(
             lang_hint = (
                 "\n\nLANGUAGE & SUBTITLE MODE (HINDI + HINGLISH):\n"
                 "- Set episode `language: \"hi\"` and `subtitle_mode: \"hinglish\"`.\n"
-                "- Write every shot's spoken `text` in natural conversational Hindi (Devanagari script, punchy storytelling tone, 155–210 words total) for Hindi TTS.\n"
-                "- Write every shot's `subtitle_text` in clean, easy-to-read Hinglish (Romanized Hindi, e.g. \"1925 mein ek shaks ne Eiffel Tower bech diya!\") matching the exact meaning & word count of `text`!"
+                "- Write every shot's spoken `text` in funny, punchy conversational Indian Hinglish (Devanagari + natural English words Indians actually use like train, ticket, court, police, boss, hotel, plan, trap, viral — NEVER stiff pure-Hindi, 155–210 words total) for Hindi TTS.\n"
+                "- Write every shot's `subtitle_text` in clean, easy-to-read Romanized Hinglish (e.g. \"1925 mein is bande ne Eiffel Tower hi bech diya!\") matching the exact meaning & word count of `text`!"
             )
         sys_prompt = (
             "You are the Smart Viral Shorts Writer & 3D Director for Fiblets.\n"
@@ -1569,29 +1574,29 @@ def convert_episode_to_hindi_worker(
 
         shot_lines = "\n".join(f"{s['id']}: {s.get('text', '')}" for s in shots)
         sys_prompt = (
-            "You are a viral Indian Hindi Shorts adapter (Fiblets Kisse).\n"
-            "Translate every shot's line into:\n"
-            "1) `text`: Natural, punchy, dramatic conversational Hindi (Devanagari script) for Hindi TTS voiceover.\n"
-            "2) `subtitle_text`: Clean, easy-to-read Hinglish (Romanized Hindi, e.g. '1925 mein ek shaks ne Eiffel Tower bech diya!') matching the exact beat.\n"
-            "Keep word counts similar so pacing stays fast and crisp. Also translate `title`, `youtube_title` (add #Shorts), and `description`.\n"
+            "You are a witty, fast-paced viral Indian Hindi Shorts comedy writer (Fiblets Kisse).\n"
+            "Rewrite/adapt every shot's line into hilarious, punchy conversational Indian Hinglish:\n"
+            "1) `text`: Funny, energetic Devanagari Hindi for Hindi TTS — KEEP common English words Indians naturally say (e.g. train, ticket, court, police, boss, manager, camera, hotel, plan, trap, shocked, viral, engineer) instead of stiff shuddh-Hindi words!\n"
+            "2) `subtitle_text`: Clean, easy-to-read Romanized Hinglish (e.g. '1925 mein is bande ne Eiffel Tower hi bech diya!') matching the exact beat.\n"
+            "Keep word counts tight so pacing stays fast and funny. Also adapt `title`, `youtube_title` (#Shorts), and `description`.\n"
             "Return ONLY valid JSON matching: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
         )
         user_prompt = f"TITLE: {ep.get('title', '')}\nYOUTUBE_TITLE: {(ep.get('metadata') or {}).get('youtube_title', '')}\n\nSHOTS:\n{shot_lines}"
 
         with JOB_LOCK:
-            JOB_STATE["progress"] = f"Translating {episode_id} to Hindi + Hinglish..."
+            JOB_STATE["progress"] = f"Adapting {episode_id} into funny Hindi + Hinglish..."
         pack, meta = llm_router.generate_validated_json(
             system_prompt=sys_prompt,
             user_prompt=user_prompt,
             model_cls=HindiPack,
             force_provider=provider,
             force_model=model,
-            temperature=0.35,
+            temperature=0.45,
             max_tokens=4096,
         )
 
         hi_ep = copy.deepcopy(ep)
-        hi_ep_id = f"{episode_id}_hi"
+        hi_ep_id = episode_id if (episode_id.endswith("_hi") or ep.get("language") == "hi") else f"{episode_id}_hi"
         hi_ep["episode_id"] = hi_ep_id
         hi_ep["language"] = "hi"
         hi_ep["subtitle_mode"] = "hinglish"
@@ -1710,7 +1715,14 @@ def remake_worker(
 
         ep_json_path.write_text(json.dumps(new_ep, indent=2) + "\n", encoding="utf-8")
         new_audio_fp = _episode_audio_fingerprint(new_ep)
-        needs_tts = (mode == "swap") or (old_audio_fp != new_audio_fp) or (not _has_synced_word_timings(new_ep))
+        remake_hash_file = TMP_DIR / f"remake_{episode_id}" / f"{episode_id}_mix.hash"
+        cached_fp = remake_hash_file.read_text(encoding="utf-8").strip() if remake_hash_file.exists() else ""
+        needs_tts = (
+            (mode == "swap")
+            or (old_audio_fp != new_audio_fp)
+            or (cached_fp != new_audio_fp)
+            or (not _has_synced_word_timings(new_ep))
+        )
 
         work_dir = TMP_DIR / f"remake_{episode_id}"
         work_dir.mkdir(parents=True, exist_ok=True)
