@@ -1767,6 +1767,7 @@ root.add(body);"></textarea>
                     <button class="small" onclick="runZeroTokenQa('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Run QA (0 Tokens)</button>
                     <button class="small" onclick="askDirector('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Ask AI Director</button>
                     <button class="small" onclick="regenerateStory('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Regenerate Story</button>
+                    ${v.has_json ? `<button class="small" style="background:rgba(249,115,22,.16); border-color:#f97316; color:#fdba74" onclick="convertVideoToHindi('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">🇮🇳 Remake in Hindi</button>` : ""}
                     ${v.has_json ? `<button class="small" onclick="viewVideoScript('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">📜 View Script</button>` : ""}
                     ${v.has_json ? `<button class="small" onclick="copyVideoScriptJson('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Copy Script JSON</button>` : ""}
                   </div>
@@ -1787,6 +1788,21 @@ root.add(body);"></textarea>
           </div>
         </div>
       `).join("") || `<div class="muted">No rendered batches yet.</div>`;
+    }
+
+    async function convertVideoToHindi(batch, episodeId) {
+      const { provider, model } = getSelectedLLM();
+      try {
+        const res = await api("/api/episodes/to-hindi", {
+          method: "POST",
+          body: JSON.stringify({ batch, episode_id: episodeId, provider, model }),
+        });
+        if (res.error) throw new Error(res.error);
+        toast(`Converting ${episodeId} to Hindi + Hinglish...`, false);
+        pollState();
+      } catch (e) {
+        toast("Hindi conversion failed: " + e.message, true);
+      }
     }
 
     async function runZeroTokenQa(batch, episodeId) {

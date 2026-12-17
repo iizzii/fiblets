@@ -1392,6 +1392,113 @@ def smart_create_story_worker(
             JOB_STATE["running"] = False
 
 
+def convert_episode_to_hindi_worker(
+    batch_name: str,
+    episode_id: str,
+    provider: str = "",
+    model: str = "",
+) -> None:
+    """Translate an existing English episode's narration & metadata into Hindi + Hinglish subtitles,
+    keeping all 3D worlds, arenas, props, actors, camera moves, and SFX 100% intact, then render MP4."""
+    try:
+        import copy
+        from pydantic import BaseModel, Field
+
+        load_dotenv(ROOT / ".env", override=True)
+        import llm_router
+
+        env = build_env()
+        src_json = OUT_DIR / batch_name / f"{episode_id}.json"
+        if not src_json.exists():
+            raise FileNotFoundError(f"Episode JSON not found: {src_json}")
+
+        ep = json.loads(src_json.read_text(encoding="utf-8"))
+        shots = ep.get("shots") or []
+
+        class HindiShot(BaseModel):
+            id: str
+            text: str
+            subtitle_text: str
+
+        class HindiPack(BaseModel):
+            title: str
+            youtube_title: str
+            description: str
+            shots: list[HindiShot] = Field(default_factory=list)
+
+        shot_lines = "\n".join(f"{s['id']}: {s.get('text', '')}" for s in shots)
+        sys_prompt = (
+            "You are a viral Indian Hindi Shorts adapter (Fiblets Kisse).\n"
+            "Translate every shot's line into:\n"
+            "1) `text`: Natural, punchy, dramatic conversational Hindi (Devanagari script) for Hindi TTS voiceover.\n"
+            "2) `subtitle_text`: Clean, easy-to-read Hinglish (Romanized Hindi, e.g. '1925 mein ek shaks ne Eiffel Tower bech diya!') matching the exact beat.\n"
+            "Keep word counts similar so pacing stays fast and crisp. Also translate `title`, `youtube_title` (add #Shorts), and `description`.\n"
+            "Return ONLY valid JSON matching: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
+        )
+        user_prompt = f"TITLE: {ep.get('title', '')}\nYOUTUBE_TITLE: {(ep.get('metadata') or {}).get('youtube_title', '')}\n\nSHOTS:\n{shot_lines}"
+
+        with JOB_LOCK:
+            JOB_STATE["progress"] = f"Translating {episode_id} to Hindi + Hinglish..."
+        pack, meta = llm_router.generate_validated_json(
+            system_prompt=sys_prompt,
+            user_prompt=user_prompt,
+            model_cls=HindiPack,
+            force_provider=provider,
+            force_model=model,
+            temperature=0.35,
+            max_tokens=4096,
+        )
+
+        hi_ep = copy.deepcopy(ep)
+        hi_ep_id = f"{episode_id}_hi"
+        hi_ep["episode_id"] = hi_ep_id
+        hi_ep["language"] = "hi"
+        hi_ep["subtitle_mode"] = "hinglish"
+        hi_ep["title"] = pack.title
+        hi_meta = dict(hi_ep.get("metadata") or {})
+        hi_meta["youtube_title"] = pack.youtube_title
+        hi_meta["description"] = pack.description
+        hi_ep["metadata"] = hi_meta
+
+        by_id = {hs.id: hs for hs in pack.shots}
+        for s in hi_ep.get("shots") or []:
+            hs = by_id.get(s["id"])
+            if hs:
+                s["text"] = hs.text
+                s["subtitle_text"] = hs.subtitle_text
+                s["words"] = []
+
+        ts_slug = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d_%H%M")
+        hi_batch = f"hindi_{ts_slug}"
+        work_dir = TMP_DIR / hi_batch
+        out_dir = OUT_DIR / hi_batch
+        work_dir.mkdir(parents=True, exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        work_json = work_dir / f"{hi_ep_id}.json"
+        out_json = out_dir / f"{hi_ep_id}.json"
+        out_mp4 = out_dir / f"{hi_ep_id}.mp4"
+        work_json.write_text(json.dumps(hi_ep, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        log_line(f"Hindi adaptation ready via {meta['provider']} ({meta['model']}) -> rendering {hi_batch}/{hi_ep_id}.mp4")
+        qa = render_single_episode(work_json, out_mp4, env, skip_tts=False)
+        shutil.copy2(work_json, out_json)
+        generate_director_suggestions(out_json, use_ai=False)
+
+        with JOB_LOCK:
+            JOB_STATE["progress"] = f"Hindi video ready: {hi_batch}/{hi_ep_id}.mp4 (QA {qa.get('score', 0)}/100)"
+        log_line(f"1-Click Hindi Video complete: out/{hi_batch}/{hi_ep_id}.mp4")
+    except Exception as exc:
+        with JOB_LOCK:
+            JOB_STATE["last_error"] = str(exc)
+            JOB_STATE["progress"] = f"Hindi conversion failed: {exc}"
+        log_line(f"HINDI ERROR: {exc}")
+    finally:
+        JOB_CANCEL_EVENT.clear()
+        with JOB_LOCK:
+            JOB_STATE["running"] = False
+
+
 def remake_worker(
     batch_name: str,
     episode_id: str,
@@ -3004,6 +3111,35 @@ class StudioHandler(BaseHTTPRequestHandler):
                         JOB_STATE["running"] = False
 
             threading.Thread(target=_pub_selected, daemon=True).start()
+            self.send_json({"ok": True})
+            return
+
+        if self.path == "/api/episodes/to-hindi":
+            batch = str(body.get("batch", "")).strip()
+            ep_id = str(body.get("episode_id", "")).strip()
+            provider = str(body.get("provider", "")).strip()
+            model = str(body.get("model", "")).strip()
+            ep_json = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.json")
+            if not ep_json or not ep_json.exists():
+                self.send_json({"error": f"Episode JSON not found for {batch}/{ep_id}"}, status=404)
+                return
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "A render job is already running."}, status=409)
+                    return
+                JOB_CANCEL_EVENT.clear()
+                JOB_STATE.update({
+                    "running": True,
+                    "mode": "hindi_convert",
+                    "progress": f"Converting {ep_id} to Hindi + Hinglish...",
+                    "logs": [],
+                    "last_error": None,
+                })
+            threading.Thread(
+                target=convert_episode_to_hindi_worker,
+                args=(batch, ep_id, provider, model),
+                daemon=True,
+            ).start()
             self.send_json({"ok": True})
             return
 
