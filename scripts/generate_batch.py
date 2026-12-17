@@ -631,7 +631,7 @@ class GeneratedEpisode(BaseModel):
     ] = "loophole_heist"
     language: Literal["en", "hi"] = "en"
     subtitle_mode: Literal["en", "hinglish", "hi"] = "en"
-    cast: list[CastRoleModel] = Field(min_length=2, max_length=5)
+    cast: list[CastRoleModel] = Field(min_length=1, max_length=12)
     shots: list[GeneratedShot] = Field(min_length=22, max_length=30)
     metadata: GeneratedMetadata
 

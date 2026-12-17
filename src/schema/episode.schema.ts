@@ -562,7 +562,7 @@ export const EpisodeSchema = z.object({
   music_track: MusicTrackSchema.default("loophole_heist"),
   language: z.enum(["en", "hi"]).default("en"),
   subtitle_mode: z.enum(["en", "hinglish", "hi"]).default("en"),
-  cast: z.array(CastRoleSchema).min(1).max(6),
+  cast: z.array(CastRoleSchema).min(1).max(12),
   shots: z.array(ShotSchema).min(1),
   metadata: EpisodeMetadataSchema,
 });
