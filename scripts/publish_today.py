@@ -58,6 +58,12 @@ def select_target_item(items: list[dict[str, Any]], today_ist: date, force_id: s
 
     candidates: list[dict[str, Any]] = []
     for it in items:
+        eid = str(it.get("episode_id") or "")
+        is_hi = eid.endswith("_hi")
+        if _IS_KISSE and not is_hi:
+            continue
+        if not _IS_KISSE and is_hi:
+            continue
         try:
             pub_d = date.fromisoformat(it["publish_date"])
         except Exception:
