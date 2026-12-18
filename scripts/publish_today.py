@@ -269,6 +269,7 @@ def publish_instagram(item: dict[str, Any], dry_run: bool) -> None:
                     "Authorization": f"OAuth {access_token}",
                     "offset": "0",
                     "file_size": str(len(data_bytes)),
+                    "Content-Type": "application/octet-stream",
                 },
                 data=data_bytes,
                 timeout=180,
