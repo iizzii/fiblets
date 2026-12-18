@@ -206,6 +206,18 @@ def preflight_video_url(video_url: str, label: str) -> None:
         raise RuntimeError(f"Pre-flight failed: HTTP {head.status_code}, Content-Type='{ctype}'. {hint}".strip())
 
 
+def download_release_asset(item: dict[str, Any]) -> Path:
+    dl_dir = ROOT / "tmp" / "publish_dl"
+    dl_dir.mkdir(parents=True, exist_ok=True)
+    local_mp4 = dl_dir / item["asset_name"]
+    if not local_mp4.is_file() or local_mp4.stat().st_size == 0:
+        subprocess.run(
+            ["gh", "release", "download", item["release_tag"], "-p", item["asset_name"], "-D", str(dl_dir), "--clobber"],
+            check=True,
+        )
+    return local_mp4
+
+
 def publish_instagram(item: dict[str, Any], dry_run: bool) -> None:
     slot = ensure_platform_slot(item, "instagram")
     access_token = os.getenv("IG_ACCESS_TOKEN", "").strip()
