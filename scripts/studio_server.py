@@ -19,7 +19,7 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -82,6 +82,20 @@ def load_kisse_queue() -> dict[str, Any]:
         return json.loads(KISSE_QUEUE_PATH.read_text(encoding="utf-8"))
     except Exception:
         return {"items": []}
+
+
+def _sync_kisse_state(commit_msg: str, env: dict[str, str]) -> None:
+    """Safely merge remote kisse_queue statuses, commit state/kisse_queue.json, and push to kisse/main."""
+    _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH)
+    subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
+    diff_chk = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT), env=env)
+    if diff_chk.returncode != 0:
+        run_cmd_stream(["git", "commit", "-m", commit_msg], env, "git commit kisse_queue.json")
+    push = subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
+    if push.returncode != 0:
+        subprocess.run(["git", "fetch", "kisse", "main", "--quiet"], cwd=str(ROOT), env=env, check=False)
+        subprocess.run(["git", "rebase", "kisse/main"], cwd=str(ROOT), env=env, check=False)
+        run_cmd_stream(["git", "push", "kisse", "main"], env, "git push kisse main")
 
 
 def save_kisse_queue(q: dict[str, Any]) -> None:
@@ -3357,10 +3371,22 @@ class StudioHandler(BaseHTTPRequestHandler):
             def _pub_kisse() -> None:
                 try:
                     env = build_env()
-                    ts_tag = f"kisse-{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y%m%d-%H%M')}"
+                    ts_tag = f"kisse-{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y%m%d-%H%M%S')}"
                     mp4s: list[Path] = []
+                    _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH)
                     kq = load_kisse_queue()
-                    existing_ids = {it.get("episode_id") for it in kq.get("items", [])}
+                    existing_items = list(kq.get("items", []))
+                    existing_ids = {it.get("episode_id") for it in existing_items}
+                    today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+                    queued_dates = []
+                    for it in existing_items:
+                        if any((it.get(p) or {}).get("status", "queued") == "queued" for p in ("youtube", "instagram", "facebook")):
+                            try:
+                                queued_dates.append(datetime.strptime(it["publish_date"], "%Y-%m-%d").date())
+                            except Exception:
+                                pass
+                    next_date = max(today_ist, max(queued_dates) + timedelta(days=1)) if queued_dates else today_ist
+
                     new_items = []
                     for req in items_req:
                         b = str(req.get("batch", "")).strip()
@@ -3369,19 +3395,34 @@ class StudioHandler(BaseHTTPRequestHandler):
                         jpath = safe_resolve_under(OUT_DIR, b, f"{eid}.json")
                         if mp4 and mp4.exists():
                             mp4s.append(mp4)
-                            ep_meta = json.loads(jpath.read_text(encoding="utf-8")) if (jpath and jpath.exists()) else {}
+                            ep_data = json.loads(jpath.read_text(encoding="utf-8")) if (jpath and jpath.exists()) else {}
+                            ep_meta = ep_data.get("metadata") or {}
                             if eid not in existing_ids:
+                                yt_title = ep_meta.get("youtube_title") or ep_data.get("title") or eid
+                                desc = ep_meta.get("description") or ep_data.get("title") or ""
+                                tags = ep_meta.get("tags") or ["shorts", "hindi", "hinglish", "story", "fibletskisse"]
+                                ig_cap = f"{yt_title}\n\n{desc}\n\n#shorts #hindishorts #hindistory #viral #fibletskisse"[:2200]
+                                first_cmt = ep_meta.get("first_comment") or "Aapko kya lagta hai — sahi hua ya galat? Comment mein batao! 👇"
                                 new_items.append({
                                     "episode_id": eid,
-                                    "title": ep_meta.get("title", eid),
-                                    "youtube_title": (ep_meta.get("metadata") or {}).get("youtube_title", ep_meta.get("title", eid)),
+                                    "title": ep_data.get("title", eid),
+                                    "youtube_title": yt_title,
+                                    "youtube_description": desc,
+                                    "youtube_tags": tags,
+                                    "instagram_caption": ig_cap,
+                                    "instagram_comment": first_cmt,
+                                    "facebook_description": ig_cap,
+                                    "facebook_comment": first_cmt,
                                     "release_tag": ts_tag,
-                                    "publish_date": datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d"),
+                                    "asset_name": f"{eid}.mp4",
+                                    "asset_download_url": f"https://github.com/{KISSE_REPO}/releases/download/{ts_tag}/{eid}.mp4",
+                                    "publish_date": next_date.isoformat(),
                                     "uploaded_at": datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(timespec="seconds"),
                                     "youtube": {"status": "queued"},
                                     "instagram": {"status": "queued"},
                                     "facebook": {"status": "queued"},
                                 })
+                                next_date += timedelta(days=1)
                     if not mp4s:
                         raise RuntimeError("No valid MP4 files found for Fiblets Kisse upload.")
                     run_cmd_stream(
@@ -3389,11 +3430,9 @@ class StudioHandler(BaseHTTPRequestHandler):
                         env,
                         f"gh release create ({KISSE_REPO})",
                     )
-                    kq["items"] = list(kq.get("items", [])) + new_items
+                    kq["items"] = existing_items + new_items
                     save_kisse_queue(kq)
-                    run_cmd_stream(["git", "add", "state/kisse_queue.json"], env, "git add kisse_queue.json")
-                    subprocess.run(["git", "commit", "-m", f"chore(kisse): queue {len(new_items)} Hindi episode(s) ({ts_tag})"], cwd=str(ROOT), env=env, check=False)
-                    run_cmd_stream(["git", "push", "kisse", "main"], env, "git push kisse main")
+                    _sync_kisse_state(f"chore(kisse): queue {len(new_items)} Hindi episode(s) ({ts_tag})", env)
                     with JOB_LOCK:
                         JOB_STATE["progress"] = f"Uploaded {len(mp4s)} Hindi video(s) to {KISSE_REPO} ({ts_tag})!"
                 except Exception as exc:
@@ -3485,9 +3524,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 data["items"] = reordered
                 if is_kisse:
                     save_kisse_queue(data)
-                    subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
-                    subprocess.run(["git", "commit", "-m", "chore(kisse): reorder publish priority"], cwd=str(ROOT), env=env, check=False)
-                    subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, check=False)
+                    _sync_kisse_state("chore(kisse): reorder publish priority", env)
                 else:
                     save_queue(data)
                     sync_and_push_state(["state/queue.json"], "chore: reorder publish priority", env)
@@ -3529,6 +3566,41 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
             return
 
+        if self.path in ("/api/queue/publish-now", "/api/kisse/publish-now"):
+            is_kisse = self.path.startswith("/api/kisse/")
+            repo = KISSE_REPO if is_kisse else "iizzii/fiblets"
+            ep_id = str(body.get("episode_id", "")).strip()
+            if ep_id:
+                if is_kisse and not ep_id.endswith("_hi"):
+                    self.send_json({"ok": False, "error": f"Blocked: '{ep_id}' is not a Hindi reel for Fiblets Kisse."}, status=400)
+                    return
+                if not is_kisse and ep_id.endswith("_hi"):
+                    self.send_json({"ok": False, "error": f"Blocked: '{ep_id}' is a Hindi reel and cannot be published to Fiblets."}, status=400)
+                    return
+                q_items = (load_kisse_queue() if is_kisse else load_queue()).get("items", [])
+                if not any(it.get("episode_id") == ep_id for it in q_items):
+                    self.send_json({"ok": False, "error": f"'{ep_id}' not found in {'kisse_queue.json' if is_kisse else 'queue.json'}."}, status=404)
+                    return
+            try:
+                env = build_env()
+                if is_kisse:
+                    _sync_kisse_state("chore(kisse): sync queue before publish-now", env)
+                else:
+                    sync_and_push_state(["state/queue.json"], "chore: sync queue before publish-now", env)
+                cmd = ["gh", "workflow", "run", "daily-publish.yml", "--repo", repo]
+                if ep_id:
+                    cmd += ["-f", f"force_episode_id={ep_id}"]
+                proc = subprocess.run(cmd, cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
+                if proc.returncode != 0:
+                    err = (proc.stderr or proc.stdout or "gh workflow run failed").strip()
+                    self.send_json({"ok": False, "error": err}, status=500)
+                    return
+                log_line(f"Triggered immediate publish workflow on {repo}" + (f" ({ep_id})" if ep_id else ""))
+                self.send_json({"ok": True, "repo": repo, "episode_id": ep_id})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
         if self.path == "/api/kisse/unpublish":
             ep_id = str(body.get("episode_id", "")).strip()
             if not ep_id:
@@ -3561,9 +3633,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                             )
                 kq["items"] = [it for it in kq.get("items", []) if it.get("episode_id") != ep_id]
                 save_kisse_queue(kq)
-                subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
-                subprocess.run(["git", "commit", "-m", f"chore(kisse): return {ep_id} to local studio"], cwd=str(ROOT), env=env, check=False)
-                subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, check=False)
+                _sync_kisse_state(f"chore(kisse): return {ep_id} to local studio", env)
                 self.send_json({"ok": True, "episode_id": ep_id})
             except Exception as exc:
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
@@ -3604,9 +3674,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 data["items"] = reordered
                 if is_kisse:
                     save_kisse_queue(data)
-                    subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
-                    subprocess.run(["git", "commit", "-m", "chore(kisse): reorder publish priority"], cwd=str(ROOT), env=env, check=False)
-                    subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, check=False)
+                    _sync_kisse_state("chore(kisse): reorder publish priority", env)
                 else:
                     save_queue(data)
                     sync_and_push_state(["state/queue.json"], "chore: reorder publish priority", env)

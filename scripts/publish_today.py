@@ -300,6 +300,7 @@ def publish_instagram(item: dict[str, Any], dry_run: bool) -> None:
                     "Authorization": f"OAuth {access_token}",
                     "offset": "0",
                     "file_size": str(len(data_bytes)),
+                    "Content-Length": str(len(data_bytes)),
                     "Content-Type": "application/octet-stream",
                 },
                 data=data_bytes,
@@ -401,8 +402,13 @@ def publish_facebook(item: dict[str, Any], dry_run: bool) -> None:
     try:
         preflight_video_url(video_url, "Facebook")
     except Exception:
-        print("[Facebook] Hosted URL not public; downloading release asset for binary upload...")
-        local_mp4 = download_release_asset(item)
+        pub_url = resolve_public_video_url(item)
+        if pub_url:
+            print("[Facebook] Resolved short-lived signed GitHub asset URL for private repo.")
+            video_url = pub_url
+        else:
+            print("[Facebook] Signed URL unavailable; downloading release asset for binary upload...")
+            local_mp4 = download_release_asset(item)
 
     if dry_run:
         print(f"[Facebook DRY RUN] Ready. Would publish Facebook Reel + first comment: {first_comment[:60]}")
