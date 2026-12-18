@@ -207,6 +207,32 @@ def preflight_video_url(video_url: str, label: str) -> None:
         raise RuntimeError(f"Pre-flight failed: HTTP {head.status_code}, Content-Type='{ctype}'. {hint}".strip())
 
 
+def resolve_public_video_url(item: dict[str, Any]) -> str | None:
+    """Resolve a short-lived public signed release-assets.githubusercontent.com URL for private repos."""
+    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    tag = str(item.get("release_tag") or "").strip()
+    asset_name = str(item.get("asset_name") or f"{item.get('episode_id')}.mp4").strip()
+    if not (repo and tag and asset_name):
+        return None
+    try:
+        rel_raw = subprocess.check_output(["gh", "api", f"repos/{repo}/releases/tags/{tag}"], text=True)
+        assets = json.loads(rel_raw).get("assets", [])
+        asset_id = next((a["id"] for a in assets if a.get("name") == asset_name), None)
+        if not asset_id:
+            return None
+        tok = os.getenv("GH_TOKEN", "").strip() or subprocess.check_output(["gh", "auth", "token"], text=True).strip()
+        r = requests.get(
+            f"https://api.github.com/repos/{repo}/releases/assets/{asset_id}",
+            headers={"Authorization": f"Bearer {tok}", "Accept": "application/octet-stream"},
+            allow_redirects=False,
+            timeout=20,
+        )
+        loc = r.headers.get("Location", "").strip()
+        return loc or None
+    except Exception:
+        return None
+
+
 def download_release_asset(item: dict[str, Any]) -> Path:
     dl_dir = ROOT / "tmp" / "publish_dl"
     dl_dir.mkdir(parents=True, exist_ok=True)
@@ -237,8 +263,13 @@ def publish_instagram(item: dict[str, Any], dry_run: bool) -> None:
     try:
         preflight_video_url(video_url, "Instagram")
     except Exception:
-        print("[Instagram] Hosted URL not public; downloading release asset for binary upload...")
-        local_mp4 = download_release_asset(item)
+        pub_url = resolve_public_video_url(item)
+        if pub_url:
+            print("[Instagram] Resolved short-lived signed GitHub asset URL for private repo.")
+            video_url = pub_url
+        else:
+            print("[Instagram] Signed URL unavailable; downloading release asset for binary upload...")
+            local_mp4 = download_release_asset(item)
 
     if dry_run:
         print(f"[Instagram DRY RUN] Ready. Would publish REELS + first comment: {first_comment[:60]}")
