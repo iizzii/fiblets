@@ -212,35 +212,64 @@ def publish_instagram(item: dict[str, Any], dry_run: bool) -> None:
     caption = item.get("instagram_caption", "").strip()
     first_comment = (item.get("instagram_comment") or "").strip()
 
+    local_mp4: Path | None = None
     try:
         preflight_video_url(video_url, "Instagram")
-    except Exception as exc:
-        err_msg = f"Pre-flight error: {exc}"
-        print(f"[Instagram ERROR] {err_msg}", file=sys.stderr)
-        if not dry_run:
-            slot["error"] = err_msg[:500]
-        return
+    except Exception:
+        print("[Instagram] Hosted URL not public; downloading release asset for binary upload...")
+        local_mp4 = download_release_asset(item)
 
     if dry_run:
-        print(f"[Instagram DRY RUN] Pre-flight OK. Would publish REELS + first comment: {first_comment[:60]}")
+        print(f"[Instagram DRY RUN] Ready. Would publish REELS + first comment: {first_comment[:60]}")
         return
 
     try:
-        create_resp = requests.post(
-            f"{GRAPH_API}/{ig_user_id}/media",
-            data={
-                "media_type": "REELS",
-                "video_url": video_url,
-                "caption": caption[:2200],
-                "share_to_feed": "true",
-                "access_token": access_token,
-            },
-            timeout=45,
-        )
-        create_json = create_resp.json()
-        if not create_resp.ok or "id" not in create_json:
-            raise RuntimeError(f"Create container failed ({create_resp.status_code}): {create_json}")
-        creation_id = create_json["id"]
+        if local_mp4 is not None:
+            create_resp = requests.post(
+                f"{GRAPH_API}/{ig_user_id}/media",
+                data={
+                    "media_type": "REELS",
+                    "upload_type": "resumable",
+                    "caption": caption[:2200],
+                    "share_to_feed": "true",
+                    "access_token": access_token,
+                },
+                timeout=45,
+            )
+            create_json = create_resp.json()
+            if not create_resp.ok or "id" not in create_json:
+                raise RuntimeError(f"Create resumable container failed ({create_resp.status_code}): {create_json}")
+            creation_id = create_json["id"]
+            up_uri = create_json.get("uri") or f"https://rupload.facebook.com/ig-api-upload/v21.0/{creation_id}"
+            data_bytes = local_mp4.read_bytes()
+            up_resp = requests.post(
+                up_uri,
+                headers={
+                    "Authorization": f"OAuth {access_token}",
+                    "offset": "0",
+                    "file_size": str(len(data_bytes)),
+                },
+                data=data_bytes,
+                timeout=180,
+            )
+            if not up_resp.ok:
+                raise RuntimeError(f"IG resumable binary upload failed ({up_resp.status_code}): {up_resp.text[:300]}")
+        else:
+            create_resp = requests.post(
+                f"{GRAPH_API}/{ig_user_id}/media",
+                data={
+                    "media_type": "REELS",
+                    "video_url": video_url,
+                    "caption": caption[:2200],
+                    "share_to_feed": "true",
+                    "access_token": access_token,
+                },
+                timeout=45,
+            )
+            create_json = create_resp.json()
+            if not create_resp.ok or "id" not in create_json:
+                raise RuntimeError(f"Create container failed ({create_resp.status_code}): {create_json}")
+            creation_id = create_json["id"]
         print(f"[Instagram] Container created: {creation_id}. Polling status...")
 
         finished = False
@@ -315,17 +344,15 @@ def publish_facebook(item: dict[str, Any], dry_run: bool) -> None:
     description = (item.get("facebook_description") or item.get("instagram_caption") or "").strip()
     first_comment = (item.get("facebook_comment") or item.get("instagram_comment") or "").strip()
 
+    local_mp4: Path | None = None
     try:
         preflight_video_url(video_url, "Facebook")
-    except Exception as exc:
-        err_msg = f"Pre-flight error: {exc}"
-        print(f"[Facebook ERROR] {err_msg}", file=sys.stderr)
-        if not dry_run:
-            slot["error"] = err_msg[:500]
-        return
+    except Exception:
+        print("[Facebook] Hosted URL not public; downloading release asset for binary upload...")
+        local_mp4 = download_release_asset(item)
 
     if dry_run:
-        print(f"[Facebook DRY RUN] Pre-flight OK. Would publish Facebook Reel + first comment: {first_comment[:60]}")
+        print(f"[Facebook DRY RUN] Ready. Would publish Facebook Reel + first comment: {first_comment[:60]}")
         return
 
     try:
@@ -341,15 +368,28 @@ def publish_facebook(item: dict[str, Any], dry_run: bool) -> None:
         video_id = init_json["video_id"]
         print(f"[Facebook] Reel session started: video_id={video_id}")
 
-        # Step 2: Upload via hosted file_url
-        up_resp = requests.post(
-            f"{RUPLOAD_API}/{video_id}",
-            headers={"Authorization": f"OAuth {fb_token}", "file_url": video_url},
-            timeout=90,
-        )
+        # Step 2: Upload binary (private repo) or hosted file_url (public repo)
+        if local_mp4 is not None:
+            data_bytes = local_mp4.read_bytes()
+            up_resp = requests.post(
+                f"{RUPLOAD_API}/{video_id}",
+                headers={
+                    "Authorization": f"OAuth {fb_token}",
+                    "offset": "0",
+                    "file_size": str(len(data_bytes)),
+                },
+                data=data_bytes,
+                timeout=180,
+            )
+        else:
+            up_resp = requests.post(
+                f"{RUPLOAD_API}/{video_id}",
+                headers={"Authorization": f"OAuth {fb_token}", "file_url": video_url},
+                timeout=90,
+            )
         up_json = up_resp.json()
         if not up_resp.ok or not up_json.get("success"):
-            raise RuntimeError(f"FB Reel hosted upload failed ({up_resp.status_code}): {up_json}")
+            raise RuntimeError(f"FB Reel upload failed ({up_resp.status_code}): {up_json}")
 
         # Step 3: Publish Reel
         fin_resp = requests.post(
