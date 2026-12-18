@@ -39,13 +39,13 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
     "character_female": {"voice": "en-US-JennyNeural", "fallback": "en-US-AriaNeural", "rate": "+8%", "pitch": "+2Hz"},
 }
 
-# Pure Indian Hindi Edge-TTS (100% free & unlimited): fast punchy narrator + distinct character roles
+# Distinct multi-actor Hindi Edge-TTS (100% free & unlimited): EVERY role has a different voice actor
 EDGE_VOICES_HI: dict[str, dict[str, str]] = {
-    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+26%", "pitch": "+2Hz"},
-    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+16%", "pitch": "-9Hz"},
-    "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+24%", "pitch": "+6Hz"},
-    "character_guard": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+18%", "pitch": "-5Hz"},
-    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+22%", "pitch": "+3Hz"},
+    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+40%", "pitch": "+2Hz"},
+    "character_boss": {"voice": "en-US-BrianMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+16%", "pitch": "-6Hz"},
+    "character_skeptic": {"voice": "en-US-AndrewMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+30%", "pitch": "+6Hz"},
+    "character_guard": {"voice": "en-AU-WilliamMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+12%", "pitch": "-8Hz"},
+    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+26%", "pitch": "+2Hz"},
 }
 
 KOKORO_VOICES: dict[str, dict[str, str]] = {
@@ -56,23 +56,23 @@ KOKORO_VOICES: dict[str, dict[str, str]] = {
     "character_female": {"voice": "af_bella", "fallback": "af_heart"},
 }
 
-# Per-line emotional delivery: (rate delta %, pitch delta Hz) for characters + narrator mood cues
+# Per-line emotional delivery: subtle (rate delta %, pitch delta Hz) so Edge-TTS stays natural with zero distortion
 EXPRESSION_PROSODY: dict[str, tuple[int, int]] = {
-    "panic": (8, 5),
-    "shocked": (5, 4),
-    "angry": (4, -3),
-    "laughing": (5, 3),
-    "smug": (-4, -1),
-    "deadpan": (-7, -3),
-    "eye_roll": (-5, -2),
-    "proud": (-2, 2),
-    "focused": (2, 0),
+    "panic": (5, 3),
+    "shocked": (3, 2),
+    "angry": (3, -2),
+    "laughing": (3, 2),
+    "smug": (-3, -1),
+    "deadpan": (-5, -2),
+    "eye_roll": (-3, -1),
+    "proud": (-2, 1),
+    "focused": (1, 0),
     # Narrator context moods
-    "narrator_twist": (4, 3),
-    "narrator_punchline": (-3, -1),
-    "narrator_suspense": (-4, -2),
-    "narrator_question": (2, 3),
-    "narrator_hype": (4, 2),
+    "narrator_twist": (2, 2),
+    "narrator_punchline": (-2, -1),
+    "narrator_suspense": (-3, -1),
+    "narrator_question": (1, 2),
+    "narrator_hype": (3, 1),
 }
 
 # Comedy SFX that should land AFTER the spoken line (punchline stingers) rather than at shot start
@@ -80,7 +80,7 @@ POST_LINE_SFX = {"rimshot", "crickets"}
 
 
 def emotional_prosody(base_rate: str, base_pitch: str, expression: str) -> tuple[str, str]:
-    """Shift edge-tts rate/pitch strings (e.g. '+26%', '+2Hz') by expression with natural bounds."""
+    """Shift edge-tts rate/pitch strings by expression with tight natural bounds (no vocoder artifacts)."""
     d_rate, d_pitch = EXPRESSION_PROSODY.get(expression or "", (0, 0))
     if not d_rate and not d_pitch:
         return base_rate, base_pitch
@@ -89,8 +89,8 @@ def emotional_prosody(base_rate: str, base_pitch: str, expression: str) -> tuple
         p = int(base_pitch.rstrip("Hz")) + d_pitch
     except ValueError:
         return base_rate, base_pitch
-    r = max(-20, min(38, r))
-    p = max(-14, min(12, p))
+    r = max(-8, min(55, r))
+    p = max(-10, min(7, p))
     return f"{r:+d}%", f"{p:+d}Hz"
 
 
@@ -391,7 +391,8 @@ def mix_episode_audio(
         filters.append(f"{''.join(dlg_labels)}amix=inputs={len(dlg_labels)}:duration=longest:normalize=0[dlg_mix]")
 
     filters.append(
-        "[dlg_mix]highpass=f=85,acompressor=threshold=-17dB:ratio=3.2:attack=4:release=55,asplit=2[dlg_main][dlg_sc]"
+        "[dlg_mix]highpass=f=85,equalizer=f=220:t=q:w=1.2:g=1.8,equalizer=f=5200:t=q:w=2.0:g=-1.5,"
+        "acompressor=threshold=-17dB:ratio=3.0:attack=6:release=70,asplit=2[dlg_main][dlg_sc]"
     )
     filters.append(
         "[music_raw][dlg_sc]sidechaincompress=threshold=0.022:ratio=6.5:attack=12:release=180:makeup=1[music_ducked]"

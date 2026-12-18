@@ -49,6 +49,13 @@ const OUTFIT_PALETTES: Record<OutfitId, OutfitPalette> = {
   white_robe: { top: "#f8fafc", pants: "#f1f5f9", shoes: "#785a40", accent: "#cbd5e1", hair: "#3d2a25" },
   white_robe_dirty: { top: "#e6dfd0", pants: "#c7bca5", shoes: "#4a3322", accent: "#5c3d24", hair: "#3d2a25" },
   cottage_dress: { top: "#8c3b32", pants: "#722d26", shoes: "#3b2820", accent: "#f8fafc", hair: "#3b281c" },
+  emerald_gown: { top: "#0f766e", pants: "#0b544e", shoes: "#1f1818", accent: "#facc15", hair: "#2b1d14" },
+  navy_blazer: { top: "#1e3a8a", pants: "#172554", shoes: "#18181b", accent: "#f8fafc", hair: "#2b1d14" },
+  saree_crimson: { top: "#b91c1c", pants: "#991b1b", shoes: "#451a03", accent: "#f59e0b", hair: "#1c120d" },
+  saree_teal: { top: "#0e7490", pants: "#155e75", shoes: "#451a03", accent: "#fbbf24", hair: "#1c120d" },
+  kurti_saffron: { top: "#d97706", pants: "#fef3c7", shoes: "#451a03", accent: "#0d9488", hair: "#1c120d" },
+  pink_casual_dress: { top: "#db2777", pants: "#be185d", shoes: "#27272a", accent: "#fdf2f8", hair: "#2b1d14" },
+  lavender_evening: { top: "#7c3aed", pants: "#6d28d9", shoes: "#1e1b4b", accent: "#f5f3ff", hair: "#2b1d14" },
   royal_guard: { top: "#1b2a4a", pants: "#142038", shoes: "#17141a", accent: "#eab308", hair: "#2e221b" },
 };
 
@@ -1468,8 +1475,15 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
   }
 
   const isRobe = role.outfit === "white_robe" || role.outfit === "white_robe_dirty";
-  const isDress = role.outfit === "cottage_dress";
-  const isRoyal = role.outfit === "royal_guard";
+  const isSaree = role.outfit === "saree_crimson" || role.outfit === "saree_teal";
+  const isDress =
+    role.outfit === "cottage_dress" ||
+    role.outfit === "emerald_gown" ||
+    role.outfit === "pink_casual_dress" ||
+    role.outfit === "lavender_evening" ||
+    role.outfit === "kurti_saffron" ||
+    isSaree;
+  const isRoyal = role.outfit === "royal_guard" || role.outfit === "navy_blazer";
   const drawArm = (a: Arm) => {
     const crv = curve(a.pts[0], a.pts[1], a.pts[2]);
     if (isRobe || isDress || isRoyal) {
@@ -1504,14 +1518,24 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       [tcx - 1.48 * T.a, torsoBot + skirtDrop],
     ];
     p.gradFill(skirtPts, pal.top, mul(pal.top, SH_CLOTH), light);
-    // Crisp white waist apron skirt over front of dress
-    const apronPts: P2[] = [
-      [tcx - 0.62 * T.a, torsoBot - 0.16 * HH],
-      [tcx + 0.62 * T.a, torsoBot - 0.16 * HH],
-      [tcx + 0.82 * T.a, torsoBot + skirtDrop * 0.82],
-      [tcx - 0.82 * T.a, torsoBot + skirtDrop * 0.82],
-    ];
-    p.poly(apronPts, "#f8fafc", 2.4 * u);
+    if (role.outfit === "cottage_dress") {
+      // Crisp white waist apron skirt over front of cottage dress
+      const apronPts: P2[] = [
+        [tcx - 0.62 * T.a, torsoBot - 0.16 * HH],
+        [tcx + 0.62 * T.a, torsoBot - 0.16 * HH],
+        [tcx + 0.82 * T.a, torsoBot + skirtDrop * 0.82],
+        [tcx - 0.82 * T.a, torsoBot + skirtDrop * 0.82],
+      ];
+      p.poly(apronPts, "#f8fafc", 2.4 * u);
+    } else if (isSaree || role.outfit === "emerald_gown" || role.outfit === "kurti_saffron") {
+      const bPts: P2[] = [
+        [tcx - 1.46 * T.a, torsoBot + skirtDrop - 0.08 * HH],
+        [tcx + 1.46 * T.a, torsoBot + skirtDrop - 0.08 * HH],
+        [tcx + 1.48 * T.a, torsoBot + skirtDrop],
+        [tcx - 1.48 * T.a, torsoBot + skirtDrop],
+      ];
+      p.poly(bPts, pal.accent, 1.6 * u);
+    }
     p.inkRing(skirtPts, ow, thick * 0.9);
   } else if (isRobe) {
     const hemDrop = pose === "sitting" ? 0.22 * HH : 0.42 * HH;
@@ -1649,6 +1673,44 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
         "#f8fafc",
         1.8 * u
       );
+    } else if (isSaree) {
+      p.poly(
+        [
+          [tcx - 0.85 * T.a, chin + 0.04 * HH],
+          [tcx - 0.18 * T.a, chin + 0.04 * HH],
+          [tcx + 0.96 * T.a, torsoBot - 0.05 * HH],
+          [tcx + 0.28 * T.a, torsoBot - 0.05 * HH],
+        ],
+        pal.accent,
+        2.0 * u
+      );
+      p.poly(
+        [[tcx - T.a, torsoBot - 0.20 * HH], [tcx + T.a, torsoBot - 0.20 * HH], [tcx + T.a, torsoBot - 0.10 * HH], [tcx - T.a, torsoBot - 0.10 * HH]],
+        pal.accent,
+        1.6 * u
+      );
+    } else if (role.outfit === "kurti_saffron") {
+      p.poly([[tcx - 24 * u, chin - 0.03 * HH], [tcx + 24 * u, chin - 0.03 * HH], [tcx, chin + 0.24 * HH]], pal.accent, 2 * u);
+      p.poly(
+        [
+          [tcx - 0.72 * T.a, chin + 0.06 * HH],
+          [tcx - 0.36 * T.a, chin + 0.06 * HH],
+          [tcx - 0.44 * T.a, torsoBot - 0.08 * HH],
+          [tcx - 0.78 * T.a, torsoBot - 0.08 * HH],
+        ],
+        pal.accent,
+        1.8 * u
+      );
+    } else if (role.outfit === "emerald_gown" || role.outfit === "pink_casual_dress" || role.outfit === "lavender_evening") {
+      p.poly(
+        [[tcx - T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.11 * HH], [tcx - T.a, torsoBot - 0.11 * HH]],
+        pal.accent,
+        1.8 * u
+      );
+      p.ell(tcx, chin + 0.12 * HH, 20 * u, 9 * u, pal.accent, 1.4 * u);
+    } else if (role.outfit === "navy_blazer") {
+      p.poly([[tcx - 20 * u, chin - 0.02 * HH], [tcx + 20 * u, chin - 0.02 * HH], [tcx, chin + 0.42 * HH]], "#f8fafc", 1.8 * u);
+      p.dot(tcx, torsoBot - 0.25 * HH, 4.2 * u, "#eab308");
     } else if (role.outfit === "royal_guard") {
       // Crimson high collar + gold shoulder epaulets + double-breasted brass buttons + dark belt
       p.poly([[tcx - 24 * u, chin - 0.05 * HH], [tcx + 24 * u, chin - 0.05 * HH], [tcx + 20 * u, chin + 0.14 * HH], [tcx - 20 * u, chin + 0.14 * HH]], "#b91c1c", 2 * u);

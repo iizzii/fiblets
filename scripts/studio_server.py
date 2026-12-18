@@ -119,6 +119,23 @@ def get_kisse_git_status() -> dict[str, Any]:
         return {"configured": False, "repo": KISSE_REPO, "status": str(exc)}
 
 
+_UNPUBLISHED_KEYS = (
+    "publish_date",
+    "scheduled_date",
+    "uploaded_at",
+    "youtube",
+    "instagram",
+    "facebook",
+    "youtube_title",
+    "youtube_description",
+    "youtube_tags",
+    "instagram_caption",
+    "instagram_comment",
+    "facebook_description",
+    "facebook_comment",
+)
+
+
 def _save_unpublished_snapshot(item: dict[str, Any]) -> None:
     ep_id = item.get("episode_id")
     if not ep_id:
@@ -127,13 +144,7 @@ def _save_unpublished_snapshot(item: dict[str, Any]) -> None:
         arch = json.loads(UNPUBLISHED_ARCHIVE_PATH.read_text(encoding="utf-8")) if UNPUBLISHED_ARCHIVE_PATH.exists() else {}
     except Exception:
         arch = {}
-    arch[ep_id] = {
-        "publish_date": item.get("publish_date"),
-        "scheduled_date": item.get("scheduled_date"),
-        "youtube": item.get("youtube"),
-        "instagram": item.get("instagram"),
-        "facebook": item.get("facebook"),
-    }
+    arch[ep_id] = {k: item.get(k) for k in _UNPUBLISHED_KEYS if item.get(k) is not None}
     UNPUBLISHED_ARCHIVE_PATH.parent.mkdir(parents=True, exist_ok=True)
     UNPUBLISHED_ARCHIVE_PATH.write_text(json.dumps(arch, indent=2) + "\n", encoding="utf-8")
 
@@ -151,7 +162,7 @@ def _restore_unpublished_snapshot(queue_path: Path, ep_ids: list[str]) -> None:
         eid = it.get("episode_id")
         if eid in ep_ids and eid in arch:
             snap = arch.pop(eid)
-            for k in ("publish_date", "scheduled_date", "youtube", "instagram", "facebook"):
+            for k in _UNPUBLISHED_KEYS:
                 if snap.get(k) is not None:
                     it[k] = snap[k]
             changed = True
@@ -257,7 +268,7 @@ def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
         "fps": int(ep_data.get("fps") or 30),
         "music_track": ep_data.get("music_track") or "",
         "language": ep_data.get("language") or "en",
-        "voice_ver": "hi_v2_fast" if ep_data.get("language") == "hi" else "en_v1",
+        "voice_ver": "hi_v10_distinct_fast" if ep_data.get("language") == "hi" else "en_v1",
         "shots": shot_sigs,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
@@ -737,6 +748,130 @@ def _parse_and_validate_bundle(raw_text: str) -> dict[str, Any]:
     }
 
 
+_FEMALE_OUTFITS_HI = ("saree_crimson", "saree_teal", "kurti_saffron", "emerald_gown", "pink_casual_dress")
+_FEMALE_OUTFITS_EN = ("emerald_gown", "navy_blazer", "pink_casual_dress", "lavender_evening", "cottage_dress")
+
+
+def _shuffle_female_outfits(ep_data: dict[str, Any]) -> None:
+    """Deterministically rotate female cast outfits per story so ladies don't all wear cottage_dress."""
+    import hashlib
+    lang = str(ep_data.get("language") or "en").lower()
+    pool = _FEMALE_OUTFITS_HI if lang == "hi" else _FEMALE_OUTFITS_EN
+    ep_seed = str(ep_data.get("title") or ep_data.get("episode_id") or "")
+    used: set[str] = set()
+    for c in ep_data.get("cast") or []:
+        if not isinstance(c, dict):
+            continue
+        is_female = (
+            str(c.get("build") or "").lower() == "woman"
+            or str(c.get("outfit") or "").lower() in ("cottage_dress", "emerald_gown", "navy_blazer", "saree_crimson", "saree_teal", "kurti_saffron", "pink_casual_dress", "lavender_evening")
+            or any(h in f"{c.get('id', '')} {c.get('name', '')}".lower() for h in ("wife", "woman", "girl", "lady", "mom", "sister", "bride", "priya", "neha", "ananya", "clara"))
+        )
+        if not is_female:
+            continue
+        h = int(hashlib.md5(f"{ep_seed}:{c.get('id', '')}".encode("utf-8")).hexdigest(), 16)
+        choices = [o for o in pool if o not in used] or list(pool)
+        picked = choices[h % len(choices)]
+        c["outfit"] = picked
+        used.add(picked)
+
+
+def _detect_episode_language(ep_data: dict[str, Any]) -> str:
+    """Auto-detect whether an episode JSON is Hindi ('hi') or English ('en')."""
+    if str(ep_data.get("language") or "").strip().lower() == "hi":
+        return "hi"
+    if str(ep_data.get("subtitle_mode") or "").strip().lower() == "hinglish":
+        return "hi"
+    sample = " ".join([str(ep_data.get("title") or "")] + [str(s.get("text") or "") for s in (ep_data.get("shots") or [])[:6]])
+    if re.search(r"[\u0900-\u097F]", sample):
+        return "hi"
+    return "en"
+
+
+BUNDLE_QUEUE: list[dict[str, Any]] = []
+BUNDLE_QUEUE_LOCK = threading.Lock()
+BUNDLE_SEQ = 0
+BUNDLE_WORKER_ACTIVE = False
+
+
+def _bundle_queue_snapshot() -> list[dict[str, Any]]:
+    with BUNDLE_QUEUE_LOCK:
+        return [
+            {
+                "id": it["id"],
+                "kind": it.get("kind", "bundle"),
+                "name": it.get("name", ""),
+                "title": it["title"],
+                "language": it["language"],
+                "status": it["status"],
+                "error": it.get("error", ""),
+            }
+            for it in BUNDLE_QUEUE
+        ]
+
+
+def _drain_bundle_queue() -> None:
+    global BUNDLE_WORKER_ACTIVE
+    try:
+        while True:
+            if JOB_CANCEL_EVENT.is_set():
+                break
+            with BUNDLE_QUEUE_LOCK:
+                nxt = next((it for it in BUNDLE_QUEUE if it["status"] == "queued"), None)
+                if not nxt:
+                    BUNDLE_WORKER_ACTIVE = False
+                    break
+                nxt["status"] = "processing"
+                total = len(BUNDLE_QUEUE)
+                done_so_far = sum(1 for it in BUNDLE_QUEUE if it["status"] in ("done", "failed"))
+                item_copy = dict(nxt)
+
+            is_hi_conv = item_copy.get("kind") == "hindi_convert"
+            with JOB_LOCK:
+                JOB_STATE.update({
+                    "running": True,
+                    "mode": "hindi_convert" if is_hi_conv else "master_bundle",
+                    "progress": f"Queue [{done_so_far + 1}/{total}] ({item_copy['language'].upper()}): {item_copy['title']}...",
+                    "last_error": None,
+                })
+            try:
+                if is_hi_conv:
+                    convert_episode_to_hindi_worker(
+                        item_copy.get("batch", ""),
+                        item_copy.get("episode_id", ""),
+                        item_copy.get("provider", ""),
+                        item_copy.get("model", ""),
+                    )
+                else:
+                    run_master_bundle_worker(
+                        [{"name": item_copy["name"], "raw_json": item_copy["raw_json"]}],
+                        render_now=item_copy.get("render_now", True),
+                        target_lang=item_copy["language"],
+                        provider=item_copy.get("provider", ""),
+                        model=item_copy.get("model", ""),
+                    )
+                with BUNDLE_QUEUE_LOCK:
+                    for it in BUNDLE_QUEUE:
+                        if it["id"] == item_copy["id"]:
+                            it["status"] = "done"
+                            break
+            except Exception as exc:
+                with BUNDLE_QUEUE_LOCK:
+                    for it in BUNDLE_QUEUE:
+                        if it["id"] == item_copy["id"]:
+                            it["status"] = "failed"
+                            it["error"] = str(exc)
+                            break
+    finally:
+        with BUNDLE_QUEUE_LOCK:
+            BUNDLE_WORKER_ACTIVE = False
+        with JOB_LOCK:
+            done_cnt = sum(1 for it in BUNDLE_QUEUE if it["status"] == "done")
+            fail_cnt = sum(1 for it in BUNDLE_QUEUE if it["status"] == "failed")
+            JOB_STATE["running"] = False
+            JOB_STATE["progress"] = f"Queue finished: {done_cnt} done" + (f", {fail_cnt} failed" if fail_cnt else "")
+
+
 def run_master_bundle_worker(
     bundles: list[dict[str, str]],
     render_now: bool = True,
@@ -802,6 +937,14 @@ def run_master_bundle_worker(
                 ep_id = f"ep_{ts_slug}_{idx:02d}{'_hi' if lang_cur == 'hi' else ''}"
                 built = gb.build_episode_json(gen, ep_id)
                 built.pop("_history_meta", None)
+                detected_lang = _detect_episode_language(built)
+                if detected_lang == "hi":
+                    built["language"] = "hi"
+                    built["subtitle_mode"] = built.get("subtitle_mode") or "hinglish"
+                    if not ep_id.endswith("_hi"):
+                        ep_id = f"{ep_id}_hi"
+                        built["episode_id"] = ep_id
+                _shuffle_female_outfits(built)
                 if lang_cur == "hi" and built.get("language") != "hi":
                     with JOB_LOCK:
                         JOB_STATE["progress"] = f"Adapting {idx}/{len(all_eps)} ({b_name}) to Hindi + Hinglish..."
@@ -1579,9 +1722,15 @@ def convert_episode_to_hindi_worker(
         import llm_router
 
         env = build_env()
-        src_json = OUT_DIR / batch_name / f"{episode_id}.json"
-        if not src_json.exists():
-            raise FileNotFoundError(f"Episode JSON not found: {src_json}")
+        src_json = (OUT_DIR / batch_name / f"{episode_id}.json") if batch_name else None
+        if not src_json or not src_json.exists():
+            for search_root in (OUT_DIR, TMP_DIR, ROOT / "state"):
+                found = sorted(search_root.rglob(f"{episode_id}.json"), reverse=True)
+                if found:
+                    src_json = found[0]
+                    break
+        if not src_json or not src_json.exists():
+            raise FileNotFoundError(f"Episode JSON not found locally for {episode_id} in out/, tmp/, or state/.")
 
         ep = json.loads(src_json.read_text(encoding="utf-8"))
         shots = ep.get("shots") or []
@@ -1626,6 +1775,7 @@ def convert_episode_to_hindi_worker(
         hi_ep["language"] = "hi"
         hi_ep["subtitle_mode"] = "hinglish"
         hi_ep["title"] = pack.title
+        _shuffle_female_outfits(hi_ep)
         hi_meta = dict(hi_ep.get("metadata") or {})
         hi_meta["youtube_title"] = pack.youtube_title
         hi_meta["description"] = pack.description
@@ -2295,6 +2445,22 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.wfile.write(html)
             return
 
+        if path.startswith("/voice_samples/"):
+            fname = Path(path).name
+            target = ROOT / "public" / "voice_samples" / fname
+            if target.is_file():
+                data = target.read_bytes()
+                ctype = "text/html; charset=utf-8" if fname.endswith(".html") else "audio/mpeg"
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Accept-Ranges", "bytes")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            self.send_error(404, "Sample not found")
+            return
+
         if path == "/api/state":
             load_dotenv(ROOT / ".env", override=True)
             import llm_router
@@ -2318,6 +2484,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "queue_count": sum(1 for x in q_items if x.get("youtube", {}).get("status") == "queued"),
                 "kisse_queue": kisse_items,
                 "kisse_git": get_kisse_git_status(),
+                "bundle_queue": _bundle_queue_snapshot(),
                 "publish_time_ist": get_publish_time_ist(),
             })
             return
@@ -2474,6 +2641,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def do_POST(self) -> None:
+        global BUNDLE_SEQ, BUNDLE_WORKER_ACTIVE
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
 
@@ -2501,11 +2669,13 @@ class StudioHandler(BaseHTTPRequestHandler):
             if not bundles_in:
                 raw_json = str(body.get("raw_json", "")).strip()
                 bundles_in = [{"name": "pasted.json", "raw_json": raw_json}] if raw_json else []
-            try:
-                if not bundles_in:
-                    raise ValueError("Paste or upload at least 1 Gemini Master Bundle JSON.")
-                all_st, all_ar, all_as, eps_summary, all_warn = [], [], [], [], []
-                for b in bundles_in:
+            if not bundles_in:
+                self.send_json({"ok": False, "error": "Paste or upload at least 1 Gemini Master Bundle JSON."}, status=400)
+                return
+            all_st, all_ar, all_as, eps_summary, all_warn, results = [], [], [], [], [], []
+            for b in bundles_in:
+                bname = str(b.get("name") or "file.json")
+                try:
                     parsed = _parse_and_validate_bundle(b.get("raw_json", ""))
                     all_st.extend(parsed["story_types"])
                     all_ar.extend(a["id"] for a in parsed["arenas"])
@@ -2515,7 +2685,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                         g = ve["gen"]
                         words = sum(len(str(s.text).split()) for s in g.shots)
                         eps_summary.append({
-                            "title": f"[{b.get('name', 'file')}] {g.title}" if len(bundles_in) > 1 else g.title,
+                            "title": f"[{bname}] {g.title}" if len(bundles_in) > 1 else g.title,
                             "pillar": g.pillar,
                             "world": g.world,
                             "custom_arena": getattr(g.world_config, "custom_arena", None),
@@ -2523,16 +2693,32 @@ class StudioHandler(BaseHTTPRequestHandler):
                             "shots": len(g.shots),
                             "words": words,
                         })
-                self.send_json({
-                    "ok": True,
-                    "story_types": sorted(set(all_st)),
-                    "arenas": list(dict.fromkeys(all_ar)),
-                    "assets": list(dict.fromkeys(all_as)),
-                    "episodes": eps_summary,
-                    "warnings": all_warn,
-                })
-            except Exception as exc:
-                self.send_json({"ok": False, "error": str(exc)}, status=400)
+                    results.append({"name": bname, "ok": True, "error": "", "warnings": parsed["warnings"]})
+                except Exception as exc:
+                    results.append({"name": bname, "ok": False, "error": str(exc), "warnings": []})
+            passed_cnt = sum(1 for r in results if r["ok"])
+            failed_cnt = len(results) - passed_cnt
+            self.send_json({
+                "ok": failed_cnt == 0,
+                "passed_count": passed_cnt,
+                "failed_count": failed_cnt,
+                "results": results,
+                "story_types": sorted(set(all_st)),
+                "arenas": list(dict.fromkeys(all_ar)),
+                "assets": list(dict.fromkeys(all_as)),
+                "episodes": eps_summary,
+                "warnings": all_warn,
+            })
+            return
+
+        if self.path == "/api/bundle/queue/clear":
+            clear_all = bool(body.get("all", False))
+            with BUNDLE_QUEUE_LOCK:
+                if clear_all:
+                    BUNDLE_QUEUE[:] = [it for it in BUNDLE_QUEUE if it["status"] == "processing"]
+                else:
+                    BUNDLE_QUEUE[:] = [it for it in BUNDLE_QUEUE if it["status"] in ("queued", "processing")]
+            self.send_json({"ok": True, "bundle_queue": _bundle_queue_snapshot()})
             return
 
         if self.path == "/api/bundle/run":
@@ -2541,36 +2727,62 @@ class StudioHandler(BaseHTTPRequestHandler):
                 raw_json = str(body.get("raw_json", "")).strip()
                 bundles_in = [{"name": "pasted.json", "raw_json": raw_json}] if raw_json else []
             render_now = bool(body.get("render_now", True))
-            target_lang = str(body.get("target_lang", "en")).strip() or "en"
             provider = str(body.get("provider", "")).strip()
             model = str(body.get("model", "")).strip()
             if not bundles_in:
                 self.send_json({"error": "Paste or upload at least 1 Gemini Master Bundle JSON first."}, status=400)
                 return
+            validated_items: list[dict[str, Any]] = []
             try:
                 for b in bundles_in:
-                    _parse_and_validate_bundle(b.get("raw_json", ""))
+                    raw = b.get("raw_json", "")
+                    parsed = _parse_and_validate_bundle(raw)
+                    eps = parsed.get("episodes") or []
+                    ep_sample = eps[0]["gen"].model_dump() if eps else {}
+                    lang = _detect_episode_language(ep_sample) if eps else "en"
+                    title = (ep_sample.get("title") or b.get("name") or "Bundle").strip()
+                    validated_items.append({
+                        "name": str(b.get("name") or "bundle.json"),
+                        "raw_json": raw,
+                        "title": title,
+                        "language": lang,
+                        "render_now": render_now,
+                        "provider": provider,
+                        "model": model,
+                        "status": "queued",
+                        "error": "",
+                    })
             except Exception as exc:
                 self.send_json({"error": f"Bundle validation error: {exc}"}, status=400)
                 return
-            with JOB_LOCK:
-                if JOB_STATE["running"]:
-                    self.send_json({"error": "A render job is already running."}, status=409)
-                    return
-                JOB_CANCEL_EVENT.clear()
-                JOB_STATE.update({
-                    "running": True,
-                    "mode": "master_bundle",
-                    "progress": f"Installing & rendering {len(bundles_in)} Gemini bundle(s) ({'Hindi + Hinglish' if target_lang == 'hi' else 'English'})...",
-                    "logs": [],
-                    "last_error": None,
-                })
-            threading.Thread(
-                target=run_master_bundle_worker,
-                args=(bundles_in, render_now, target_lang, provider, model),
-                daemon=True,
-            ).start()
-            self.send_json({"ok": True, "count": len(bundles_in)})
+
+            start_worker = False
+            with BUNDLE_QUEUE_LOCK:
+                for vi in validated_items:
+                    BUNDLE_SEQ += 1
+                    vi["id"] = f"bq_{BUNDLE_SEQ}"
+                    BUNDLE_QUEUE.append(vi)
+                if not BUNDLE_WORKER_ACTIVE:
+                    BUNDLE_WORKER_ACTIVE = True
+                    start_worker = True
+
+            if start_worker:
+                with JOB_LOCK:
+                    JOB_CANCEL_EVENT.clear()
+                    JOB_STATE.update({
+                        "running": True,
+                        "mode": "master_bundle",
+                        "progress": f"Queued {len(validated_items)} Gemini bundle(s)...",
+                        "logs": [],
+                        "last_error": None,
+                    })
+                threading.Thread(target=_drain_bundle_queue, daemon=True).start()
+            self.send_json({
+                "ok": True,
+                "count": len(validated_items),
+                "already_running": not start_worker,
+                "bundle_queue": _bundle_queue_snapshot(),
+            })
             return
 
         if self.path == "/api/arenas/forge":
@@ -3312,28 +3524,51 @@ class StudioHandler(BaseHTTPRequestHandler):
             ep_id = str(body.get("episode_id", "")).strip()
             provider = str(body.get("provider", "")).strip()
             model = str(body.get("model", "")).strip()
-            ep_json = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.json")
+            ep_json = safe_resolve_under(OUT_DIR, batch, f"{ep_id}.json") if batch else None
+            if not ep_json or not ep_json.exists():
+                for search_root in (OUT_DIR, TMP_DIR, ROOT / "state"):
+                    found = sorted(search_root.rglob(f"{ep_id}.json"), reverse=True)
+                    if found:
+                        ep_json = found[0]
+                        break
             if not ep_json or not ep_json.exists():
                 self.send_json({"error": f"Episode JSON not found for {batch}/{ep_id}"}, status=404)
                 return
-            with JOB_LOCK:
-                if JOB_STATE["running"]:
-                    self.send_json({"error": "A render job is already running."}, status=409)
-                    return
-                JOB_CANCEL_EVENT.clear()
-                JOB_STATE.update({
-                    "running": True,
-                    "mode": "hindi_convert",
-                    "progress": f"Converting {ep_id} to Hindi + Hinglish...",
-                    "logs": [],
-                    "last_error": None,
+            try:
+                ep_title = json.loads(ep_json.read_text(encoding="utf-8")).get("title") or ep_id
+            except Exception:
+                ep_title = ep_id
+            start_worker = False
+            with BUNDLE_QUEUE_LOCK:
+                BUNDLE_SEQ += 1
+                BUNDLE_QUEUE.append({
+                    "id": f"bq_{BUNDLE_SEQ}",
+                    "kind": "hindi_convert",
+                    "name": f"{ep_id}.json",
+                    "batch": batch,
+                    "episode_id": ep_id,
+                    "title": f"Hindi: {ep_title}",
+                    "language": "hi",
+                    "provider": provider,
+                    "model": model,
+                    "status": "queued",
+                    "error": "",
                 })
-            threading.Thread(
-                target=convert_episode_to_hindi_worker,
-                args=(batch, ep_id, provider, model),
-                daemon=True,
-            ).start()
-            self.send_json({"ok": True})
+                if not BUNDLE_WORKER_ACTIVE:
+                    BUNDLE_WORKER_ACTIVE = True
+                    start_worker = True
+            if start_worker:
+                with JOB_LOCK:
+                    JOB_CANCEL_EVENT.clear()
+                    JOB_STATE.update({
+                        "running": True,
+                        "mode": "hindi_convert",
+                        "progress": f"Converting {ep_id} to Hindi + Hinglish...",
+                        "logs": [],
+                        "last_error": None,
+                    })
+                threading.Thread(target=_drain_bundle_queue, daemon=True).start()
+            self.send_json({"ok": True, "already_running": not start_worker, "bundle_queue": _bundle_queue_snapshot()})
             return
 
         if self.path == "/api/qa/run":

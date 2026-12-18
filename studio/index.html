@@ -198,10 +198,10 @@
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
       display: grid; gap: 10px;
     }
-    main { max-width: 1580px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
-    @media (min-width: 1060px) {
-      main { grid-template-columns: 355px minmax(0, 1fr); }
-      .finalized-pane { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main { max-width: 1760px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 1200px) {
+      main { grid-template-columns: 330px minmax(0, 1fr) 290px; }
+      .finalized-pane, .queue-pane { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
     }
     .studio-main { display: grid; gap: 20px; min-width: 0; }
     .finalized-item {
@@ -304,7 +304,7 @@
 
   <main>
     <!-- LEFT SIDE PANE: FINALISED & UPLOADED TO GIT -->
-    <aside class="card finalized-pane">
+    <aside class="card finalized-pane" style="border-top:3px solid #06b6d4; background:linear-gradient(180deg, rgba(6,182,212,.06) 0%, var(--panel) 110px)">
       <div class="row between" style="margin-bottom:10px; padding:6px 10px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; gap:6px">
         <span class="muted" style="font-size:11px; font-weight:600">⏰ Daily Publish (IST)</span>
         <div class="row" style="gap:4px">
@@ -322,11 +322,8 @@
       </div>
 
       <div id="tabPaneFiblets">
-        <div class="row between" style="margin-bottom:10px; gap:8px">
-          <div class="muted" style="font-size:11px">
-            English videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
-          </div>
-          <button class="small primary" style="flex-shrink:0" onclick="publishNow('fiblets', this)">🚀 Publish Now</button>
+        <div class="muted" style="font-size:11px; margin-bottom:10px">
+          English videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
         </div>
         <div id="finalizedList" style="display:grid; gap:10px">
           <div class="muted">No uploaded videos on GitHub.</div>
@@ -336,10 +333,7 @@
       <div id="tabPaneKisse" style="display:none">
         <div class="row between" style="margin-bottom:10px; gap:8px; flex-wrap:wrap">
           <div id="kisseGitStatus" class="muted" style="font-size:11px">Checking kisse/main...</div>
-          <div class="row" style="gap:6px">
-            <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">Upload to Kisse (0)</button>
-            <button class="small primary" onclick="publishNow('kisse', this)">🚀 Publish Now</button>
-          </div>
+          <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">Upload to Kisse (0)</button>
         </div>
         <div id="kisseFinalizedList" style="display:grid; gap:10px">
           <div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>
@@ -349,7 +343,7 @@
 
     <div class="studio-main">
     <!-- 1. STORY VAULT & IDEA COMPOSER -->
-    <section class="card">
+    <section class="card" style="border-top:3px solid #6366f1; background:linear-gradient(180deg, rgba(99,102,241,.06) 0%, var(--panel) 110px)">
       <div class="section-head">
         <div class="row">
           <h2>1. Story Vault &amp; Quick Idea Composer</h2>
@@ -403,7 +397,7 @@
     </section>
 
     <!-- 1B. CREATIVE STUDIO HUB (CLEAN TABBED INTERFACE) -->
-    <section class="card">
+    <section class="card" style="border-top:3px solid #f59e0b; background:linear-gradient(180deg, rgba(245,158,11,.06) 0%, var(--panel) 110px)">
       <div class="section-head">
         <div class="row" style="gap:8px; flex-wrap:wrap">
           <h2>Creative Studio Hub</h2>
@@ -476,7 +470,11 @@
             <div class="clean-panel" id="bundleDropZone">
               <div class="row between" style="gap:8px; flex-wrap:wrap">
                 <strong style="font-size:13.5px">Step 2 · Paste / Upload Multiple Gemini Bundles &amp; Render All</strong>
-                <input id="bundleFileInput" type="file" accept=".json,.txt" multiple style="font-size:11px; max-width:210px; padding:4px 6px" onchange="handleBundleFiles(this.files)" />
+                <div class="row" style="gap:6px">
+                  <input id="bundleFileInput" type="file" accept=".json,.txt" multiple style="font-size:11px; max-width:190px; padding:4px 6px" onchange="handleBundleFiles(this.files)" />
+                  <input id="bundleFolderInput" type="file" webkitdirectory directory multiple style="display:none" onchange="handleBundleFiles(this.files)" />
+                  <button class="small" onclick="document.getElementById('bundleFolderInput').click()" title="Select a folder of .json bundle files">📁 Select Folder</button>
+                </div>
               </div>
               <div id="bundleFilesQueueBox" style="display:none; flex-wrap:wrap; gap:6px; align-items:center"></div>
               <textarea id="bundleJsonInput" rows="7" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px" placeholder="Paste Gemini's All-in-One JSON output here, or select/drop MULTIPLE .json files above to queue overnight..."></textarea>
@@ -485,9 +483,7 @@
                 <label class="row" style="font-size:12px; gap:5px; cursor:pointer"><input type="checkbox" id="bundleRenderNowToggle" checked /> Render MP4 + Zero-Token QA Immediately</label>
                 <div class="row" style="gap:6px; flex-wrap:wrap">
                   <button class="small" onclick="validateMasterBundleUI()">✓ Validate</button>
-                  <button class="primary" onclick="runMasterBundleUI('en')" title="Render US English">🇺🇸</button>
-                  <button class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74; padding:7px 12px" onclick="runMasterBundleUI('hi')" title="Render India Hindi + Hinglish Subs">🇮🇳</button>
-                  <button class="small" style="background:rgba(34,197,94,.18); border-color:#22c55e; color:#86efac; padding:7px 12px" onclick="runMasterBundleUI('both')" title="Render Both US & India">🇺🇸🇮🇳 Both</button>
+                  <button class="primary" onclick="runMasterBundleUI('en')" title="Auto-detect English/Hindi and render">Create</button>
                 </div>
               </div>
             </div>
@@ -584,7 +580,7 @@ root.add(body);"></textarea>
     </section>
 
     <!-- 2. QUICK BATCH & LIVE PROGRESS -->
-    <section class="card">
+    <section class="card" style="border-top:3px solid #10b981; background:linear-gradient(180deg, rgba(16,185,129,.06) 0%, var(--panel) 110px)">
       <div class="section-head">
         <div class="row">
           <h2>2. Quick Generate &amp; Live Render Progress</h2>
@@ -611,7 +607,7 @@ root.add(body);"></textarea>
     </section>
 
     <!-- 3. RENDERED BATCHES & PREVIEW CONTROLS -->
-    <section class="card">
+    <section class="card" style="border-top:3px solid #a855f7; background:linear-gradient(180deg, rgba(168,85,247,.06) 0%, var(--panel) 110px)">
       <div class="section-head">
         <h2>3. Rendered Batches, Multi-Suggestion Remake &amp; Upload</h2>
         <div class="row">
@@ -621,9 +617,32 @@ root.add(body);"></textarea>
         </div>
         </div>
       </div>
-      <div id="batchesContainer" style="display:grid; gap:16px"></div>
+      <div style="display:flex; gap:6px; margin-bottom:12px; background:var(--panel-2); padding:4px; border-radius:10px; border:1px solid var(--border); max-width:340px">
+        <button id="batchesTabEn" class="small" style="flex:1; border-radius:7px; font-weight:600; background:var(--accent); color:#fff; border-color:var(--accent)" onclick="switchBatchesTab('en')">
+          🇺🇸 English <span class="tag" id="batchesEnCount" style="margin-left:4px; background:rgba(0,0,0,.25); color:#fff">0</span>
+        </button>
+        <button id="batchesTabHi" class="small" style="flex:1; border-radius:7px; font-weight:600; background:transparent; border-color:transparent; color:var(--muted)" onclick="switchBatchesTab('hi')">
+          🇮🇳 Hindi <span class="tag" id="batchesHiCount" style="margin-left:4px">0</span>
+        </button>
+      </div>
+      <div id="batchesContainerEn" style="display:grid; gap:16px"></div>
+      <div id="batchesContainerHi" style="display:none; gap:16px"></div>
     </section>
     </div>
+
+    <!-- RIGHT SIDEBAR: LIVE PROCESSING QUEUE -->
+    <aside class="card queue-pane" style="border-top:3px solid #f97316; background:linear-gradient(180deg, rgba(249,115,22,.07) 0%, var(--panel) 110px)">
+      <div class="row between" style="margin-bottom:10px; gap:6px">
+        <strong style="font-size:13.5px">📋 Render Queue <span id="bundleQueueCounter" class="tag" style="margin-left:4px">0/0</span></strong>
+        <button class="small" style="padding:2px 8px; font-size:11px" onclick="clearBundleServerQueue()">Clear Done</button>
+      </div>
+      <div class="muted" style="font-size:11px; margin-bottom:10px">
+        Add more bundles or Hindi reels anytime — new entries automatically wait their turn.
+      </div>
+      <div id="bundleServerQueueBox" style="display:grid; gap:6px; font-size:11.5px">
+        <div class="muted" style="font-size:11px">Queue is empty.</div>
+      </div>
+    </aside>
   </main>
 
   <div id="toastWrap" class="toast-wrap"></div>
@@ -1777,12 +1796,12 @@ root.add(body);"></textarea>
           </div>
         `;
       };
-      container.innerHTML = (batches || []).map(b => `
+      const renderBatchCard = (b, videos) => `
         <div style="border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--panel)">
           <div class="row between" style="padding:10px 14px; background:var(--panel-2); border-bottom:1px solid var(--border)">
             <div class="row" style="gap:8px">
               <strong style="font-size:13.5px">${escHtml(b.batch)}</strong>
-              <span class="tag">${(b.videos || []).length} video${(b.videos || []).length === 1 ? "" : "s"}</span>
+              <span class="tag">${videos.length} video${videos.length === 1 ? "" : "s"}</span>
             </div>
             <div class="row" style="gap:6px">
               <button class="small" onclick="selectBatchVideos('${escHtml(b.batch)}', true)">Select All</button>
@@ -1790,7 +1809,7 @@ root.add(body);"></textarea>
             </div>
           </div>
           <div class="grid-cards" style="padding:12px">
-            ${(b.videos || []).map(v => {
+            ${videos.map(v => {
               const ep = v.episode || {};
               const key = `${b.batch}::${v.episode_id}`;
               if (v.episode) videoEpisodesCache[key] = v.episode;
@@ -1836,7 +1855,47 @@ root.add(body);"></textarea>
             }).join("")}
           </div>
         </div>
-      `).join("") || `<div class="muted">No rendered batches yet.</div>`;
+      `;
+
+      const enCountEl = document.getElementById("batchesEnCount");
+      const hiCountEl = document.getElementById("batchesHiCount");
+      const enBox = document.getElementById("batchesContainerEn");
+      const hiBox = document.getElementById("batchesContainerHi");
+      let enVideoCount = 0;
+      let hiVideoCount = 0;
+      const enBlocks = [];
+      const hiBlocks = [];
+      for (const b of (batches || [])) {
+        const vids = b.videos || [];
+        const hiVids = vids.filter(v => /_hi$|_hindi$/i.test(v.episode_id) || ((v.episode?.language || "").toLowerCase().startsWith("hi")));
+        const enVids = vids.filter(v => !hiVids.includes(v));
+        if (enVids.length) { enBlocks.push(renderBatchCard(b, enVids)); enVideoCount += enVids.length; }
+        if (hiVids.length) { hiBlocks.push(renderBatchCard(b, hiVids)); hiVideoCount += hiVids.length; }
+      }
+      if (enCountEl) enCountEl.textContent = String(enVideoCount);
+      if (hiCountEl) hiCountEl.textContent = String(hiVideoCount);
+      if (enBox) enBox.innerHTML = enBlocks.join("") || `<div class="muted">No English rendered batches yet.</div>`;
+      if (hiBox) hiBox.innerHTML = hiBlocks.join("") || `<div class="muted">No Hindi rendered batches yet.</div>`;
+    }
+
+    function switchBatchesTab(tab) {
+      const isHi = tab === "hi";
+      const enBox = document.getElementById("batchesContainerEn");
+      const hiBox = document.getElementById("batchesContainerHi");
+      const enBtn = document.getElementById("batchesTabEn");
+      const hiBtn = document.getElementById("batchesTabHi");
+      if (enBox) enBox.style.display = isHi ? "none" : "grid";
+      if (hiBox) hiBox.style.display = isHi ? "grid" : "none";
+      if (enBtn) {
+        enBtn.style.background = isHi ? "transparent" : "var(--accent)";
+        enBtn.style.borderColor = isHi ? "transparent" : "var(--accent)";
+        enBtn.style.color = isHi ? "var(--muted)" : "#fff";
+      }
+      if (hiBtn) {
+        hiBtn.style.background = isHi ? "rgba(249,115,22,.22)" : "transparent";
+        hiBtn.style.borderColor = isHi ? "#f97316" : "transparent";
+        hiBtn.style.color = isHi ? "#fdba74" : "var(--muted)";
+      }
     }
 
     async function convertVideoToHindi(batch, episodeId) {
@@ -1847,7 +1906,9 @@ root.add(body);"></textarea>
           body: JSON.stringify({ batch, episode_id: episodeId, provider, model }),
         });
         if (res.error) throw new Error(res.error);
-        toast(`Converting ${episodeId} to Hindi + Hinglish...`, false);
+        lastBundleQueueSig = "";
+        renderBundleQueuePanel(res.bundle_queue || []);
+        toast(res.already_running ? `Added ${episodeId} Hindi conversion to queue!` : `Converting ${episodeId} to Hindi + Hinglish...`, false);
         pollState();
       } catch (e) {
         toast("Hindi conversion failed: " + e.message, true);
@@ -2092,6 +2153,7 @@ root.add(body);"></textarea>
             <div class="tag-row">${plats}</div>
             <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
               ${isPosted ? "" : `<button class="small primary" onclick="publishNow('fiblets', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
+              <button class="small" style="background:rgba(249,115,22,.16); border-color:#f97316; color:#fdba74" onclick="convertVideoToHindi('', '${escHtml(it.episode_id)}')">🇮🇳 Create Hindi Reel</button>
               <button class="small" onclick="returnToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
             </div>
           </div>
@@ -2123,6 +2185,7 @@ root.add(body);"></textarea>
         document.getElementById("queueCount").textContent = s.queue_count ?? 0;
         renderFinalizedPane(s.finalized || []);
         renderKissePanel(s.kisse_queue, s.kisse_git);
+        renderBundleQueuePanel(s.bundle_queue || []);
         const busy = !!s.job?.running;
         const lastErr = s.job?.last_error || "";
         const progText = s.job?.progress || "";
@@ -2217,20 +2280,29 @@ root.add(body);"></textarea>
         return;
       }
       box.style.display = "flex";
-      box.innerHTML = bundleFilesQueue.map((f, i) => `
-        <span class="pill" style="font-size:11px; padding:3px 8px">
-          <span>📄 ${escHtml(f.name)}</span>
-          <a href="#" onclick="event.preventDefault();bundleFilesQueue.splice(${i},1);renderBundleFilesQueue();" style="color:var(--danger);text-decoration:none;font-weight:700">×</a>
+      box.innerHTML = bundleFilesQueue.map((f, i) => {
+        const style = f.valid === true
+          ? "font-size:11px; padding:3px 8px; background:rgba(34,197,94,.18); border-color:#22c55e; color:#86efac"
+          : f.valid === false
+            ? "font-size:11px; padding:3px 8px; background:rgba(239,68,68,.18); border-color:#ef4444; color:#fca5a5"
+            : "font-size:11px; padding:3px 8px";
+        const icon = f.valid === true ? "✓" : f.valid === false ? "✗" : "📄";
+        return `
+        <span class="pill" style="${style}" title="${escHtml(f.error || (f.valid === true ? "Valid bundle" : "Not validated yet"))}">
+          <span>${icon} ${escHtml(f.name)}</span>
+          <a href="#" onclick="event.preventDefault();bundleFilesQueue.splice(${i},1);renderBundleFilesQueue();" style="color:inherit;text-decoration:none;font-weight:700;opacity:.8">×</a>
         </span>
-      `).join("") + `<button class="small danger" onclick="bundleFilesQueue=[];renderBundleFilesQueue();">Clear All</button>`;
+      `;
+      }).join("") + `<button class="small danger" onclick="bundleFilesQueue=[];renderBundleFilesQueue();">Clear All</button>`;
     }
 
     async function handleBundleFiles(fileList) {
-      const files = Array.from(fileList || []);
-      if (!files.length) return;
+      const files = Array.from(fileList || []).filter(f => /\.(json|txt)$/i.test(f.name) && !f.name.startsWith("."));
+      if (!files.length) return toast("No .json / .txt bundle files found in selection.", true);
+      files.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
       for (const file of files) {
         const text = await file.text();
-        bundleFilesQueue.push({ name: file.name, raw_json: text });
+        bundleFilesQueue.push({ name: file.webkitRelativePath || file.name, raw_json: text });
       }
       renderBundleFilesQueue();
       toast(`Queued ${files.length} bundle file(s) (${bundleFilesQueue.length} total)`, false);
@@ -2273,20 +2345,77 @@ root.add(body);"></textarea>
       if (!bundles.length) return toast("Paste or upload at least 1 Gemini JSON bundle first!", true);
       try {
         const res = await api("/api/bundle/validate", { method: "POST", body: JSON.stringify({ bundles }) });
-        if (!res.ok) throw new Error(res.error || "Validation failed");
+        const byName = new Map((res.results || []).map(r => [r.name, r]));
+        bundleFilesQueue.forEach(f => {
+          const r = byName.get(f.name);
+          if (r) { f.valid = !!r.ok; f.error = r.error || ""; }
+        });
+        renderBundleFilesQueue();
+
+        const passed = res.passed_count ?? (res.results || []).filter(r => r.ok).length;
+        const failed = res.failed_count ?? (res.results || []).filter(r => !r.ok).length;
+        const failLines = (res.results || [])
+          .filter(r => !r.ok)
+          .map(r => `• <strong>${escHtml(r.name)}:</strong> ${escHtml(r.error)}`)
+          .join("<br/>");
         const epLines = (res.episodes || []).map(e => `• <strong>${escHtml(e.title)}</strong> (${e.shots} shots, ${e.words} words, arena=${escHtml(e.custom_arena || e.world)}, prop=${escHtml(e.hero_prop)})`).join("<br/>");
         const warnHtml = (res.warnings || []).length ? `<div style="color:#fde047; margin-top:4px">⚠ ${(res.warnings || []).map(escHtml).join(" · ")}</div>` : "";
         box.style.display = "block";
-        box.style.background = "rgba(34,197,94,.14)";
-        box.style.border = "1px solid rgba(34,197,94,.4)";
-        box.style.color = "#bbf7d0";
-        box.innerHTML = `<strong>✓ Valid (${bundles.length} bundle${bundles.length > 1 ? "s" : ""})!</strong> Arenas: ${(res.arenas || []).length} · Assets: ${(res.assets || []).length} · Episodes: ${(res.episodes || []).length}${epLines ? `<div style="margin-top:4px">${epLines}</div>` : ""}${warnHtml}`;
+        if (failed === 0) {
+          box.style.background = "rgba(34,197,94,.14)";
+          box.style.border = "1px solid rgba(34,197,94,.4)";
+          box.style.color = "#bbf7d0";
+          box.innerHTML = `<strong>✓ All ${passed} Valid!</strong> Arenas: ${(res.arenas || []).length} · Assets: ${(res.assets || []).length} · Episodes: ${(res.episodes || []).length}${epLines ? `<div style="margin-top:4px">${epLines}</div>` : ""}${warnHtml}`;
+        } else {
+          box.style.background = "rgba(239,68,68,.14)";
+          box.style.border = "1px solid var(--danger)";
+          box.style.color = "#fca5a5";
+          box.innerHTML = `<strong>✗ ${failed} Failed, <span style="color:#86efac">${passed} Valid</span>:</strong><div style="margin-top:4px">${failLines}</div>${epLines ? `<div style="color:#bbf7d0; margin-top:6px">${epLines}</div>` : ""}${warnHtml}`;
+        }
       } catch (e) {
         box.style.display = "block";
         box.style.background = "rgba(239,68,68,.14)";
         box.style.border = "1px solid var(--danger)";
         box.style.color = "#fca5a5";
         box.innerHTML = `<strong>✗ Invalid Bundle:</strong> ${escHtml(e.message)}`;
+      }
+    }
+
+    let lastBundleQueueSig = "";
+    function renderBundleQueuePanel(items) {
+      const box = document.getElementById("bundleServerQueueBox");
+      const counter = document.getElementById("bundleQueueCounter");
+      if (!box) return;
+      const list = items || [];
+      const doneCnt = list.filter(i => i.status === "done").length;
+      const procCnt = list.filter(i => i.status === "processing").length;
+      if (counter) counter.textContent = `${doneCnt}/${list.length}` + (procCnt ? " · running" : "");
+      const sig = JSON.stringify(list);
+      if (sig === lastBundleQueueSig) return;
+      lastBundleQueueSig = sig;
+      if (!list.length) {
+        box.innerHTML = `<div class="muted" style="font-size:11px">No stories queued yet. Select files or a folder and click Create.</div>`;
+        return;
+      }
+      const badgeStyle = {
+        queued: "color:var(--muted)",
+        processing: "color:#fde047; border-color:#facc15; background:rgba(250,204,21,.12)",
+        done: "color:#86efac; border-color:#22c55e; background:rgba(34,197,94,.12)",
+        failed: "color:#fca5a5; border-color:#ef4444; background:rgba(239,68,68,.12)",
+      };
+      box.innerHTML = list.map((it, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 6px; border-radius:6px; background:var(--panel); border:1px solid var(--border)">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1" title="${escHtml(it.error || it.name || it.title)}">${idx + 1}. ${it.language === "hi" ? "🇮🇳" : "🇺🇸"} ${escHtml(it.title || it.name)}</span>
+          <span class="tag" style="font-size:9.5px; padding:1px 5px; ${badgeStyle[it.status] || ""}">${escHtml(it.status)}</span>
+        </div>
+      `).join("");
+    }
+
+    async function clearBundleServerQueue() {
+      const res = await api("/api/bundle/queue/clear", { method: "POST", body: JSON.stringify({ all: false }) });
+      if (res.ok) {
+        lastBundleQueueSig = "";
+        renderBundleQueuePanel(res.bundle_queue || []);
       }
     }
 
@@ -2301,7 +2430,17 @@ root.add(body);"></textarea>
           body: JSON.stringify({ bundles, render_now, target_lang, provider, model }),
         });
         if (res.error) throw new Error(res.error);
-        toast(`Queued ${bundles.length} ${target_lang === "hi" ? "🇮🇳 Hindi" : "🇺🇸 English"} bundle(s)!`, false);
+        bundleFilesQueue.length = 0;
+        const txt = document.getElementById("bundleJsonInput");
+        if (txt) txt.value = "";
+        const fi = document.getElementById("bundleFileInput");
+        if (fi) fi.value = "";
+        const fdi = document.getElementById("bundleFolderInput");
+        if (fdi) fdi.value = "";
+        renderBundleFilesQueue();
+        lastBundleQueueSig = "";
+        renderBundleQueuePanel(res.bundle_queue || []);
+        toast(res.already_running ? `Added ${bundles.length} more bundle(s) to live queue!` : `Queued ${bundles.length} bundle(s) for rendering!`, false);
         setTimeout(() => { loadAssetCatalog(); loadCustomArenas(); }, 1800);
         pollState();
       } catch (e) {

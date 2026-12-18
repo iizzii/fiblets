@@ -105,6 +105,13 @@ export const OutfitSchema = z.enum([
   "white_robe",
   "white_robe_dirty",
   "cottage_dress",
+  "emerald_gown",
+  "navy_blazer",
+  "saree_crimson",
+  "saree_teal",
+  "kurti_saffron",
+  "pink_casual_dress",
+  "lavender_evening",
   "royal_guard",
 ]);
 export type OutfitId = z.infer<typeof OutfitSchema>;

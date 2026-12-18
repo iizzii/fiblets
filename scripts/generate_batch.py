@@ -103,6 +103,13 @@ OutfitId = Literal[
     "white_robe",
     "white_robe_dirty",
     "cottage_dress",
+    "emerald_gown",
+    "navy_blazer",
+    "saree_crimson",
+    "saree_teal",
+    "kurti_saffron",
+    "pink_casual_dress",
+    "lavender_evening",
     "royal_guard",
 ]
 HatId = Literal[
@@ -274,7 +281,9 @@ VALID_OUTFITS = {
     "prison_jumpsuit", "guard_uniform", "rail_engineer", "tycoon_suit",
     "soldier_olive", "soldier_grey", "lab_coat", "civilian_hoodie",
     "victorian_inventor", "pilot_bomber", "sailor_navy", "athlete_track", "chef_server",
-    "white_robe", "white_robe_dirty", "cottage_dress", "royal_guard",
+    "white_robe", "white_robe_dirty", "cottage_dress", "emerald_gown",
+    "navy_blazer", "saree_crimson", "saree_teal", "kurti_saffron",
+    "pink_casual_dress", "lavender_evening", "royal_guard",
 }
 VALID_HATS = {
     "none", "headlamp", "guard_cap", "engineer_cap", "top_hat", "bowler",
