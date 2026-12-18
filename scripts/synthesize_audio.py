@@ -39,12 +39,13 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
     "character_female": {"voice": "en-US-JennyNeural", "fallback": "en-US-AriaNeural", "rate": "+8%", "pitch": "+2Hz"},
 }
 
+# Pure Indian Hindi Edge-TTS (100% free & unlimited): fast punchy narrator + distinct character roles
 EDGE_VOICES_HI: dict[str, dict[str, str]] = {
-    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+24%", "pitch": "+4Hz"},
-    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+16%", "pitch": "-8Hz"},
-    "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+22%", "pitch": "+7Hz"},
+    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+26%", "pitch": "+2Hz"},
+    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+16%", "pitch": "-9Hz"},
+    "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+24%", "pitch": "+6Hz"},
     "character_guard": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+18%", "pitch": "-5Hz"},
-    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+20%", "pitch": "+5Hz"},
+    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+22%", "pitch": "+3Hz"},
 }
 
 KOKORO_VOICES: dict[str, dict[str, str]] = {
@@ -55,16 +56,23 @@ KOKORO_VOICES: dict[str, dict[str, str]] = {
     "character_female": {"voice": "af_bella", "fallback": "af_heart"},
 }
 
-# Per-line emotional delivery for character voices: (rate delta %, pitch delta Hz) keyed by the speaker's expression
+# Per-line emotional delivery: (rate delta %, pitch delta Hz) for characters + narrator mood cues
 EXPRESSION_PROSODY: dict[str, tuple[int, int]] = {
-    "panic": (10, 6),
-    "shocked": (6, 5),
-    "angry": (5, -2),
-    "laughing": (6, 4),
+    "panic": (8, 5),
+    "shocked": (5, 4),
+    "angry": (4, -3),
+    "laughing": (5, 3),
     "smug": (-4, -1),
-    "deadpan": (-9, -3),
-    "eye_roll": (-6, -2),
+    "deadpan": (-7, -3),
+    "eye_roll": (-5, -2),
     "proud": (-2, 2),
+    "focused": (2, 0),
+    # Narrator context moods
+    "narrator_twist": (4, 3),
+    "narrator_punchline": (-3, -1),
+    "narrator_suspense": (-4, -2),
+    "narrator_question": (2, 3),
+    "narrator_hype": (4, 2),
 }
 
 # Comedy SFX that should land AFTER the spoken line (punchline stingers) rather than at shot start
@@ -72,7 +80,7 @@ POST_LINE_SFX = {"rimshot", "crickets"}
 
 
 def emotional_prosody(base_rate: str, base_pitch: str, expression: str) -> tuple[str, str]:
-    """Shift edge-tts rate/pitch strings (e.g. '+8%', '-4Hz') by the speaker's expression."""
+    """Shift edge-tts rate/pitch strings (e.g. '+26%', '+2Hz') by expression with natural bounds."""
     d_rate, d_pitch = EXPRESSION_PROSODY.get(expression or "", (0, 0))
     if not d_rate and not d_pitch:
         return base_rate, base_pitch
@@ -81,18 +89,78 @@ def emotional_prosody(base_rate: str, base_pitch: str, expression: str) -> tuple
         p = int(base_pitch.rstrip("Hz")) + d_pitch
     except ValueError:
         return base_rate, base_pitch
-    r = max(-30, min(40, r))
-    p = max(-20, min(20, p))
+    r = max(-20, min(38, r))
+    p = max(-14, min(12, p))
     return f"{r:+d}%", f"{p:+d}Hz"
 
 
-def speaker_expression(shot: dict[str, Any]) -> str:
+_FEMALE_HINTS = (
+    "female", "woman", "girl", "lady", "wife", "mom", "mother", "sister",
+    "aunt", "bride", "girlfriend", "madam", "maam", "didi", "bhabhi", "queen",
+    "priya", "ananya", "neha", "pooja", "riya", "kavya", "meera", "sita",
+    "radha", "rani", "clara", "sarah", "emily", "emma", "lisa", "anna", "maya",
+)
+_FEMALE_OUTFITS = ("dress", "gown", "saree", "lehenga", "skirt")
+_BOSS_HINTS = ("boss", "manager", "ceo", "tycoon", "director", "king", "mayor", "victor", "vikram", "seth", "owner")
+_GUARD_HINTS = ("guard", "cop", "police", "constable", "inspector", "officer", "warden", "judge", "security", "rathore")
+
+
+def _resolve_voice_role(shot: dict[str, Any], cast_by_id: dict[str, dict[str, Any]] | None = None) -> str:
+    role = str(shot.get("voice") or "narrator").strip() or "narrator"
+    speaker_id = str(shot.get("speaker_id") or "").strip()
+    if not speaker_id:
+        return role
+    cast_obj = (cast_by_id or {}).get(speaker_id) or {}
+    actor_obj = next(
+        (a for a in (shot.get("actors") or []) if isinstance(a, dict) and a.get("id") == speaker_id),
+        {},
+    )
+    build = str(cast_obj.get("build") or actor_obj.get("build") or "").lower()
+    gender = str(cast_obj.get("gender") or actor_obj.get("gender") or "").lower()
+    outfit = str(cast_obj.get("outfit") or actor_obj.get("outfit") or "").lower()
+    name_blob = f"{speaker_id} {cast_obj.get('name', '')} {actor_obj.get('name', '')}".lower()
+    is_female = (
+        build == "woman"
+        or gender == "female"
+        or any(o in outfit for o in _FEMALE_OUTFITS)
+        or any(re.search(rf"\b{re.escape(h)}\b", name_blob) or h in speaker_id.lower() for h in _FEMALE_HINTS)
+    )
+    if is_female:
+        return "character_female"
+    if role == "narrator" or role not in EDGE_VOICES:
+        if any(h in name_blob for h in _BOSS_HINTS):
+            return "character_boss"
+        if any(h in name_blob for h in _GUARD_HINTS):
+            return "character_guard"
+        return "character_skeptic"
+    return role
+
+
+def speaker_expression(shot: dict[str, Any], voice_role: str | None = None) -> str:
     speaker = shot.get("speaker_id")
-    if not speaker or shot.get("voice", "narrator") == "narrator":
-        return ""
+    eff_role = voice_role or shot.get("voice", "narrator")
+    if eff_role != "narrator" and speaker:
+        for a in shot.get("actors") or []:
+            if a.get("id") == speaker:
+                expr = str(a.get("expression") or "").strip().lower()
+                if expr and expr != "neutral":
+                    return expr
+    # Narrator (or neutral character) context-aware mood inference from beat, punctuation & actor reactions
+    txt = str(shot.get("text") or "").strip()
+    if shot.get("pause_before_reveal") or "ट्विस्ट" in txt or "twist" in txt.lower():
+        return "narrator_twist"
+    if int(shot.get("beat_pause_ms") or 0) >= 200:
+        return "narrator_punchline"
+    if "..." in txt or "…" in txt:
+        return "narrator_suspense"
+    if txt.endswith("?"):
+        return "narrator_question"
+    if txt.endswith("!"):
+        return "narrator_hype"
     for a in shot.get("actors") or []:
-        if a.get("id") == speaker:
-            return str(a.get("expression") or "")
+        expr = str(a.get("expression") or "").strip().lower()
+        if expr in ("panic", "shocked", "laughing"):
+            return "narrator_hype"
     return ""
 
 
@@ -165,7 +233,7 @@ def fallback_word_timings(text: str, duration_s: float) -> list[dict[str, Any]]:
     toks = [t for t in text.strip().split() if t]
     if not toks:
         return []
-    weights = [max(2, len(re.sub(r"[^a-zA-Z0-9]", "", t))) for t in toks]
+    weights = [max(2, len(re.sub(r"[^\w]", "", t))) for t in toks]
     total_w = sum(weights)
     out = []
     cur = 0.0
@@ -270,7 +338,14 @@ def align_words(original_text: str, raw_words: list[dict[str, Any]], clip_dur: f
             {"word": orig_toks[i], "start_s": shifted[i]["start_s"], "end_s": shifted[i]["end_s"]}
             for i in range(len(orig_toks))
         ]
-    return shifted
+    # Preserve caption tokens (e.g. Romanized Hinglish subtitle_text) aligned to the exact spoken span
+    span_start = shifted[0]["start_s"]
+    span_end = max(span_start + 0.05, shifted[-1]["end_s"])
+    mapped = fallback_word_timings(original_text, span_end - span_start)
+    return [
+        {"word": w["word"], "start_s": span_start + w["start_s"], "end_s": span_start + w["end_s"]}
+        for w in mapped
+    ]
 
 
 def mix_episode_audio(
@@ -376,6 +451,11 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
         "character_guard": os.getenv("ELEVENLABS_VOICE_GUARD", "").strip(),
         "character_female": os.getenv("ELEVENLABS_VOICE_FEMALE", "").strip(),
     }
+    cast_by_id = {
+        str(c.get("id")): c
+        for c in (ep.get("cast") or [])
+        if isinstance(c, dict) and c.get("id")
+    }
 
     with tempfile.TemporaryDirectory(prefix="tts_ricks_") as tmpdir:
         tmp = Path(tmpdir)
@@ -388,23 +468,27 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
 
         shots = ep["shots"]
         ep_lang = str(ep.get("language") or "en")
+
         for idx, shot in enumerate(shots):
-            voice_role = shot.get("voice", "narrator")
+            voice_role = _resolve_voice_role(shot, cast_by_id)
+            shot["voice"] = voice_role
             raw_mp3 = tmp / f"{shot['id']}.mp3"
             wav_clip = tmp / f"{shot['id']}.wav"
 
             if el_key and el_voices.get(voice_role) and ep_lang != "hi":
                 raw_words = synth_elevenlabs(shot["text"], el_voices[voice_role], el_key, raw_mp3)
             else:
-                raw_words = await synth_edge_tts(shot["text"], voice_role, raw_mp3, speaker_expression(shot), language=ep_lang)
+                raw_words = await synth_edge_tts(
+                    shot["text"], voice_role, raw_mp3, speaker_expression(shot, voice_role), language=ep_lang
+                )
 
             clip_dur, lead_trim = convert_and_trim_wav48(raw_mp3, wav_clip)
             caption_src = str(shot.get("subtitle_text") or "").strip() or shot["text"]
             words_sec = align_words(caption_src, raw_words, clip_dur, lead_trim)
 
-            # Enforce >= 0.15s clean buffer on narrator <-> character voice switches; 0.28s on reveal pause
+            # Enforce crisp English-matched pauses: 0.08s normal, 0.16s voice switch, 0.28s reveal
             if idx > 0:
-                voice_switched = (prev_voice == "narrator") != (voice_role == "narrator")
+                voice_switched = prev_voice != voice_role
                 if shot.get("pause_before_reveal"):
                     drop_start = max(0.0, cursor_s - 0.02)
                     music_drops.append((drop_start, drop_start + 0.30))
@@ -412,7 +496,7 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
                 elif voice_switched:
                     cursor_s += 0.16
                 else:
-                    cursor_s += 0.05 if ep_lang == "hi" else 0.08
+                    cursor_s += 0.08
                 # Comic beat: deliberate silence before a punchline (music ducks so the silence reads)
                 beat_ms = int(shot.get("beat_pause_ms") or 0)
                 if beat_ms > 0:

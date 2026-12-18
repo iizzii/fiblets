@@ -1082,7 +1082,7 @@ class HookCandidate(BaseModel):
 
 class CharacterVoice(BaseModel):
     role: str
-    voice: Literal["character_boss", "character_skeptic", "character_guard"]
+    voice: Literal["character_boss", "character_skeptic", "character_guard", "character_female"]
     personality: str
     signature_line: str
 
@@ -1129,7 +1129,7 @@ WORLD / SETTING: {world}
 {seed_block}
 WRITE A BEAT SHEET (no staging, no camera talk):
 1. hook_candidates: 5 different 1-sentence hooks (<= 16 words). Each needs a specific number or stake AND a contradiction. Score each honestly 1-10 on curiosity, specificity, stakes. Never start with "Did you know"/"Have you ever"/greetings.
-2. characters: 2-3 characters mapped to fixed voices: character_boss (pompous, overconfident, always wrong), character_skeptic (sarcastic, best one-liners), character_guard (clueless, painfully literal). Give each a signature_line they could say.
+2. characters: 2-3 characters mapped to fixed voices: character_boss (pompous, overconfident, always wrong), character_skeptic (sarcastic, best one-liners), character_guard (clueless, painfully literal), character_female (ALWAYS use for any female character — sharp, witty). Give each a signature_line they could say.
 3. callback_setup: a small detail planted early that returns as the final punchline (callback_payoff).
 4. jokes: 4-8 actual jokes written as spoken lines (character lines or narrator deadpan). Use rule of three, dramatic irony, understatement, escalation. Punch up at bosses/rules, never at victims.
 5. rehook_1 (~15s) and rehook_2 (~35s): one-line "it gets worse" moments that stop the scroll.
@@ -1269,8 +1269,8 @@ STRICT 5-ACT FORMULA & PACING:
 
 COMEDY RULES (MANDATORY - a script without real jokes is a FAILED script):
 1. AT LEAST 4 distinct jokes, roughly one laugh every 6-8 seconds. Facts must be delivered AS jokes, never as dry lists ("In 1964, X happened." is banned unless a punchline follows in the next shot).
-2. CHARACTER DIALOGUE: 30-40% of shots (7-10 shots) are spoken by characters (voice=character_boss|character_skeptic|character_guard), using at least 2 different character voices. The speaking character MUST be a visible actor in that shot.
-3. FIXED VOICE PERSONALITIES: character_boss = pompous, overconfident, always wrong; character_skeptic = sarcastic, doubts everything, gets the best one-liners; character_guard = clueless and painfully literal.
+2. CHARACTER DIALOGUE: 30-40% of shots (7-10 shots) are spoken by characters (voice=character_boss|character_skeptic|character_guard|character_female), using at least 2 different character voices. ALWAYS use character_female for female characters (build="woman"). Write ONLY direct speech (NEVER "Name said:"). The speaking character MUST be a visible actor in that shot.
+3. FIXED VOICE PERSONALITIES: character_boss = pompous, overconfident, always wrong; character_skeptic = sarcastic, doubts everything, gets the best one-liners; character_guard = clueless and painfully literal; character_female = sharp, expressive female voice.
 4. TECHNIQUES - use at least 3: rule of three (two normal beats, absurd third); callback (Act 2 detail returns as the Act 5 punchline); dramatic irony (audience knows the trick, the boss doesn't); deadpan understatement ("It went... fine." over chaos); escalation (each attempt bigger and dumber); a character saying the audience's exact thought.
 5. REACTION SHOTS: put a character reaction (facepalm, eye_roll, panic, shocked, laughing_point) right after each big narrator beat.
 6. COMIC TIMING: set beat_pause_ms=300-600 on the shot that delivers a punchline (silence before it lands). Use it on 2-4 shots.
@@ -1330,7 +1330,7 @@ def build_json_schema_instructions() -> str:
   ],
   "shots": [
     {
-      "id": "s01", "act": 1, "voice": "narrator|character_boss|character_skeptic|character_guard", "speaker_id": null,
+      "id": "s01", "act": 1, "voice": "narrator|character_boss|character_skeptic|character_guard|character_female", "speaker_id": null,
       "text": "Spoken line (6-14 words)",
       "shot_type": "closeup_head|closeup_prop_action|medium_action|two_shot_connected|lateral_track|crane_cutaway|whip_pan|impact_shake|prop_rig|bullet_cam|dutch_twist|vertical_dive",
       "target_id": "<actor id, hero_prop, prop_rig, or world_cutaway>", "secondary_target_id": null,

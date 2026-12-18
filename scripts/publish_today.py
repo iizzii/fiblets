@@ -21,7 +21,8 @@ from zoneinfo import ZoneInfo
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-QUEUE_PATH = ROOT / "state" / "queue.json"
+_IS_KISSE = os.getenv("GITHUB_REPOSITORY", "").endswith("fiblets-kisse")
+QUEUE_PATH = ROOT / "state" / ("kisse_queue.json" if _IS_KISSE else "queue.json")
 IST = ZoneInfo("Asia/Kolkata")
 GRAPH_API = "https://graph.facebook.com/v21.0"
 RUPLOAD_API = "https://rupload.facebook.com/video-upload/v21.0"

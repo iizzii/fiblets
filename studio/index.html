@@ -322,8 +322,11 @@
       </div>
 
       <div id="tabPaneFiblets">
-        <div class="muted" style="font-size:11px; margin-bottom:10px">
-          English videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
+        <div class="row between" style="margin-bottom:10px; gap:8px">
+          <div class="muted" style="font-size:11px">
+            English videos queued on GitHub Releases. Return one to local to refine &amp; re-upload.
+          </div>
+          <button class="small primary" style="flex-shrink:0" onclick="publishNow('fiblets', this)">🚀 Publish Now</button>
         </div>
         <div id="finalizedList" style="display:grid; gap:10px">
           <div class="muted">No uploaded videos on GitHub.</div>
@@ -331,9 +334,12 @@
       </div>
 
       <div id="tabPaneKisse" style="display:none">
-        <div class="row between" style="margin-bottom:10px; gap:8px">
+        <div class="row between" style="margin-bottom:10px; gap:8px; flex-wrap:wrap">
           <div id="kisseGitStatus" class="muted" style="font-size:11px">Checking kisse/main...</div>
-          <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">Upload to Kisse (0)</button>
+          <div class="row" style="gap:6px">
+            <button id="uploadKisseSelectedBtn" class="small" style="background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" onclick="uploadSelectedToKisse()">Upload to Kisse (0)</button>
+            <button class="small primary" onclick="publishNow('kisse', this)">🚀 Publish Now</button>
+          </div>
         </div>
         <div id="kisseFinalizedList" style="display:grid; gap:10px">
           <div class="muted">No Hindi videos uploaded to Fiblets Kisse yet.</div>
@@ -1924,6 +1930,7 @@ root.add(body);"></textarea>
         return;
       }
       box.innerHTML = items.map(it => {
+        const isPosted = ["youtube", "instagram", "facebook"].some(p => (it[p]?.status || "") === "published");
         const plats = ["youtube", "instagram", "facebook"].map(p => {
           const st = it[p] || {};
           const status = st.status || "queued";
@@ -1932,16 +1939,19 @@ root.add(body);"></textarea>
           return `<span class="tag" style="${badgeCol}">${p.toUpperCase().slice(0,2)}: ${escHtml(status)}${escHtml(pubTime)}</span>`;
         }).join("");
         return `
-          <div class="finalized-item" draggable="true" data-ep-id="${escHtml(it.episode_id)}" style="cursor:grab">
+          <div class="finalized-item" draggable="${isPosted ? "false" : "true"}" data-ep-id="${escHtml(it.episode_id)}" ${isPosted ? 'data-locked="1"' : 'style="cursor:grab"'}>
             <div class="row between" style="gap:6px">
               <div style="font-weight:600; font-size:13px">${escHtml(it.youtube_title || it.title || it.episode_id)}</div>
-              <span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>
+              ${isPosted ? `<span class="tag" style="color:var(--accent-2);border-color:var(--accent-2);font-size:10px">Posted</span>` : `<span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>`}
             </div>
             <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
             <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
             <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
             <div class="tag-row">${plats}</div>
-            <button class="small" style="margin-top:4px" onclick="returnKisseToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+            <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
+              ${isPosted ? "" : `<button class="small primary" onclick="publishNow('kisse', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
+              <button class="small" onclick="returnKisseToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1966,7 +1976,7 @@ root.add(body);"></textarea>
       let dragged = null;
       box.addEventListener("dragstart", e => {
         const card = e.target.closest(".finalized-item[data-ep-id]");
-        if (!card) return;
+        if (!card || card.dataset.locked === "1") { e.preventDefault(); return; }
         dragged = card;
         card.style.opacity = "0.45";
         e.dataTransfer.effectAllowed = "move";
@@ -1979,7 +1989,7 @@ root.add(body);"></textarea>
         e.preventDefault();
         if (!dragged) return;
         const target = e.target.closest(".finalized-item[data-ep-id]");
-        if (!target || target === dragged) return;
+        if (!target || target === dragged || target.dataset.locked === "1") return;
         const rect = target.getBoundingClientRect();
         const after = (e.clientY - rect.top) > rect.height / 2;
         box.insertBefore(dragged, after ? target.nextSibling : target);
@@ -1993,6 +2003,24 @@ root.add(body);"></textarea>
         else { toast("Publish priority & dates updated!"); pollState(); }
       });
     }
+    async function publishNow(mode, btn, episodeId = "") {
+      const label = mode === "kisse" ? "Fiblets Kisse" : "Fiblets";
+      const targetDesc = episodeId ? `"${episodeId}" on ${label}` : `the next queued story on ${label}`;
+      if (!confirm(`Publish ${targetDesc} immediately to YouTube, Instagram & Facebook?`)) return;
+      if (btn) { btn.disabled = true; btn.textContent = "Publishing..."; }
+      const endpoint = mode === "kisse" ? "/api/kisse/publish-now" : "/api/queue/publish-now";
+      try {
+        const res = await api(endpoint, { method: "POST", body: JSON.stringify({ episode_id: episodeId }) });
+        if (!res.ok) {
+          toast(res.error || `Failed to trigger publish on ${label}`, true);
+        } else {
+          toast(`Triggered immediate publish for ${episodeId || label}!`);
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🚀 Publish Now"; }
+      }
+    }
+
     enableQueueDragDrop("finalizedList", "/api/queue/reorder");
     enableQueueDragDrop("kisseFinalizedList", "/api/kisse/reorder");
 
@@ -2044,6 +2072,7 @@ root.add(body);"></textarea>
         return;
       }
       box.innerHTML = list.map(it => {
+        const isPosted = ["youtube", "instagram", "facebook"].some(p => (it[p]?.status || "") === "published");
         const plats = ["youtube", "instagram", "facebook"].map(p => {
           const st = it[p] || {};
           const status = st.status || "queued";
@@ -2052,16 +2081,19 @@ root.add(body);"></textarea>
           return `<span class="tag" style="${badgeCol}">${p.toUpperCase().slice(0,2)}: ${escHtml(status)}${escHtml(pubTime)}</span>`;
         }).join("");
         return `
-          <div class="finalized-item" draggable="true" data-ep-id="${escHtml(it.episode_id)}" style="cursor:grab">
+          <div class="finalized-item" draggable="${isPosted ? "false" : "true"}" data-ep-id="${escHtml(it.episode_id)}" ${isPosted ? 'data-locked="1"' : 'style="cursor:grab"'}>
             <div class="row between" style="gap:6px">
               <div style="font-weight:600; font-size:13px">${escHtml(it.youtube_title || it.episode_id)}</div>
-              <span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>
+              ${isPosted ? `<span class="tag" style="color:var(--accent-2);border-color:var(--accent-2);font-size:10px">Posted</span>` : `<span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>`}
             </div>
             <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
             <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
             <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
             <div class="tag-row">${plats}</div>
-            <button class="small" style="margin-top:4px" onclick="returnToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+            <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
+              ${isPosted ? "" : `<button class="small primary" onclick="publishNow('fiblets', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
+              <button class="small" onclick="returnToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+            </div>
           </div>
         `;
       }).join("");
