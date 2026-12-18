@@ -306,13 +306,13 @@
         "status": "queued",
         "media_id": null,
         "published_at": null,
-        "error": "Pre-flight error: Pre-flight failed: HTTP 404, Content-Type='text/plain; charset=utf-8'. Hint: GitHub Release asset URLs must be publicly accessible (public repo) for Meta servers to fetch video_url."
+        "error": "RuntimeError: IG resumable binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
-        "error": "Pre-flight error: Pre-flight failed: HTTP 404, Content-Type='text/plain; charset=utf-8'. Hint: GitHub Release asset URLs must be publicly accessible (public repo) for Meta servers to fetch video_url."
+        "status": "published",
+        "video_id": "3208072539396036",
+        "published_at": "2026-12-18T10:42:29Z",
+        "error": null
       }
     },
     {
