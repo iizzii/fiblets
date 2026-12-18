@@ -303,10 +303,10 @@
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
-        "error": "RuntimeError: IG resumable binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
+        "status": "published",
+        "media_id": "17873600499658228",
+        "published_at": "2026-12-18T11:01:48Z",
+        "error": null
       },
       "facebook": {
         "status": "published",
