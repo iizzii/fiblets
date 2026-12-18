@@ -113,12 +113,13 @@ def publish_youtube(item: dict[str, Any], dry_run: bool) -> None:
 
     dl_dir = Path("/tmp/publish")
     dl_dir.mkdir(parents=True, exist_ok=True)
-    local_mp4 = dl_dir / item["asset_name"]
+    asset_name = item.get("asset_name") or f"{item['episode_id']}.mp4"
+    local_mp4 = dl_dir / asset_name
 
     try:
-        print(f"[YouTube] Downloading {item['asset_name']} from release {item['release_tag']}...")
+        print(f"[YouTube] Downloading {asset_name} from release {item['release_tag']}...")
         subprocess.run(
-            ["gh", "release", "download", item["release_tag"], "-p", item["asset_name"], "-D", str(dl_dir), "--clobber"],
+            ["gh", "release", "download", item["release_tag"], "-p", asset_name, "-D", str(dl_dir), "--clobber"],
             check=True,
         )
 
@@ -209,10 +210,11 @@ def preflight_video_url(video_url: str, label: str) -> None:
 def download_release_asset(item: dict[str, Any]) -> Path:
     dl_dir = ROOT / "tmp" / "publish_dl"
     dl_dir.mkdir(parents=True, exist_ok=True)
-    local_mp4 = dl_dir / item["asset_name"]
+    asset_name = item.get("asset_name") or f"{item['episode_id']}.mp4"
+    local_mp4 = dl_dir / asset_name
     if not local_mp4.is_file() or local_mp4.stat().st_size == 0:
         subprocess.run(
-            ["gh", "release", "download", item["release_tag"], "-p", item["asset_name"], "-D", str(dl_dir), "--clobber"],
+            ["gh", "release", "download", item["release_tag"], "-p", asset_name, "-D", str(dl_dir), "--clobber"],
             check=True,
         )
     return local_mp4
