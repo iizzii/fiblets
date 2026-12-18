@@ -1,80 +1,60 @@
 {
-  "episode_id": "ep_20261218_0235_01_hi",
+  "episode_id": "ep_20261212_seed_01_hi",
   "seed_id": null,
-  "title": "Mall ke Revolving Door ne Pura Mohalla Bijli Se Chala Diya!",
-  "pillar": "accidental_invention",
+  "title": "\u0906\u0926\u092e\u0940 \u0928\u0947 \u0916\u0941\u0926 \u0905\u092a\u0928\u0940 \u0932\u093f\u092b\u094d\u091f \u0915\u0940 \u0930\u0938\u094d\u0938\u0940 \u0915\u093e\u091f \u0926\u0940 | Elevator Safety Story",
+  "pillar": "engineering",
   "world": "facility_interior",
-  "visual_theme": "mall_neon_crisp",
-  "hero_prop": "custom_revolving_turbine_door_cutaway",
+  "visual_theme": "vintage_brass_1854",
+  "hero_prop": "elevator_shaft_cable",
   "world_config": {
-    "facility_mode": "workshop",
-    "underground_mode": "tunnel_vault",
+    "facility_mode": "exhibition_shaft",
+    "underground_mode": "brick_chute",
     "city_mode": "train_station",
     "ocean_mode": "ship_deck",
     "outpost_mode": "ww1_trench",
-    "landmark": "armored_tree",
-    "banner_text": "CENTRAL TERMINAL",
-    "hull_cutaway": true,
-    "custom_arena": "arena_suburban_mall_foyer_v2"
+    "landmark": "watchtower",
+    "banner_text": "HOIST 01",
+    "hull_cutaway": true
   },
-  "lighting": "office_cool",
-  "camera_scale": 1.0,
+  "lighting": "indoor_warm",
+  "camera_scale": 1.25,
   "fps": 30,
-  "duration_frames": 3155,
-  "audio_file": "tmp/bundle_20261218_0235/ep_20261218_0235_01_hi_mix.wav",
-  "music_track": "adventure_strings",
+  "duration_frames": 2793,
+  "audio_file": "tmp/hindi_20261219_0012/ep_20261212_seed_01_hi_mix.wav",
+  "music_track": "engineering_pulse",
   "cast": [
     {
-      "id": "janitor",
-      "name": "Mel the Janitor",
-      "outfit": "civilian_hoodie",
-      "hat": "flat_cap",
+      "id": "hero",
+      "name": "Elisha Otis",
+      "outfit": "victorian_inventor",
+      "hat": "top_hat",
       "facial_hair": "mustache",
       "glasses": "none",
-      "skin": "#e8b48a",
-      "seed": 101,
-      "build": "adult",
-      "hair": null,
-      "hair_color": null
+      "skin": "#ffe2c2",
+      "seed": 42,
+      "build": "adult"
     },
     {
-      "id": "manager",
-      "name": "Mall Manager",
-      "outfit": "tycoon_suit",
-      "hat": "none",
-      "facial_hair": "none",
-      "glasses": "round",
-      "skin": "#f1c29b",
-      "seed": 102,
-      "build": "stout",
-      "hair": null,
-      "hair_color": null
-    },
-    {
-      "id": "shopper",
-      "name": "Bargain Hunter",
-      "outfit": "victorian_inventor",
-      "hat": "none",
-      "facial_hair": "beard",
-      "glasses": "aviators",
-      "skin": "#d8a178",
-      "seed": 103,
-      "build": "adult",
-      "hair": null,
-      "hair_color": null
-    },
-    {
-      "id": "shopper2",
-      "name": "Toaster Sprinter",
-      "outfit": "cottage_dress",
-      "hat": "none",
+      "id": "assistant",
+      "name": "Assistant",
+      "outfit": "sailor_navy",
+      "hat": "sailor_cap",
       "facial_hair": "none",
       "glasses": "none",
-      "skin": "#f3cfb2",
-      "seed": 104,
-      "build": "woman",
-      "hair": "bun",
-      "hair_color": "#3b2314"
+      "skin": "#ffe2c2",
+      "seed": 43,
+      "build": "adult"
+    },
+    {
+      "id": "spectator",
+      "name": "Spectator",
+      "outfit": "tycoon_suit",
+      "hat": "bowler",
+      "facial_hair": "none",
+      "glasses": "round",
+      "skin": "#ffe2c2",
+      "seed": 44,
+      "build": "adult"
     }
   ],
   "shots": [
@@ -83,703 +63,34 @@
       "act": 1,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Ek shopping mall ne galti se poore mohalle ka power plant ban gaya yaar!",
+      "text": "1854 \u092e\u0947\u0902 Elisha Otis \u090f\u0915 elevator \u092e\u0947\u0902 \u091a\u0922\u093c\u093e \u2014 \u092a\u0942\u0930\u0947 \u091a\u093e\u0930 \u092e\u0902\u091c\u093c\u093f\u0932 \u090a\u0901\u091a\u093e!",
       "start_frame": 2,
-      "end_frame": 104,
+      "end_frame": 158,
       "shot_type": "two_shot_connected",
-      "target_id": "shopper",
+      "target_id": "hero_prop",
       "secondary_target_id": null,
       "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [
         {
-          "id": "shopper",
-          "anchor": "surface_left",
+          "id": "hero",
+          "anchor": "prop_deck",
           "facing": 1,
-          "expression": "shocked",
-          "pose": "bracing_wind",
-          "mouth_mood": "shocked",
-          "gag_fx": "sweat_drop",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "shopper2",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "panic",
-          "pose": "bracing_wind",
-          "mouth_mood": "shocked",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "whoosh_fast",
-      "words": [
-        {
-          "word": "Ek",
-          "start_frame": 2,
-          "end_frame": 5
-        },
-        {
-          "word": "shopping",
-          "start_frame": 5,
-          "end_frame": 17
-        },
-        {
-          "word": "mall",
-          "start_frame": 17,
-          "end_frame": 25
-        },
-        {
-          "word": "ne",
-          "start_frame": 25,
-          "end_frame": 29
-        },
-        {
-          "word": "galti",
-          "start_frame": 29,
-          "end_frame": 38
-        },
-        {
-          "word": "se",
-          "start_frame": 38,
-          "end_frame": 43
-        },
-        {
-          "word": "poore",
-          "start_frame": 44,
-          "end_frame": 52
-        },
-        {
-          "word": "mohalle",
-          "start_frame": 52,
-          "end_frame": 63
-        },
-        {
-          "word": "ka",
-          "start_frame": 64,
-          "end_frame": 68
-        },
-        {
-          "word": "power",
-          "start_frame": 68,
-          "end_frame": 78
-        },
-        {
-          "word": "plant",
-          "start_frame": 78,
-          "end_frame": 86
-        },
-        {
-          "word": "ban",
-          "start_frame": 86,
-          "end_frame": 91
-        },
-        {
-          "word": "gaya",
-          "start_frame": 92,
-          "end_frame": 98
-        },
-        {
-          "word": "yaar!",
-          "start_frame": 98,
-          "end_frame": 103
-        }
-      ],
-      "emphasis_words": [
-        "accidentally",
-        "power"
-      ],
-      "prop_state": "hook_idle",
-      "extra_props": [
-        {
-          "asset_id": "custom_black_friday_crowd",
-          "pos": [
-            0.0,
-            0.0,
-            -0.92
-          ],
-          "scale": 0.96,
-          "rot_y": 0.0
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Ek shopping mall ne galti se poore mohalle ka power plant ban gaya yaar!"
-    },
-    {
-      "id": "s02",
-      "act": 1,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Iska secret weapon tha ek giant revolving door \u2014 bilkul Bollywood ka hero entry gate!",
-      "start_frame": 107,
-      "end_frame": 243,
-      "shot_type": "vertical_dive",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 1.12,
-      "pause_before_reveal": false,
-      "actors": [],
-      "sfx": "vine_boom",
-      "words": [
-        {
-          "word": "Iska",
-          "start_frame": 107,
-          "end_frame": 114
-        },
-        {
-          "word": "secret",
-          "start_frame": 114,
-          "end_frame": 126
-        },
-        {
-          "word": "weapon",
-          "start_frame": 126,
-          "end_frame": 137
-        },
-        {
-          "word": "tha",
-          "start_frame": 137,
-          "end_frame": 143
-        },
-        {
-          "word": "ek",
-          "start_frame": 143,
-          "end_frame": 147
-        },
-        {
-          "word": "giant",
-          "start_frame": 147,
-          "end_frame": 157
-        },
-        {
-          "word": "revolving",
-          "start_frame": 157,
-          "end_frame": 174
-        },
-        {
-          "word": "door",
-          "start_frame": 174,
-          "end_frame": 182
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 182,
-          "end_frame": 185
-        },
-        {
-          "word": "bilkul",
-          "start_frame": 185,
-          "end_frame": 197
-        },
-        {
-          "word": "Bollywood",
-          "start_frame": 197,
-          "end_frame": 214
-        },
-        {
-          "word": "ka",
-          "start_frame": 214,
-          "end_frame": 218
-        },
-        {
-          "word": "hero",
-          "start_frame": 218,
-          "end_frame": 226
-        },
-        {
-          "word": "entry",
-          "start_frame": 226,
-          "end_frame": 235
-        },
-        {
-          "word": "gate!",
-          "start_frame": 235,
-          "end_frame": 243
-        }
-      ],
-      "emphasis_words": [
-        "revolving",
-        "door"
-      ],
-      "prop_state": "hook_idle",
-      "subtitle_text": "Iska secret weapon tha ek giant revolving door \u2014 bilkul Bollywood ka hero entry gate!"
-    },
-    {
-      "id": "s03",
-      "act": 1,
-      "voice": "character_skeptic",
-      "speaker_id": "shopper",
-      "text": "Bhai ye entrance jet engine ki tarah blow kar raha hai kya? Airport hai ya mall?",
-      "start_frame": 248,
-      "end_frame": 384,
-      "shot_type": "closeup_head",
-      "target_id": "shopper",
-      "secondary_target_id": null,
-      "camera_scale": 1.0,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "shopper",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "panic",
-          "pose": "bracing_wind",
-          "mouth_mood": "shocked",
-          "gag_fx": "sweat_drop",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "record_scratch",
-      "words": [
-        {
-          "word": "Bhai",
-          "start_frame": 248,
-          "end_frame": 254
-        },
-        {
-          "word": "ye",
-          "start_frame": 255,
-          "end_frame": 258
-        },
-        {
-          "word": "entrance",
-          "start_frame": 260,
-          "end_frame": 271
-        },
-        {
-          "word": "jet",
-          "start_frame": 272,
-          "end_frame": 278
-        },
-        {
-          "word": "engine",
-          "start_frame": 280,
-          "end_frame": 289
-        },
-        {
-          "word": "ki",
-          "start_frame": 289,
-          "end_frame": 292
-        },
-        {
-          "word": "tarah",
-          "start_frame": 292,
-          "end_frame": 300
-        },
-        {
-          "word": "blow",
-          "start_frame": 300,
-          "end_frame": 306
-        },
-        {
-          "word": "kar",
-          "start_frame": 306,
-          "end_frame": 310
-        },
-        {
-          "word": "raha",
-          "start_frame": 310,
-          "end_frame": 317
-        },
-        {
-          "word": "hai",
-          "start_frame": 317,
-          "end_frame": 321
-        },
-        {
-          "word": "kya?",
-          "start_frame": 321,
-          "end_frame": 327
-        },
-        {
-          "word": "Airport",
-          "start_frame": 350,
-          "end_frame": 364
-        },
-        {
-          "word": "hai",
-          "start_frame": 364,
-          "end_frame": 369
-        },
-        {
-          "word": "ya",
-          "start_frame": 369,
-          "end_frame": 374
-        },
-        {
-          "word": "mall?",
-          "start_frame": 374,
-          "end_frame": 383
-        }
-      ],
-      "emphasis_words": [
-        "jet",
-        "engine"
-      ],
-      "prop_state": "hook_idle",
-      "subtitle_text": "Bhai ye entrance jet engine ki tarah blow kar raha hai kya? Airport hai ya mall?"
-    },
-    {
-      "id": "s04",
-      "act": 1,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Shuruaat hui ek ruthless Black Friday rush se \u2014 jaise Reliance Digital ka sale ho!",
-      "start_frame": 389,
-      "end_frame": 518,
-      "shot_type": "prop_rig",
-      "target_id": "prop_rig",
-      "secondary_target_id": null,
-      "camera_scale": 1.0,
-      "pause_before_reveal": false,
-      "actors": [],
-      "sfx": "paper_flip",
-      "words": [
-        {
-          "word": "Shuruaat",
-          "start_frame": 389,
-          "end_frame": 404
-        },
-        {
-          "word": "hui",
-          "start_frame": 404,
-          "end_frame": 410
-        },
-        {
-          "word": "ek",
-          "start_frame": 410,
-          "end_frame": 414
-        },
-        {
-          "word": "ruthless",
-          "start_frame": 414,
-          "end_frame": 429
-        },
-        {
-          "word": "Black",
-          "start_frame": 429,
-          "end_frame": 438
-        },
-        {
-          "word": "Friday",
-          "start_frame": 438,
-          "end_frame": 450
-        },
-        {
-          "word": "rush",
-          "start_frame": 450,
-          "end_frame": 457
-        },
-        {
-          "word": "se",
-          "start_frame": 457,
-          "end_frame": 461
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 461,
-          "end_frame": 465
-        },
-        {
-          "word": "jaise",
-          "start_frame": 465,
-          "end_frame": 474
-        },
-        {
-          "word": "Reliance",
-          "start_frame": 474,
-          "end_frame": 489
-        },
-        {
-          "word": "Digital",
-          "start_frame": 489,
-          "end_frame": 503
-        },
-        {
-          "word": "ka",
-          "start_frame": 503,
-          "end_frame": 506
-        },
-        {
-          "word": "sale",
-          "start_frame": 506,
-          "end_frame": 514
-        },
-        {
-          "word": "ho!",
-          "start_frame": 514,
-          "end_frame": 518
-        }
-      ],
-      "emphasis_words": [
-        "Black",
-        "Friday"
-      ],
-      "prop_state": "hook_idle",
-      "rig": {
-        "type": "newspaper",
-        "paper_name": "THE SUBURBAN CHRONICLE",
-        "headline": "MALL DOOR POWERS SUBURB!",
-        "subhead": "Black Friday Shoppers Spin Up Emergency Grid",
-        "illustration": "suburb_factory"
-      },
-      "subtitle_text": "Shuruaat hui ek ruthless Black Friday rush se \u2014 jaise Reliance Digital ka sale ho!"
-    },
-    {
-      "id": "s05",
-      "act": 2,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Thand se bachne ke liye manager ne airtight glass laga diya \u2014 budget zero, drama full!",
-      "start_frame": 520,
-      "end_frame": 654,
-      "shot_type": "medium_action",
-      "target_id": "manager",
-      "secondary_target_id": null,
-      "camera_scale": 1.05,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "manager",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "smug",
+          "expression": "proud",
           "pose": "pointing",
           "mouth_mood": "positive",
           "gag_fx": "none",
           "count": 1,
           "visible": true
-        }
-      ],
-      "sfx": "whoosh",
-      "words": [
-        {
-          "word": "Thand",
-          "start_frame": 520,
-          "end_frame": 530
         },
         {
-          "word": "se",
-          "start_frame": 530,
-          "end_frame": 534
-        },
-        {
-          "word": "bachne",
-          "start_frame": 534,
-          "end_frame": 545
-        },
-        {
-          "word": "ke",
-          "start_frame": 545,
-          "end_frame": 549
-        },
-        {
-          "word": "liye",
-          "start_frame": 549,
-          "end_frame": 556
-        },
-        {
-          "word": "manager",
-          "start_frame": 556,
-          "end_frame": 570
-        },
-        {
-          "word": "ne",
-          "start_frame": 570,
-          "end_frame": 574
-        },
-        {
-          "word": "airtight",
-          "start_frame": 574,
-          "end_frame": 589
-        },
-        {
-          "word": "glass",
-          "start_frame": 589,
-          "end_frame": 598
-        },
-        {
-          "word": "laga",
-          "start_frame": 598,
-          "end_frame": 606
-        },
-        {
-          "word": "diya",
-          "start_frame": 606,
-          "end_frame": 614
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 614,
-          "end_frame": 617
-        },
-        {
-          "word": "budget",
-          "start_frame": 617,
-          "end_frame": 629
-        },
-        {
-          "word": "zero,",
-          "start_frame": 629,
-          "end_frame": 636
-        },
-        {
-          "word": "drama",
-          "start_frame": 636,
-          "end_frame": 646
-        },
-        {
-          "word": "full!",
-          "start_frame": 646,
-          "end_frame": 654
-        }
-      ],
-      "emphasis_words": [
-        "icy",
-        "airtight"
-      ],
-      "prop_state": "action_build",
-      "subtitle_text": "Thand se bachne ke liye manager ne airtight glass laga diya \u2014 budget zero, drama full!"
-    },
-    {
-      "id": "s06",
-      "act": 2,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Andar garam hawa, bahar bimaar blizzard \u2014 dono ne aapas mein fight kar li!",
-      "start_frame": 656,
-      "end_frame": 766,
-      "shot_type": "prop_rig",
-      "target_id": "prop_rig",
-      "secondary_target_id": null,
-      "camera_scale": 1.0,
-      "pause_before_reveal": false,
-      "actors": [],
-      "sfx": "pop",
-      "words": [
-        {
-          "word": "Andar",
-          "start_frame": 656,
-          "end_frame": 665
-        },
-        {
-          "word": "garam",
-          "start_frame": 665,
-          "end_frame": 674
-        },
-        {
-          "word": "hawa,",
-          "start_frame": 674,
-          "end_frame": 682
-        },
-        {
-          "word": "bahar",
-          "start_frame": 682,
-          "end_frame": 691
-        },
-        {
-          "word": "bimaar",
-          "start_frame": 691,
-          "end_frame": 701
-        },
-        {
-          "word": "blizzard",
-          "start_frame": 701,
-          "end_frame": 716
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 716,
-          "end_frame": 719
-        },
-        {
-          "word": "dono",
-          "start_frame": 719,
-          "end_frame": 727
-        },
-        {
-          "word": "ne",
-          "start_frame": 727,
-          "end_frame": 730
-        },
-        {
-          "word": "aapas",
-          "start_frame": 730,
-          "end_frame": 739
-        },
-        {
-          "word": "mein",
-          "start_frame": 739,
-          "end_frame": 746
-        },
-        {
-          "word": "fight",
-          "start_frame": 746,
-          "end_frame": 755
-        },
-        {
-          "word": "kar",
-          "start_frame": 755,
-          "end_frame": 761
-        },
-        {
-          "word": "li!",
-          "start_frame": 761,
-          "end_frame": 764
-        }
-      ],
-      "emphasis_words": [
-        "collided",
-        "blizzard"
-      ],
-      "prop_state": "action_build",
-      "rig": {
-        "type": "diagram_card",
-        "style": "airflow",
-        "title": "STACK-EFFECT WIND TUNNEL",
-        "left_label": "FREEZING STORM OUTSIDE",
-        "right_label": "WARM PRESSURIZED MALL",
-        "diagram_kind": "stack_effect_door"
-      },
-      "subtitle_text": "Andar garam hawa, bahar bimaar blizzard \u2014 dono ne aapas mein fight kar li!"
-    },
-    {
-      "id": "s07",
-      "act": 2,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Phir 50% off toaster ka offer aaya aur saare log gate pe tute naache!",
-      "start_frame": 768,
-      "end_frame": 894,
-      "shot_type": "two_shot_connected",
-      "target_id": "shopper",
-      "secondary_target_id": null,
-      "camera_scale": 1.26,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "shopper",
-          "anchor": "surface_left",
+          "id": "assistant",
+          "anchor": "prop_upper_beam",
           "facing": 1,
-          "expression": "focused",
-          "pose": "running",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "shopper2",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "proud",
-          "pose": "running",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
+          "expression": "panic",
+          "pose": "idle",
+          "mouth_mood": "negative",
+          "gag_fx": "sweat_drop",
           "count": 1,
           "visible": true
         }
@@ -787,920 +98,1493 @@
       "sfx": "steam_whistle",
       "words": [
         {
-          "word": "Phir",
-          "start_frame": 768,
-          "end_frame": 771
+          "word": "1854",
+          "start_frame": 2,
+          "end_frame": 12
         },
         {
-          "word": "50%",
-          "start_frame": 771,
-          "end_frame": 791
+          "word": "mein",
+          "start_frame": 12,
+          "end_frame": 22
         },
         {
-          "word": "off",
-          "start_frame": 793,
-          "end_frame": 800
+          "word": "Elisha",
+          "start_frame": 22,
+          "end_frame": 37
         },
         {
-          "word": "toaster",
-          "start_frame": 801,
-          "end_frame": 812
+          "word": "Otis",
+          "start_frame": 37,
+          "end_frame": 47
         },
         {
-          "word": "ka",
-          "start_frame": 812,
-          "end_frame": 816
+          "word": "ek",
+          "start_frame": 47,
+          "end_frame": 52
         },
         {
-          "word": "offer",
-          "start_frame": 817,
-          "end_frame": 825
+          "word": "elevator",
+          "start_frame": 52,
+          "end_frame": 72
         },
         {
-          "word": "aaya",
-          "start_frame": 826,
-          "end_frame": 835
+          "word": "mein",
+          "start_frame": 72,
+          "end_frame": 82
         },
         {
-          "word": "aur",
-          "start_frame": 839,
-          "end_frame": 843
+          "word": "chadha",
+          "start_frame": 82,
+          "end_frame": 96
         },
         {
-          "word": "saare",
-          "start_frame": 844,
-          "end_frame": 853
+          "word": "\u2014",
+          "start_frame": 96,
+          "end_frame": 101
         },
         {
-          "word": "log",
-          "start_frame": 853,
-          "end_frame": 860
+          "word": "poore",
+          "start_frame": 101,
+          "end_frame": 114
         },
         {
-          "word": "gate",
-          "start_frame": 860,
-          "end_frame": 868
+          "word": "chaar",
+          "start_frame": 114,
+          "end_frame": 126
         },
         {
-          "word": "pe",
-          "start_frame": 868,
-          "end_frame": 872
+          "word": "manzil",
+          "start_frame": 126,
+          "end_frame": 141
         },
         {
-          "word": "tute",
-          "start_frame": 872,
-          "end_frame": 881
-        },
-        {
-          "word": "naache!",
-          "start_frame": 881,
-          "end_frame": 892
+          "word": "ooncha!",
+          "start_frame": 141,
+          "end_frame": 156
         }
       ],
-      "emphasis_words": [
-        "fifty",
-        "toasters"
-      ],
-      "prop_state": "action_build",
-      "extra_props": [
-        {
-          "asset_id": "custom_black_friday_crowd",
-          "pos": [
-            0.0,
-            0.0,
-            -0.92
-          ],
-          "scale": 0.98,
-          "rot_y": 0.0
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Phir 50% off toaster ka offer aaya aur saare log gate pe tute naache!"
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "1854 mein Elisha Otis ek elevator mein chadha \u2014 poore chaar manzil ooncha!"
     },
     {
-      "id": "s08",
+      "id": "s02",
+      "act": 1,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u092b\u093f\u0930 \u092c\u094b\u0932\u093e \u2014 \u092d\u093e\u0908, \u0907\u0938\u0940 \u090f\u0915\u092e\u093e\u0924\u094d\u0930 \u0930\u0938\u094d\u0938\u0940 \u0915\u094b \u0915\u093e\u091f \u0926\u094b!",
+      "start_frame": 160,
+      "end_frame": 250,
+      "shot_type": "medium_action",
+      "target_id": "hero",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "hero",
+          "anchor": "prop_deck",
+          "facing": 1,
+          "expression": "smug",
+          "pose": "pointing",
+          "mouth_mood": "positive",
+          "gag_fx": "eye_glint",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Phir",
+          "start_frame": 160,
+          "end_frame": 170
+        },
+        {
+          "word": "bola",
+          "start_frame": 170,
+          "end_frame": 180
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 180,
+          "end_frame": 184
+        },
+        {
+          "word": "bhai,",
+          "start_frame": 184,
+          "end_frame": 194
+        },
+        {
+          "word": "isi",
+          "start_frame": 194,
+          "end_frame": 201
+        },
+        {
+          "word": "ekmatra",
+          "start_frame": 201,
+          "end_frame": 218
+        },
+        {
+          "word": "rassi",
+          "start_frame": 218,
+          "end_frame": 230
+        },
+        {
+          "word": "ko",
+          "start_frame": 230,
+          "end_frame": 235
+        },
+        {
+          "word": "kaat",
+          "start_frame": 235,
+          "end_frame": 244
+        },
+        {
+          "word": "do!",
+          "start_frame": 244,
+          "end_frame": 249
+        }
+      ],
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Phir bola \u2014 bhai, isi ekmatra rassi ko kaat do!"
+    },
+    {
+      "id": "s03",
+      "act": 1,
+      "voice": "character_skeptic",
+      "speaker_id": "assistant",
+      "text": "\u0905\u0930\u0947 \u092a\u093e\u0917\u0932 \u0939\u094b \u0917\u092f\u093e \u0939\u0948?! \u0930\u0938\u094d\u0938\u0940 \u0915\u093e\u091f\u0940 \u0924\u094b \u0938\u0940\u0927\u093e \u0928\u0940\u091a\u0947 \u0917\u093f\u0930\u0947\u0902\u0917\u0947!",
+      "start_frame": 254,
+      "end_frame": 384,
+      "shot_type": "medium_action",
+      "target_id": "assistant",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "assistant",
+          "anchor": "prop_upper_beam",
+          "facing": 1,
+          "expression": "panic",
+          "pose": "idle",
+          "mouth_mood": "negative",
+          "gag_fx": "sweat_drop",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Are",
+          "start_frame": 254,
+          "end_frame": 258
+        },
+        {
+          "word": "pagal",
+          "start_frame": 258,
+          "end_frame": 268
+        },
+        {
+          "word": "ho",
+          "start_frame": 268,
+          "end_frame": 272
+        },
+        {
+          "word": "gaya",
+          "start_frame": 272,
+          "end_frame": 279
+        },
+        {
+          "word": "hai?!",
+          "start_frame": 281,
+          "end_frame": 289
+        },
+        {
+          "word": "Rassi",
+          "start_frame": 322,
+          "end_frame": 333
+        },
+        {
+          "word": "kaati",
+          "start_frame": 333,
+          "end_frame": 343
+        },
+        {
+          "word": "to",
+          "start_frame": 343,
+          "end_frame": 348
+        },
+        {
+          "word": "seedha",
+          "start_frame": 348,
+          "end_frame": 359
+        },
+        {
+          "word": "neeche",
+          "start_frame": 359,
+          "end_frame": 368
+        },
+        {
+          "word": "girenge!",
+          "start_frame": 368,
+          "end_frame": 382
+        }
+      ],
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Are pagal ho gaya hai?! Rassi kaati to seedha neeche girenge!"
+    },
+    {
+      "id": "s04",
       "act": 2,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Sprinting shoppers ne glass wings ko aise dhakka maara ki lagta hai running competition chal raha hai!",
-      "start_frame": 896,
-      "end_frame": 1045,
-      "shot_type": "closeup_prop_action",
+      "text": "\u092a\u0942\u0930\u0940 \u0926\u0941\u0928\u093f\u092f\u093e \u0915\u094b \u0932\u0917\u093e \u2014 \u092f\u0947 \u0906\u0926\u092e\u0940 \u0926\u093f\u092e\u093e\u0917 \u0916\u094b \u091a\u0941\u0915\u093e \u0939\u0948\u0964",
+      "start_frame": 389,
+      "end_frame": 473,
+      "shot_type": "two_shot_connected",
+      "target_id": "room_mid",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "hero",
+          "anchor": "prop_deck",
+          "facing": 1,
+          "expression": "deadpan",
+          "pose": "idle",
+          "mouth_mood": "positive",
+          "gag_fx": "none",
+          "count": 1,
+          "visible": true
+        },
+        {
+          "id": "spectator",
+          "anchor": "surface_right",
+          "facing": -1,
+          "expression": "shocked",
+          "pose": "idle",
+          "mouth_mood": "shocked",
+          "gag_fx": "sweat_drop",
+          "count": 2,
+          "visible": true
+        }
+      ],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Poori",
+          "start_frame": 389,
+          "end_frame": 398
+        },
+        {
+          "word": "duniya",
+          "start_frame": 398,
+          "end_frame": 410
+        },
+        {
+          "word": "ko",
+          "start_frame": 410,
+          "end_frame": 414
+        },
+        {
+          "word": "laga",
+          "start_frame": 414,
+          "end_frame": 422
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 422,
+          "end_frame": 426
+        },
+        {
+          "word": "ye",
+          "start_frame": 426,
+          "end_frame": 430
+        },
+        {
+          "word": "aadmi",
+          "start_frame": 430,
+          "end_frame": 440
+        },
+        {
+          "word": "dimaag",
+          "start_frame": 440,
+          "end_frame": 452
+        },
+        {
+          "word": "kho",
+          "start_frame": 452,
+          "end_frame": 458
+        },
+        {
+          "word": "chuka",
+          "start_frame": 458,
+          "end_frame": 467
+        },
+        {
+          "word": "hai.",
+          "start_frame": 467,
+          "end_frame": 473
+        }
+      ],
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Poori duniya ko laga \u2014 ye aadmi dimaag kho chuka hai."
+    },
+    {
+      "id": "s05",
+      "act": 2,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0909\u0938 \u091c\u093c\u092e\u093e\u0928\u0947 \u092e\u0947\u0902 elevators \u0925\u0947 \u0939\u0940 death traps \u2014 \u092c\u093f\u0932\u094d\u0915\u0941\u0932 \u091f\u093e\u091f\u093e-\u0932\u0940\u0932\u093e \u091f\u093e\u0907\u092a\u0964",
+      "start_frame": 476,
+      "end_frame": 590,
+      "shot_type": "prop_rig",
+      "target_id": "prop_rig",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": "paper_flip",
+      "words": [
+        {
+          "word": "Us",
+          "start_frame": 476,
+          "end_frame": 480
+        },
+        {
+          "word": "zamaane",
+          "start_frame": 480,
+          "end_frame": 493
+        },
+        {
+          "word": "mein",
+          "start_frame": 493,
+          "end_frame": 501
+        },
+        {
+          "word": "elevators",
+          "start_frame": 501,
+          "end_frame": 519
+        },
+        {
+          "word": "the",
+          "start_frame": 519,
+          "end_frame": 525
+        },
+        {
+          "word": "hi",
+          "start_frame": 525,
+          "end_frame": 529
+        },
+        {
+          "word": "death",
+          "start_frame": 529,
+          "end_frame": 539
+        },
+        {
+          "word": "traps",
+          "start_frame": 539,
+          "end_frame": 548
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 548,
+          "end_frame": 552
+        },
+        {
+          "word": "bilkul",
+          "start_frame": 552,
+          "end_frame": 564
+        },
+        {
+          "word": "Tata-Leela",
+          "start_frame": 564,
+          "end_frame": 582
+        },
+        {
+          "word": "type.",
+          "start_frame": 582,
+          "end_frame": 590
+        }
+      ],
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "rig": {
+        "type": "newspaper",
+        "paper_name": "DAILY HERALD",
+        "headline": "HOIST DISASTER",
+        "subhead": "ROPES SNAP AGAIN",
+        "illustration": "elevator_snap"
+      },
+      "subtitle_text": "Us zamaane mein elevators the hi death traps \u2014 bilkul Tata-Leela type."
+    },
+    {
+      "id": "s06",
+      "act": 2,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u090f\u0915 \u0930\u0938\u094d\u0938\u0940 \u091f\u0942\u091f\u0940 \u0914\u0930 \u092f\u093e\u0924\u094d\u0930\u0940 \u0938\u0940\u0927\u0947 \u091c\u093c\u092e\u0940\u0928 \u092a\u0930 \u2014 \u0938\u0940\u0927\u093e \u0924\u093e\u0932\u0941!",
+      "start_frame": 592,
+      "end_frame": 690,
+      "shot_type": "vertical_dive",
       "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 1.06,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [],
       "sfx": "whoosh_fast",
       "words": [
         {
-          "word": "Sprinting",
-          "start_frame": 896,
-          "end_frame": 907
+          "word": "Ek",
+          "start_frame": 592,
+          "end_frame": 596
         },
         {
-          "word": "shoppers",
-          "start_frame": 907,
-          "end_frame": 920
+          "word": "rassi",
+          "start_frame": 596,
+          "end_frame": 606
         },
         {
-          "word": "ne",
-          "start_frame": 920,
-          "end_frame": 924
+          "word": "tooti",
+          "start_frame": 606,
+          "end_frame": 616
         },
         {
-          "word": "glass",
-          "start_frame": 924,
-          "end_frame": 935
+          "word": "aur",
+          "start_frame": 616,
+          "end_frame": 622
         },
         {
-          "word": "wings",
-          "start_frame": 935,
-          "end_frame": 943
+          "word": "yaatri",
+          "start_frame": 622,
+          "end_frame": 633
         },
         {
-          "word": "ko",
-          "start_frame": 943,
-          "end_frame": 948
+          "word": "seedha",
+          "start_frame": 633,
+          "end_frame": 645
         },
         {
-          "word": "aise",
-          "start_frame": 950,
-          "end_frame": 957
+          "word": "zameen",
+          "start_frame": 645,
+          "end_frame": 657
         },
         {
-          "word": "dhakka",
-          "start_frame": 957,
-          "end_frame": 967
+          "word": "par",
+          "start_frame": 657,
+          "end_frame": 663
         },
         {
-          "word": "maara",
-          "start_frame": 967,
-          "end_frame": 975
+          "word": "\u2014",
+          "start_frame": 663,
+          "end_frame": 667
         },
         {
-          "word": "ki",
-          "start_frame": 975,
-          "end_frame": 979
+          "word": "seedha",
+          "start_frame": 667,
+          "end_frame": 679
         },
         {
-          "word": "lagta",
-          "start_frame": 980,
-          "end_frame": 989
-        },
-        {
-          "word": "hai",
-          "start_frame": 990,
-          "end_frame": 995
-        },
-        {
-          "word": "running",
-          "start_frame": 1000,
-          "end_frame": 1008
-        },
-        {
-          "word": "competition",
-          "start_frame": 1009,
-          "end_frame": 1026
-        },
-        {
-          "word": "chal",
-          "start_frame": 1027,
-          "end_frame": 1031
-        },
-        {
-          "word": "raha",
-          "start_frame": 1031,
-          "end_frame": 1039
-        },
-        {
-          "word": "hai!",
-          "start_frame": 1044,
-          "end_frame": 1045
+          "word": "taalu!",
+          "start_frame": 679,
+          "end_frame": 689
         }
       ],
-      "emphasis_words": [
-        "Sprinting",
-        "nonstop"
-      ],
-      "prop_state": "action_build",
-      "subtitle_text": "Sprinting shoppers ne glass wings ko aise dhakka maara ki lagta hai running competition chal raha hai!"
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Ek rassi tooti aur yaatri seedha zameen par \u2014 seedha taalu!"
     },
     {
-      "id": "s09",
+      "id": "s07",
       "act": 2,
-      "voice": "character_boss",
-      "speaker_id": "manager",
-      "text": "Mel, is door ko slow kar yaar, koi rocket launch kar dega!",
-      "start_frame": 1050,
-      "end_frame": 1144,
-      "shot_type": "two_shot_connected",
-      "target_id": "manager",
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0915\u093f\u0938\u0940 \u0915\u093e \u092d\u0930\u094b\u0938\u093e \u0928\u0939\u0940\u0902 \u0925\u093e, \u0924\u094b Otis \u0928\u0947 \u0905\u092a\u0928\u0940 \u091c\u093e\u0928 \u0915\u094b target \u092c\u0928\u093e\u092f\u093e\u0964",
+      "start_frame": 692,
+      "end_frame": 810,
+      "shot_type": "crane_cutaway",
+      "target_id": "hero",
       "secondary_target_id": null,
-      "camera_scale": 1.08,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [
         {
-          "id": "manager",
-          "anchor": "surface_left",
+          "id": "hero",
+          "anchor": "prop_deck",
           "facing": 1,
-          "expression": "panic",
-          "pose": "pointing",
-          "mouth_mood": "shocked",
-          "gag_fx": "sweat_drop",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "janitor",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "deadpan",
-          "pose": "holding_mug",
+          "expression": "focused",
+          "pose": "idle",
           "mouth_mood": "positive",
           "gag_fx": "none",
           "count": 1,
           "visible": true
         }
       ],
-      "sfx": "dramatic_sting",
+      "sfx": null,
       "words": [
         {
-          "word": "Mel,",
-          "start_frame": 1050,
-          "end_frame": 1056
+          "word": "Kisi",
+          "start_frame": 692,
+          "end_frame": 698
         },
         {
-          "word": "is",
-          "start_frame": 1059,
-          "end_frame": 1064
+          "word": "ka",
+          "start_frame": 698,
+          "end_frame": 702
         },
         {
-          "word": "door",
-          "start_frame": 1064,
-          "end_frame": 1071
+          "word": "bharosa",
+          "start_frame": 702,
+          "end_frame": 716
+        },
+        {
+          "word": "nahi",
+          "start_frame": 716,
+          "end_frame": 722
+        },
+        {
+          "word": "tha,",
+          "start_frame": 722,
+          "end_frame": 730
+        },
+        {
+          "word": "to",
+          "start_frame": 736,
+          "end_frame": 742
+        },
+        {
+          "word": "Otis",
+          "start_frame": 743,
+          "end_frame": 753
+        },
+        {
+          "word": "ne",
+          "start_frame": 753,
+          "end_frame": 758
+        },
+        {
+          "word": "apni",
+          "start_frame": 759,
+          "end_frame": 769
+        },
+        {
+          "word": "jaan",
+          "start_frame": 770,
+          "end_frame": 778
         },
         {
           "word": "ko",
-          "start_frame": 1071,
-          "end_frame": 1075
+          "start_frame": 778,
+          "end_frame": 783
         },
         {
-          "word": "slow",
-          "start_frame": 1075,
-          "end_frame": 1084
+          "word": "target",
+          "start_frame": 783,
+          "end_frame": 795
         },
         {
-          "word": "kar",
-          "start_frame": 1084,
-          "end_frame": 1089
-        },
-        {
-          "word": "yaar,",
-          "start_frame": 1089,
-          "end_frame": 1097
-        },
-        {
-          "word": "koi",
-          "start_frame": 1101,
-          "end_frame": 1108
-        },
-        {
-          "word": "rocket",
-          "start_frame": 1108,
-          "end_frame": 1118
-        },
-        {
-          "word": "launch",
-          "start_frame": 1118,
-          "end_frame": 1127
-        },
-        {
-          "word": "kar",
-          "start_frame": 1127,
-          "end_frame": 1132
-        },
-        {
-          "word": "dega!",
-          "start_frame": 1132,
-          "end_frame": 1141
+          "word": "banaya.",
+          "start_frame": 795,
+          "end_frame": 808
         }
       ],
-      "emphasis_words": [
-        "slow",
-        "launches"
-      ],
-      "prop_state": "tension_peak",
-      "subtitle_text": "Mel, is door ko slow kar yaar, koi rocket launch kar dega!"
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Kisi ka bharosa nahi tha, to Otis ne apni jaan ko target banaya."
     },
     {
-      "id": "s10",
-      "act": 2,
-      "voice": "character_guard",
-      "speaker_id": "janitor",
-      "text": "Relax boss, mere paas ek purana truck ka alternator ready hai \u2014 jugaad is my middle name!",
-      "start_frame": 1148,
-      "end_frame": 1314,
+      "id": "s08",
+      "act": 3,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "Otis \u090a\u0901\u091a\u0947 platform \u0938\u0947 \u092c\u093f\u0932\u094d\u0915\u0941\u0932 chill \u2014 \u092e\u0941\u0938\u094d\u0915\u0941\u0930\u093e \u0930\u0939\u093e \u0925\u093e \u0928\u0940\u091a\u0947 \u0926\u0947\u0916 \u0915\u0947\u0964",
+      "start_frame": 813,
+      "end_frame": 934,
       "shot_type": "medium_action",
-      "target_id": "janitor",
+      "target_id": "hero",
       "secondary_target_id": null,
-      "camera_scale": 1.05,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [
         {
-          "id": "janitor",
-          "anchor": "surface_left",
+          "id": "hero",
+          "anchor": "prop_deck",
           "facing": 1,
           "expression": "smug",
           "pose": "smug_wink",
           "mouth_mood": "positive",
+          "gag_fx": "speech_wink",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Otis",
+          "start_frame": 813,
+          "end_frame": 821
+        },
+        {
+          "word": "oonche",
+          "start_frame": 821,
+          "end_frame": 833
+        },
+        {
+          "word": "platform",
+          "start_frame": 833,
+          "end_frame": 849
+        },
+        {
+          "word": "se",
+          "start_frame": 849,
+          "end_frame": 853
+        },
+        {
+          "word": "bilkul",
+          "start_frame": 853,
+          "end_frame": 865
+        },
+        {
+          "word": "chill",
+          "start_frame": 865,
+          "end_frame": 875
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 875,
+          "end_frame": 880
+        },
+        {
+          "word": "muskura",
+          "start_frame": 880,
+          "end_frame": 894
+        },
+        {
+          "word": "raha",
+          "start_frame": 894,
+          "end_frame": 902
+        },
+        {
+          "word": "tha",
+          "start_frame": 902,
+          "end_frame": 908
+        },
+        {
+          "word": "neeche",
+          "start_frame": 908,
+          "end_frame": 920
+        },
+        {
+          "word": "dekh",
+          "start_frame": 920,
+          "end_frame": 928
+        },
+        {
+          "word": "ke.",
+          "start_frame": 928,
+          "end_frame": 932
+        }
+      ],
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Otis oonche platform se bilkul chill \u2014 muskura raha tha neeche dekh ke."
+    },
+    {
+      "id": "s09",
+      "act": 3,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0930\u0947\u0932 \u092a\u0915\u0921\u093c\u0940 \u0914\u0930 signal \u0926\u093f\u092f\u093e \u2014 \u092c\u0938, \u0936\u0941\u0930\u0941\u0906\u0924 \u0915\u0930\u094b!",
+      "start_frame": 937,
+      "end_frame": 1019,
+      "shot_type": "closeup_head",
+      "target_id": "hero",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "hero",
+          "anchor": "prop_deck",
+          "facing": 1,
+          "expression": "focused",
+          "pose": "pointing",
+          "mouth_mood": "positive",
           "gag_fx": "none",
           "count": 1,
           "visible": true
         }
       ],
-      "sfx": "ding",
+      "sfx": null,
       "words": [
         {
-          "word": "Relax",
-          "start_frame": 1148,
-          "end_frame": 1160
+          "word": "Rail",
+          "start_frame": 937,
+          "end_frame": 945
         },
         {
-          "word": "boss,",
-          "start_frame": 1160,
-          "end_frame": 1169
+          "word": "pakdi",
+          "start_frame": 945,
+          "end_frame": 956
         },
         {
-          "word": "mere",
-          "start_frame": 1169,
-          "end_frame": 1178
+          "word": "aur",
+          "start_frame": 956,
+          "end_frame": 963
         },
         {
-          "word": "paas",
-          "start_frame": 1178,
-          "end_frame": 1187
+          "word": "signal",
+          "start_frame": 963,
+          "end_frame": 975
         },
         {
-          "word": "ek",
-          "start_frame": 1187,
-          "end_frame": 1192
-        },
-        {
-          "word": "purana",
-          "start_frame": 1192,
-          "end_frame": 1206
-        },
-        {
-          "word": "truck",
-          "start_frame": 1206,
-          "end_frame": 1217
-        },
-        {
-          "word": "ka",
-          "start_frame": 1217,
-          "end_frame": 1222
-        },
-        {
-          "word": "alternator",
-          "start_frame": 1222,
-          "end_frame": 1245
-        },
-        {
-          "word": "ready",
-          "start_frame": 1245,
-          "end_frame": 1256
-        },
-        {
-          "word": "hai",
-          "start_frame": 1256,
-          "end_frame": 1263
+          "word": "diya",
+          "start_frame": 975,
+          "end_frame": 984
         },
         {
           "word": "\u2014",
-          "start_frame": 1263,
-          "end_frame": 1268
+          "start_frame": 984,
+          "end_frame": 988
         },
         {
-          "word": "jugaad",
-          "start_frame": 1268,
-          "end_frame": 1281
+          "word": "bas,",
+          "start_frame": 988,
+          "end_frame": 995
         },
         {
-          "word": "is",
-          "start_frame": 1281,
-          "end_frame": 1286
+          "word": "shuruat",
+          "start_frame": 995,
+          "end_frame": 1010
         },
         {
-          "word": "my",
-          "start_frame": 1286,
-          "end_frame": 1291
-        },
-        {
-          "word": "middle",
-          "start_frame": 1291,
-          "end_frame": 1304
-        },
-        {
-          "word": "name!",
-          "start_frame": 1304,
-          "end_frame": 1314
+          "word": "karo!",
+          "start_frame": 1010,
+          "end_frame": 1018
         }
       ],
-      "emphasis_words": [
-        "truck",
-        "alternator"
+      "prop_state": "hook_idle",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Rail pakdi aur signal diya \u2014 bas, shuruat karo!"
+    },
+    {
+      "id": "s10",
+      "act": 3,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0915\u093e\u0901\u092a\u0924\u0947 assistant \u0928\u0947 \u092d\u093e\u0930\u0940 steel \u0915\u0941\u0932\u094d\u0939\u093e\u0921\u093c\u0940 \u0909\u0920\u093e\u0908 \u2014 \u0939\u093e\u0925 \u0926\u0947\u0916\u094b \u0915\u093e\u0901\u092a \u0930\u0939\u0947 \u0939\u0948\u0902!",
+      "start_frame": 1022,
+      "end_frame": 1148,
+      "shot_type": "medium_action",
+      "target_id": "assistant",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "assistant",
+          "anchor": "prop_upper_beam",
+          "facing": 1,
+          "expression": "panic",
+          "pose": "chopping_axe",
+          "mouth_mood": "negative",
+          "gag_fx": "sweat_drop",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": "wood_chop",
+      "words": [
+        {
+          "word": "Kaante",
+          "start_frame": 1022,
+          "end_frame": 1033
+        },
+        {
+          "word": "assistant",
+          "start_frame": 1033,
+          "end_frame": 1051
+        },
+        {
+          "word": "ne",
+          "start_frame": 1051,
+          "end_frame": 1055
+        },
+        {
+          "word": "bhaari",
+          "start_frame": 1055,
+          "end_frame": 1067
+        },
+        {
+          "word": "steel",
+          "start_frame": 1067,
+          "end_frame": 1076
+        },
+        {
+          "word": "kulhadi",
+          "start_frame": 1076,
+          "end_frame": 1090
+        },
+        {
+          "word": "uthai",
+          "start_frame": 1090,
+          "end_frame": 1100
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 1100,
+          "end_frame": 1104
+        },
+        {
+          "word": "haath",
+          "start_frame": 1104,
+          "end_frame": 1113
+        },
+        {
+          "word": "dekho",
+          "start_frame": 1113,
+          "end_frame": 1123
+        },
+        {
+          "word": "kaanp",
+          "start_frame": 1123,
+          "end_frame": 1133
+        },
+        {
+          "word": "rahe",
+          "start_frame": 1133,
+          "end_frame": 1141
+        },
+        {
+          "word": "hain!",
+          "start_frame": 1141,
+          "end_frame": 1148
+        }
       ],
       "prop_state": "action_build",
-      "extra_props": [
-        {
-          "asset_id": "custom_alternator_toolbox",
-          "pos": [
-            0.92,
-            0.0,
-            -0.78
-          ],
-          "scale": 0.96,
-          "rot_y": -0.3
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Relax boss, mere paas ek purana truck ka alternator ready hai \u2014 jugaad is my middle name!"
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Kaante assistant ne bhaari steel kulhadi uthai \u2014 haath dekho kaanp rahe hain!"
     },
     {
       "id": "s11",
       "act": 3,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Mel ne copper coils spinning axle ke neeche bolt kar diye \u2014 full engineering vibes!",
-      "start_frame": 1318,
-      "end_frame": 1448,
-      "shot_type": "closeup_prop_action",
+      "text": "\u0935\u0939\u093e\u0901 employees \u0932\u0915\u0921\u093c\u0940 \u0915\u093e\u091f \u0930\u0939\u0947 \u0925\u0947 \u2014 \u0909\u0928\u094d\u0939\u0947\u0902 \u0915\u094d\u092f\u093e \u092a\u0924\u093e \u0915\u094d\u092f\u093e \u0939\u094b\u0928\u0947 \u0935\u093e\u0932\u093e \u0925\u093e!",
+      "start_frame": 1151,
+      "end_frame": 1270,
+      "shot_type": "medium_action",
       "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 1.08,
-      "pause_before_reveal": false,
-      "actors": [],
-      "sfx": "metal_saw",
-      "words": [
-        {
-          "word": "Mel",
-          "start_frame": 1318,
-          "end_frame": 1324
-        },
-        {
-          "word": "ne",
-          "start_frame": 1324,
-          "end_frame": 1328
-        },
-        {
-          "word": "copper",
-          "start_frame": 1328,
-          "end_frame": 1339
-        },
-        {
-          "word": "coils",
-          "start_frame": 1339,
-          "end_frame": 1348
-        },
-        {
-          "word": "spinning",
-          "start_frame": 1348,
-          "end_frame": 1363
-        },
-        {
-          "word": "axle",
-          "start_frame": 1363,
-          "end_frame": 1370
-        },
-        {
-          "word": "ke",
-          "start_frame": 1370,
-          "end_frame": 1374
-        },
-        {
-          "word": "neeche",
-          "start_frame": 1374,
-          "end_frame": 1385
-        },
-        {
-          "word": "bolt",
-          "start_frame": 1385,
-          "end_frame": 1392
-        },
-        {
-          "word": "kar",
-          "start_frame": 1392,
-          "end_frame": 1398
-        },
-        {
-          "word": "diye",
-          "start_frame": 1398,
-          "end_frame": 1405
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 1405,
-          "end_frame": 1409
-        },
-        {
-          "word": "full",
-          "start_frame": 1409,
-          "end_frame": 1416
-        },
-        {
-          "word": "engineering",
-          "start_frame": 1416,
-          "end_frame": 1436
-        },
-        {
-          "word": "vibes!",
-          "start_frame": 1436,
-          "end_frame": 1446
-        }
-      ],
-      "emphasis_words": [
-        "copper",
-        "axle"
-      ],
-      "prop_state": "action_build",
-      "subtitle_text": "Mel ne copper coils spinning axle ke neeche bolt kar diye \u2014 full engineering vibes!"
-    },
-    {
-      "id": "s12",
-      "act": 3,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Uska plan tha magnetic drag se brake karna \u2014 lekin kya hua, wahi toh maza aayega!",
-      "start_frame": 1450,
-      "end_frame": 1585,
-      "shot_type": "medium_action",
-      "target_id": "janitor",
-      "secondary_target_id": null,
-      "camera_scale": 1.05,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [
         {
-          "id": "janitor",
-          "anchor": "surface_left",
+          "id": "assistant",
+          "anchor": "prop_step",
           "facing": 1,
           "expression": "focused",
-          "pose": "hammering",
+          "pose": "chopping_axe",
           "mouth_mood": "positive",
           "gag_fx": "none",
           "count": 1,
           "visible": true
         }
       ],
-      "sfx": "pop",
+      "sfx": "wood_chop",
       "words": [
         {
-          "word": "Uska",
-          "start_frame": 1450,
-          "end_frame": 1459
+          "word": "Wahan",
+          "start_frame": 1151,
+          "end_frame": 1161
         },
         {
-          "word": "plan",
-          "start_frame": 1459,
-          "end_frame": 1467
+          "word": "employees",
+          "start_frame": 1161,
+          "end_frame": 1180
         },
         {
-          "word": "tha",
-          "start_frame": 1467,
-          "end_frame": 1473
+          "word": "lakdi",
+          "start_frame": 1180,
+          "end_frame": 1190
         },
         {
-          "word": "magnetic",
-          "start_frame": 1473,
-          "end_frame": 1489
+          "word": "kaat",
+          "start_frame": 1190,
+          "end_frame": 1198
         },
         {
-          "word": "drag",
-          "start_frame": 1489,
-          "end_frame": 1497
+          "word": "rahe",
+          "start_frame": 1198,
+          "end_frame": 1207
         },
         {
-          "word": "se",
-          "start_frame": 1497,
-          "end_frame": 1501
-        },
-        {
-          "word": "brake",
-          "start_frame": 1501,
-          "end_frame": 1512
-        },
-        {
-          "word": "karna",
-          "start_frame": 1512,
-          "end_frame": 1522
+          "word": "the",
+          "start_frame": 1207,
+          "end_frame": 1213
         },
         {
           "word": "\u2014",
-          "start_frame": 1522,
-          "end_frame": 1526
+          "start_frame": 1213,
+          "end_frame": 1217
         },
         {
-          "word": "lekin",
-          "start_frame": 1526,
-          "end_frame": 1536
+          "word": "unhe",
+          "start_frame": 1217,
+          "end_frame": 1225
         },
         {
           "word": "kya",
-          "start_frame": 1536,
-          "end_frame": 1542
+          "start_frame": 1225,
+          "end_frame": 1231
         },
         {
-          "word": "hua,",
-          "start_frame": 1542,
-          "end_frame": 1548
+          "word": "pata",
+          "start_frame": 1231,
+          "end_frame": 1239
         },
         {
-          "word": "wahi",
-          "start_frame": 1548,
-          "end_frame": 1556
+          "word": "kya",
+          "start_frame": 1239,
+          "end_frame": 1246
         },
         {
-          "word": "toh",
-          "start_frame": 1556,
-          "end_frame": 1563
+          "word": "hone",
+          "start_frame": 1246,
+          "end_frame": 1254
         },
         {
-          "word": "maza",
-          "start_frame": 1563,
-          "end_frame": 1571
+          "word": "wala",
+          "start_frame": 1254,
+          "end_frame": 1262
         },
         {
-          "word": "aayega!",
-          "start_frame": 1571,
-          "end_frame": 1583
+          "word": "tha!",
+          "start_frame": 1262,
+          "end_frame": 1268
         }
-      ],
-      "emphasis_words": [
-        "magnetic",
-        "brake"
       ],
       "prop_state": "action_build",
-      "extra_props": [
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Wahan employees lakdi kaat rahe the \u2014 unhe kya pata kya hone wala tha!"
+    },
+    {
+      "id": "s12",
+      "act": 3,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0927\u0921\u093c\u093e\u092e! \u090f\u0915 \u0924\u0947\u091c\u093c \u0906\u0935\u093e\u091c\u093c \u092a\u0942\u0930\u0940 hall \u092e\u0947\u0902 \u0917\u0942\u0901\u091c\u0940!",
+      "start_frame": 1273,
+      "end_frame": 1373,
+      "shot_type": "impact_shake",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": "ding",
+      "words": [
         {
-          "asset_id": "custom_alternator_toolbox",
-          "pos": [
-            0.92,
-            0.0,
-            -0.78
-          ],
-          "scale": 0.96,
-          "rot_y": -0.28
+          "word": "Dhadaam!",
+          "start_frame": 1273,
+          "end_frame": 1283
+        },
+        {
+          "word": "Ek",
+          "start_frame": 1307,
+          "end_frame": 1312
+        },
+        {
+          "word": "tez",
+          "start_frame": 1314,
+          "end_frame": 1323
+        },
+        {
+          "word": "awaaz",
+          "start_frame": 1325,
+          "end_frame": 1336
+        },
+        {
+          "word": "poori",
+          "start_frame": 1336,
+          "end_frame": 1345
+        },
+        {
+          "word": "hall",
+          "start_frame": 1345,
+          "end_frame": 1353
+        },
+        {
+          "word": "mein",
+          "start_frame": 1353,
+          "end_frame": 1357
+        },
+        {
+          "word": "goonji!",
+          "start_frame": 1357,
+          "end_frame": 1371
         }
       ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Uska plan tha magnetic drag se brake karna \u2014 lekin kya hua, wahi toh maza aayega!"
+      "prop_state": "tension_peak",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Dhadaam! Ek tez awaaz poori hall mein goonji!"
     },
     {
       "id": "s13",
       "act": 3,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Minutes baad freezing rain ne poore mohalle ka transformer uda diya \u2014 blast!",
-      "start_frame": 1588,
-      "end_frame": 1702,
-      "shot_type": "impact_shake",
-      "target_id": "shopper",
+      "text": "Assistant \u0928\u0947 \u0906\u0901\u0916\u0947\u0902 \u092c\u0902\u0926 \u0915\u0940\u0902 \u2014 \u0938\u094b\u091a\u093e \u0905\u092c \u0924\u094b \u0938\u0940\u0927\u093eyam hua!",
+      "start_frame": 1375,
+      "end_frame": 1475,
+      "shot_type": "medium_action",
+      "target_id": "assistant",
       "secondary_target_id": null,
-      "camera_scale": 1.14,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [
         {
-          "id": "shopper",
-          "anchor": "surface_left",
+          "id": "assistant",
+          "anchor": "prop_upper_beam",
           "facing": 1,
           "expression": "shocked",
-          "pose": "pointing",
+          "pose": "facepalm",
           "mouth_mood": "shocked",
-          "gag_fx": "sweat_drop",
+          "gag_fx": "none",
           "count": 1,
           "visible": true
         }
       ],
-      "sfx": "explosion_big",
+      "sfx": null,
       "words": [
         {
-          "word": "Minutes",
-          "start_frame": 1588,
-          "end_frame": 1600
-        },
-        {
-          "word": "baad",
-          "start_frame": 1600,
-          "end_frame": 1607
-        },
-        {
-          "word": "freezing",
-          "start_frame": 1607,
-          "end_frame": 1621
-        },
-        {
-          "word": "rain",
-          "start_frame": 1621,
-          "end_frame": 1629
+          "word": "Assistant",
+          "start_frame": 1375,
+          "end_frame": 1393
         },
         {
           "word": "ne",
-          "start_frame": 1629,
-          "end_frame": 1632
+          "start_frame": 1393,
+          "end_frame": 1397
         },
         {
-          "word": "poore",
-          "start_frame": 1632,
-          "end_frame": 1641
+          "word": "aankhein",
+          "start_frame": 1397,
+          "end_frame": 1413
         },
         {
-          "word": "mohalle",
-          "start_frame": 1641,
-          "end_frame": 1653
+          "word": "band",
+          "start_frame": 1413,
+          "end_frame": 1421
         },
         {
-          "word": "ka",
-          "start_frame": 1653,
-          "end_frame": 1657
-        },
-        {
-          "word": "transformer",
-          "start_frame": 1657,
-          "end_frame": 1676
-        },
-        {
-          "word": "uda",
-          "start_frame": 1676,
-          "end_frame": 1682
-        },
-        {
-          "word": "diya",
-          "start_frame": 1682,
-          "end_frame": 1689
+          "word": "kiye",
+          "start_frame": 1421,
+          "end_frame": 1429
         },
         {
           "word": "\u2014",
-          "start_frame": 1689,
-          "end_frame": 1692
+          "start_frame": 1429,
+          "end_frame": 1433
         },
         {
-          "word": "blast!",
-          "start_frame": 1692,
-          "end_frame": 1701
+          "word": "socha",
+          "start_frame": 1433,
+          "end_frame": 1443
+        },
+        {
+          "word": "ab",
+          "start_frame": 1443,
+          "end_frame": 1447
+        },
+        {
+          "word": "to",
+          "start_frame": 1447,
+          "end_frame": 1451
+        },
+        {
+          "word": "seedhaam",
+          "start_frame": 1451,
+          "end_frame": 1467
+        },
+        {
+          "word": "hua!",
+          "start_frame": 1467,
+          "end_frame": 1473
         }
-      ],
-      "emphasis_words": [
-        "blew",
-        "transformer"
       ],
       "prop_state": "tension_peak",
-      "lighting_override": "night_moon",
-      "extra_props": [
-        {
-          "asset_id": "custom_blackout_transformer_pole",
-          "pos": [
-            0.78,
-            0.0,
-            -0.88
-          ],
-          "scale": 0.95,
-          "rot_y": -0.25
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Minutes baad freezing rain ne poore mohalle ka transformer uda diya \u2014 blast!"
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Assistant ne aankhein band kiye \u2014 socha ab to seedhaam hua!"
     },
     {
       "id": "s14",
       "act": 3,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Aur mall ki lights? Ek pal bhi flicker nahi huin \u2014 bhai full power mode!",
-      "start_frame": 1704,
-      "end_frame": 1831,
-      "shot_type": "crane_cutaway",
+      "text": "\u090f\u0915 second \u2014 platform \u0928\u0940\u091a\u0947 \u0917\u093f\u0930\u0928\u0947 \u0932\u0917\u093e \u2014 \u0926\u093f\u0932 \u092e\u0941\u0901\u0939 \u0915\u094b \u0906 \u0917\u092f\u093e!",
+      "start_frame": 1477,
+      "end_frame": 1579,
+      "shot_type": "bullet_cam",
       "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 1.12,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [],
-      "sfx": "ding",
+      "sfx": "whoosh_fast",
       "words": [
         {
-          "word": "Aur",
-          "start_frame": 1704,
-          "end_frame": 1711
-        },
-        {
-          "word": "mall",
-          "start_frame": 1711,
-          "end_frame": 1720
-        },
-        {
-          "word": "ki",
-          "start_frame": 1720,
-          "end_frame": 1724
-        },
-        {
-          "word": "lights?",
-          "start_frame": 1724,
-          "end_frame": 1737
-        },
-        {
           "word": "Ek",
-          "start_frame": 1737,
-          "end_frame": 1742
+          "start_frame": 1477,
+          "end_frame": 1482
         },
         {
-          "word": "pal",
-          "start_frame": 1742,
-          "end_frame": 1748
-        },
-        {
-          "word": "bhi",
-          "start_frame": 1748,
-          "end_frame": 1755
-        },
-        {
-          "word": "flicker",
-          "start_frame": 1755,
-          "end_frame": 1770
-        },
-        {
-          "word": "nahi",
-          "start_frame": 1770,
-          "end_frame": 1779
-        },
-        {
-          "word": "huin",
-          "start_frame": 1779,
-          "end_frame": 1788
+          "word": "second",
+          "start_frame": 1482,
+          "end_frame": 1494
         },
         {
           "word": "\u2014",
-          "start_frame": 1788,
-          "end_frame": 1792
+          "start_frame": 1494,
+          "end_frame": 1498
         },
         {
-          "word": "bhai",
-          "start_frame": 1792,
-          "end_frame": 1801
+          "word": "platform",
+          "start_frame": 1498,
+          "end_frame": 1514
         },
         {
-          "word": "full",
-          "start_frame": 1801,
-          "end_frame": 1810
+          "word": "neeche",
+          "start_frame": 1514,
+          "end_frame": 1526
         },
         {
-          "word": "power",
-          "start_frame": 1810,
-          "end_frame": 1821
+          "word": "girne",
+          "start_frame": 1526,
+          "end_frame": 1536
         },
         {
-          "word": "mode!",
-          "start_frame": 1821,
-          "end_frame": 1830
+          "word": "laga",
+          "start_frame": 1536,
+          "end_frame": 1544
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 1544,
+          "end_frame": 1548
+        },
+        {
+          "word": "dil",
+          "start_frame": 1548,
+          "end_frame": 1554
+        },
+        {
+          "word": "muh",
+          "start_frame": 1554,
+          "end_frame": 1560
+        },
+        {
+          "word": "ko",
+          "start_frame": 1560,
+          "end_frame": 1564
+        },
+        {
+          "word": "aa",
+          "start_frame": 1564,
+          "end_frame": 1568
+        },
+        {
+          "word": "gaya!",
+          "start_frame": 1568,
+          "end_frame": 1577
         }
       ],
-      "emphasis_words": [
-        "never",
-        "flickered"
-      ],
       "prop_state": "tension_peak",
-      "lighting_override": "office_cool",
-      "subtitle_text": "Aur mall ki lights? Ek pal bhi flicker nahi huin \u2014 bhai full power mode!"
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Ek second \u2014 platform neeche girne laga \u2014 dil muh ko aa gaya!"
     },
     {
       "id": "s15",
-      "act": 3,
+      "act": 4,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Shoppers screaming wind tunnel se hote hue bhi andar ghus rahe the \u2014 koi nahi rukta!",
-      "start_frame": 1833,
-      "end_frame": 1967,
-      "shot_type": "dutch_twist",
-      "target_id": "shopper",
+      "text": "\u0926\u094b \u0907\u0902\u091a \u0917\u093f\u0930\u093e\u2026 \u0914\u0930 \u0920\u0915! \u092c\u093f\u0932\u094d\u0915\u0941\u0932 LOCK \u2014 \u091c\u093c\u092e\u0940\u0928 \u092a\u0930 \u091f\u0901\u0917\u093e \u0930\u0939\u093e!",
+      "start_frame": 1581,
+      "end_frame": 1735,
+      "shot_type": "impact_shake",
+      "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 1.24,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": "metal_saw",
+      "words": [
+        {
+          "word": "Do",
+          "start_frame": 1581,
+          "end_frame": 1587
+        },
+        {
+          "word": "inch",
+          "start_frame": 1587,
+          "end_frame": 1600
+        },
+        {
+          "word": "gira\u2026",
+          "start_frame": 1600,
+          "end_frame": 1612
+        },
+        {
+          "word": "aur",
+          "start_frame": 1612,
+          "end_frame": 1622
+        },
+        {
+          "word": "thak!",
+          "start_frame": 1622,
+          "end_frame": 1634
+        },
+        {
+          "word": "Bilkul",
+          "start_frame": 1634,
+          "end_frame": 1653
+        },
+        {
+          "word": "LOCK",
+          "start_frame": 1653,
+          "end_frame": 1666
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 1666,
+          "end_frame": 1672
+        },
+        {
+          "word": "zameen",
+          "start_frame": 1672,
+          "end_frame": 1691
+        },
+        {
+          "word": "par",
+          "start_frame": 1691,
+          "end_frame": 1700
+        },
+        {
+          "word": "taanga",
+          "start_frame": 1700,
+          "end_frame": 1719
+        },
+        {
+          "word": "raha!",
+          "start_frame": 1719,
+          "end_frame": 1732
+        }
+      ],
+      "prop_state": "twist_reveal",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Do inch gira\u2026 aur thak! Bilkul LOCK \u2014 zameen par taanga raha!"
+    },
+    {
+      "id": "s16",
+      "act": 4,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "Otis \u0928\u0947 chill \u0915\u0947 \u0938\u093e\u0925 \u092c\u094b\u0932\u093e \u2014 \u092b\u093f\u0915\u094d\u0930 \u0928\u0939\u0940\u0902 gentlemen, \u0938\u092c safe \u0939\u0948\u0902!",
+      "start_frame": 1737,
+      "end_frame": 1849,
+      "shot_type": "medium_action",
+      "target_id": "hero",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [
         {
-          "id": "shopper",
-          "anchor": "surface_left",
+          "id": "hero",
+          "anchor": "prop_deck",
           "facing": 1,
-          "expression": "focused",
-          "pose": "running",
-          "mouth_mood": "shocked",
-          "gag_fx": "sweat_drop",
+          "expression": "smug",
+          "pose": "smug_wink",
+          "mouth_mood": "positive",
+          "gag_fx": "speech_wink",
+          "count": 1,
+          "visible": true
+        }
+      ],
+      "sfx": "ding",
+      "words": [
+        {
+          "word": "Otis",
+          "start_frame": 1737,
+          "end_frame": 1746
+        },
+        {
+          "word": "ne",
+          "start_frame": 1746,
+          "end_frame": 1750
+        },
+        {
+          "word": "chill",
+          "start_frame": 1750,
+          "end_frame": 1760
+        },
+        {
+          "word": "ke",
+          "start_frame": 1760,
+          "end_frame": 1765
+        },
+        {
+          "word": "saath",
+          "start_frame": 1765,
+          "end_frame": 1775
+        },
+        {
+          "word": "bola",
+          "start_frame": 1775,
+          "end_frame": 1784
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 1784,
+          "end_frame": 1788
+        },
+        {
+          "word": "fikar",
+          "start_frame": 1788,
+          "end_frame": 1798
+        },
+        {
+          "word": "nahi",
+          "start_frame": 1798,
+          "end_frame": 1807
+        },
+        {
+          "word": "gentlemen,",
+          "start_frame": 1807,
+          "end_frame": 1826
+        },
+        {
+          "word": "sab",
+          "start_frame": 1826,
+          "end_frame": 1832
+        },
+        {
+          "word": "safe",
+          "start_frame": 1832,
+          "end_frame": 1841
+        },
+        {
+          "word": "hain!",
+          "start_frame": 1841,
+          "end_frame": 1849
+        }
+      ],
+      "prop_state": "twist_reveal",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Otis ne chill ke saath bola \u2014 fikar nahi gentlemen, sab safe hain!"
+    },
+    {
+      "id": "s17",
+      "act": 4,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0905\u092c \u0924\u094b \u092a\u0942\u0930\u0940 \u0926\u0941\u0928\u093f\u092f\u093e \u0928\u0947 Otis \u0915\u093e \u0926\u093f\u092e\u093e\u0917 \u0926\u0947\u0916\u093e \u2014 \u092f\u0947 genius \u0925\u093e \u092d\u093e\u0908!",
+      "start_frame": 1852,
+      "end_frame": 1963,
+      "shot_type": "two_shot_connected",
+      "target_id": "room_mid",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [
+        {
+          "id": "hero",
+          "anchor": "prop_deck",
+          "facing": 1,
+          "expression": "proud",
+          "pose": "cheering",
+          "mouth_mood": "positive",
+          "gag_fx": "none",
           "count": 1,
           "visible": true
         },
         {
-          "id": "shopper2",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "focused",
-          "pose": "running",
+          "id": "assistant",
+          "anchor": "prop_upper_beam",
+          "facing": 1,
+          "expression": "laughing",
+          "pose": "cheering",
           "mouth_mood": "positive",
           "gag_fx": "none",
           "count": 1,
@@ -1710,423 +1594,632 @@
       "sfx": "whoosh_fast",
       "words": [
         {
-          "word": "Shoppers",
-          "start_frame": 1833,
-          "end_frame": 1848
+          "word": "Ab",
+          "start_frame": 1852,
+          "end_frame": 1856
         },
         {
-          "word": "screaming",
-          "start_frame": 1848,
-          "end_frame": 1866
+          "word": "to",
+          "start_frame": 1856,
+          "end_frame": 1860
         },
         {
-          "word": "wind",
-          "start_frame": 1866,
-          "end_frame": 1873
+          "word": "poori",
+          "start_frame": 1860,
+          "end_frame": 1871
         },
         {
-          "word": "tunnel",
-          "start_frame": 1873,
-          "end_frame": 1885
+          "word": "duniya",
+          "start_frame": 1871,
+          "end_frame": 1884
         },
         {
-          "word": "se",
-          "start_frame": 1885,
+          "word": "ne",
+          "start_frame": 1884,
           "end_frame": 1888
         },
         {
-          "word": "hote",
+          "word": "Otis",
           "start_frame": 1888,
-          "end_frame": 1896
-        },
-        {
-          "word": "hue",
-          "start_frame": 1896,
-          "end_frame": 1902
-        },
-        {
-          "word": "bhi",
-          "start_frame": 1902,
-          "end_frame": 1908
-        },
-        {
-          "word": "andar",
-          "start_frame": 1908,
-          "end_frame": 1917
-        },
-        {
-          "word": "ghus",
-          "start_frame": 1917,
-          "end_frame": 1925
-        },
-        {
-          "word": "rahe",
-          "start_frame": 1925,
-          "end_frame": 1932
-        },
-        {
-          "word": "the",
-          "start_frame": 1932,
-          "end_frame": 1938
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 1938,
-          "end_frame": 1942
-        },
-        {
-          "word": "koi",
-          "start_frame": 1942,
-          "end_frame": 1948
-        },
-        {
-          "word": "nahi",
-          "start_frame": 1948,
-          "end_frame": 1955
-        },
-        {
-          "word": "rukta!",
-          "start_frame": 1955,
-          "end_frame": 1965
-        }
-      ],
-      "emphasis_words": [
-        "pushing",
-        "tunnel"
-      ],
-      "prop_state": "tension_peak",
-      "extra_props": [
-        {
-          "asset_id": "custom_black_friday_crowd",
-          "pos": [
-            0.0,
-            0.0,
-            -0.92
-          ],
-          "scale": 0.96,
-          "rot_y": 0.0
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Shoppers screaming wind tunnel se hote hue bhi andar ghus rahe the \u2014 koi nahi rukta!"
-    },
-    {
-      "id": "s16",
-      "act": 3,
-      "voice": "character_skeptic",
-      "speaker_id": "shopper",
-      "text": "Koi mera discounted toaster blackout mein nahi le jaayega \u2014 ye toh war ho gaya!",
-      "start_frame": 1972,
-      "end_frame": 2088,
-      "shot_type": "closeup_head",
-      "target_id": "shopper",
-      "secondary_target_id": null,
-      "camera_scale": 1.0,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "shopper",
-          "anchor": "room_left",
-          "facing": 1,
-          "expression": "angry",
-          "pose": "lifting_overhead",
-          "mouth_mood": "negative",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "vine_boom",
-      "words": [
-        {
-          "word": "Koi",
-          "start_frame": 1972,
-          "end_frame": 1977
-        },
-        {
-          "word": "mera",
-          "start_frame": 1977,
-          "end_frame": 1984
-        },
-        {
-          "word": "discounted",
-          "start_frame": 1984,
-          "end_frame": 2002
-        },
-        {
-          "word": "toaster",
-          "start_frame": 2002,
-          "end_frame": 2014
-        },
-        {
-          "word": "blackout",
-          "start_frame": 2014,
-          "end_frame": 2028
-        },
-        {
-          "word": "mein",
-          "start_frame": 2028,
-          "end_frame": 2035
-        },
-        {
-          "word": "nahi",
-          "start_frame": 2035,
-          "end_frame": 2042
-        },
-        {
-          "word": "le",
-          "start_frame": 2042,
-          "end_frame": 2046
-        },
-        {
-          "word": "jaayega",
-          "start_frame": 2046,
-          "end_frame": 2058
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 2058,
-          "end_frame": 2062
-        },
-        {
-          "word": "ye",
-          "start_frame": 2062,
-          "end_frame": 2065
-        },
-        {
-          "word": "toh",
-          "start_frame": 2065,
-          "end_frame": 2070
-        },
-        {
-          "word": "war",
-          "start_frame": 2070,
-          "end_frame": 2076
-        },
-        {
-          "word": "ho",
-          "start_frame": 2076,
-          "end_frame": 2079
-        },
-        {
-          "word": "gaya!",
-          "start_frame": 2079,
-          "end_frame": 2086
-        }
-      ],
-      "emphasis_words": [
-        "discounted",
-        "blackout"
-      ],
-      "prop_state": "tension_peak",
-      "hide_hero_prop": true,
-      "subtitle_text": "Koi mera discounted toaster blackout mein nahi le jaayega \u2014 ye toh war ho gaya!"
-    },
-    {
-      "id": "s17",
-      "act": 4,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Floor ke neeche Mel ka accidental generator roar kar raha tha \u2014 like a lion!",
-      "start_frame": 2093,
-      "end_frame": 2207,
-      "shot_type": "crane_cutaway",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 1.12,
-      "pause_before_reveal": false,
-      "actors": [],
-      "sfx": "dramatic_sting",
-      "words": [
-        {
-          "word": "Floor",
-          "start_frame": 2093,
-          "end_frame": 2102
-        },
-        {
-          "word": "ke",
-          "start_frame": 2102,
-          "end_frame": 2106
-        },
-        {
-          "word": "neeche",
-          "start_frame": 2106,
-          "end_frame": 2116
-        },
-        {
-          "word": "Mel",
-          "start_frame": 2116,
-          "end_frame": 2122
+          "end_frame": 1897
         },
         {
           "word": "ka",
-          "start_frame": 2122,
-          "end_frame": 2125
+          "start_frame": 1897,
+          "end_frame": 1902
         },
         {
-          "word": "accidental",
-          "start_frame": 2125,
-          "end_frame": 2143
+          "word": "dimaag",
+          "start_frame": 1902,
+          "end_frame": 1915
         },
         {
-          "word": "generator",
-          "start_frame": 2143,
-          "end_frame": 2160
-        },
-        {
-          "word": "roar",
-          "start_frame": 2160,
-          "end_frame": 2167
-        },
-        {
-          "word": "kar",
-          "start_frame": 2167,
-          "end_frame": 2172
-        },
-        {
-          "word": "raha",
-          "start_frame": 2172,
-          "end_frame": 2180
-        },
-        {
-          "word": "tha",
-          "start_frame": 2180,
-          "end_frame": 2185
+          "word": "dekha",
+          "start_frame": 1915,
+          "end_frame": 1925
         },
         {
           "word": "\u2014",
-          "start_frame": 2185,
-          "end_frame": 2189
+          "start_frame": 1925,
+          "end_frame": 1930
         },
         {
-          "word": "like",
-          "start_frame": 2189,
-          "end_frame": 2196
+          "word": "ye",
+          "start_frame": 1930,
+          "end_frame": 1934
         },
         {
-          "word": "a",
-          "start_frame": 2196,
-          "end_frame": 2199
+          "word": "genius",
+          "start_frame": 1934,
+          "end_frame": 1947
         },
         {
-          "word": "lion!",
-          "start_frame": 2199,
-          "end_frame": 2207
+          "word": "tha",
+          "start_frame": 1947,
+          "end_frame": 1954
+        },
+        {
+          "word": "bhai!",
+          "start_frame": 1954,
+          "end_frame": 1962
         }
       ],
-      "emphasis_words": [
-        "accidental",
-        "generator"
-      ],
       "prop_state": "twist_reveal",
-      "subtitle_text": "Floor ke neeche Mel ka accidental generator roar kar raha tha \u2014 like a lion!"
+      "world_fx": {
+        "train_move": true,
+        "buckle_wave": 0.2,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Ab to poori duniya ne Otis ka dimaag dekha \u2014 ye genius tha bhai!"
     },
     {
       "id": "s18",
       "act": 4,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Wind pressure aur footsteps milkar copper coils ko nonstop ghumaa rahe the!",
-      "start_frame": 2210,
-      "end_frame": 2323,
-      "shot_type": "closeup_prop_action",
-      "target_id": "hero_prop",
+      "text": "\u0932\u094b\u0917 \u0938\u094b\u091a \u092e\u0947\u0902 \u092a\u0921\u093c \u0917\u090f \u2014 \u092f\u0947 \u0906\u0926\u092e\u0940 elevator \u0915\u094b safe \u0915\u0948\u0938\u0947 \u092c\u0928\u093e \u092a\u093e\u092f\u093e?",
+      "start_frame": 1966,
+      "end_frame": 2086,
+      "shot_type": "prop_rig",
+      "target_id": "prop_rig",
       "secondary_target_id": null,
-      "camera_scale": 1.06,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [],
-      "sfx": "whoosh",
+      "sfx": "paper_flip",
       "words": [
         {
-          "word": "Wind",
-          "start_frame": 2210,
-          "end_frame": 2217
+          "word": "Log",
+          "start_frame": 1966,
+          "end_frame": 1972
         },
         {
-          "word": "pressure",
-          "start_frame": 2217,
-          "end_frame": 2229
+          "word": "soch",
+          "start_frame": 1972,
+          "end_frame": 1981
         },
         {
-          "word": "aur",
-          "start_frame": 2231,
-          "end_frame": 2235
+          "word": "mein",
+          "start_frame": 1981,
+          "end_frame": 1989
         },
         {
-          "word": "footsteps",
-          "start_frame": 2236,
-          "end_frame": 2251
+          "word": "pad",
+          "start_frame": 1989,
+          "end_frame": 1996
         },
         {
-          "word": "milkar",
-          "start_frame": 2251,
-          "end_frame": 2261
+          "word": "gaye",
+          "start_frame": 1996,
+          "end_frame": 2004
         },
         {
-          "word": "copper",
-          "start_frame": 2261,
-          "end_frame": 2271
+          "word": "\u2014",
+          "start_frame": 2004,
+          "end_frame": 2008
         },
         {
-          "word": "coils",
-          "start_frame": 2271,
-          "end_frame": 2281
+          "word": "ye",
+          "start_frame": 2008,
+          "end_frame": 2013
+        },
+        {
+          "word": "aadmi",
+          "start_frame": 2013,
+          "end_frame": 2024
+        },
+        {
+          "word": "elevator",
+          "start_frame": 2024,
+          "end_frame": 2041
         },
         {
           "word": "ko",
-          "start_frame": 2281,
-          "end_frame": 2285
+          "start_frame": 2041,
+          "end_frame": 2045
         },
         {
-          "word": "nonstop",
-          "start_frame": 2285,
-          "end_frame": 2301
+          "word": "safe",
+          "start_frame": 2045,
+          "end_frame": 2054
         },
         {
-          "word": "ghumaa",
-          "start_frame": 2301,
-          "end_frame": 2309
+          "word": "kaise",
+          "start_frame": 2054,
+          "end_frame": 2064
         },
         {
-          "word": "rahe",
-          "start_frame": 2309,
-          "end_frame": 2314
+          "word": "bana",
+          "start_frame": 2064,
+          "end_frame": 2073
         },
         {
-          "word": "the!",
-          "start_frame": 2315,
-          "end_frame": 2322
+          "word": "paaya?",
+          "start_frame": 2073,
+          "end_frame": 2084
         }
       ],
-      "emphasis_words": [
-        "footsteps",
-        "coils"
-      ],
       "prop_state": "mechanism_closeup",
-      "subtitle_text": "Wind pressure aur footsteps milkar copper coils ko nonstop ghumaa rahe the!"
+      "world_fx": {
+        "train_move": true,
+        "buckle_wave": 0.2,
+        "cutaway_alpha": 0.0
+      },
+      "rig": {
+        "type": "newspaper",
+        "paper_name": "DAILY HERALD",
+        "headline": "ALL SAFE!",
+        "subhead": "OTIS BRAKE WORKS",
+        "illustration": "elevator_safe"
+      },
+      "subtitle_text": "Log soch mein pad gaye \u2014 ye aadmi elevator ko safe kaise bana paaya?"
     },
     {
       "id": "s19",
-      "act": 4,
+      "act": 5,
       "voice": "narrator",
       "speaker_id": null,
-      "text": "Surplus voltage backward flow hua chaar sau gharon mein \u2014 free bijli ka plan!",
-      "start_frame": 2325,
-      "end_frame": 2442,
-      "shot_type": "medium_action",
-      "target_id": "janitor",
+      "text": "\u0905\u0938\u0932\u0940 magic \u091b\u0941\u092a\u093e \u0925\u093e \u2014 elevator \u0915\u0940 \u091b\u0924 \u0915\u0947 \u0905\u0902\u0926\u0930!",
+      "start_frame": 2094,
+      "end_frame": 2181,
+      "shot_type": "closeup_prop_action",
+      "target_id": "hero_prop",
       "secondary_target_id": null,
-      "camera_scale": 1.12,
+      "camera_scale": 1.25,
+      "pause_before_reveal": true,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Asli",
+          "start_frame": 2094,
+          "end_frame": 2102
+        },
+        {
+          "word": "magic",
+          "start_frame": 2102,
+          "end_frame": 2113
+        },
+        {
+          "word": "chhupa",
+          "start_frame": 2113,
+          "end_frame": 2125
+        },
+        {
+          "word": "tha",
+          "start_frame": 2125,
+          "end_frame": 2131
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 2131,
+          "end_frame": 2135
+        },
+        {
+          "word": "elevator",
+          "start_frame": 2135,
+          "end_frame": 2151
+        },
+        {
+          "word": "ki",
+          "start_frame": 2151,
+          "end_frame": 2155
+        },
+        {
+          "word": "chhat",
+          "start_frame": 2155,
+          "end_frame": 2165
+        },
+        {
+          "word": "ke",
+          "start_frame": 2165,
+          "end_frame": 2169
+        },
+        {
+          "word": "andar!",
+          "start_frame": 2169,
+          "end_frame": 2179
+        }
+      ],
+      "prop_state": "mechanism_closeup",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      },
+      "rig": {
+        "type": "cutaway_reveal",
+        "start_open": 0.0,
+        "end_open": 1.0,
+        "mode": "shell_peel"
+      },
+      "subtitle_text": "Asli magic chhupa tha \u2014 elevator ki chhat ke andar!"
+    },
+    {
+      "id": "s20",
+      "act": 5,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0930\u0938\u094d\u0938\u0940 \u0915\u0947 \u0928\u0940\u091a\u0947 \u090f\u0915 stiff metal spring \u092c\u0948\u0920\u093e \u0925\u093e \u2014 \u091c\u0948\u0938\u0947 sleeping bomb!",
+      "start_frame": 2184,
+      "end_frame": 2295,
+      "shot_type": "medium_action",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Rassi",
+          "start_frame": 2184,
+          "end_frame": 2193
+        },
+        {
+          "word": "ke",
+          "start_frame": 2193,
+          "end_frame": 2197
+        },
+        {
+          "word": "neeche",
+          "start_frame": 2197,
+          "end_frame": 2208
+        },
+        {
+          "word": "ek",
+          "start_frame": 2208,
+          "end_frame": 2212
+        },
+        {
+          "word": "stiff",
+          "start_frame": 2212,
+          "end_frame": 2222
+        },
+        {
+          "word": "metal",
+          "start_frame": 2222,
+          "end_frame": 2231
+        },
+        {
+          "word": "spring",
+          "start_frame": 2231,
+          "end_frame": 2242
+        },
+        {
+          "word": "baitha",
+          "start_frame": 2242,
+          "end_frame": 2254
+        },
+        {
+          "word": "tha",
+          "start_frame": 2254,
+          "end_frame": 2259
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 2259,
+          "end_frame": 2263
+        },
+        {
+          "word": "jaise",
+          "start_frame": 2263,
+          "end_frame": 2273
+        },
+        {
+          "word": "sleeping",
+          "start_frame": 2273,
+          "end_frame": 2288
+        },
+        {
+          "word": "bomb!",
+          "start_frame": 2288,
+          "end_frame": 2295
+        }
+      ],
+      "prop_state": "mechanism_closeup",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      },
+      "subtitle_text": "Rassi ke neeche ek stiff metal spring baitha tha \u2014 jaise sleeping bomb!"
+    },
+    {
+      "id": "s21",
+      "act": 5,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u091c\u092c \u0924\u0915 \u0930\u0938\u094d\u0938\u0940 \u091f\u093e\u0907\u091f \u0925\u0940, \u0935\u094b spring \u0926\u094b\u0928\u094b\u0902 brakes \u0915\u094b \u0916\u0941\u0932\u093e \u0930\u0916\u0924\u093e \u0925\u093e\u0964",
+      "start_frame": 2298,
+      "end_frame": 2412,
+      "shot_type": "crane_cutaway",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": null,
+      "words": [
+        {
+          "word": "Jab",
+          "start_frame": 2298,
+          "end_frame": 2303
+        },
+        {
+          "word": "tak",
+          "start_frame": 2303,
+          "end_frame": 2310
+        },
+        {
+          "word": "rassi",
+          "start_frame": 2310,
+          "end_frame": 2320
+        },
+        {
+          "word": "tight",
+          "start_frame": 2320,
+          "end_frame": 2329
+        },
+        {
+          "word": "thi,",
+          "start_frame": 2330,
+          "end_frame": 2338
+        },
+        {
+          "word": "wo",
+          "start_frame": 2344,
+          "end_frame": 2350
+        },
+        {
+          "word": "spring",
+          "start_frame": 2350,
+          "end_frame": 2360
+        },
+        {
+          "word": "dono",
+          "start_frame": 2360,
+          "end_frame": 2369
+        },
+        {
+          "word": "brakes",
+          "start_frame": 2369,
+          "end_frame": 2380
+        },
+        {
+          "word": "ko",
+          "start_frame": 2380,
+          "end_frame": 2384
+        },
+        {
+          "word": "khula",
+          "start_frame": 2384,
+          "end_frame": 2393
+        },
+        {
+          "word": "rakhta",
+          "start_frame": 2393,
+          "end_frame": 2403
+        },
+        {
+          "word": "tha.",
+          "start_frame": 2403,
+          "end_frame": 2410
+        }
+      ],
+      "prop_state": "mechanism_closeup",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      },
+      "subtitle_text": "Jab tak rassi tight thi, wo spring dono brakes ko khula rakhta tha."
+    },
+    {
+      "id": "s22",
+      "act": 5,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0914\u0930 \u0930\u0938\u094d\u0938\u0940 \u0915\u091f\u0940? Spring instantly flat \u2014 \u090f\u0915 \u0938\u0947\u0915\u0902\u0921 \u092e\u0947\u0902!",
+      "start_frame": 2415,
+      "end_frame": 2529,
+      "shot_type": "prop_rig",
+      "target_id": "prop_rig",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": "whoosh_fast",
+      "words": [
+        {
+          "word": "Aur",
+          "start_frame": 2415,
+          "end_frame": 2422
+        },
+        {
+          "word": "rassi",
+          "start_frame": 2422,
+          "end_frame": 2435
+        },
+        {
+          "word": "kati?",
+          "start_frame": 2435,
+          "end_frame": 2445
+        },
+        {
+          "word": "Spring",
+          "start_frame": 2445,
+          "end_frame": 2461
+        },
+        {
+          "word": "instantly",
+          "start_frame": 2461,
+          "end_frame": 2483
+        },
+        {
+          "word": "flat",
+          "start_frame": 2483,
+          "end_frame": 2494
+        },
+        {
+          "word": "\u2014",
+          "start_frame": 2494,
+          "end_frame": 2499
+        },
+        {
+          "word": "ek",
+          "start_frame": 2499,
+          "end_frame": 2504
+        },
+        {
+          "word": "second",
+          "start_frame": 2504,
+          "end_frame": 2519
+        },
+        {
+          "word": "mein!",
+          "start_frame": 2519,
+          "end_frame": 2529
+        }
+      ],
+      "prop_state": "mechanism_closeup",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      },
+      "rig": {
+        "type": "diagram_card",
+        "style": "blueprint",
+        "title": "OTIS SAFETY BRAKE",
+        "left_label": "ROPE TIGHT = OPEN",
+        "right_label": "ROPE SNAPS = LOCKED",
+        "diagram_kind": "otis_brake"
+      },
+      "subtitle_text": "Aur rassi kati? Spring instantly flat \u2014 ek second mein!"
+    },
+    {
+      "id": "s23",
+      "act": 5,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u0932\u094b\u0939\u0947 \u0915\u0947 \u0926\u093e\u0901\u0924 sideways \u091c\u093e\u0915\u0930 \u0938\u0940\u0927\u0947 rails \u0915\u0940 notches \u092e\u0947\u0902 \u091c\u093e\u092e!",
+      "start_frame": 2532,
+      "end_frame": 2640,
+      "shot_type": "impact_shake",
+      "target_id": "hero_prop",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
+      "pause_before_reveal": false,
+      "actors": [],
+      "sfx": "metal_saw",
+      "words": [
+        {
+          "word": "Lohe",
+          "start_frame": 2532,
+          "end_frame": 2540
+        },
+        {
+          "word": "ke",
+          "start_frame": 2540,
+          "end_frame": 2544
+        },
+        {
+          "word": "daant",
+          "start_frame": 2544,
+          "end_frame": 2554
+        },
+        {
+          "word": "sideways",
+          "start_frame": 2554,
+          "end_frame": 2571
+        },
+        {
+          "word": "jaakar",
+          "start_frame": 2571,
+          "end_frame": 2583
+        },
+        {
+          "word": "seedha",
+          "start_frame": 2588,
+          "end_frame": 2598
+        },
+        {
+          "word": "rails",
+          "start_frame": 2598,
+          "end_frame": 2608
+        },
+        {
+          "word": "ki",
+          "start_frame": 2608,
+          "end_frame": 2612
+        },
+        {
+          "word": "notches",
+          "start_frame": 2613,
+          "end_frame": 2625
+        },
+        {
+          "word": "mein",
+          "start_frame": 2625,
+          "end_frame": 2629
+        },
+        {
+          "word": "jam!",
+          "start_frame": 2629,
+          "end_frame": 2639
+        }
+      ],
+      "prop_state": "twist_reveal",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 1.0
+      },
+      "subtitle_text": "Lohe ke daant sideways jaakar seedha rails ki notches mein jam!"
+    },
+    {
+      "id": "s24",
+      "act": 5,
+      "voice": "narrator",
+      "speaker_id": null,
+      "text": "\u092c\u0938 \u0907\u0924\u0928\u0940 \u0938\u0940 brake \u2014 \u0914\u0930 \u0939\u092e\u093e\u0930\u0947 \u0932\u093f\u090f skyscrapers \u0915\u093e \u091c\u093c\u092e\u093e\u0928\u093e unlock \u0939\u094b \u0917\u092f\u093e!",
+      "start_frame": 2642,
+      "end_frame": 2792,
+      "shot_type": "two_shot_connected",
+      "target_id": "hero",
+      "secondary_target_id": null,
+      "camera_scale": 1.25,
       "pause_before_reveal": false,
       "actors": [
         {
-          "id": "janitor",
-          "anchor": "surface_left",
+          "id": "hero",
+          "anchor": "prop_deck",
           "facing": 1,
           "expression": "proud",
-          "pose": "pointing",
+          "pose": "idle",
           "mouth_mood": "positive",
-          "gag_fx": "none",
+          "gag_fx": "eye_glint",
           "count": 1,
           "visible": true
         }
@@ -2134,680 +2227,96 @@
       "sfx": "ding",
       "words": [
         {
-          "word": "Surplus",
-          "start_frame": 2325,
-          "end_frame": 2338
+          "word": "Bas",
+          "start_frame": 2642,
+          "end_frame": 2648
         },
         {
-          "word": "voltage",
-          "start_frame": 2338,
-          "end_frame": 2351
+          "word": "itni",
+          "start_frame": 2648,
+          "end_frame": 2657
         },
         {
-          "word": "backward",
-          "start_frame": 2351,
-          "end_frame": 2365
-        },
-        {
-          "word": "flow",
-          "start_frame": 2365,
-          "end_frame": 2373
-        },
-        {
-          "word": "hua",
-          "start_frame": 2373,
-          "end_frame": 2378
-        },
-        {
-          "word": "chaar",
-          "start_frame": 2378,
-          "end_frame": 2387
-        },
-        {
-          "word": "sau",
-          "start_frame": 2387,
-          "end_frame": 2393
-        },
-        {
-          "word": "gharon",
-          "start_frame": 2393,
-          "end_frame": 2404
-        },
-        {
-          "word": "mein",
-          "start_frame": 2404,
-          "end_frame": 2411
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 2411,
-          "end_frame": 2415
-        },
-        {
-          "word": "free",
-          "start_frame": 2415,
-          "end_frame": 2422
-        },
-        {
-          "word": "bijli",
-          "start_frame": 2422,
-          "end_frame": 2431
-        },
-        {
-          "word": "ka",
-          "start_frame": 2431,
-          "end_frame": 2435
-        },
-        {
-          "word": "plan!",
-          "start_frame": 2435,
-          "end_frame": 2442
-        }
-      ],
-      "emphasis_words": [
-        "four",
-        "hundred"
-      ],
-      "prop_state": "mechanism_closeup",
-      "extra_props": [
-        {
-          "asset_id": "custom_suburban_grid_diorama",
-          "pos": [
-            0.76,
-            0.0,
-            -0.92
-          ],
-          "scale": 0.9,
-          "rot_y": -0.24
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Surplus voltage backward flow hua chaar sau gharon mein \u2014 free bijli ka plan!"
-    },
-    {
-      "id": "s20",
-      "act": 4,
-      "voice": "character_boss",
-      "speaker_id": "manager",
-      "text": "Arey bhai, tu bargain hunters ko giant hamster bana diya kya?",
-      "start_frame": 2447,
-      "end_frame": 2549,
-      "shot_type": "two_shot_connected",
-      "target_id": "manager",
-      "secondary_target_id": null,
-      "camera_scale": 1.12,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "manager",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "shocked",
-          "pose": "facepalm",
-          "mouth_mood": "shocked",
-          "gag_fx": "sweat_drop",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "janitor",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "smug",
-          "pose": "smug_wink",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "record_scratch",
-      "words": [
-        {
-          "word": "Arey",
-          "start_frame": 2447,
-          "end_frame": 2454
-        },
-        {
-          "word": "bhai,",
-          "start_frame": 2454,
-          "end_frame": 2463
-        },
-        {
-          "word": "tu",
-          "start_frame": 2464,
-          "end_frame": 2468
-        },
-        {
-          "word": "bargain",
-          "start_frame": 2469,
-          "end_frame": 2483
-        },
-        {
-          "word": "hunters",
-          "start_frame": 2483,
-          "end_frame": 2498
-        },
-        {
-          "word": "ko",
-          "start_frame": 2498,
-          "end_frame": 2502
-        },
-        {
-          "word": "giant",
-          "start_frame": 2502,
-          "end_frame": 2513
-        },
-        {
-          "word": "hamster",
-          "start_frame": 2513,
-          "end_frame": 2525
-        },
-        {
-          "word": "bana",
-          "start_frame": 2525,
-          "end_frame": 2532
-        },
-        {
-          "word": "diya",
-          "start_frame": 2532,
-          "end_frame": 2539
-        },
-        {
-          "word": "kya?",
-          "start_frame": 2539,
-          "end_frame": 2546
-        }
-      ],
-      "emphasis_words": [
-        "giant",
-        "hamsters"
-      ],
-      "prop_state": "mechanism_closeup",
-      "extra_props": [
-        {
-          "asset_id": "custom_suburban_grid_diorama",
-          "pos": [
-            0.0,
-            0.0,
-            -1.25
-          ],
-          "scale": 0.85,
-          "rot_y": 0.0
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Arey bhai, tu bargain hunters ko giant hamster bana diya kya?"
-    },
-    {
-      "id": "s21",
-      "act": 4,
-      "voice": "character_guard",
-      "speaker_id": "janitor",
-      "text": "Unko free cardio, humein free power \u2014 sabse badhiya business model!",
-      "start_frame": 2554,
-      "end_frame": 2661,
-      "shot_type": "closeup_head",
-      "target_id": "janitor",
-      "secondary_target_id": null,
-      "camera_scale": 1.0,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "janitor",
-          "anchor": "room_left",
-          "facing": 1,
-          "expression": "laughing",
-          "pose": "laughing_point",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "pop",
-      "words": [
-        {
-          "word": "Unko",
-          "start_frame": 2554,
-          "end_frame": 2561
-        },
-        {
-          "word": "free",
-          "start_frame": 2561,
-          "end_frame": 2569
-        },
-        {
-          "word": "cardio,",
-          "start_frame": 2569,
-          "end_frame": 2581
-        },
-        {
-          "word": "humein",
-          "start_frame": 2581,
-          "end_frame": 2592
-        },
-        {
-          "word": "free",
-          "start_frame": 2592,
-          "end_frame": 2600
-        },
-        {
-          "word": "power",
-          "start_frame": 2600,
-          "end_frame": 2609
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 2609,
-          "end_frame": 2613
-        },
-        {
-          "word": "sabse",
-          "start_frame": 2613,
-          "end_frame": 2623
-        },
-        {
-          "word": "badhiya",
-          "start_frame": 2623,
-          "end_frame": 2636
-        },
-        {
-          "word": "business",
-          "start_frame": 2636,
-          "end_frame": 2652
-        },
-        {
-          "word": "model!",
-          "start_frame": 2652,
+          "word": "si",
+          "start_frame": 2657,
           "end_frame": 2661
-        }
-      ],
-      "emphasis_words": [
-        "cardio",
-        "power"
-      ],
-      "prop_state": "mechanism_closeup",
-      "hide_hero_prop": true,
-      "subtitle_text": "Unko free cardio, humein free power \u2014 sabse badhiya business model!"
-    },
-    {
-      "id": "s22",
-      "act": 4,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Agla mahine utility ne refund ka check bheja \u2014 paisa wapas! Shocked everyone!",
-      "start_frame": 2666,
-      "end_frame": 2807,
-      "shot_type": "medium_action",
-      "target_id": "manager",
-      "secondary_target_id": null,
-      "camera_scale": 1.12,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "manager",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "proud",
-          "pose": "cheering",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "cash_rustle",
-      "words": [
-        {
-          "word": "Agla",
-          "start_frame": 2666,
-          "end_frame": 2675
         },
         {
-          "word": "mahine",
-          "start_frame": 2675,
-          "end_frame": 2688
+          "word": "brake",
+          "start_frame": 2661,
+          "end_frame": 2672
         },
         {
-          "word": "utility",
-          "start_frame": 2688,
-          "end_frame": 2703
+          "word": "\u2014",
+          "start_frame": 2672,
+          "end_frame": 2676
         },
         {
-          "word": "ne",
-          "start_frame": 2703,
-          "end_frame": 2707
+          "word": "aur",
+          "start_frame": 2676,
+          "end_frame": 2682
         },
         {
-          "word": "refund",
-          "start_frame": 2707,
-          "end_frame": 2720
+          "word": "humare",
+          "start_frame": 2682,
+          "end_frame": 2695
+        },
+        {
+          "word": "liye",
+          "start_frame": 2695,
+          "end_frame": 2704
+        },
+        {
+          "word": "skyscrapers",
+          "start_frame": 2704,
+          "end_frame": 2727
         },
         {
           "word": "ka",
-          "start_frame": 2720,
-          "end_frame": 2725
+          "start_frame": 2727,
+          "end_frame": 2731
         },
         {
-          "word": "check",
-          "start_frame": 2725,
-          "end_frame": 2736
+          "word": "zamaana",
+          "start_frame": 2731,
+          "end_frame": 2746
         },
         {
-          "word": "bheja",
-          "start_frame": 2736,
-          "end_frame": 2747
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 2747,
-          "end_frame": 2751
-        },
-        {
-          "word": "paisa",
-          "start_frame": 2751,
-          "end_frame": 2762
-        },
-        {
-          "word": "wapas!",
-          "start_frame": 2762,
-          "end_frame": 2773
-        },
-        {
-          "word": "Shocked",
-          "start_frame": 2773,
-          "end_frame": 2788
-        },
-        {
-          "word": "everyone!",
-          "start_frame": 2788,
-          "end_frame": 2805
-        }
-      ],
-      "emphasis_words": [
-        "refund",
-        "check"
-      ],
-      "prop_state": "mechanism_closeup",
-      "extra_props": [
-        {
-          "asset_id": "custom_utility_refund_check",
-          "pos": [
-            0.76,
-            0.0,
-            -0.92
-          ],
-          "scale": 0.88,
-          "rot_y": -0.24
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Agla mahine utility ne refund ka check bheja \u2014 paisa wapas! Shocked everyone!"
-    },
-    {
-      "id": "s23",
-      "act": 5,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Ab mall har weekend holiday sale karta hai \u2014 revolving door festival!",
-      "start_frame": 2810,
-      "end_frame": 2918,
-      "shot_type": "lateral_track",
-      "target_id": "hero_prop",
-      "secondary_target_id": null,
-      "camera_scale": 1.14,
-      "pause_before_reveal": false,
-      "actors": [],
-      "sfx": "whoosh",
-      "words": [
-        {
-          "word": "Ab",
-          "start_frame": 2810,
-          "end_frame": 2814
-        },
-        {
-          "word": "mall",
-          "start_frame": 2814,
-          "end_frame": 2821
-        },
-        {
-          "word": "har",
-          "start_frame": 2821,
-          "end_frame": 2827
-        },
-        {
-          "word": "weekend",
-          "start_frame": 2827,
-          "end_frame": 2840
-        },
-        {
-          "word": "holiday",
-          "start_frame": 2840,
-          "end_frame": 2853
-        },
-        {
-          "word": "sale",
-          "start_frame": 2853,
-          "end_frame": 2860
-        },
-        {
-          "word": "karta",
-          "start_frame": 2860,
-          "end_frame": 2870
-        },
-        {
-          "word": "hai",
-          "start_frame": 2870,
-          "end_frame": 2875
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 2875,
-          "end_frame": 2879
-        },
-        {
-          "word": "revolving",
-          "start_frame": 2879,
-          "end_frame": 2896
-        },
-        {
-          "word": "door",
-          "start_frame": 2896,
-          "end_frame": 2903
-        },
-        {
-          "word": "festival!",
-          "start_frame": 2903,
-          "end_frame": 2918
-        }
-      ],
-      "emphasis_words": [
-        "holiday",
-        "weekend"
-      ],
-      "prop_state": "mechanism_closeup",
-      "lighting_override": "golden",
-      "subtitle_text": "Ab mall har weekend holiday sale karta hai \u2014 revolving door festival!"
-    },
-    {
-      "id": "s24",
-      "act": 5,
-      "voice": "narrator",
-      "speaker_id": null,
-      "text": "Pata chala green energy kya hoti hai \u2014 saste toaster pe chalti hai! Viral ho ja bhai!",
-      "start_frame": 2931,
-      "end_frame": 3154,
-      "shot_type": "impact_shake",
-      "target_id": "janitor",
-      "secondary_target_id": null,
-      "camera_scale": 1.22,
-      "pause_before_reveal": false,
-      "actors": [
-        {
-          "id": "janitor",
-          "anchor": "surface_left",
-          "facing": 1,
-          "expression": "proud",
-          "pose": "cheering",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        },
-        {
-          "id": "manager",
-          "anchor": "surface_right",
-          "facing": -1,
-          "expression": "smug",
-          "pose": "pointing",
-          "mouth_mood": "positive",
-          "gag_fx": "none",
-          "count": 1,
-          "visible": true
-        }
-      ],
-      "sfx": "rimshot",
-      "words": [
-        {
-          "word": "Pata",
-          "start_frame": 2931,
-          "end_frame": 2941
-        },
-        {
-          "word": "chala",
-          "start_frame": 2941,
-          "end_frame": 2954
-        },
-        {
-          "word": "green",
-          "start_frame": 2954,
-          "end_frame": 2967
-        },
-        {
-          "word": "energy",
-          "start_frame": 2967,
-          "end_frame": 2982
-        },
-        {
-          "word": "kya",
-          "start_frame": 2982,
-          "end_frame": 2990
-        },
-        {
-          "word": "hoti",
-          "start_frame": 2990,
-          "end_frame": 3000
-        },
-        {
-          "word": "hai",
-          "start_frame": 3000,
-          "end_frame": 3008
-        },
-        {
-          "word": "\u2014",
-          "start_frame": 3008,
-          "end_frame": 3013
-        },
-        {
-          "word": "saste",
-          "start_frame": 3013,
-          "end_frame": 3025
-        },
-        {
-          "word": "toaster",
-          "start_frame": 3025,
-          "end_frame": 3043
-        },
-        {
-          "word": "pe",
-          "start_frame": 3043,
-          "end_frame": 3048
-        },
-        {
-          "word": "chalti",
-          "start_frame": 3048,
-          "end_frame": 3063
-        },
-        {
-          "word": "hai!",
-          "start_frame": 3063,
-          "end_frame": 3071
-        },
-        {
-          "word": "Viral",
-          "start_frame": 3071,
-          "end_frame": 3084
+          "word": "unlock",
+          "start_frame": 2746,
+          "end_frame": 2759
         },
         {
           "word": "ho",
-          "start_frame": 3084,
-          "end_frame": 3089
+          "start_frame": 2759,
+          "end_frame": 2763
         },
         {
-          "word": "ja",
-          "start_frame": 3089,
-          "end_frame": 3094
-        },
-        {
-          "word": "bhai!",
-          "start_frame": 3094,
-          "end_frame": 3104
+          "word": "gaya!",
+          "start_frame": 2763,
+          "end_frame": 2771
         }
       ],
-      "beat_pause_ms": 350,
-      "emphasis_words": [
-        "green",
-        "toasters"
-      ],
-      "prop_state": "mechanism_closeup",
-      "lighting_override": "golden",
-      "extra_props": [
-        {
-          "asset_id": "custom_black_friday_crowd",
-          "pos": [
-            -0.55,
-            0.0,
-            -1.25
-          ],
-          "scale": 0.82,
-          "rot_y": 0.12
-        },
-        {
-          "asset_id": "custom_utility_refund_check",
-          "pos": [
-            1.05,
-            0.0,
-            -1.15
-          ],
-          "scale": 0.72,
-          "rot_y": -0.25
-        }
-      ],
-      "hide_hero_prop": true,
-      "subtitle_text": "Pata chala green energy kya hoti hai \u2014 saste toaster pe chalti hai! Viral ho ja bhai!"
+      "prop_state": "twist_reveal",
+      "world_fx": {
+        "train_move": false,
+        "buckle_wave": 0.0,
+        "cutaway_alpha": 0.0
+      },
+      "subtitle_text": "Bas itni si brake \u2014 aur humare liye skyscrapers ka zamaana unlock ho gaya!"
     }
   ],
   "metadata": {
-    "youtube_title": "Mall ke Revolving Door ne Pura Area Bijli Se Chala Diya! \ud83d\ude02\u26a1 #Shorts",
-    "youtube_description": "When a janitor bolted a 1998 truck alternator under a spinning Black Friday revolving door, bargain hunters accidentally powered 400 snowed-in homes during a winter blackout! #Shorts #Engineering #Comedy",
+    "youtube_title": "\u0906\u0926\u092e\u0940 \u0928\u0947 \u0916\u0941\u0926 \u0905\u092a\u0928\u0940 \u0932\u093f\u092b\u094d\u091f \u0915\u0940 \u0930\u0938\u094d\u0938\u0940 \u0915\u093e\u091f \u0926\u0940 \ud83d\ude31 #Shorts",
+    "youtube_description": "In 1854, Elisha Otis proved his elevator safety brake worked by cutting his own rope four stories above a live crowd, unlocking the age of skyscrapers. #Shorts #Engineering #History",
     "youtube_tags": [
-      "Revolving Door",
-      "Wind Tunnel",
-      "Accidental Invention",
-      "Power Grid",
-      "Black Friday",
-      "Fiblets",
-      "Shorts"
+      "shorts",
+      "animated story",
+      "plot twist",
+      "engineering"
     ],
-    "youtube_comment": "Would you sprint through a hurricane revolving door for a 50% off toaster? \u26a1\ud83d\udeaa\ud83d\udc47",
-    "instagram_caption": "Turns out green energy runs on 50% off toasters and a 1998 truck alternator. \u26a1\ud83d\udeaa #Engineering #Invention #ComedyShorts #Reels",
-    "instagram_comment": "Tag a friend who would definitely power 400 houses just to grab a cheap toaster \ud83d\ude02\u26a1",
-    "facebook_description": "To stop icy winter drafts, a suburban mall installed an airtight revolving door. When a Black Friday stampede spun it like a jet engine, Mel the janitor bolted an old truck alternator underneath to brake it\u2014accidentally lighting up 400 snowed-in homes during a blizzard blackout! #engineering #comedy #fiblets",
-    "facebook_comment": "Free cardio for the shoppers, free electricity for 400 houses, and an $840 refund check\u2014Mel deserves CEO!",
-    "fact_or_fib_question": "Fact or Fib: Can a revolving door really generate electricity when connected to a sub-floor generator?",
-    "fact_or_fib_answer": "MOSTLY FIB (with real physics!): Energy-harvesting revolving doors really exist and generate modest power for lobby lights, while lighting 400 snowed-in homes from Black Friday toaster hunters is pure Fiblets comedy!",
-    "description": "Black Friday sale mein shoppers ne revolving door ko itna ghumaaya ki mall ka AC band ho gaya, toh Mel ne ek truck ka alternator laga diya aur poora mohalla free mein bijli lene laga! Green energy kya cheez hai \u2014 saste toaster ka power hai! \ud83d\udd25\ud83d\uded2\u26a1"
+    "instagram_caption": "He chopped his own elevator rope 4 stories up to prove his safety brake worked! #Shorts",
+    "description": "1854 \u092e\u0947\u0902 Elisha Otis \u0928\u0947 \u0905\u092a\u0928\u0940 \u091c\u093e\u0928 \u0926\u093e\u0902\u0935 \u092a\u0930 \u0932\u0917\u093e\u0915\u0930 elevator safety invent \u0915\u0930 \u0926\u0940 \u2014 \u090f\u0915 rope \u0915\u093e\u091f \u0915\u0947! \ud83c\udfd7\ufe0f"
   },
   "language": "hi",
   "subtitle_mode": "hinglish"
