@@ -8,13 +8,20 @@
       "publish_date": "2026-12-18",
       "uploaded_at": "2026-12-18T15:59:07+05:30",
       "youtube": {
-        "status": "queued"
+        "status": "published",
+        "video_id": "JCgf7Vg0e0E",
+        "url": "https://youtube.com/shorts/JCgf7Vg0e0E",
+        "published_at": "2026-12-18T11:03:40Z"
       },
       "instagram": {
-        "status": "queued"
+        "status": "published",
+        "media_id": "17886602874630245",
+        "published_at": "2026-12-18T11:03:40Z"
       },
       "facebook": {
-        "status": "queued"
+        "status": "published",
+        "video_id": "1018379208009795",
+        "published_at": "2026-12-18T11:03:40Z"
       }
     }
   ]

@@ -547,7 +547,7 @@ def cleanup_expired_releases(items: list[dict[str, Any]], dry_run: bool) -> list
 def commit_state_update(episode_id: str) -> None:
     subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
     subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-    subprocess.run(["git", "add", "state/queue.json"], check=True)
+    subprocess.run(["git", "add", str(QUEUE_PATH)], check=True)
     diff = subprocess.run(["git", "diff", "--cached", "--quiet"])
     if diff.returncode == 0:
         print("[Git] No state changes to commit.")
