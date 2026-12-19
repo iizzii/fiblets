@@ -2046,7 +2046,8 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       ];
       p.poly(bPts, pal.accent, 1.6 * u);
     }
-    p.inkRing(skirtPts, ow, thick * 0.9);
+    // Open U-outline (left, bottom hem, right) — no black horizontal line across stomach
+    p.stroke([skirtPts[0], skirtPts[3], skirtPts[2], skirtPts[1]], ow, INK);
   } else if (isRobe) {
     const hemDrop = pose === "sitting" ? 0.22 * HH : 0.42 * HH;
     const hemPts: P2[] = [
@@ -2103,7 +2104,8 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
         1.5 * u
       );
     }
-    p.inkRing(hemPts, ow, thick * 0.9);
+    // Open U-outline (left, bottom hem, right) — no black horizontal line across stomach
+    p.stroke([hemPts[0], hemPts[3], hemPts[2], hemPts[1]], ow, INK);
   }
 
   // Shaded torso fill + modular outfit details clipped to torso bean
@@ -2359,7 +2361,23 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       p.stroke([[tcx + 10 * u, chin + 0.04 * HH], [tcx + 12 * u, chin + 0.34 * HH]], 2.2 * u, pal.accent);
     }
   });
-  p.inkRing(tp, ow, thick);
+  if (isDress || isRobe) {
+    // Clip torso outline above waist seam so long dresses/robes have no black stomach line
+    const seamY = torsoBot - (isDress ? 0.16 : 0.14) * HH;
+    p.clip(
+      [
+        [0, 0],
+        [600, 0],
+        [600, seamY],
+        [0, seamY],
+      ],
+      () => {
+        p.inkRing(tp, ow, thick);
+      }
+    );
+  } else {
+    p.inkRing(tp, ow, thick);
+  }
 
   // ---- 3. Head + Hair + Hat + Face + On-Card Gag FX ----
   const Ah = torsoLean + headTilt;
