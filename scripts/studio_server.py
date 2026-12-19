@@ -812,6 +812,11 @@ def _shuffle_female_outfits(ep_data: dict[str, Any]) -> None:
         )
         if not is_female:
             continue
+        cur_outfit = str(c.get("outfit") or "").strip().lower()
+        # Preserve intentional themed/historical/explicit outfits; only shuffle missing or generic defaults
+        if cur_outfit and cur_outfit not in ("civilian_hoodie", "white_robe") and not (cur_outfit == "cottage_dress" and cur_outfit in used):
+            used.add(cur_outfit)
+            continue
         h = int(hashlib.md5(f"{ep_seed}:{c.get('id', '')}".encode("utf-8")).hexdigest(), 16)
         choices = [o for o in pool if o not in used] or list(pool)
         picked = choices[h % len(choices)]

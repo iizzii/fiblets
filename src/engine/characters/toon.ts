@@ -1464,13 +1464,28 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
       p.stroke([[hx, hipY], [kx, ky], [fx, fy]], legW, legCol);
       footStroke(p, [fx - side * 3 * u, fy], [fx + dir * 12 * u, fy + 2 * u], footW, pal.shoes);
     } else if (pose === "sitting") {
-      // Bent seated legs: thighs forward in facing direction, shins hanging down to shoes
-      const kx = hx + dir * (30 * u) + side * 6 * u;
-      const ky = hipY + 8 * u;
-      const fx = kx + dir * (6 * u);
+      // Clean seated stool + symmetrically bent legs
+      if (side === -1) {
+        const seatY = hipY + 10 * u;
+        p.stroke([[300 - 20 * u, seatY], [300 - 24 * u, sole - 2 * u]], 7 * u, "#6b4423");
+        p.stroke([[300 + 20 * u, seatY], [300 + 24 * u, sole - 2 * u]], 7 * u, "#6b4423");
+        p.poly(
+          [
+            [300 - 30 * u, seatY - 6 * u],
+            [300 + 30 * u, seatY - 6 * u],
+            [300 + 30 * u, seatY + 5 * u],
+            [300 - 30 * u, seatY + 5 * u],
+          ],
+          "#8b5a2b",
+          ow * 0.7
+        );
+      }
+      const kx = hx + dir * (22 * u) + side * 8 * u;
+      const ky = hipY + 12 * u;
+      const fx = kx + dir * (4 * u);
       const fy = sole - 4 * u;
       p.stroke([[hx, hipY], [kx, ky], [fx, fy]], legW, legCol);
-      footStroke(p, [fx - dir * 3 * u, fy], [fx + dir * 14 * u, fy + 0.5 * u], footW, pal.shoes);
+      footStroke(p, [fx - dir * 3 * u, fy], [fx + dir * 13 * u, fy + 0.5 * u], footW, pal.shoes);
     } else {
       const isWalkRun = pose === "running" || mActive === "walk" || mActive === "run" || mActive === "climb";
       const runAmp = mActive === "walk" ? 28 : 42;
