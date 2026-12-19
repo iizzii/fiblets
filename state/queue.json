@@ -1351,6 +1351,53 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261219_1607_01",
+      "publish_date": "2027-01-11",
+      "uploaded_at": "2026-12-19T14:15:24Z",
+      "release_tag": "batch-2026-12-19-194518",
+      "asset_name": "ep_20261219_1607_01.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-19-194518/ep_20261219_1607_01.mp4",
+      "youtube_title": "The $1 Pen That Saved Apollo 11 on the Moon \ud83d\udd8a\ufe0f\ud83c\udf15 #Shorts",
+      "youtube_description": "In 1969, a snapped plastic switch nearly stranded Neil Armstrong and Buzz Aldrin on the Moon\u2014until a cheap felt-tip pen saved the day! #Shorts #Apollo11 #Space",
+      "youtube_tags": [
+        "Shorts",
+        "Apollo11",
+        "NASA",
+        "MoonLanding",
+        "TrueStory",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets",
+        "space history"
+      ],
+      "youtube_comment": "Would you have stayed calm 240,000 miles from Earth? \ud83d\udc47",
+      "instagram_caption": "25-billion-dollar Moon mission saved by a $1 felt-tip pen \ud83d\udd8a\ufe0f\ud83c\udf15 #Shorts #Space #Apollo11",
+      "instagram_comment": "Tag someone who fixes everything with pure improvisation \ud83d\ude02",
+      "facebook_description": "When Buzz Aldrin accidentally snapped the ascent engine switch on the Moon, he hotwired Apollo 11 with a felt-tip pen from his pocket!",
+      "facebook_comment": "Greatest DIY fix in human history?",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }
