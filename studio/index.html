@@ -1806,86 +1806,69 @@ root.add(body);"></textarea>
           </div>
         `;
       };
-      const renderBatchCard = (b, videos) => `
-        <div style="border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--panel)">
-          <div class="row between" style="padding:10px 14px; background:var(--panel-2); border-bottom:1px solid var(--border)">
-            <div class="row" style="gap:8px">
-              <strong style="font-size:13.5px">${escHtml(b.batch)}</strong>
-              <span class="tag">${videos.length} video${videos.length === 1 ? "" : "s"}</span>
+      const renderVideoCard = (b, v) => {
+        const ep = v.episode || {};
+        const key = `${b.batch}::${v.episode_id}`;
+        if (v.episode) videoEpisodesCache[key] = v.episode;
+        const isHindi = /_hi$|_hindi$/i.test(v.episode_id) || (ep.language && ep.language.toLowerCase().startsWith("hi"));
+        return `
+          <div class="video-card" style="display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:10px; background:var(--panel-2); border:1px solid var(--border)">
+            <div class="row between" style="gap:6px">
+              <label class="row" style="gap:6px; font-weight:600; font-size:13px; cursor:pointer; flex:1; min-width:0">
+                <input type="checkbox" data-batch-cb="${escHtml(b.batch)}" data-ep="${escHtml(v.episode_id)}" ${selectedVideos.has(key) ? "checked" : ""} onchange="toggleVideo('${escHtml(b.batch)}','${escHtml(v.episode_id)}',this.checked)" />
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap" title="${escHtml(ep.title || v.episode_id)}">${escHtml(ep.title || v.episode_id)}</span>
+              </label>
+              <button class="small danger" onclick="openDeleteVideo('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Delete</button>
+            </div>
+            <div class="muted" style="font-size:11px">ID: <code>${escHtml(v.episode_id)}</code> · ${escHtml(b.batch)}</div>
+            <div class="tag-row">
+              <span class="tag" style="${isHindi ? "background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" : "background:rgba(99,102,241,.18); border-color:var(--accent); color:#c7d2fe"}">${isHindi ? "🇮🇳 HI" : "🇺🇸 EN"}</span>
+              ${ep.world ? `<span class="tag">${escHtml(ep.world)}</span>` : ""}
+              ${ep.visual_theme ? `<span class="tag">${escHtml(ep.visual_theme)}</span>` : ""}
+              <span class="tag">${escHtml(v.size_mb ?? "?")} MB</span>
+            </div>
+            ${v.url ? `<video controls preload="metadata" src="${escHtml(v.url)}" style="border-radius:8px; background:#000"></video>` : `<div class="muted">No MP4</div>`}
+            ${renderQaBadge(v.qa)}
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px">
+              <button class="small" onclick="runZeroTokenQa('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Run QA</button>
+              <button class="small" onclick="askDirector('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">AI Director</button>
+              ${v.has_json ? `<button class="small" style="background:rgba(249,115,22,.16); border-color:#f97316; color:#fdba74" onclick="convertVideoToHindi('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">🇮🇳 Hindi</button>` : `<span></span>`}
+              <button class="small" onclick="regenerateStory('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Regenerate</button>
+              ${v.has_json ? `<button class="small" onclick="viewVideoScript('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">📜 Script</button>` : `<span></span>`}
+              ${v.has_json ? `<button class="small" onclick="copyVideoScriptJson('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Copy JSON</button>` : `<span></span>`}
             </div>
             <div class="row" style="gap:6px">
-              <button class="small" onclick="selectBatchVideos('${escHtml(b.batch)}', true)">Select All</button>
-              <button class="small danger" onclick="deleteBatch('${escHtml(b.batch)}')">Delete Batch</button>
+              <select id="cam-scale-${escHtml(b.batch)}-${escHtml(v.episode_id)}" style="flex:1; font-size:12px; padding:4px 8px" title="Camera Pull-Back Distance">
+                <option value="1.0" ${(!ep.camera_scale || ep.camera_scale === 1.0) ? "selected" : ""}>Camera: 1.0x Normal</option>
+                <option value="1.2" ${ep.camera_scale === 1.2 ? "selected" : ""}>Camera: 1.2x Back a Bit</option>
+                <option value="1.35" ${ep.camera_scale === 1.35 ? "selected" : ""}>Camera: 1.35x Wide Scene</option>
+                <option value="1.5" ${ep.camera_scale === 1.5 ? "selected" : ""}>Camera: 1.5x Extra Wide</option>
+                <option value="1.75" ${ep.camera_scale === 1.75 ? "selected" : ""}>Camera: 1.75x Panoramic</option>
+              </select>
+              <button class="small" onclick="applyCameraScaleRemake('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Apply Camera</button>
             </div>
+            <div id="dir-${escHtml(b.batch)}-${escHtml(v.episode_id)}">${renderSuggestionsHtml(b.batch, v.episode_id, v.suggestions)}</div>
           </div>
-          <div class="grid-cards" style="padding:12px">
-            ${videos.map(v => {
-              const ep = v.episode || {};
-              const key = `${b.batch}::${v.episode_id}`;
-              if (v.episode) videoEpisodesCache[key] = v.episode;
-              const isHindi = /_hi$|_hindi$/i.test(v.episode_id) || (ep.language && ep.language.toLowerCase().startsWith("hi"));
-              return `
-                <div class="video-card" style="display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:10px; background:var(--panel-2); border:1px solid var(--border)">
-                  <div class="row between" style="gap:6px">
-                    <label class="row" style="gap:6px; font-weight:600; font-size:13px; cursor:pointer; flex:1; min-width:0">
-                      <input type="checkbox" data-batch-cb="${escHtml(b.batch)}" data-ep="${escHtml(v.episode_id)}" ${selectedVideos.has(key) ? "checked" : ""} onchange="toggleVideo('${escHtml(b.batch)}','${escHtml(v.episode_id)}',this.checked)" />
-                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap" title="${escHtml(ep.title || v.episode_id)}">${escHtml(ep.title || v.episode_id)}</span>
-                    </label>
-                    <button class="small danger" onclick="openDeleteVideo('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Delete</button>
-                  </div>
-                  <div class="tag-row">
-                    <span class="tag" style="${isHindi ? "background:rgba(249,115,22,.18); border-color:#f97316; color:#fdba74" : "background:rgba(99,102,241,.18); border-color:var(--accent); color:#c7d2fe"}">${isHindi ? "🇮🇳 HI" : "🇺🇸 EN"}</span>
-                    ${ep.world ? `<span class="tag">${escHtml(ep.world)}</span>` : ""}
-                    ${ep.visual_theme ? `<span class="tag">${escHtml(ep.visual_theme)}</span>` : ""}
-                    <span class="tag">${escHtml(v.size_mb ?? "?")} MB</span>
-                  </div>
-                  ${v.url ? `<video controls preload="metadata" src="${escHtml(v.url)}" style="border-radius:8px; background:#000"></video>` : `<div class="muted">No MP4</div>`}
-                  ${renderQaBadge(v.qa)}
-                  <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px">
-                    <button class="small" onclick="runZeroTokenQa('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Run QA</button>
-                    <button class="small" onclick="askDirector('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">AI Director</button>
-                    ${v.has_json ? `<button class="small" style="background:rgba(249,115,22,.16); border-color:#f97316; color:#fdba74" onclick="convertVideoToHindi('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">🇮🇳 Hindi</button>` : `<span></span>`}
-                    <button class="small" onclick="regenerateStory('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Regenerate</button>
-                    ${v.has_json ? `<button class="small" onclick="viewVideoScript('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">📜 Script</button>` : `<span></span>`}
-                    ${v.has_json ? `<button class="small" onclick="copyVideoScriptJson('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Copy JSON</button>` : `<span></span>`}
-                  </div>
-                  <div class="row" style="gap:6px">
-                    <select id="cam-scale-${escHtml(b.batch)}-${escHtml(v.episode_id)}" style="flex:1; font-size:12px; padding:4px 8px" title="Camera Pull-Back Distance">
-                      <option value="1.0" ${(!ep.camera_scale || ep.camera_scale === 1.0) ? "selected" : ""}>Camera: 1.0x Normal</option>
-                      <option value="1.2" ${ep.camera_scale === 1.2 ? "selected" : ""}>Camera: 1.2x Back a Bit</option>
-                      <option value="1.35" ${ep.camera_scale === 1.35 ? "selected" : ""}>Camera: 1.35x Wide Scene</option>
-                      <option value="1.5" ${ep.camera_scale === 1.5 ? "selected" : ""}>Camera: 1.5x Extra Wide</option>
-                      <option value="1.75" ${ep.camera_scale === 1.75 ? "selected" : ""}>Camera: 1.75x Panoramic</option>
-                    </select>
-                    <button class="small" onclick="applyCameraScaleRemake('${escHtml(b.batch)}','${escHtml(v.episode_id)}')">Apply Camera</button>
-                  </div>
-                  <div id="dir-${escHtml(b.batch)}-${escHtml(v.episode_id)}">${renderSuggestionsHtml(b.batch, v.episode_id, v.suggestions)}</div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
+        `;
+      };
 
       const enCountEl = document.getElementById("batchesEnCount");
       const hiCountEl = document.getElementById("batchesHiCount");
       const enBox = document.getElementById("batchesContainerEn");
       const hiBox = document.getElementById("batchesContainerHi");
-      let enVideoCount = 0;
-      let hiVideoCount = 0;
-      const enBlocks = [];
-      const hiBlocks = [];
+      const enCards = [];
+      const hiCards = [];
       for (const b of (batches || [])) {
-        const vids = b.videos || [];
-        const hiVids = vids.filter(v => /_hi$|_hindi$/i.test(v.episode_id) || ((v.episode?.language || "").toLowerCase().startsWith("hi")));
-        const enVids = vids.filter(v => !hiVids.includes(v));
-        if (enVids.length) { enBlocks.push(renderBatchCard(b, enVids)); enVideoCount += enVids.length; }
-        if (hiVids.length) { hiBlocks.push(renderBatchCard(b, hiVids)); hiVideoCount += hiVids.length; }
+        for (const v of (b.videos || [])) {
+          const isHi = /_hi$|_hindi$/i.test(v.episode_id) || ((v.episode?.language || "").toLowerCase().startsWith("hi"));
+          if (isHi) hiCards.push(renderVideoCard(b, v));
+          else enCards.push(renderVideoCard(b, v));
+        }
       }
-      if (enCountEl) enCountEl.textContent = String(enVideoCount);
-      if (hiCountEl) hiCountEl.textContent = String(hiVideoCount);
-      if (enBox) enBox.innerHTML = enBlocks.join("") || `<div class="muted">No English rendered batches yet.</div>`;
-      if (hiBox) hiBox.innerHTML = hiBlocks.join("") || `<div class="muted">No Hindi rendered batches yet.</div>`;
+      if (enCountEl) enCountEl.textContent = String(enCards.length);
+      if (hiCountEl) hiCountEl.textContent = String(hiCards.length);
+      if (enBox) enBox.innerHTML = enCards.length ? `<div class="grid-cards">${enCards.join("")}</div>` : `<div class="muted">No English rendered episodes yet.</div>`;
+      if (hiBox) hiBox.innerHTML = hiCards.length ? `<div class="grid-cards">${hiCards.join("")}</div>` : `<div class="muted">No Hindi rendered episodes yet.</div>`;
     }
 
     function switchBatchesTab(tab) {
@@ -2042,7 +2025,7 @@ root.add(body);"></textarea>
             <div class="sidebar-card-details" style="display:${isExp ? "block" : "none"}; margin-top:6px">
               <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
               <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
-              <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
+              <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (9:00 AM &amp; 6:00 PM IST)</div>
               <div class="tag-row">${plats}</div>
               <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
                 ${isPosted ? "" : `<button class="small primary" onclick="publishNow('kisse', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
@@ -2204,7 +2187,7 @@ root.add(body);"></textarea>
             <div class="sidebar-card-details" style="display:${isExp ? "block" : "none"}; margin-top:6px">
               <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
               <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
-              <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
+              <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (9:00 AM &amp; 6:00 PM IST)</div>
               <div class="tag-row">${plats}</div>
               <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
                 ${isPosted ? "" : `<button class="small primary" onclick="publishNow('fiblets', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}

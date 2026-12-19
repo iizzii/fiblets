@@ -57,18 +57,13 @@ def select_target_item(items: list[dict[str, Any]], today_ist: date, force_id: s
         sys.exit(1)
 
     candidates: list[dict[str, Any]] = []
+    future_queued: list[dict[str, Any]] = []
     for it in items:
         eid = str(it.get("episode_id") or "")
         is_hi = eid.endswith("_hi")
         if _IS_KISSE and not is_hi:
             continue
         if not _IS_KISSE and is_hi:
-            continue
-        try:
-            pub_d = date.fromisoformat(it["publish_date"])
-        except Exception:
-            continue
-        if pub_d > today_ist:
             continue
         yt_q = it.get("youtube", {}).get("status") == "queued"
         ig_q = it.get("instagram", {}).get("status") == "queued"
@@ -81,7 +76,18 @@ def select_target_item(items: list[dict[str, Any]], today_ist: date, force_id: s
             continue
         if not (yt_q or ig_q or fb_q):
             continue
+        try:
+            pub_d = date.fromisoformat(it["publish_date"])
+        except Exception:
+            pub_d = today_ist
+        if pub_d > today_ist:
+            future_queued.append(it)
+            continue
         candidates.append(it)
+
+    if not candidates and future_queued:
+        # Support 2x/day auto-publish: pull next queued item in priority order when today's slot is already published
+        candidates = future_queued
 
     candidates.sort(key=lambda x: (x.get("publish_date", "9999-99-99"), x.get("episode_id", "")))
     return candidates[0] if candidates else None
