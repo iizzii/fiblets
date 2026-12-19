@@ -682,7 +682,7 @@ CRITICAL ENGINE RULES (OBEY 100% SO RENDER SUCCEEDS ON FIRST CLICK)
    - `outfit`: {', '.join(cat['outfits'])}
    - `hat`: {', '.join(cat['hats'])}
    - `glasses`: none, round, aviators, robber_mask | `facial_hair`: none, mustache, beard
-   - `expression`: neutral, deadpan, shocked, smug, angry, laughing, eye_roll, panic, focused, proud, sleeping, scheming, sweating, crying_laughing, skeptical
+   - `expression`: neutral, deadpan, shocked, smug, angry, laughing, eye_roll, panic, focused, proud, sleeping, scheming, sweating, crying_laughing, skeptical, disgusted, starry_eyed, exhausted
    - `pose`: {', '.join(cat['poses'])}
    - `sfx`: {', '.join(cat['sfx'])}
    - `rig`: null OR `{{"type":"newspaper","headline":"...","subhead":"...","illustration":"..."}}` OR `{{"type":"screen_monitor","mode":"cctv|xray|periscope|bomber_sight","label":"...","silhouette":"..."}}` OR `{{"type":"diagram_card","style":"blueprint|airflow|money_loop|comparison","title":"...","left_label":"...","right_label":"...","diagram_kind":"..."}}` OR `{{"type":"cutaway_reveal","style":"wall_slide|ground_peel|shell_peel"}}`
