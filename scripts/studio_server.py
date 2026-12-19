@@ -311,7 +311,7 @@ def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
         "fps": int(ep_data.get("fps") or 30),
         "music_track": ep_data.get("music_track") or "",
         "language": ep_data.get("language") or "en",
-        "voice_ver": "hi_v11_skeptic_0" if ep_data.get("language") == "hi" else "en_v1",
+        "voice_ver": "hi_v13_native_dsp" if ep_data.get("language") == "hi" else "en_v1",
         "shots": shot_sigs,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
@@ -989,51 +989,14 @@ def run_master_bundle_worker(
                         built["episode_id"] = ep_id
                 _shuffle_female_outfits(built)
                 if lang_cur == "hi" and built.get("language") != "hi":
-                    with JOB_LOCK:
-                        JOB_STATE["progress"] = f"Adapting {idx}/{len(all_eps)} ({b_name}) to Hindi + Hinglish..."
-                    from pydantic import BaseModel, Field
                     import llm_router
-
-                    class _HiShot(BaseModel):
-                        id: str
-                        text: str
-                        subtitle_text: str
-
-                    class _HiPack(BaseModel):
-                        title: str
-                        youtube_title: str
-                        description: str
-                        shots: list[_HiShot] = Field(default_factory=list)
-
-                    shot_lines = "\n".join(f"{s['id']}: {s.get('text', '')}" for s in built.get("shots") or [])
-                    pack, _ = llm_router.generate_validated_json(
-                        system_prompt=(
-                            "Adapt every shot into fast, funny, conversational Indian Hinglish for a viral comedy Short:\n"
-                            "- `text`: Spoken line in Devanagari Hindi, KEEPING common English words Indians naturally use in Latin or Devanagari (train, ticket, court, police, boss, manager, camera, hotel, plan, trap, shocked, viral — never stiff pure-Hindi!).\n"
-                            "- `subtitle_text`: Clean Romanized Hinglish (e.g. '1925 mein is bande ne Eiffel Tower hi bech diya!').\n"
-                            "Also adapt `title`, `youtube_title` (#Shorts), and `description`. Return ONLY JSON: {title, youtube_title, description, shots: [{id, text, subtitle_text}]}."
-                        ),
-                        user_prompt=f"TITLE: {built.get('title','')}\nSHOTS:\n{shot_lines}",
-                        model_cls=_HiPack,
-                        force_provider=provider,
-                        force_model=model,
-                        temperature=0.35,
-                        max_tokens=4096,
-                    )
-                    built["language"] = "hi"
-                    built["subtitle_mode"] = "hinglish"
-                    built["title"] = pack.title
-                    meta_d = dict(built.get("metadata") or {})
-                    meta_d["youtube_title"] = pack.youtube_title
-                    meta_d["description"] = pack.description
-                    built["metadata"] = meta_d
-                    by_id = {hs.id: hs for hs in pack.shots}
-                    for s in built.get("shots") or []:
-                        hs = by_id.get(s["id"])
-                        if hs:
-                            s["text"] = hs.text
-                            s["subtitle_text"] = hs.subtitle_text
-                            s["words"] = []
+                    if not llm_router.get_provider_configs():
+                        built["language"] = "hi"
+                        built["subtitle_mode"] = built.get("subtitle_mode") or "hinglish"
+                    else:
+                        with JOB_LOCK:
+                            JOB_STATE["progress"] = f"Adapting {idx}/{len(all_eps)} ({b_name}) to Hindi + Hinglish..."
+                        built, _ = adapt_episode_to_hindi(built, provider=provider, model=model)
 
                 ep_tmp = work_dir / f"{ep_id}.json"
                 ep_out_json = out_dir / f"{ep_id}.json"
@@ -2800,7 +2763,8 @@ class StudioHandler(BaseHTTPRequestHandler):
                     wav_path = Path(td) / "clean.wav"
                     import edge_tts
                     asyncio.run(edge_tts.Communicate(text, voice=cfg["voice"], rate=eff_rate, pitch=eff_pitch).save(str(raw_mp3)))
-                    dur, _ = sa.convert_and_trim_wav48(raw_mp3, wav_path)
+                    role_af = sa.HI_ROLE_DSP.get(voice_role, "") if lang == "hi" else ""
+                    dur, _ = sa.convert_and_trim_wav48(raw_mp3, wav_path, role_af=role_af)
                     subprocess.run(
                         [
                             "ffmpeg", "-y", "-v", "error", "-i", str(wav_path),

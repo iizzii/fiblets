@@ -365,7 +365,7 @@ class CastRoleModel(BaseModel):
     glasses: GlassesId = "none"
     skin: str = "#f6d4b2"
     seed: int = 11
-    build: Literal["adult", "stout", "kid", "woman"] = "adult"
+    build: Literal["adult", "stout", "kid", "woman", "cat", "emu", "dog"] = "adult"
     hair: Optional[Literal["none", "short", "bun", "long_wavy"]] = None
     hair_color: Optional[str] = None
 
@@ -381,7 +381,7 @@ class CastRoleModel(BaseModel):
                 data["facial_hair"] = "none"
             if data.get("glasses") not in VALID_GLASSES:
                 data["glasses"] = "none"
-            if data.get("build") not in ("adult", "stout", "kid", "woman"):
+            if data.get("build") not in ("adult", "stout", "kid", "woman", "cat", "emu", "dog"):
                 data["build"] = "adult"
             if data.get("hair") is not None and data.get("hair") not in VALID_HAIRS:
                 data["hair"] = None
@@ -1365,7 +1365,7 @@ def build_json_schema_instructions() -> str:
   "camera_scale": 1.0,
   "music_track": "loophole_heist | engineering_pulse | wartime_tension | design_bounce",
   "cast": [
-    { "id": "hero", "name": "Name", "outfit": "prison_jumpsuit|guard_uniform|rail_engineer|tycoon_suit|soldier_olive|soldier_grey|lab_coat|civilian_hoodie|victorian_inventor|pilot_bomber|sailor_navy|athlete_track|chef_server", "hat": "none|headlamp|guard_cap|engineer_cap|top_hat|bowler|steel_helmet|pickelhaube|sniper_wrap|aviator_goggles|sailor_cap|hard_hat|chef_toque|flat_cap|party_hat", "facial_hair": "none|mustache|beard", "glasses": "none|round|aviators|robber_mask", "skin": "#ffe2c2", "seed": 17, "build": "adult|stout|kid" }
+    { "id": "hero", "name": "Name", "outfit": "prison_jumpsuit|guard_uniform|rail_engineer|tycoon_suit|soldier_olive|soldier_grey|lab_coat|civilian_hoodie|victorian_inventor|pilot_bomber|sailor_navy|athlete_track|chef_server", "hat": "none|headlamp|guard_cap|engineer_cap|top_hat|bowler|steel_helmet|pickelhaube|sniper_wrap|aviator_goggles|sailor_cap|hard_hat|chef_toque|flat_cap|party_hat", "facial_hair": "none|mustache|beard", "glasses": "none|round|aviators|robber_mask", "skin": "#ffe2c2", "seed": 17, "build": "adult|stout|kid|woman|cat|emu|dog" }
   ],
   "shots": [
     {

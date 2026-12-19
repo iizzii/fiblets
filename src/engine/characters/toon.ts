@@ -909,11 +909,268 @@ const drawHairFront = (
 };
 
 // ---------------- character full body builder ----------------
-const BUILD: Record<"adult" | "stout" | "kid" | "woman", { a: number; torso: number; legs: number; tw: number }> = {
+const BUILD: Record<CastRole["build"], { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
   stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.9 },
   kid: { a: 102, torso: 0.74, legs: 0.76, tw: 0.72 },
   woman: { a: 112, torso: 1.06, legs: 1.38, tw: 0.68 },
+  cat: { a: 96, torso: 0.82, legs: 0.68, tw: 0.78 },
+  emu: { a: 84, torso: 1.05, legs: 1.48, tw: 0.86 },
+  dog: { a: 100, torso: 0.88, legs: 0.78, tw: 0.84 },
+};
+
+const drawAnimalEyes = (
+  p: Pen,
+  cx: number,
+  cy: number,
+  sep: number,
+  rx: number,
+  ry: number,
+  dir: number,
+  expr: Expression,
+  blink: number,
+  u: number
+) => {
+  const closed = blink > 0.7 || expr === "laughing";
+  for (const s of [-1, 1]) {
+    const ex = cx + s * sep;
+    if (closed) {
+      const arcY = expr === "laughing" ? -5 * u : 3 * u;
+      p.stroke(curve([ex - rx, cy], [ex, cy + arcY], [ex + rx, cy]), 3.6 * u, INK);
+    } else {
+      const scaleY = expr === "shocked" || expr === "panic" ? 1.28 : expr === "smug" ? 0.78 : 1.0;
+      p.ell(ex, cy, rx, ry * scaleY, "#ffffff", 2.8 * u);
+      const pr = rx * (expr === "panic" ? 0.34 : 0.52);
+      p.dot(ex + dir * 2.5 * u, cy + (expr === "smug" ? 1.5 * u : 0), pr, INK);
+      p.dot(ex + dir * 2.5 * u - pr * 0.32, cy - pr * 0.35, pr * 0.34, "#ffffff");
+      if (expr === "smug" || expr === "deadpan" || expr === "eye_roll") {
+        p.stroke([[ex - rx * 1.15, cy - ry * 0.45], [ex + rx * 1.15, cy - ry * 0.45]], 3.2 * u, INK);
+      } else if (expr === "angry") {
+        p.stroke(
+          [[ex - rx, cy - ry * 1.1 + (s === -1 ? -3 * u : 5 * u)], [ex + rx, cy - ry * 1.1 + (s === -1 ? 5 * u : -3 * u)]],
+          3.8 * u,
+          INK
+        );
+      }
+    }
+  }
+};
+
+const drawAnimalCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) => {
+  const { expr, pose, mouth, speaking, gagFx, time, facing, blink, light = DEF_LIGHT, motionType } = opts;
+  const dir = facing || 1;
+  const sole = 975;
+  const u = 2.05;
+  const isMoving = pose === "running" || motionType === "run" || motionType === "walk";
+  const stride = isMoving ? Math.sin(time * (motionType === "walk" ? 9 : 15) + role.seed) : 0;
+  const bob = isMoving
+    ? -14 * Math.abs(stride)
+    : speaking
+      ? -7 * Math.abs(Math.sin(time * 9 + role.seed))
+      : 4 * Math.sin(time * 3.0 + role.seed);
+  const mouthOpen = speaking || mouth === "wide" || mouth === "mid" || expr === "shocked" || expr === "laughing";
+
+  if (role.build === "cat") {
+    const fur = role.skin && role.skin !== "#f1c29b" ? role.skin : "#f59e0b";
+    const furDark = mul(fur, [0.74, 0.72, 0.7]);
+    const belly = "#fef3c7";
+    const pink = "#f472b6";
+    const bx = 300;
+    const by = sole - 142 + bob;
+
+    // 1. Animated swishing curled tail behind body
+    const wag = Math.sin(time * 4.8 + role.seed) * 28;
+    const t0: P2 = [bx - dir * 68, by + 22];
+    const t1: P2 = [bx - dir * (135 + wag * 0.35), by - 35 + wag * 0.4];
+    const t2: P2 = [bx - dir * (108 - wag * 0.5), by - 120 + wag * 0.25];
+    p.stroke(curve(t0, t1, t2), 26, INK);
+    p.stroke(curve(t0, t1, t2), 16, fur);
+    p.dot(t2[0], t2[1], 9, furDark);
+
+    // 2. Cute rounded cat body + belly patch
+    p.ell(bx, by + 16, 78, 92, fur, 5.5);
+    p.ell(bx + dir * 10, by + 28, 46, 62, belly, 0);
+    // Subtle tabby side stripes
+    for (const sy of [-12, 12, 36]) {
+      p.stroke([[bx - dir * 64, by + sy], [bx - dir * 34, by + sy + 4]], 6, furDark);
+    }
+
+    // 3. Cute paws (animated walk/run stride)
+    for (const s of [-1, 1]) {
+      const px = bx + s * 36 + (isMoving ? s * stride * 24 : 0);
+      const py = sole - 18 - (isMoving ? Math.max(0, s * stride) * 18 : 0);
+      p.ell(px, py, 24, 15, belly, 4.5);
+      p.stroke([[px - 6, py + 2], [px - 6, py + 11]], 2.6, INK);
+      p.stroke([[px + 6, py + 2], [px + 6, py + 11]], 2.6, INK);
+    }
+
+    // Optional royal Egyptian gold collar for ancient Egypt stories
+    if (role.outfit === "egyptian_tunic" || role.outfit === "persian_general") {
+      p.stroke([[bx - 46, by - 56], [bx + 46, by - 56]], 14, "#eab308");
+      p.stroke([[bx - 46, by - 56], [bx + 46, by - 56]], 4, "#0d9488");
+      p.dot(bx + dir * 6, by - 42, 11, "#facc15");
+    }
+
+    // 4. Cute rounded cat head + pointed triangular ears
+    const hx = bx + dir * 12;
+    const hy = by - 118 + Math.sin(time * 3.2 + role.seed) * 3;
+    const earTwitch = Math.sin(time * 6 + role.seed) > 0.92 ? 6 : 0;
+    for (const s of [-1, 1]) {
+      const ex = hx + s * 56;
+      const ey = hy - 52;
+      const tipX = hx + s * (78 + (s === 1 ? earTwitch : 0));
+      const tipY = hy - 122 + (s === 1 ? earTwitch : 0);
+      p.poly([[ex - s * 22, ey + 14], [tipX, tipY], [ex + s * 24, ey + 28]], fur, 5.2);
+      p.poly([[ex - s * 10, ey + 14], [tipX - s * 7, tipY + 18], [ex + s * 12, ey + 22]], pink, 2.2);
+    }
+    p.ell(hx, hy, 86, 74, fur, 5.8);
+    // Forehead tabby M-stripes
+    for (const ox of [-16, 0, 16]) {
+      p.stroke([[hx + ox, hy - 68], [hx + ox * 0.7, hy - 46]], 5.5, furDark);
+    }
+    // Rosy cheeks + whiskers
+    for (const s of [-1, 1]) {
+      p.ell(hx + s * 52, hy + 18, 13, 8, pink, 0);
+      for (const wy of [-4, 6, 16]) {
+        p.stroke([[hx + s * 54, hy + 10 + wy * 0.4], [hx + s * 104, hy + 4 + wy]], 3.0, INK);
+      }
+    }
+    // Big glossy cat eyes
+    drawAnimalEyes(p, hx + dir * 10, hy - 8, 30, 17, 19, dir, expr, blink, u);
+    // Cute pink triangle nose + :3 mouth
+    const nx = hx + dir * 12;
+    const ny = hy + 14;
+    p.poly([[nx - 10, ny - 5], [nx + 10, ny - 5], [nx, ny + 7]], pink, 2.8);
+    if (mouthOpen) {
+      p.ell(nx, ny + 22, 14, 12, "#991b1b", 3.2);
+      p.ell(nx, ny + 27, 9, 5, pink, 0);
+    } else {
+      p.stroke(curve([nx - 18, ny + 18], [nx - 9, ny + 25], [nx, ny + 15]), 3.4, INK);
+      p.stroke(curve([nx, ny + 15], [nx + 9, ny + 25], [nx + 18, ny + 18]), 3.4, INK);
+    }
+    if (gagFx === "sweat_drop" || expr === "panic") {
+      p.ell(hx + dir * 68, hy - 34 + ((time * 18) % 10), 6, 10, "#8bd6ff", 2.5);
+    }
+    return;
+  }
+
+  if (role.build === "emu") {
+    const feather = role.skin && role.skin !== "#f1c29b" ? role.skin : "#8b6b4e";
+    const featherDark = mul(feather, [0.7, 0.68, 0.66]);
+    const legCol = "#5c4033";
+    const beakCol = "#f59e0b";
+    const bx = 300;
+    const by = sole - 255 + bob;
+
+    // 1. Two long strutting/sprinting emu legs
+    for (const s of [-1, 1]) {
+      const hipX = bx + s * 22;
+      const hipY = by + 56;
+      const swing = isMoving ? s * stride * 52 : s * 10;
+      const lift = isMoving ? Math.max(0, s * stride) * 34 : 0;
+      const kneeX = hipX - dir * 18 + swing * 0.45;
+      const kneeY = hipY + 95 - lift * 0.4;
+      const footX = bx + s * 26 + swing;
+      const footY = sole - 12 - lift;
+      p.stroke([[hipX, hipY], [kneeX, kneeY], [footX, footY]], 15, INK);
+      p.stroke([[hipX, hipY], [kneeX, kneeY], [footX, footY]], 8, legCol);
+      // 3-toed bird foot
+      p.stroke([[footX - dir * 12, footY], [footX + dir * 28, footY]], 9, INK);
+      p.stroke([[footX - dir * 12, footY], [footX + dir * 28, footY]], 5, legCol);
+      p.stroke([[footX + dir * 8, footY], [footX + dir * 24, footY - 8]], 5, legCol);
+    }
+
+    // 2. Fluffy ruffled tail feathers behind body
+    for (const [ox, oy, rx, ry] of [[-86, -12, 34, 24], [-96, 12, 30, 22], [-78, 32, 26, 20]]) {
+      p.ell(bx + dir * ox, by + oy, rx, ry, featherDark, 4.5);
+    }
+
+    // 3. Big fluffy oval emu body + cute tiny wing
+    p.ell(bx, by, 96, 76, feather, 5.8);
+    p.ell(bx - dir * 8, by + 6, 56, 36, featherDark, 3.8);
+
+    // 4. Long S-curved fuzzy neck
+    const neckBob = isMoving ? Math.sin(time * 15 + role.seed) * 14 : Math.sin(time * 3.5 + role.seed) * 6;
+    const n0: P2 = [bx + dir * 56, by - 36];
+    const n1: P2 = [bx + dir * (96 + neckBob * 0.4), by - 125];
+    const hx = bx + dir * (74 + neckBob);
+    const hy = by - 210 + Math.abs(neckBob) * 0.3;
+    p.stroke(curve(n0, n1, [hx, hy + 24]), 42, INK);
+    p.stroke(curve(n0, n1, [hx, hy + 24]), 30, featherDark);
+
+    // 5. Cute round emu head + wild spiky tuft feathers
+    for (const [dx, dy] of [[-18, -56], [0, -64], [16, -54]]) {
+      p.stroke([[hx + dx * 0.5, hy - 34], [hx + dx, hy + dy]], 7, INK);
+      p.stroke([[hx + dx * 0.5, hy - 34], [hx + dx, hy + dy]], 4, featherDark);
+    }
+    p.ell(hx, hy, 48, 44, feather, 5.2);
+
+    // 6. Yellow-orange beak (opens when speaking/laughing/shocked)
+    const beakBaseX = hx + dir * 36;
+    const beakTipX = hx + dir * 92;
+    const gap = mouthOpen ? 16 : 2;
+    p.poly([[beakBaseX, hy - 12], [beakTipX, hy - gap * 0.5], [beakBaseX, hy + 4]], beakCol, 4.2);
+    p.poly([[beakBaseX, hy + 4], [beakTipX - dir * 8, hy + 8 + gap], [beakBaseX, hy + 18]], mul(beakCol, [0.85, 0.8, 0.75]), 4.2);
+
+    // 7. Big hilarious expressive emu eyes
+    drawAnimalEyes(p, hx + dir * 12, hy - 10, 18, 15, 17, dir, expr, blink, u);
+    return;
+  }
+
+  // ---- build === "dog" (Cute Expressive Cartoon Dog) ----
+  const fur = role.skin && role.skin !== "#f1c29b" ? role.skin : "#d99b52";
+  const furDark = mul(fur, [0.72, 0.68, 0.64]);
+  const belly = "#fef3c7";
+  const bx = 300;
+  const by = sole - 148 + bob;
+
+  // 1. Fast happy wagging tail
+  const wag = Math.sin(time * 13 + role.seed) * 32;
+  const t0: P2 = [bx - dir * 72, by + 10];
+  const t1: P2 = [bx - dir * (118 + wag * 0.3), by - 36 + wag * 0.4];
+  const t2: P2 = [bx - dir * (132 - wag * 0.6), by - 96 + wag * 0.2];
+  p.stroke(curve(t0, t1, t2), 24, INK);
+  p.stroke(curve(t0, t1, t2), 14, fur);
+
+  // 2. Cute dog body + cream belly
+  p.ell(bx, by + 18, 84, 92, fur, 5.5);
+  p.ell(bx + dir * 12, by + 28, 48, 60, belly, 0);
+
+  // 3. Paws (animated walk/run)
+  for (const s of [-1, 1]) {
+    const px = bx + s * 38 + (isMoving ? s * stride * 26 : 0);
+    const py = sole - 18 - (isMoving ? Math.max(0, s * stride) * 20 : 0);
+    p.ell(px, py, 26, 16, belly, 4.5);
+    p.stroke([[px - 6, py + 2], [px - 6, py + 11]], 2.6, INK);
+    p.stroke([[px + 6, py + 2], [px + 6, py + 11]], 2.6, INK);
+  }
+
+  // 4. Red collar + shiny gold dog tag
+  p.stroke([[bx - 48, by - 58], [bx + 50, by - 58]], 16, "#dc2626");
+  p.ell(bx + dir * 14, by - 42, 12, 12, "#facc15", 3.2);
+
+  // 5. Head + adorable bouncing floppy ears
+  const hx = bx + dir * 14;
+  const hy = by - 122 + Math.sin(time * 3.5 + role.seed) * 3;
+  const earBounce = Math.abs(Math.sin(time * 8 + role.seed)) * (isMoving ? 14 : 4);
+  for (const s of [-1, 1]) {
+    p.ell(hx + s * 80, hy + 8 - earBounce, 26, 56, furDark, 5.0);
+  }
+  p.ell(hx, hy, 86, 76, fur, 5.8);
+  // Cream muzzle + shiny black button nose
+  const mx = hx + dir * 20;
+  const my = hy + 20;
+  p.ell(mx, my, 42, 30, belly, 4.0);
+  p.ell(mx + dir * 6, my - 12, 16, 11, INK, 0);
+  p.dot(mx + dir * 2, my - 15, 4, "#ffffff");
+  // Happy smile + pink tongue
+  if (mouthOpen || expr === "neutral" || expr === "proud") {
+    p.ell(mx + dir * 4, my + 20, 12, mouthOpen ? 16 : 11, "#f472b6", 3.0);
+  }
+  p.stroke(curve([mx - 20, my + 6], [mx, my + 18], [mx + 22, my + 6]), 3.6, INK);
+  // Big expressive puppy eyes
+  drawAnimalEyes(p, hx + dir * 10, hy - 12, 30, 17, 19, dir, expr, blink, u);
+  void light;
 };
 
 export type CharacterPoseOpts = {
@@ -938,6 +1195,10 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 };
 
 export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) => {
+  if (role.build === "cat" || role.build === "emu" || role.build === "dog") {
+    drawAnimalCharacter(p, role, opts);
+    return;
+  }
   const {
     expr,
     pose,

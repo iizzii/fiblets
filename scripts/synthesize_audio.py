@@ -39,13 +39,22 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
     "character_female": {"voice": "en-US-JennyNeural", "fallback": "en-US-AriaNeural", "rate": "+8%", "pitch": "+2Hz"},
 }
 
-# Distinct multi-actor Hindi Edge-TTS (100% free & unlimited): EVERY role has a different voice actor
+# 100% Native Indian Hindi Edge-TTS (free & unlimited) + per-role formant/EQ DSP for distinct actors
 EDGE_VOICES_HI: dict[str, dict[str, str]] = {
-    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+40%", "pitch": "+2Hz"},
-    "character_boss": {"voice": "en-US-BrianMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+16%", "pitch": "-6Hz"},
-    "character_skeptic": {"voice": "en-US-AndrewMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+0%", "pitch": "+6Hz"},
-    "character_guard": {"voice": "en-AU-WilliamMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+12%", "pitch": "-8Hz"},
-    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+26%", "pitch": "+2Hz"},
+    "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+38%", "pitch": "+2Hz"},
+    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+8%", "pitch": "-6Hz"},
+    "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+20%", "pitch": "+3Hz"},
+    "character_guard": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+14%", "pitch": "+0Hz"},
+    "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+24%", "pitch": "+2Hz"},
+}
+
+# Formant + vocal timbre shaping per Hindi role so every character sounds like a completely different Indian actor
+HI_ROLE_DSP: dict[str, str] = {
+    "narrator": "equalizer=f=2800:t=q:w=1.4:g=2.0,bass=g=1.2:f=180",
+    "character_boss": "asetrate=48000*0.83,aresample=48000,atempo=1.205,bass=g=5.0:f=130,equalizer=f=260:t=q:w=1.2:g=2.5,treble=g=-2.5:f=4200",
+    "character_skeptic": "asetrate=48000*1.11,aresample=48000,atempo=0.901,highpass=f=130,equalizer=f=1800:t=q:w=1.2:g=3.2,equalizer=f=3600:t=q:w=1.5:g=2.0",
+    "character_guard": "asetrate=48000*0.98,aresample=48000,atempo=1.020,highpass=f=220,equalizer=f=950:t=q:w=1.0:g=4.5,equalizer=f=2400:t=q:w=1.4:g=3.0,lowpass=f=3600",
+    "character_female": "highpass=f=110,equalizer=f=3200:t=q:w=1.4:g=2.0,equalizer=f=5800:t=q:w=2.0:g=-1.2",
 }
 
 KOKORO_VOICES: dict[str, dict[str, str]] = {
@@ -186,10 +195,13 @@ def ffprobe_duration(path: Path) -> float:
     return float(out)
 
 
-def convert_and_trim_wav48(src: Path, dst: Path) -> tuple[float, float]:
-    """Convert TTS audio to 48kHz stereo WAV and safely trim ONLY true dead air (-48dB tail)."""
+def convert_and_trim_wav48(src: Path, dst: Path, role_af: str = "") -> tuple[float, float]:
+    """Convert TTS audio to 48kHz stereo WAV, apply optional vocal timbre DSP, and trim dead air (-48dB tail)."""
     raw_dur = ffprobe_duration(src)
     tmp_lead = dst.with_suffix(".lead.wav")
+    lead_af = "aresample=48000,silenceremove=start_periods=1:start_silence=0.015:start_threshold=-44dB"
+    if role_af:
+        lead_af = f"{lead_af},{role_af}"
     subprocess.run(
         [
             "ffmpeg",
@@ -199,7 +211,7 @@ def convert_and_trim_wav48(src: Path, dst: Path) -> tuple[float, float]:
             "-i",
             str(src),
             "-af",
-            "silenceremove=start_periods=1:start_silence=0.015:start_threshold=-44dB",
+            lead_af,
             "-ar",
             "48000",
             "-ac",
@@ -488,7 +500,8 @@ async def run_synthesis(episode_in: Path, episode_out: Path, wav_out: Path) -> N
                     shot["text"], voice_role, raw_mp3, speaker_expression(shot, voice_role), language=ep_lang
                 )
 
-            clip_dur, lead_trim = convert_and_trim_wav48(raw_mp3, wav_clip)
+            role_af = HI_ROLE_DSP.get(voice_role, "") if ep_lang == "hi" else ""
+            clip_dur, lead_trim = convert_and_trim_wav48(raw_mp3, wav_clip, role_af=role_af)
             caption_src = str(shot.get("subtitle_text") or "").strip() or shot["text"]
             words_sec = align_words(caption_src, raw_words, clip_dur, lead_trim)
 

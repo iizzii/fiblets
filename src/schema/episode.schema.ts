@@ -335,7 +335,7 @@ export const CastRoleSchema = z.object({
   glasses: GlassesSchema.default("none"),
   skin: z.string().default("#f6d4b2"),
   seed: z.number().int().default(11),
-  build: z.enum(["adult", "stout", "kid", "woman"]).default("adult"),
+  build: z.enum(["adult", "stout", "kid", "woman", "cat", "emu", "dog"]).default("adult"),
   hair: z.enum(["none", "short", "bun", "long_wavy"]).nullable().optional(),
   hair_color: z.string().nullable().optional(),
 });

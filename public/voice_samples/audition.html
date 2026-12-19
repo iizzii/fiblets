@@ -16,8 +16,8 @@
 </style>
 </head>
 <body>
-  <h1>Fiblets Hindi Voices — <code>hi_v10_distinct_fast</code> (5 Different Actors!)</h1>
-  <div class="sub">Test any line live below, or play the saved role demos.</div>
+  <h1>Fiblets Hindi Voices — <code>hi_v12_native_dsp</code> (100% Native Indian Hindi · Free)</h1>
+  <div class="sub">100% native Indian pronunciation (Madhur + Swara only) with per-role vocal-tract formant &amp; EQ shaping so every character sounds like a different Indian actor.</div>
 
   <div class="card featured">
     <h2>Live Text-to-Audio Playground</h2>
@@ -25,11 +25,11 @@
       <textarea id="ttsText" rows="3" placeholder="Type Hindi / Hinglish / English text here..." style="width:100%; box-sizing:border-box; border-radius:8px; border:1px solid #374151; background:#0f1117; color:#e5e7eb; padding:10px; font-size:14px">पहला ट्विस्ट — विक्रम मरा ही नहीं था! इसने पचास लाख का कर्ज़ उड़ाकर मौत का पूरा drama रच दिया।</textarea>
       <div style="display:grid; grid-template-columns:1.2fr 0.7fr 0.9fr 0.7fr 0.7fr; gap:8px">
         <select id="ttsRole" style="background:#0f1117; color:#e5e7eb; border:1px solid #374151; border-radius:6px; padding:6px">
-          <option value="narrator">narrator (Madhur)</option>
-          <option value="character_boss">boss (BrianML)</option>
-          <option value="character_skeptic">skeptic (AndrewML)</option>
-          <option value="character_guard">guard (WilliamML)</option>
-          <option value="character_female">female (Swara)</option>
+          <option value="narrator">narrator (Madhur +38%)</option>
+          <option value="character_boss">boss (Madhur Deep Formant 0.87x)</option>
+          <option value="character_skeptic">skeptic (Madhur Bright Formant 1.11x)</option>
+          <option value="character_guard">guard (Madhur Gruff Formant 0.92x)</option>
+          <option value="character_female">female (Swara +24%)</option>
         </select>
         <select id="ttsLang" style="background:#0f1117; color:#e5e7eb; border:1px solid #374151; border-radius:6px; padding:6px">
           <option value="hi">Hindi (hi)</option>
@@ -92,45 +92,39 @@
   </script>
 
   <div class="card featured">
-    <h2>All 5 Distinct Voices Combined (Mini-Scene)</h2>
-    <div class="meta">Narrator (+40% Madhur) → Boss (BrianML) → Skeptic (AndrewML) → Guard (WilliamML) → Female (Swara)</div>
-    <audio controls src="demo_distinct_cast_combined.mp3"></audio>
+    <h2>All 5 Native Hindi Voices Combined (Mini-Scene)</h2>
+    <div class="meta">Narrator → Boss (Deep 0.87x) → Skeptic (Sharp 1.11x) → Guard (Gruff 0.92x) → Female (Swara)</div>
+    <audio controls src="hi_v12_all_combined.mp3"></audio>
   </div>
 
   <div class="card speed">
-    <h2>Narrator Speed Demo A — <code>+40%</code> (Current Default · 5.36s)</h2>
-    <div class="meta"><code>hi-IN-MadhurNeural (+40%, +2Hz)</code> · Fast, punchy Reel delivery</div>
-    <audio controls src="demo_narrator_plus40.mp3"></audio>
-  </div>
-
-  <div class="card speed">
-    <h2>Narrator Speed Demo B — <code>+50%</code> (Ultra Fast · 5.01s)</h2>
-    <div class="meta"><code>hi-IN-MadhurNeural (+50%, +2Hz)</code> · Maximum Reel pace</div>
-    <audio controls src="demo_narrator_plus50.mp3"></audio>
+    <h2>1. Narrator — <code>hi-IN-MadhurNeural (+38%, +2Hz)</code></h2>
+    <div class="meta">Crisp, fast, energetic Reel storyteller · broadcast presence EQ</div>
+    <audio controls src="hi_v12_narrator.mp3"></audio>
   </div>
 
   <div class="card">
-    <h2>Character Boss — <code>en-US-BrianMultilingualNeural (+8%, -6Hz)</code></h2>
-    <div class="meta">Completely distinct deep male voice actor (5.24s)</div>
-    <audio controls src="demo_boss_brian_ml.mp3"></audio>
+    <h2>2. Character Boss — <code>hi-IN-MadhurNeural (+8%, -6Hz · Deep Formant 0.83x + Heavy Bass)</code></h2>
+    <div class="meta">Heavy, older, deep chesty Indian Seth/Boss — 100% native Hindi pronunciation</div>
+    <audio controls src="hi_v12_boss.mp3"></audio>
   </div>
 
   <div class="card">
-    <h2>Character Skeptic — <code>en-US-AndrewMultilingualNeural (+0%, +6Hz)</code></h2>
-    <div class="meta">Completely distinct sharp, snappy male voice actor (3.82s)</div>
-    <audio controls src="demo_skeptic_andrew_ml.mp3"></audio>
+    <h2>3. Character Skeptic — <code>hi-IN-MadhurNeural (+20%, +3Hz · Formant 1.11x + Crisp Mid)</code></h2>
+    <div class="meta">Younger, wiry, fast-talking sarcastic Indian guy — 100% native Hindi pronunciation</div>
+    <audio controls src="hi_v12_skeptic.mp3"></audio>
   </div>
 
   <div class="card">
-    <h2>Character Guard — <code>en-AU-WilliamMultilingualNeural (+4%, -8Hz)</code></h2>
-    <div class="meta">Completely distinct slow, low baritone Australian-Multilingual actor (3.53s)</div>
-    <audio controls src="demo_guard_william_ml.mp3"></audio>
+    <h2>4. Character Guard — <code>hi-IN-MadhurNeural (+14%, +0Hz · Dry Officer/Radio Mid EQ 220–3600Hz)</code></h2>
+    <div class="meta">Stern, thick-voiced Indian inspector/guard — 100% native Hindi pronunciation</div>
+    <audio controls src="hi_v12_guard.mp3"></audio>
   </div>
 
   <div class="card">
-    <h2>Character Female — <code>hi-IN-SwaraNeural (+18%, +2Hz)</code></h2>
-    <div class="meta">Crisp native Indian Hindi female voice actor (5.59s)</div>
-    <audio controls src="hi_v6_character_female.mp3"></audio>
+    <h2>5. Character Female — <code>hi-IN-SwaraNeural (+24%, +2Hz · Airy EQ)</code></h2>
+    <div class="meta">Expressive, crisp native Indian Hindi female</div>
+    <audio controls src="hi_v12_female.mp3"></audio>
   </div>
 </body>
 </html>
