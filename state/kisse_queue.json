@@ -892,13 +892,22 @@
       "publish_date": "2027-01-15",
       "uploaded_at": "2026-12-19T19:45:29+05:30",
       "youtube": {
-        "status": "queued"
+        "status": "published",
+        "video_id": "YqSKEXEMqhg",
+        "published_at": "2026-12-19T16:18:26Z",
+        "error": null
       },
       "instagram": {
-        "status": "queued"
+        "status": "published",
+        "media_id": "17972619003236828",
+        "published_at": "2026-12-19T16:20:03Z",
+        "error": null
       },
       "facebook": {
-        "status": "queued"
+        "status": "published",
+        "video_id": "2433972687139167",
+        "published_at": "2026-12-19T16:20:45Z",
+        "error": null
       }
     }
   ]
