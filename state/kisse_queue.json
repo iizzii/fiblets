@@ -46,13 +46,22 @@
       "publish_date": "2026-12-19",
       "uploaded_at": "2026-12-19T11:15:58+05:30",
       "youtube": {
-        "status": "queued"
+        "status": "published",
+        "video_id": "gWdPGsSTTcM",
+        "published_at": "2026-12-19T05:56:39Z",
+        "error": null
       },
       "instagram": {
-        "status": "queued"
+        "status": "published",
+        "media_id": "17888429676524350",
+        "published_at": "2026-12-19T05:58:34Z",
+        "error": null
       },
       "facebook": {
-        "status": "queued"
+        "status": "published",
+        "video_id": "1197157189663088",
+        "published_at": "2026-12-19T05:59:03Z",
+        "error": null
       }
     },
     {
