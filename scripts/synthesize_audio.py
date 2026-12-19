@@ -67,6 +67,11 @@ EXPRESSION_PROSODY: dict[str, tuple[int, int]] = {
     "eye_roll": (-3, -1),
     "proud": (-2, 1),
     "focused": (1, 0),
+    "sleeping": (-8, -3),
+    "scheming": (-4, -2),
+    "sweating": (4, 2),
+    "crying_laughing": (4, 3),
+    "skeptical": (-4, -1),
     # Narrator context moods
     "narrator_twist": (2, 2),
     "narrator_punchline": (-2, -1),

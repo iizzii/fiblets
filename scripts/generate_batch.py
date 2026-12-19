@@ -111,6 +111,15 @@ OutfitId = Literal[
     "pink_casual_dress",
     "lavender_evening",
     "royal_guard",
+    "king_royal_robe",
+    "baroque_minister",
+    "pharaoh_regalia",
+    "egyptian_tunic",
+    "persian_general",
+    "roman_toga_purple",
+    "pirate_captain",
+    "astronaut_spacesuit",
+    "realtor_80s_suit",
 ]
 HatId = Literal[
     "none",
@@ -128,6 +137,13 @@ HatId = Literal[
     "chef_toque",
     "flat_cap",
     "party_hat",
+    "royal_crown",
+    "pharaoh_nemes",
+    "roman_laurel",
+    "persian_helmet",
+    "pirate_tricorn",
+    "astronaut_helmet",
+    "outback_slouch",
 ]
 FacialHairId = Literal["none", "mustache", "beard"]
 GlassesId = Literal["none", "round", "aviators", "robber_mask"]
@@ -147,7 +163,8 @@ ShotType = Literal[
     "vertical_dive",
 ]
 Expression = Literal[
-    "neutral", "deadpan", "shocked", "smug", "angry", "laughing", "eye_roll", "panic", "focused", "proud"
+    "neutral", "deadpan", "shocked", "smug", "angry", "laughing", "eye_roll", "panic", "focused", "proud",
+    "sleeping", "scheming", "sweating", "crying_laughing", "skeptical",
 ]
 ActionPose = Literal[
     "idle",
@@ -176,6 +193,12 @@ ActionPose = Literal[
     "holding_phone",
     "golf_swing",
     "sitting",
+    "holding_scepter",
+    "snoring_asleep",
+    "holding_scroll",
+    "drawing_bow",
+    "holding_pen",
+    "holding_sold_sign",
 ]
 SceneMode = Literal[
     "default",
@@ -284,21 +307,28 @@ VALID_OUTFITS = {
     "white_robe", "white_robe_dirty", "cottage_dress", "emerald_gown",
     "navy_blazer", "saree_crimson", "saree_teal", "kurti_saffron",
     "pink_casual_dress", "lavender_evening", "royal_guard",
+    "king_royal_robe", "baroque_minister", "pharaoh_regalia", "egyptian_tunic",
+    "persian_general", "roman_toga_purple", "pirate_captain", "astronaut_spacesuit",
+    "realtor_80s_suit",
 }
 VALID_HATS = {
     "none", "headlamp", "guard_cap", "engineer_cap", "top_hat", "bowler",
     "steel_helmet", "pickelhaube", "sniper_wrap",
     "aviator_goggles", "sailor_cap", "hard_hat", "chef_toque", "flat_cap", "party_hat",
+    "royal_crown", "pharaoh_nemes", "roman_laurel", "persian_helmet",
+    "pirate_tricorn", "astronaut_helmet", "outback_slouch",
 }
 VALID_FACIAL = {"none", "mustache", "beard"}
 VALID_GLASSES = {"none", "round", "aviators", "robber_mask"}
-VALID_EXPRS = {"neutral", "deadpan", "shocked", "smug", "angry", "laughing", "eye_roll", "panic", "focused", "proud"}
+VALID_EXPRS = {"neutral", "deadpan", "shocked", "smug", "angry", "laughing", "eye_roll", "panic", "focused", "proud", "sleeping", "scheming", "sweating", "crying_laughing", "skeptical"}
 VALID_POSES = {
     "idle", "digging", "sawing", "crawling", "peeking_binoculars", "holding_newspaper",
     "holding_mug", "running", "saluting", "facepalm", "smug_wink", "pointing", "laughing_point",
     "chopping_axe", "hammering", "lifting_overhead", "cheering", "holding_briefcase",
     "eating_feast", "shaving_knife", "curled_hiding", "bracing_wind", "holding_gift",
     "holding_phone", "golf_swing", "sitting",
+    "holding_scepter", "snoring_asleep", "holding_scroll",
+    "drawing_bow", "holding_pen", "holding_sold_sign",
 }
 VALID_MOODS = {"positive", "negative", "shocked"}
 VALID_GAGS = {"none", "anger_purple", "eye_glint", "bullet_time", "sweat_drop", "impact_sparks", "speech_wink", "decoy_prop"}

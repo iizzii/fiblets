@@ -57,6 +57,15 @@ const OUTFIT_PALETTES: Record<OutfitId, OutfitPalette> = {
   pink_casual_dress: { top: "#db2777", pants: "#be185d", shoes: "#27272a", accent: "#fdf2f8", hair: "#2b1d14" },
   lavender_evening: { top: "#7c3aed", pants: "#6d28d9", shoes: "#1e1b4b", accent: "#f5f3ff", hair: "#2b1d14" },
   royal_guard: { top: "#1b2a4a", pants: "#142038", shoes: "#17141a", accent: "#eab308", hair: "#2e221b" },
+  king_royal_robe: { top: "#991b1b", pants: "#7f1d1d", shoes: "#3b1d14", accent: "#facc15", hair: "#4a382b" },
+  baroque_minister: { top: "#1e2952", pants: "#161f3d", shoes: "#18181b", accent: "#f59e0b", hair: "#5c4a3d" },
+  pharaoh_regalia: { top: "#f8f4e8", pants: "#efe6d0", shoes: "#b4782c", accent: "#eab308", hair: "#1a1412" },
+  egyptian_tunic: { top: "#f3ead8", pants: "#e2d4b8", shoes: "#785334", accent: "#0d9488", hair: "#1f1814" },
+  persian_general: { top: "#7c2d12", pants: "#431407", shoes: "#271811", accent: "#d97706", hair: "#1f1612" },
+  roman_toga_purple: { top: "#faf6ee", pants: "#ede4d3", shoes: "#6b4423", accent: "#7e22ce", hair: "#2b2019" },
+  pirate_captain: { top: "#7f1d1d", pants: "#27272a", shoes: "#1c1917", accent: "#f59e0b", hair: "#261c16" },
+  astronaut_spacesuit: { top: "#f1f5f9", pants: "#e2e8f0", shoes: "#475569", accent: "#2563eb", hair: "#47392e" },
+  realtor_80s_suit: { top: "#0f766e", pants: "#115e59", shoes: "#1e293b", accent: "#facc15", hair: "#3d2b1f" },
 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -378,6 +387,11 @@ const FACE: Record<
   panic: { eye: ["panic", "panic"], browL: [-4, 2], browR: [-4, 2], mouth: "wave" },
   focused: { eye: ["deadpan", "deadpan"], browL: [4, -1], browR: [4, -1], mouth: "flat" },
   proud: { eye: ["squeeze", "lid"], browL: [-3, -2], browR: [-3, -2], mouth: "smirk" },
+  sleeping: { eye: ["dash", "dash"], browL: [2, 3], browR: [2, 3], mouth: "O" },
+  scheming: { eye: ["slit", "slit"], browL: [5, -2], browR: [-4, 2], mouth: "smirk" },
+  sweating: { eye: ["panic", "panic"], browL: [-5, 3], browR: [-5, 3], mouth: "wave" },
+  crying_laughing: { eye: ["squeeze", "squeeze"], browL: [-6, -5], browR: [-6, -5], mouth: "laugh" },
+  skeptical: { eye: ["deadpan", "lid"], browL: [3, 2], browR: [-5, -2], mouth: "flat" },
 };
 
 const halfLid = (k: EyeK): EyeK =>
@@ -691,6 +705,123 @@ const drawHat = (p: Pen, role: CastRole, H: Blob, cx: number, hc: number, light:
     p.poly([[cx - 28 * u, crown + 12 * u], [cx, crown - 48 * u], [cx + 28 * u, crown + 12 * u]], "#ec4899", ow);
     p.stroke([[cx - 16 * u, crown - 10 * u], [cx + 16 * u, crown - 10 * u]], 4 * u, "#fde047");
     p.dot(cx, crown - 52 * u, 9 * u, "#fde047");
+  } else if (role.hat === "royal_crown") {
+    // Crimson velvet cap inside golden 5-point jeweled crown
+    p.ell(cx, crown + 6 * u, 38 * u, 24 * u, "#991b1b", ow * 0.85, 180, 360);
+    const crownPts: P2[] = [
+      [cx - 44 * u, crown + 14 * u],
+      [cx - 48 * u, crown - 22 * u],
+      [cx - 24 * u, crown - 6 * u],
+      [cx, crown - 34 * u],
+      [cx + 24 * u, crown - 6 * u],
+      [cx + 48 * u, crown - 22 * u],
+      [cx + 44 * u, crown + 14 * u],
+    ];
+    p.gradFill(crownPts, "#facc15", "#ca8a04", light);
+    p.poly(crownPts, null, ow);
+    // Gold band + ruby/emerald/sapphire jewels + top orbs
+    p.poly([[cx - 44 * u, crown + 3 * u], [cx + 44 * u, crown + 3 * u], [cx + 43 * u, crown + 15 * u], [cx - 43 * u, crown + 15 * u]], "#eab308", ow * 0.65);
+    p.dot(cx, crown + 9 * u, 5.5 * u, "#dc2626");
+    p.dot(cx - 24 * u, crown + 9 * u, 4.5 * u, "#16a34a");
+    p.dot(cx + 24 * u, crown + 9 * u, 4.5 * u, "#2563eb");
+    p.dot(cx, crown - 36 * u, 5 * u, "#fef08a");
+    p.dot(cx - 48 * u, crown - 24 * u, 4.2 * u, "#fef08a");
+    p.dot(cx + 48 * u, crown - 24 * u, 4.2 * u, "#fef08a");
+  } else if (role.hat === "pharaoh_nemes") {
+    // Classic Egyptian striped gold & royal-blue Nemes headdress with golden Uraeus crest
+    const nemesPts: P2[] = [
+      [cx - 58 * u, hc + 32 * u],
+      [cx - 64 * u, crown + 22 * u],
+      [cx - 46 * u, crown - 18 * u],
+      [cx + 46 * u, crown - 18 * u],
+      [cx + 64 * u, crown + 22 * u],
+      [cx + 58 * u, hc + 32 * u],
+      [cx + 42 * u, hc + 32 * u],
+      [cx + 44 * u, crown + 16 * u],
+      [cx - 44 * u, crown + 16 * u],
+      [cx - 42 * u, hc + 32 * u],
+    ];
+    p.gradFill(nemesPts, "#facc15", "#ca8a04", light);
+    p.clip(nemesPts, () => {
+      for (let sy = -12; sy <= 68; sy += 13) {
+        p.stroke([[cx - 68 * u, crown + sy * u], [cx + 68 * u, crown + sy * u]], 5.5 * u, "#1d4ed8");
+      }
+    });
+    p.poly(nemesPts, null, ow);
+    // Golden headband & Uraeus cobra medallion at center forehead
+    p.poly([[cx - 46 * u, crown + 10 * u], [cx + 46 * u, crown + 10 * u], [cx + 45 * u, crown + 20 * u], [cx - 45 * u, crown + 20 * u]], "#eab308", 2 * u);
+    p.ell(cx + dir * 4 * u, crown + 6 * u, 7 * u, 11 * u, "#fde047", ow * 0.7);
+    p.dot(cx + dir * 4 * u, crown + 4 * u, 3 * u, "#dc2626");
+  } else if (role.hat === "roman_laurel") {
+    // Shimmering golden Roman laurel wreath curving around brow
+    p.arc(cx, crown + 18 * u, 47 * u, 16 * u, 195, 345, 3.2 * u, "#ca8a04");
+    for (const lx of [-38, -26, -14, -4, 6, 18, 30, 40]) {
+      const ly = crown + (14 - Math.cos((lx / 45) * 1.2) * 8) * u;
+      p.ell(cx + lx * u, ly, 8.5 * u, 4.5 * u, "#facc15", 2.0 * u);
+      p.ell(cx + lx * u, ly - 5 * u, 7 * u, 3.8 * u, "#fde047", 1.8 * u);
+    }
+  } else if (role.hat === "persian_helmet") {
+    // Burnished bronze war helmet with sweeping crimson horsehair plume
+    const plumePts: P2[] = [
+      [cx - dir * 56 * u, crown + 6 * u],
+      [cx - dir * 42 * u, crown - 42 * u],
+      [cx + dir * 18 * u, crown - 44 * u],
+      [cx + dir * 32 * u, crown - 14 * u],
+      [cx - dir * 10 * u, crown - 18 * u],
+    ];
+    p.gradFill(plumePts, "#dc2626", "#991b1b", light);
+    p.poly(plumePts, null, ow * 0.85);
+    p.ell(cx, crown + 18 * u, 50 * u, 38 * u, "#b45309", ow, 180, 360);
+    p.poly([[cx - 50 * u, crown + 10 * u], [cx + 50 * u, crown + 10 * u], [cx + 48 * u, crown + 20 * u], [cx - 48 * u, crown + 20 * u]], "#f59e0b", 2 * u);
+    p.dot(cx + dir * 10 * u, crown + 15 * u, 5 * u, "#fef08a");
+  } else if (role.hat === "pirate_tricorn") {
+    // Wide charcoal leather tricorn hat with gold trim & white skull mark
+    const hatPts: P2[] = [
+      [cx - 64 * u, crown + 14 * u],
+      [cx - 48 * u, crown - 30 * u],
+      [cx, crown - 18 * u],
+      [cx + 48 * u, crown - 30 * u],
+      [cx + 64 * u, crown + 14 * u],
+      [cx, crown + 22 * u],
+    ];
+    p.gradFill(hatPts, "#27272a", "#18181b", light);
+    p.poly(hatPts, null, ow);
+    p.stroke([[cx - 60 * u, crown + 10 * u], [cx - 46 * u, crown - 26 * u], [cx, crown - 14 * u], [cx + 46 * u, crown - 26 * u], [cx + 60 * u, crown + 10 * u]], 3.2 * u, "#f59e0b");
+    p.ell(cx + dir * 6 * u, crown - 2 * u, 9 * u, 8 * u, "#f8fafc", 2 * u);
+    p.dot(cx + dir * 3 * u, crown - 2 * u, 2 * u, "#18181b");
+    p.dot(cx + dir * 9 * u, crown - 2 * u, 2 * u, "#18181b");
+  } else if (role.hat === "astronaut_helmet") {
+    // Apollo white EVA bubble helmet with reflective gold sun visor band
+    p.ell(cx, hc - 6 * u, 58 * u, 56 * u, "rgba(241,245,249,0.22)", ow * 1.05);
+    p.ell(cx, crown + 16 * u, 56 * u, 30 * u, "#f8fafc", ow, 180, 360);
+    // Gold sun-visor brow shield
+    p.poly(
+      [
+        [cx - 44 * u, crown + 6 * u],
+        [cx + 44 * u, crown + 6 * u],
+        [cx + 48 * u, crown + 24 * u],
+        [cx - 48 * u, crown + 24 * u],
+      ],
+      "#f59e0b",
+      ow * 0.75
+    );
+    p.stroke([[cx - 32 * u, crown + 12 * u], [cx + 12 * u, crown + 12 * u]], 3.5 * u, "#fef08a");
+    // Side comms antenna nub
+    p.stroke([[cx - dir * 56 * u, hc - 10 * u], [cx - dir * 62 * u, crown - 22 * u]], 3 * u, "#94a3b8");
+    p.dot(cx - dir * 62 * u, crown - 24 * u, 4.5 * u, "#ef4444");
+  } else if (role.hat === "outback_slouch") {
+    // Classic Australian khaki slouch hat pinned up on one side with leather band
+    p.ell(cx, crown + 10 * u, 44 * u, 28 * u, "#a1885d", ow, 180, 360);
+    p.poly([[cx - 44 * u, crown + 4 * u], [cx + 44 * u, crown + 4 * u], [cx + 44 * u, crown + 14 * u], [cx - 44 * u, crown + 14 * u]], "#451a03", 1.8 * u);
+    const brimPts: P2[] = [
+      [cx - 64 * u, crown + 16 * u],
+      [cx + 58 * u, crown + 10 * u],
+      [cx + 66 * u, crown - 6 * u],
+      [cx + 52 * u, crown + 20 * u],
+      [cx - 60 * u, crown + 24 * u],
+    ];
+    p.poly(brimPts, "#b69c6d", ow * 0.9);
+    p.dot(cx + 44 * u, crown + 6 * u, 4.5 * u, "#eab308");
   }
 };
 
@@ -707,7 +838,7 @@ const drawHairBack = (
 ) => {
   const style = role.hair ?? (role.build === "woman" ? "bun" : "short");
   if (style === "none" || style === "short") return;
-  if (role.hat === "steel_helmet" || role.hat === "pickelhaube" || role.hat === "sniper_wrap") return;
+  if (role.hat === "steel_helmet" || role.hat === "pickelhaube" || role.hat === "sniper_wrap" || role.hat === "pharaoh_nemes" || role.hat === "persian_helmet" || role.hat === "astronaut_helmet") return;
   const W = 2 * H.a;
   const u = W / 100;
   const ow = 0.85 * 5 * u;
@@ -747,7 +878,7 @@ const drawHairFront = (
   light: number
 ) => {
   if (role.hair === "none") return;
-  if (role.hat === "steel_helmet" || role.hat === "pickelhaube" || role.hat === "sniper_wrap") return;
+  if (role.hat === "steel_helmet" || role.hat === "pickelhaube" || role.hat === "sniper_wrap" || role.hat === "pharaoh_nemes" || role.hat === "persian_helmet" || role.hat === "astronaut_helmet") return;
   if (role.hat === "none" && role.outfit === "royal_guard") return;
   const W = 2 * H.a;
   const HH = 2 * H.b;
@@ -1452,6 +1583,112 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
         3 * u
       );
     };
+  } else if (pose === "holding_scepter") {
+    // Regal raised arm holding an ornate golden royal scepter with ruby orb
+    const hand: P2 = [tcx + dir * (1.22 * T.a + 18 * u), chin + 0.14 * HH + Math.sin(time * 3) * 4 * u];
+    arms.push({ pts: hang(-dir), front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.15 * T.a, chin + 0.36 * HH], hand], front: true });
+    propDraw = () => {
+      const topX = hand[0] + dir * 8 * u;
+      const topY = hand[1] - 68 * u;
+      const botX = hand[0] - dir * 4 * u;
+      const botY = hand[1] + 46 * u;
+      p.stroke([[botX, botY], [topX, topY]], 6.5 * u, "#ca8a04");
+      p.stroke([[botX, botY], [topX, topY]], 3.2 * u, "#fef08a");
+      p.ell(topX, topY - 6 * u, 14 * u, 14 * u, "#facc15", 3.5 * u);
+      p.dot(topX, topY - 6 * u, 6.5 * u, "#dc2626");
+      p.dot(topX - 3 * u, topY - 10 * u, 2.5 * u, "#ffffff");
+    };
+  } else if (pose === "snoring_asleep") {
+    // Slumped guard arms folded over belly + rising animated Zzz
+    const br = Math.sin(time * 2.6 + role.seed) * 5 * u;
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      arms.push({
+        pts: [S, [tcx + side * 0.92 * T.a, chin + 0.44 * HH + br], [tcx - side * 0.22 * T.a, chin + 0.56 * HH + br]],
+        front: true,
+      });
+    }
+    propDraw = () => {
+      for (let i = 0; i < 3; i++) {
+        const ph = (time * 0.9 + i * 0.33) % 1;
+        const zx = 300 + dir * (36 + ph * 38) * u;
+        const zy = hc - (34 + ph * 64) * u;
+        const sz = (7 + i * 3) * u;
+        p.stroke(
+          [
+            [zx - sz, zy - sz],
+            [zx + sz, zy - sz],
+            [zx - sz, zy + sz],
+            [zx + sz, zy + sz],
+          ],
+          3.2 * u,
+          "#93c5fd"
+        );
+      }
+    };
+  } else if (pose === "holding_scroll") {
+    // Two hands unfurling an antique parchment scroll with red wax seal
+    const lHand: P2 = [tcx + dir * (0.55 * T.a), chin + 0.36 * HH];
+    const rHand: P2 = [tcx + dir * (1.28 * T.a + 18 * u), chin + 0.34 * HH];
+    arms.push({ pts: [sh(-dir), [tcx + dir * 0.2 * T.a, chin + 0.48 * HH], lHand], front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.1 * T.a, chin + 0.48 * HH], rHand], front: true });
+    propDraw = () => {
+      const x1 = Math.min(lHand[0], rHand[0]);
+      const x2 = Math.max(lHand[0], rHand[0]);
+      const cy = (lHand[1] + rHand[1]) * 0.5;
+      p.poly([[x1, cy - 24 * u], [x2, cy - 24 * u], [x2, cy + 24 * u], [x1, cy + 24 * u]], "#fef3c7", 3.2 * u);
+      p.ell(x1, cy, 6 * u, 26 * u, "#d97706", 2.6 * u);
+      p.ell(x2, cy, 6 * u, 26 * u, "#d97706", 2.6 * u);
+      p.stroke([[x1 + 10 * u, cy - 10 * u], [x2 - 10 * u, cy - 10 * u]], 2.2 * u, "#78350f");
+      p.stroke([[x1 + 10 * u, cy], [x2 - 14 * u, cy]], 2.2 * u, "#78350f");
+      p.dot(x2 - 14 * u, cy + 12 * u, 5.5 * u, "#dc2626");
+    };
+  } else if (pose === "drawing_bow") {
+    // Archer stance drawing back a wooden recurve bow & arrow
+    const bowHand: P2 = [tcx + dir * (1.35 * T.a + 24 * u), chin + 0.24 * HH];
+    const drawHand: P2 = [tcx + dir * (0.45 * T.a), chin + 0.26 * HH];
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.05 * T.a, chin + 0.3 * HH], bowHand], front: true });
+    arms.push({ pts: [sh(-dir), [tcx - dir * 0.35 * T.a, chin + 0.28 * HH], drawHand], front: false });
+    propDraw = () => {
+      const bx = bowHand[0];
+      const by = bowHand[1];
+      const top: P2 = [bx - dir * 14 * u, by - 54 * u];
+      const bot: P2 = [bx - dir * 14 * u, by + 54 * u];
+      p.stroke(curve(top, [bx + dir * 16 * u, by], bot, 12), 5.5 * u, "#78350f");
+      p.stroke([top, drawHand, bot], 2.2 * u, "#e2e8f0");
+      p.stroke([drawHand, [bx + dir * 24 * u, by]], 3.2 * u, "#d97706");
+      p.poly([[bx + dir * 22 * u, by - 6 * u], [bx + dir * 34 * u, by], [bx + dir * 22 * u, by + 6 * u]], "#94a3b8", 2 * u);
+    };
+  } else if (pose === "holding_pen") {
+    // Triumphant raised hand holding a chunky blue felt-tip pen with tip glint
+    const hand: P2 = [tcx + dir * (1.18 * T.a + 20 * u), chin + 0.08 * HH + Math.sin(time * 5) * 4 * u];
+    arms.push({ pts: hang(-dir), front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.1 * T.a, chin + 0.32 * HH], hand], front: true });
+    propDraw = () => {
+      const p1: P2 = [hand[0] - dir * 12 * u, hand[1] + 22 * u];
+      const p2: P2 = [hand[0] + dir * 22 * u, hand[1] - 32 * u];
+      p.stroke([p1, p2], 9 * u, "#1e3a8a");
+      p.stroke([p1, p2], 5.5 * u, "#2563eb");
+      p.dot(p2[0] + dir * 3 * u, p2[1] - 4 * u, 4.2 * u, "#0f172a");
+      // Bright heroic sparkle at pen tip
+      const gl = 8 + Math.sin(time * 12) * 3;
+      p.stroke([[p2[0] + dir * 4 * u - gl * u, p2[1] - 6 * u], [p2[0] + dir * 4 * u + gl * u, p2[1] - 6 * u]], 2.6 * u, "#fef08a");
+      p.stroke([[p2[0] + dir * 4 * u, p2[1] - 6 * u - gl * u], [p2[0] + dir * 4 * u, p2[1] - 6 * u + gl * u]], 2.6 * u, "#fef08a");
+    };
+  } else if (pose === "holding_sold_sign") {
+    // Confident realtor/tycoon holding up a bright red SOLD! sign on a pole
+    const hand: P2 = [tcx + dir * (1.2 * T.a + 18 * u), chin + 0.24 * HH];
+    arms.push({ pts: hang(-dir), front: false });
+    arms.push({ pts: [sh(dir), [tcx + dir * 1.12 * T.a, chin + 0.44 * HH], hand], front: true });
+    propDraw = () => {
+      const sx = hand[0] + dir * 6 * u;
+      const sy = hand[1] - 46 * u;
+      p.stroke([[sx, hand[1] + 34 * u], [sx, sy + 18 * u]], 5 * u, "#78350f");
+      p.poly([[sx - 34 * u, sy - 20 * u], [sx + 34 * u, sy - 20 * u], [sx + 34 * u, sy + 18 * u], [sx - 34 * u, sy + 18 * u]], "#dc2626", 3.5 * u);
+      p.stroke([[sx - 24 * u, sy - 10 * u], [sx + 24 * u, sy - 10 * u]], 4 * u, "#fde047");
+      p.stroke([[sx - 18 * u, sy + 4 * u], [sx + 18 * u, sy + 4 * u]], 4 * u, "#ffffff");
+    };
   } else if (speaking || pose === "smug_wink") {
     arms.push({ pts: hang(-dir), front: false });
     const S = sh(dir);
@@ -1474,7 +1711,13 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
     arms.push({ pts: hang(1), front: false });
   }
 
-  const isRobe = role.outfit === "white_robe" || role.outfit === "white_robe_dirty";
+  const isRobe =
+    role.outfit === "white_robe" ||
+    role.outfit === "white_robe_dirty" ||
+    role.outfit === "king_royal_robe" ||
+    role.outfit === "pharaoh_regalia" ||
+    role.outfit === "egyptian_tunic" ||
+    role.outfit === "roman_toga_purple";
   const isSaree = role.outfit === "saree_crimson" || role.outfit === "saree_teal";
   const isDress =
     role.outfit === "cottage_dress" ||
@@ -1483,7 +1726,13 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
     role.outfit === "lavender_evening" ||
     role.outfit === "kurti_saffron" ||
     isSaree;
-  const isRoyal = role.outfit === "royal_guard" || role.outfit === "navy_blazer";
+  const isRoyal =
+    role.outfit === "royal_guard" ||
+    role.outfit === "navy_blazer" ||
+    role.outfit === "baroque_minister" ||
+    role.outfit === "persian_general" ||
+    role.outfit === "pirate_captain" ||
+    role.outfit === "astronaut_spacesuit";
   const drawArm = (a: Arm) => {
     const crv = curve(a.pts[0], a.pts[1], a.pts[2]);
     if (isRobe || isDress || isRoyal) {
@@ -1563,6 +1812,35 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
         p.ell(tcx + 0.48 * T.a, torsoBot + hemDrop - 0.16 * HH, 20 * u, 10 * u, "#3f2614", 0);
         p.ell(tcx + 0.12 * T.a, torsoBot + hemDrop - 0.24 * HH, 13 * u, 7 * u, "#4d7c3f", 0);
       });
+    } else if (role.outfit === "king_royal_robe") {
+      // Snow-white ermine fur trim band with black ermine tails along lower robe hem
+      const furY = torsoBot + hemDrop - 0.12 * HH;
+      p.poly(
+        [
+          [tcx - 1.16 * T.a, furY],
+          [tcx + 1.16 * T.a, furY],
+          [tcx + 1.18 * T.a, torsoBot + hemDrop],
+          [tcx - 1.18 * T.a, torsoBot + hemDrop],
+        ],
+        "#f8fafc",
+        1.8 * u
+      );
+      for (const sx of [-0.75, -0.38, 0, 0.38, 0.75]) {
+        p.dot(tcx + sx * T.a, furY + 0.06 * HH, 2.8 * u, "#18181b");
+      }
+    } else if (role.outfit === "roman_toga_purple" || role.outfit === "pharaoh_regalia" || role.outfit === "egyptian_tunic") {
+      // Gold or purple decorative lower hem border
+      const trimCol = role.outfit === "roman_toga_purple" ? "#7e22ce" : pal.accent;
+      p.poly(
+        [
+          [tcx - 1.15 * T.a, torsoBot + hemDrop - 0.09 * HH],
+          [tcx + 1.15 * T.a, torsoBot + hemDrop - 0.09 * HH],
+          [tcx + 1.18 * T.a, torsoBot + hemDrop],
+          [tcx - 1.18 * T.a, torsoBot + hemDrop],
+        ],
+        trimCol,
+        1.5 * u
+      );
     }
     p.inkRing(hemPts, ow, thick * 0.9);
   }
@@ -1730,6 +2008,90 @@ export const drawCharacter = (p: Pen, role: CastRole, opts: CharacterPoseOpts) =
         "#eab308",
         1.6 * u
       );
+    } else if (role.outfit === "king_royal_robe") {
+      // Snow-white ermine fur cape collar with black spots + diagonal gold royal sash & ruby medallion
+      p.poly(
+        [[tcx - T.a, chin - 0.04 * HH], [tcx + T.a, chin - 0.04 * HH], [tcx + 0.85 * T.a, chin + 0.26 * HH], [tcx - 0.85 * T.a, chin + 0.26 * HH]],
+        "#f8fafc",
+        2.2 * u
+      );
+      for (const sx of [-0.55, -0.2, 0.2, 0.55]) {
+        p.dot(tcx + sx * T.a, chin + 0.13 * HH, 3.0 * u, "#18181b");
+      }
+      // Diagonal golden royal sash
+      p.poly(
+        [[tcx - 0.72 * T.a, chin + 0.22 * HH], [tcx - 0.34 * T.a, chin + 0.22 * HH], [tcx + 0.78 * T.a, torsoBot], [tcx + 0.38 * T.a, torsoBot]],
+        "#facc15",
+        1.8 * u
+      );
+      p.dot(tcx, chin + 0.28 * HH, 7.5 * u, "#eab308");
+      p.dot(tcx, chin + 0.28 * HH, 4.0 * u, "#dc2626");
+    } else if (role.outfit === "baroque_minister") {
+      // Ornate Baroque gold-embroidered frock coat + ruffled white lace jabot cravat
+      p.poly([[tcx - 22 * u, chin - 0.04 * HH], [tcx + 22 * u, chin - 0.04 * HH], [tcx + 12 * u, chin + 0.42 * HH], [tcx - 12 * u, chin + 0.42 * HH]], "#f8fafc", 2 * u);
+      for (const gy of [0.22, 0.4, 0.58, 0.76]) {
+        p.stroke([[tcx - 0.78 * T.a, chin + gy * HH], [tcx - 0.28 * T.a, chin + gy * HH]], 3.2 * u, "#f59e0b");
+        p.stroke([[tcx + 0.28 * T.a, chin + gy * HH], [tcx + 0.78 * T.a, chin + gy * HH]], 3.2 * u, "#f59e0b");
+      }
+      p.poly([[tcx - T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.1 * HH], [tcx - T.a, torsoBot - 0.1 * HH]], "#f59e0b", 1.8 * u);
+    } else if (role.outfit === "pharaoh_regalia") {
+      // Iconic Egyptian broad gold & lapis-lazuli Usekh collar + golden royal belt
+      p.ell(tcx, chin + 0.08 * HH, 0.88 * T.a, 0.3 * HH, "#facc15", 2.2 * u, 0, 180);
+      p.ell(tcx, chin + 0.06 * HH, 0.68 * T.a, 0.22 * HH, "#1d4ed8", 1.8 * u, 0, 180);
+      p.ell(tcx, chin + 0.04 * HH, 0.46 * T.a, 0.14 * HH, "#0d9488", 1.5 * u, 0, 180);
+      p.poly([[tcx - T.a, torsoBot - 0.25 * HH], [tcx + T.a, torsoBot - 0.25 * HH], [tcx + T.a, torsoBot - 0.1 * HH], [tcx - T.a, torsoBot - 0.1 * HH]], "#eab308", 2 * u);
+      p.poly([[tcx - 12 * u, torsoBot - 0.25 * HH], [tcx + 12 * u, torsoBot - 0.25 * HH], [tcx + 12 * u, torsoBot + 0.02 * HH], [tcx - 12 * u, torsoBot + 0.02 * HH]], "#1d4ed8", 1.8 * u);
+    } else if (role.outfit === "egyptian_tunic") {
+      // Turquoise & gold beaded collar + woven leather sash
+      p.ell(tcx, chin + 0.06 * HH, 0.72 * T.a, 0.22 * HH, "#0d9488", 2 * u, 0, 180);
+      p.ell(tcx, chin + 0.04 * HH, 0.52 * T.a, 0.14 * HH, "#f59e0b", 1.6 * u, 0, 180);
+      p.poly([[tcx - T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.11 * HH], [tcx - T.a, torsoBot - 0.11 * HH]], "#78350f", 1.8 * u);
+    } else if (role.outfit === "persian_general") {
+      // Bronze scale armor cuirass + gold shoulder plates + crimson war belt
+      for (const ay of [0.22, 0.38, 0.54]) {
+        p.stroke([[tcx - 0.72 * T.a, chin + ay * HH], [tcx + 0.72 * T.a, chin + ay * HH]], 2.6 * u, "#d97706");
+      }
+      p.poly([[tcx - T.a, chin + 0.02 * HH], [tcx - 0.45 * T.a, chin + 0.02 * HH], [tcx - 0.52 * T.a, chin + 0.2 * HH], [tcx - T.a, chin + 0.2 * HH]], "#d97706", 2 * u);
+      p.poly([[tcx + 0.45 * T.a, chin + 0.02 * HH], [tcx + T.a, chin + 0.02 * HH], [tcx + T.a, chin + 0.2 * HH], [tcx + 0.52 * T.a, chin + 0.2 * HH]], "#d97706", 2 * u);
+      p.poly([[tcx - T.a, torsoBot - 0.24 * HH], [tcx + T.a, torsoBot - 0.24 * HH], [tcx + T.a, torsoBot - 0.1 * HH], [tcx - T.a, torsoBot - 0.1 * HH]], "#dc2626", 1.8 * u);
+      p.dot(tcx, torsoBot - 0.17 * HH, 6.5 * u, "#facc15");
+    } else if (role.outfit === "roman_toga_purple") {
+      // Diagonal Tyrian purple senatorial stripe (clavus) + gold border & fibula clasp
+      p.poly(
+        [[tcx - 0.85 * T.a, chin + 0.02 * HH], [tcx - 0.24 * T.a, chin + 0.02 * HH], [tcx + 0.92 * T.a, torsoBot], [tcx + 0.3 * T.a, torsoBot]],
+        "#7e22ce",
+        2.2 * u
+      );
+      p.stroke([[tcx - 0.24 * T.a, chin + 0.02 * HH], [tcx + 0.92 * T.a, torsoBot]], 3.2 * u, "#facc15");
+      p.dot(tcx - 0.52 * T.a, chin + 0.12 * HH, 6.5 * u, "#facc15");
+    } else if (role.outfit === "pirate_captain") {
+      // Open swashbuckler coat over cream shirt + diagonal leather bandolier + brass buckle
+      p.poly([[tcx - 20 * u, chin - 0.04 * HH], [tcx + 20 * u, chin - 0.04 * HH], [tcx + 14 * u, torsoBot - 0.2 * HH], [tcx - 14 * u, torsoBot - 0.2 * HH]], "#fef3c7", 2 * u);
+      p.stroke([[tcx - 0.78 * T.a, chin + 0.04 * HH], [tcx + 0.78 * T.a, torsoBot - 0.2 * HH]], 7 * u, "#451a03");
+      p.poly([[tcx - T.a, torsoBot - 0.26 * HH], [tcx + T.a, torsoBot - 0.26 * HH], [tcx + T.a, torsoBot - 0.1 * HH], [tcx - T.a, torsoBot - 0.1 * HH]], "#eab308", 2 * u);
+      p.poly([[tcx - 10 * u, torsoBot - 0.26 * HH], [tcx + 10 * u, torsoBot - 0.26 * HH], [tcx + 10 * u, torsoBot - 0.1 * HH], [tcx - 10 * u, torsoBot - 0.1 * HH]], "#27272a", 1.8 * u);
+    } else if (role.outfit === "astronaut_spacesuit") {
+      // NASA-style chest control module with colored switches + blue/red mission stripes
+      p.poly(
+        [[tcx - 28 * u, chin + 0.22 * HH], [tcx + 28 * u, chin + 0.22 * HH], [tcx + 28 * u, chin + 0.58 * HH], [tcx - 28 * u, chin + 0.58 * HH]],
+        "#cbd5e1",
+        2.2 * u
+      );
+      p.dot(tcx - 14 * u, chin + 0.34 * HH, 4.5 * u, "#ef4444");
+      p.dot(tcx, chin + 0.34 * HH, 4.5 * u, "#2563eb");
+      p.dot(tcx + 14 * u, chin + 0.34 * HH, 4.5 * u, "#eab308");
+      p.stroke([[tcx - 18 * u, chin + 0.48 * HH], [tcx + 18 * u, chin + 0.48 * HH]], 3.2 * u, "#334155");
+      p.poly([[tcx - T.a, torsoBot - 0.2 * HH], [tcx + T.a, torsoBot - 0.2 * HH], [tcx + T.a, torsoBot - 0.1 * HH], [tcx - T.a, torsoBot - 0.1 * HH]], "#2563eb", 1.8 * u);
+    } else if (role.outfit === "realtor_80s_suit") {
+      // Flashy 1980s real estate power blazer with crisp shirt, loud gold-and-red tie & lapel pin
+      p.poly([[tcx - 22 * u, chin - 0.05 * HH], [tcx + 22 * u, chin - 0.05 * HH], [tcx + 2 * u, chin + 0.56 * HH]], "#f8fafc", 2 * u);
+      p.poly(
+        [[tcx - 4 * u, chin + 0.06 * HH], [tcx + 5 * u, chin + 0.06 * HH], [tcx + 8 * u, chin + 0.52 * HH], [tcx, chin + 0.64 * HH], [tcx - 6 * u, chin + 0.52 * HH]],
+        "#facc15",
+        1.8 * u
+      );
+      p.stroke([[tcx - 3 * u, chin + 0.22 * HH], [tcx + 5 * u, chin + 0.32 * HH]], 3 * u, "#dc2626");
+      p.dot(tcx + 22 * u, chin + 0.3 * HH, 5.5 * u, "#facc15");
     } else {
       // civilian_hoodie
       p.stroke([[tcx - 10 * u, chin + 0.04 * HH], [tcx - 12 * u, chin + 0.34 * HH]], 2.2 * u, pal.accent);

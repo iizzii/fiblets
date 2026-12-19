@@ -113,6 +113,15 @@ export const OutfitSchema = z.enum([
   "pink_casual_dress",
   "lavender_evening",
   "royal_guard",
+  "king_royal_robe",
+  "baroque_minister",
+  "pharaoh_regalia",
+  "egyptian_tunic",
+  "persian_general",
+  "roman_toga_purple",
+  "pirate_captain",
+  "astronaut_spacesuit",
+  "realtor_80s_suit",
 ]);
 export type OutfitId = z.infer<typeof OutfitSchema>;
 
@@ -132,6 +141,13 @@ export const HatSchema = z.enum([
   "chef_toque",
   "flat_cap",
   "party_hat",
+  "royal_crown",
+  "pharaoh_nemes",
+  "roman_laurel",
+  "persian_helmet",
+  "pirate_tricorn",
+  "astronaut_helmet",
+  "outback_slouch",
 ]);
 export type HatId = z.infer<typeof HatSchema>;
 
@@ -178,6 +194,11 @@ export const ExpressionSchema = z.enum([
   "panic",
   "focused",
   "proud",
+  "sleeping",
+  "scheming",
+  "sweating",
+  "crying_laughing",
+  "skeptical",
 ]);
 export type Expression = z.infer<typeof ExpressionSchema>;
 
@@ -208,6 +229,12 @@ export const ActionPoseSchema = z.enum([
   "holding_phone",
   "golf_swing",
   "sitting",
+  "holding_scepter",
+  "snoring_asleep",
+  "holding_scroll",
+  "drawing_bow",
+  "holding_pen",
+  "holding_sold_sign",
 ]);
 export type ActionPose = z.infer<typeof ActionPoseSchema>;
 
