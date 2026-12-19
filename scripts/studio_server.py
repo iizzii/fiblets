@@ -2430,8 +2430,9 @@ def _sync_remote_queue_if_stale() -> None:
         return
     _LAST_QUEUE_FETCH_TS = now
     try:
-        subprocess.run(["git", "fetch", "origin", "main", "--quiet"], cwd=str(ROOT), capture_output=True, timeout=4)
-        rem_raw = subprocess.check_output(["git", "show", "origin/main:state/queue.json"], cwd=str(ROOT), text=True, timeout=2)
+        env = build_env()
+        subprocess.run(["git", "fetch", "origin", "main", "--quiet"], cwd=str(ROOT), env=env, capture_output=True, timeout=6)
+        rem_raw = subprocess.check_output(["git", "show", "origin/main:state/queue.json"], cwd=str(ROOT), env=env, text=True, timeout=2)
         rem_q = json.loads(rem_raw)
         loc_q = json.loads(QUEUE_PATH.read_text(encoding="utf-8")) if QUEUE_PATH.exists() else {"items": []}
         merged = _merge_queue_dicts(rem_q, loc_q)
