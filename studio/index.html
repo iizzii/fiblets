@@ -1982,6 +1982,21 @@ root.add(body);"></textarea>
       return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
     }
 
+    const expandedSidebarCards = new Set();
+    function toggleSidebarCard(key, btn) {
+      const card = btn.closest(".finalized-item");
+      const details = card ? card.querySelector(".sidebar-card-details") : null;
+      if (expandedSidebarCards.has(key)) {
+        expandedSidebarCards.delete(key);
+        if (details) details.style.display = "none";
+        btn.textContent = "Expand";
+      } else {
+        expandedSidebarCards.add(key);
+        if (details) details.style.display = "block";
+        btn.textContent = "Collapse";
+      }
+    }
+
     function renderKissePanel(items, gitInfo) {
       const stEl = document.getElementById("kisseGitStatus");
       if (stEl) {
@@ -2002,6 +2017,11 @@ root.add(body);"></textarea>
       }
       box.innerHTML = items.map(it => {
         const isPosted = ["youtube", "instagram", "facebook"].some(p => (it[p]?.status || "") === "published");
+        const cardKey = `kisse:${it.episode_id}`;
+        const isExp = expandedSidebarCards.has(cardKey);
+        const statusBadge = isPosted
+          ? `<span class="tag" style="color:var(--accent-2);border-color:var(--accent-2);font-size:10px;white-space:nowrap">Published</span>`
+          : `<span class="tag" style="color:#fbbf24;border-color:#fbbf24;font-size:10px;white-space:nowrap">Queued</span>`;
         const plats = ["youtube", "instagram", "facebook"].map(p => {
           const st = it[p] || {};
           const status = st.status || "queued";
@@ -2011,17 +2031,23 @@ root.add(body);"></textarea>
         }).join("");
         return `
           <div class="finalized-item" draggable="${isPosted ? "false" : "true"}" data-ep-id="${escHtml(it.episode_id)}" ${isPosted ? 'data-locked="1"' : 'style="cursor:grab"'}>
-            <div class="row between" style="gap:6px">
-              <div style="font-weight:600; font-size:13px">${escHtml(it.youtube_title || it.title || it.episode_id)}</div>
-              ${isPosted ? `<span class="tag" style="color:var(--accent-2);border-color:var(--accent-2);font-size:10px">Posted</span>` : `<span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>`}
+            <div class="row between" style="gap:6px; align-items:center">
+              <div style="font-weight:600; font-size:13px; flex:1; min-width:0">${escHtml(it.youtube_title || it.title || it.episode_id)}</div>
+              <div class="row" style="gap:4px; align-items:center; flex-shrink:0">
+                ${statusBadge}
+                <button class="small" style="padding:2px 7px; font-size:11px" onclick="event.stopPropagation(); toggleSidebarCard('${escHtml(cardKey)}', this)">${isExp ? "Collapse" : "Expand"}</button>
+                ${isPosted ? "" : `<span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>`}
+              </div>
             </div>
-            <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
-            <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
-            <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
-            <div class="tag-row">${plats}</div>
-            <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
-              ${isPosted ? "" : `<button class="small primary" onclick="publishNow('kisse', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
-              <button class="small" onclick="returnKisseToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+            <div class="sidebar-card-details" style="display:${isExp ? "block" : "none"}; margin-top:6px">
+              <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
+              <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
+              <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
+              <div class="tag-row">${plats}</div>
+              <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
+                ${isPosted ? "" : `<button class="small primary" onclick="publishNow('kisse', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
+                <button class="small" onclick="returnKisseToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+              </div>
             </div>
           </div>
         `;
@@ -2153,6 +2179,11 @@ root.add(body);"></textarea>
       }
       box.innerHTML = list.map(it => {
         const isPosted = ["youtube", "instagram", "facebook"].some(p => (it[p]?.status || "") === "published");
+        const cardKey = `fiblets:${it.episode_id}`;
+        const isExp = expandedSidebarCards.has(cardKey);
+        const statusBadge = isPosted
+          ? `<span class="tag" style="color:var(--accent-2);border-color:var(--accent-2);font-size:10px;white-space:nowrap">Published</span>`
+          : `<span class="tag" style="color:#fbbf24;border-color:#fbbf24;font-size:10px;white-space:nowrap">Queued</span>`;
         const plats = ["youtube", "instagram", "facebook"].map(p => {
           const st = it[p] || {};
           const status = st.status || "queued";
@@ -2162,18 +2193,24 @@ root.add(body);"></textarea>
         }).join("");
         return `
           <div class="finalized-item" draggable="${isPosted ? "false" : "true"}" data-ep-id="${escHtml(it.episode_id)}" ${isPosted ? 'data-locked="1"' : 'style="cursor:grab"'}>
-            <div class="row between" style="gap:6px">
-              <div style="font-weight:600; font-size:13px">${escHtml(it.youtube_title || it.episode_id)}</div>
-              ${isPosted ? `<span class="tag" style="color:var(--accent-2);border-color:var(--accent-2);font-size:10px">Posted</span>` : `<span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>`}
+            <div class="row between" style="gap:6px; align-items:center">
+              <div style="font-weight:600; font-size:13px; flex:1; min-width:0">${escHtml(it.youtube_title || it.episode_id)}</div>
+              <div class="row" style="gap:4px; align-items:center; flex-shrink:0">
+                ${statusBadge}
+                <button class="small" style="padding:2px 7px; font-size:11px" onclick="event.stopPropagation(); toggleSidebarCard('${escHtml(cardKey)}', this)">${isExp ? "Collapse" : "Expand"}</button>
+                ${isPosted ? "" : `<span class="muted" style="font-size:12px; user-select:none" title="Drag to reorder publish priority">⋮⋮</span>`}
+              </div>
             </div>
-            <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
-            <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
-            <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
-            <div class="tag-row">${plats}</div>
-            <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
-              ${isPosted ? "" : `<button class="small primary" onclick="publishNow('fiblets', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
-              <button class="small" style="background:rgba(249,115,22,.16); border-color:#f97316; color:#fdba74" onclick="convertVideoToHindi('', '${escHtml(it.episode_id)}')">🇮🇳 Create Hindi Reel</button>
-              <button class="small" onclick="returnToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+            <div class="sidebar-card-details" style="display:${isExp ? "block" : "none"}; margin-top:6px">
+              <div class="muted" style="font-size:11px">ID: <code>${escHtml(it.episode_id)}</code> · ${escHtml(it.release_tag || "")}</div>
+              <div class="muted" style="font-size:11px"><strong>Uploaded:</strong> ${escHtml(fmtDateTime(it.uploaded_at))}</div>
+              <div class="muted" style="font-size:11px"><strong>Release Date:</strong> ${escHtml(it.publish_date || "—")} (7:00 PM IST)</div>
+              <div class="tag-row">${plats}</div>
+              <div class="row" style="gap:6px; margin-top:4px; flex-wrap:wrap">
+                ${isPosted ? "" : `<button class="small primary" onclick="publishNow('fiblets', this, '${escHtml(it.episode_id)}')">🚀 Publish Now</button>`}
+                <button class="small" style="background:rgba(249,115,22,.16); border-color:#f97316; color:#fdba74" onclick="convertVideoToHindi('', '${escHtml(it.episode_id)}')">🇮🇳 Create Hindi Reel</button>
+                <button class="small" onclick="returnToLocal('${escHtml(it.episode_id)}', this)">Return to Local &amp; Remove from GitHub</button>
+              </div>
             </div>
           </div>
         `;
