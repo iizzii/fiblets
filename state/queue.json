@@ -47,7 +47,8 @@
         "video_id": "30331607856463386",
         "published_at": "2026-12-13T13:35:47Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261213_seed_14",
@@ -82,7 +83,8 @@
         "video_id": "1160892623224723",
         "published_at": "2026-12-13T11:11:31Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261212_seed_05",
@@ -128,7 +130,8 @@
         "video_id": "1664700045148130",
         "published_at": "2026-12-14T09:04:19Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261212_seed_07",
@@ -174,7 +177,8 @@
         "video_id": "2767114567091830",
         "published_at": "2026-12-15T10:59:25Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261212_seed_09",
@@ -220,7 +224,8 @@
         "video_id": "2234558757939041",
         "published_at": "2026-12-16T06:46:56Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_01",
@@ -1381,21 +1386,21 @@
       "facebook_description": "When Buzz Aldrin accidentally snapped the ascent engine switch on the Moon, he hotwired Apollo 11 with a felt-tip pen from his pocket!",
       "facebook_comment": "Greatest DIY fix in human history?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "6W0pobfNJiE",
+        "published_at": "2026-12-19T16:09:18Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18061862459811474",
+        "published_at": "2026-12-19T16:10:37Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "4697992170528337",
+        "published_at": "2026-12-19T16:11:13Z",
         "error": null
       }
     }
