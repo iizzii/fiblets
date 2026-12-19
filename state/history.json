@@ -610,6 +610,102 @@
       "premise_summary": "The 1904 Olympic Runner Who Took a Car",
       "punchline_summary": "Proof Uber was invented a century too late.",
       "topic_category": "sports_comedy"
+    },
+    {
+      "episode_id": "ep_20261219_0257_01",
+      "created_date": "2026-12-19",
+      "publish_date": "2027-01-13",
+      "world": "canyon_bridge",
+      "cast": [
+        "mayor",
+        "reporter",
+        "governor",
+        "local"
+      ],
+      "title": "The U.S. Town That Asked Russia for a Bridge",
+      "premise_summary": "The U.S. Town That Asked Russia for a Bridge",
+      "punchline_summary": "Nothing fixes bureaucracy faster than superpower embarrassment.",
+      "topic_category": "cold_war_bluff"
+    },
+    {
+      "episode_id": "ep_20261219_0248_01",
+      "created_date": "2026-12-19",
+      "publish_date": "2027-01-14",
+      "world": "facility_interior",
+      "cast": [
+        "banker",
+        "postman",
+        "postmaster",
+        "clerk"
+      ],
+      "title": "The Bank Mailed Brick by Brick (1916)",
+      "premise_summary": "The Bank Mailed Brick by Brick (1916)",
+      "punchline_summary": "Never underestimate a frugal banker with postage stamps.",
+      "topic_category": "loophole_heist"
+    },
+    {
+      "episode_id": "ep_20261219_0306_01",
+      "created_date": "2026-12-19",
+      "publish_date": "2027-01-15",
+      "world": "facility_interior",
+      "cast": [
+        "student",
+        "ceo",
+        "lawyer",
+        "investor"
+      ],
+      "title": "The Student Who Bought a Jet With Soda Points",
+      "premise_summary": "The Student Who Bought a Jet With Soda Points",
+      "punchline_summary": "Moral: lawyers ruin every great loophole.",
+      "topic_category": "loophole_heist"
+    },
+    {
+      "episode_id": "ep_20261219_0316_01",
+      "created_date": "2026-12-19",
+      "publish_date": "2027-01-16",
+      "world": "canyon_bridge",
+      "cast": [
+        "builder",
+        "inspector",
+        "farmer",
+        "commuter"
+      ],
+      "title": "The \u00a32 Private Toll Road Across a Cow Field",
+      "premise_summary": "The \u00a32 Private Toll Road Across a Cow Field",
+      "punchline_summary": "Sometimes capitalism just needs gravel and a farmer.",
+      "topic_category": "loophole_heist"
+    },
+    {
+      "episode_id": "ep_20261218_2015_01",
+      "created_date": "2026-12-19",
+      "publish_date": "2027-01-17",
+      "world": "battlefield_outpost",
+      "cast": [
+        "commander",
+        "sergeant",
+        "austrian",
+        "greta"
+      ],
+      "title": "The Army of 80 That Returned With 81",
+      "premise_summary": "The Army of 80 That Returned With 81",
+      "punchline_summary": "Only army ever to go to war and make friends.",
+      "topic_category": "historical_comedy"
+    },
+    {
+      "episode_id": "ep_20261218_2015_03",
+      "created_date": "2026-12-19",
+      "publish_date": "2027-01-18",
+      "world": "canyon_bridge",
+      "cast": [
+        "porky",
+        "official",
+        "pilot",
+        "reporter"
+      ],
+      "title": "The Fake Volcano That Fooled Alaska",
+      "premise_summary": "The Fake Volcano That Fooled Alaska",
+      "punchline_summary": "When Mount St. Helens actually erupted, locals blamed Porky.",
+      "topic_category": "prank_hoax"
     }
   ]
 }
