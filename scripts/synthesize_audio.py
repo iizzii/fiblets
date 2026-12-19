@@ -43,7 +43,7 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
 EDGE_VOICES_HI: dict[str, dict[str, str]] = {
     "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+40%", "pitch": "+2Hz"},
     "character_boss": {"voice": "en-US-BrianMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+16%", "pitch": "-6Hz"},
-    "character_skeptic": {"voice": "en-US-AndrewMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+30%", "pitch": "+6Hz"},
+    "character_skeptic": {"voice": "en-US-AndrewMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+0%", "pitch": "+6Hz"},
     "character_guard": {"voice": "en-AU-WilliamMultilingualNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+12%", "pitch": "-8Hz"},
     "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+26%", "pitch": "+2Hz"},
 }

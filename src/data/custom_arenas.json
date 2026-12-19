@@ -10,8 +10,16 @@
     "engineering_marvel",
     "historical_comedy",
     "karma_twist",
+    "kings_and_castles",
     "loophole_heist",
-    "prank_hoax"
+    "prank_hoax",
+    "pyramids",
+    "pyramids_and_war",
+    "roman_empire",
+    "space_history",
+    "space_loophole",
+    "sports_comedy",
+    "war_history"
   ],
   "arenas": {
     "arena_railway_tracks": {
@@ -589,6 +597,336 @@
         ]
       },
       "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst grassMat = new THREE.MeshStandardMaterial({ color: 0x4d9942, roughness: 0.9, metalness: 0.02 });\nconst roadMat = new THREE.MeshStandardMaterial({ color: 0x52525b, roughness: 0.88, metalness: 0.04 });\nconst stoneMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.9, metalness: 0.04 });\nconst woodMat = new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.85, metalness: 0.04 });\nconst leafMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.82, metalness: 0.03 });\nconst barnRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.82, metalness: 0.04 });\n\nconst field = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 14), grassMat);\nfield.position.set(0, -0.15, 0.2); root.add(field);\n// Freshly laid tarmac shortcut lane running across actor stage (flush y=0.004)\nconst lane = new THREE.Mesh(new THREE.BoxGeometry(15, 0.02, 2.3), roadMat);\nlane.position.set(0, 0.003, 0.4); root.add(lane);\n\n// Dry-stone Cotswold farm walls behind stage (z = -2.35)\nconst wallL = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.78, 0.4), stoneMat);\nwallL.position.set(-4.3, 0.39, -2.35); root.add(wallL);\nconst wallR = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.78, 0.4), stoneMat);\nwallR.position.set(4.3, 0.39, -2.35); root.add(wallR);\n\n// Rolling green Somerset hills in deep backdrop (z = -5.2)\nconst hillMat = new THREE.MeshStandardMaterial({ color: 0x3f8436, roughness: 0.92, metalness: 0.02 });\n[[-4.8, 2.2, -5.2, 3.4], [0.2, 2.6, -5.5, 4.0], [5.0, 2.3, -5.2, 3.5]].forEach(([hx, hh, hz, hr]) => {\n  const hill = new THREE.Mesh(new THREE.SphereGeometry(hr, 12, 8), hillMat);\n  hill.scale.set(1.2, hh / hr, 0.65); hill.position.set(hx, -0.3, hz); root.add(hill);\n});\n\n// Round English oak trees flanking left & right\n[[-4.2, -3.1, 1.1], [-2.9, -3.4, 0.95], [3.0, -3.3, 0.95], [4.5, -3.0, 1.15]].forEach(([tx, tz, sc], idx) => {\n  const g = new THREE.Group();\n  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 1.0, 8), woodMat);\n  tr.position.y = 0.5; g.add(tr);\n  const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85 * sc, 1), leafMat);\n  crown.position.y = 1.45 * sc; crown.rotation.y = rand(idx + 2) * Math.PI; g.add(crown);\n  g.position.set(tx, 0, tz); root.add(g);\n});\n\n// Roadside Wooden Sign (\"KELSTON TOLL ROAD \u2014 BATH, UK 2014\")\nconst sc = document.createElement('canvas'); sc.width = 512; sc.height = 256;\nconst ctx = sc.getContext('2d');\nctx.fillStyle = '#fde047'; ctx.fillRect(0, 0, 512, 256);\nctx.strokeStyle = '#111827'; ctx.lineWidth = 12; ctx.strokeRect(10, 10, 492, 236);\nctx.fillStyle = '#111827'; ctx.font = '900 42px sans-serif'; ctx.textAlign = 'center';\nctx.fillText('KELSTON TOLL ROAD', 256, 82);\nctx.fillStyle = '#15803d'; ctx.font = 'bold 34px sans-serif';\nctx.fillText('SKIP 14-MILE DETOUR!', 256, 144);\nctx.fillStyle = '#dc2626'; ctx.font = 'bold 30px sans-serif';\nctx.fillText('ONLY \u00a32 \u2022 BATH 2014', 256, 202);\nconst sTex = new THREE.CanvasTexture(sc); sTex.colorSpace = THREE.SRGBColorSpace;\nconst sGrp = new THREE.Group();\nconst sb = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.84, 0.08), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.65, metalness: 0.04 }));\nsb.position.y = 1.5; sGrp.add(sb);\n[-0.65, 0.65].forEach((px) => {\n  const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.55, 8), woodMat);\n  sp.position.set(px, 0.775, 0); sGrp.add(sp);\n});\nsGrp.position.set(-2.45, 0, -2.18); sGrp.rotation.y = 0.25; root.add(sGrp);\n\n// Red countryside farm barn on far right backdrop\nconst barn = new THREE.Group();\nconst bBody = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.35, 1.35), barnRed);\nbBody.position.y = 0.675; barn.add(bBody);\nconst bRoof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.85, 4), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8, metalness: 0.08 }));\nbRoof.position.y = 1.75; bRoof.rotation.y = Math.PI / 4; barn.add(bRoof);\nbarn.position.set(3.65, 0, -3.1); barn.rotation.y = -0.3; root.add(barn);\n\n// Round golden hay bales on far left/right outside actor stage\nconst hayMat = new THREE.MeshStandardMaterial({ color: 0xd9a036, roughness: 0.92, metalness: 0.02 });\n[[-3.6, -1.2], [3.6, -1.1]].forEach(([hx, hz]) => {\n  const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.75, 12), hayMat);\n  bale.rotation.z = Math.PI / 2; bale.position.set(hx, 0.45, hz); root.add(bale);\n});"
+    },
+    "arena_st_louis_olympic_track": {
+      "id": "arena_st_louis_olympic_track",
+      "name": "1904 St. Louis Olympic Dirt Stadium",
+      "description": "Dusty 1904 St. Louis Olympic marathon finish line with wooden grandstand bleachers, finish chalk, bunting flags, and Olympic arch banner",
+      "story_type": "sports_comedy",
+      "lighting": "golden",
+      "sky_color": "#e2b878",
+      "ground_color": "#c29b6c",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.35
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst dirtMat = new THREE.MeshStandardMaterial({ color: 0xc29b6c, roughness: 0.92, metalness: 0.02 });\nconst woodMat = new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.86, metalness: 0.04 });\nconst creamMat = new THREE.MeshStandardMaterial({ color: 0xf5ecd7, roughness: 0.8, metalness: 0.04 });\nconst redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7, metalness: 0.05 });\nconst blueMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.7, metalness: 0.05 });\nconst whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85, metalness: 0.03 });\n\nconst track = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 14), dirtMat);\ntrack.position.set(0, -0.15, 0.2); root.add(track);\nconst finishLine = new THREE.Mesh(new THREE.BoxGeometry(12, 0.02, 0.28), whiteMat);\nfinishLine.position.set(0, 0.004, 0.35); root.add(finishLine);\n\nfor (let row = 0; row < 4; row++) {\n  const step = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.38, 0.55), woodMat);\n  step.position.set(0, 0.2 + row * 0.42, -3.6 - row * 0.48); root.add(step);\n}\nconst canopyBack = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.22, 2.4), redMat);\ncanopyBack.position.set(0, 3.65, -4.4); root.add(canopyBack);\n[-5.4, -2.7, 2.7, 5.4].forEach((px) => {\n  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 3.6, 8), creamMat);\n  post.position.set(px, 1.8, -3.4); root.add(post);\n});\n\n[-2.5, 2.5].forEach((ax) => {\n  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.2, 10), creamMat);\n  col.position.set(ax, 1.6, -2.35); root.add(col);\n});\nconst bc = document.createElement('canvas'); bc.width = 512; bc.height = 160;\nconst bctx = bc.getContext('2d');\nbctx.fillStyle = '#1e3a8a'; bctx.fillRect(0, 0, 512, 160);\nbctx.strokeStyle = '#facc15'; bctx.lineWidth = 10; bctx.strokeRect(8, 8, 496, 144);\nbctx.fillStyle = '#facc15'; bctx.font = 'bold 40px sans-serif'; bctx.textAlign = 'center';\nbctx.fillText('1904 OLYMPIC MARATHON', 256, 70);\nbctx.fillStyle = '#ffffff'; bctx.font = 'bold 30px sans-serif';\nbctx.fillText('ST. LOUIS \u2022 90\u00b0F HEAT', 256, 126);\nconst bTex = new THREE.CanvasTexture(bc); bTex.colorSpace = THREE.SRGBColorSpace;\nconst archSign = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.95, 0.1), new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.6, metalness: 0.04 }));\narchSign.position.set(0, 3.15, -2.35); root.add(archSign);\n\n[-3.8, -3.1, 3.1, 3.8].forEach((fx, i) => {\n  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6), woodMat);\n  pole.position.set(fx, 1.1, -2.5); root.add(pole);\n  const flag = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.04), i % 2 === 0 ? redMat : blueMat);\n  flag.position.set(fx + 0.28, 1.95, -2.5); root.add(flag);\n});\n\n[[-3.7, -1.2], [3.7, -1.2]].forEach(([rx, rz]) => {\n  const rail = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.72, 0.12), creamMat);\n  rail.position.set(rx, 0.36, rz); root.add(rail);\n});"
+    },
+    "arena_prussian_courtyard": {
+      "id": "arena_prussian_courtyard",
+      "name": "Prussian Stone Castle Courtyard",
+      "description": "Medieval stone castle courtyard with battlements, royal blue banners, wooden gatehouse, and hedges",
+      "story_type": "kings_and_castles",
+      "lighting": "day",
+      "sky_color": "#87ceeb",
+      "ground_color": "#4b8b3b",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.45
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst stoneMat = new THREE.MeshStandardMaterial({ color: 0x8b8e94, roughness: 0.85, metalness: 0.05 });\nconst darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x5c6068, roughness: 0.9, metalness: 0.05 });\nconst grassMat = new THREE.MeshStandardMaterial({ color: 0x4b8b3b, roughness: 0.9, metalness: 0.0 });\nconst bannerMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.6, metalness: 0.05 });\nconst goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.15 });\nconst woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.85, metalness: 0.02 });\nconst hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2f6f2e, roughness: 0.9, metalness: 0.0 });\n\n// Courtyard ground\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 12), grassMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Cobblestone path across stage\nconst path = new THREE.Mesh(new THREE.BoxGeometry(12, 0.06, 4.5), stoneMat);\npath.position.set(0, 0.01, 0.4);\nroot.add(path);\n\n// Castle curtain wall at z = -4.2\nconst wall = new THREE.Mesh(new THREE.BoxGeometry(14, 4.2, 1.0), stoneMat);\nwall.position.set(0, 2.1, -4.4);\nroot.add(wall);\n\n// Battlements (crenellations)\nfor (let i = -6; i <= 6; i++) {\n  const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 1.05), darkStoneMat);\n  merlon.position.set(i * 1.05, 4.5, -4.4);\n  root.add(merlon);\n}\n\n// Left & Right Stone Towers\n[-5.2, 5.2].forEach((tx, idx) => {\n  const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.45, 6.2, 10), stoneMat);\n  tower.position.set(tx, 3.1, -4.3);\n  root.add(tower);\n  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.2, 10), bannerMat);\n  roof.position.set(tx, 7.2, -4.3);\n  root.add(roof);\n  const banner = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.08), bannerMat);\n  banner.position.set(tx, 3.4, -2.95);\n  root.add(banner);\n  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.2, 0.1), goldMat);\n  stripe.position.set(tx, 3.4, -2.94);\n  root.add(stripe);\n});\n\n// Wooden castle gatehouse arch\nconst gateFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 1.15), darkStoneMat);\ngateFrame.position.set(0, 1.6, -4.3);\nroot.add(gateFrame);\nconst gateDoor = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.7, 1.2), woodMat);\ngateDoor.position.set(0, 1.35, -4.28);\nroot.add(gateDoor);\n\n// Courtyard hedges flanking the backdrop\n[-3.2, 3.2].forEach((hx) => {\n  const hedge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 0.9), hedgeMat);\n  hedge.position.set(hx, 0.5, -3.2);\n  root.add(hedge);\n});\n\n// Royal crest sign over gate\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 160;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, 512, 160);\nctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 12; ctx.strokeRect(8, 8, 496, 144);\nctx.fillStyle = '#fef3c7'; ctx.font = 'bold 42px Georgia, serif'; ctx.textAlign = 'center';\nctx.fillText('PRUSSIA ROYAL', 256, 72);\nctx.fillStyle = '#fbbf24'; ctx.font = 'bold 34px Georgia, serif';\nctx.fillText('COURTYARD 1756', 256, 124);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.88), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));\nsign.position.set(0, 3.65, -3.7);\nroot.add(sign);"
+    },
+    "arena_baroque_chateau": {
+      "id": "arena_baroque_chateau",
+      "name": "Gilded Baroque Palace Hall",
+      "description": "Opulent French Baroque hall with marble columns, crimson velvet drapes, banquet tables with silver plates, and gold cornices",
+      "story_type": "kings_and_castles",
+      "lighting": "indoor_warm",
+      "sky_color": "#29180d",
+      "ground_color": "#f5f0e6",
+      "is_indoor": true,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.45
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst marbleMat = new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.35, metalness: 0.05 });\nconst goldMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.15 });\nconst creamWallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65, metalness: 0.02 });\nconst velvetMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.85, metalness: 0.0 });\nconst darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.7, metalness: 0.05 });\nconst silverMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.25, metalness: 0.15 });\n\n// Checkered marble floor\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 12), marbleMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Red velvet carpet runner down center\nconst carpet = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.03, 9.0), velvetMat);\ncarpet.position.set(0, 0.015, -0.5);\nroot.add(carpet);\n\n// Grand Baroque back wall\nconst backWall = new THREE.Mesh(new THREE.BoxGeometry(15, 6.5, 0.6), creamWallMat);\nbackWall.position.set(0, 3.25, -4.5);\nroot.add(backWall);\n\n// Gold trim cornice & wainscot\nconst cornice = new THREE.Mesh(new THREE.BoxGeometry(15, 0.35, 0.8), goldMat);\ncornice.position.set(0, 6.2, -4.35);\nroot.add(cornice);\n\n// 6 Fluted marble & gold columns along backdrop\n[-5.0, -3.0, -1.2, 1.2, 3.0, 5.0].forEach((cx) => {\n  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 5.8, 12), marbleMat);\n  col.position.set(cx, 2.9, -4.0);\n  root.add(col);\n  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.3, 0.75), goldMat);\n  cap.position.set(cx, 5.9, -4.0);\n  root.add(cap);\n  const base = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 0.75), goldMat);\n  base.position.set(cx, 0.175, -4.0);\n  root.add(base);\n});\n\n// Crimson velvet drapes between outer columns\n[-4.0, 4.0].forEach((dx) => {\n  const drape = new THREE.Mesh(new THREE.BoxGeometry(1.4, 5.0, 0.25), velvetMat);\n  drape.position.set(dx, 2.8, -4.1);\n  root.add(drape);\n});\n\n// Banquet tables with silver plates in background\n[-2.6, 2.6].forEach((tx) => {\n  const tbl = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.8), darkWoodMat);\n  tbl.position.set(tx, 0.45, -3.1);\n  root.add(tbl);\n  for (let p = -1; p <= 1; p++) {\n    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.05, 12), silverMat);\n    plate.position.set(tx + p * 0.55, 0.93, -3.1);\n    root.add(plate);\n  }\n});\n\n// Royal crest banner\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 160;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#7f1d1d'; ctx.fillRect(0, 0, 512, 160);\nctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 12; ctx.strokeRect(8, 8, 496, 144);\nctx.fillStyle = '#fde68a'; ctx.font = 'bold 38px Georgia, serif'; ctx.textAlign = 'center';\nctx.fillText('VAUX-LE-VICOMTE', 256, 72);\nctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px Georgia, serif';\nctx.fillText('HOUSEWARMING \u2022 1661', 256, 122);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.0), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 }));\nsign.position.set(0, 4.6, -4.15);\nroot.add(sign);"
+    },
+    "arena_dahshur_quarry": {
+      "id": "arena_dahshur_quarry",
+      "name": "Sunlit Dahshur Desert Quarry",
+      "description": "Ancient Egyptian desert quarry with stacked limestone blocks, wooden scaffolding, desert dunes, and palm trees",
+      "story_type": "pyramids",
+      "lighting": "day",
+      "sky_color": "#f5d08a",
+      "ground_color": "#e6b873",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.5
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst sandMat = new THREE.MeshStandardMaterial({ color: 0xe6b873, roughness: 0.95, metalness: 0.0 });\nconst stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6c39c, roughness: 0.85, metalness: 0.02 });\nconst woodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.85, metalness: 0.0 });\nconst rockMat = new THREE.MeshStandardMaterial({ color: 0xc28e52, roughness: 0.92, metalness: 0.0 });\nconst leafMat = new THREE.MeshStandardMaterial({ color: 0x3f7d20, roughness: 0.85, metalness: 0.0 });\n\n// Desert floor\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 14), sandMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Distant desert dunes / mesas\n[-5.5, 0, 5.5].forEach((dx, idx) => {\n  const dune = new THREE.Mesh(new THREE.SphereGeometry(3.2, 12, 8), rockMat);\n  dune.scale.set(1.8, 0.45 + idx * 0.08, 1.0);\n  dune.position.set(dx, 0.4, -5.8);\n  root.add(dune);\n});\n\n// Stacked quarry limestone blocks at z = -3.4..-4.6\nfor (let i = 0; i < 6; i++) {\n  const bx = i < 3 ? -4.2 + i * 0.9 : 2.6 + (i - 3) * 0.9;\n  const blk = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.65, 0.82), stoneMat);\n  blk.position.set(bx, 0.325, -3.5 - rand(i + 1) * 0.6);\n  root.add(blk);\n  if (i % 2 === 0) {\n    const topBlk = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.6, 0.78), stoneMat);\n    topBlk.position.set(bx, 0.95, -3.5 - rand(i + 1) * 0.6);\n    root.add(topBlk);\n  }\n}\n\n// Wooden timber scaffolding tower on left\nconst scafX = -3.6;\n[-0.4, 0.4].forEach((ox) => {\n  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.6, 8), woodMat);\n  pole.position.set(scafX + ox, 1.8, -3.0);\n  root.add(pole);\n});\n[1.1, 2.2, 3.2].forEach((sy) => {\n  const plank = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.45), woodMat);\n  plank.position.set(scafX, sy, -3.0);\n  root.add(plank);\n});\n\n// Wooden site sign on right\nconst post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8, 0.12), woodMat);\npost.position.set(3.5, 0.9, -2.9);\nroot.add(post);\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 200;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#d6c39c'; ctx.fillRect(0, 0, 512, 200);\nctx.strokeStyle = '#78350f'; ctx.lineWidth = 14; ctx.strokeRect(8, 8, 496, 184);\nctx.fillStyle = '#451a03'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center';\nctx.fillText('DAHSHUR QUARRY', 256, 78);\nctx.fillStyle = '#b91c1c'; ctx.font = 'bold 38px sans-serif';\nctx.fillText('SLOPE: 54\u00b0 -> 43\u00b0', 256, 145);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.72, 0.08), [\n  woodMat, woodMat, woodMat, woodMat,\n  new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }),\n  woodMat\n]);\nboard.position.set(3.5, 1.65, -2.85);\nroot.add(board);\n\n// Two desert palm trees in far corners\n[-5.8, 5.8].forEach((px) => {\n  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 3.4, 8), woodMat);\n  trunk.position.set(px, 1.7, -4.4);\n  root.add(trunk);\n  for (let f = 0; f < 4; f++) {\n    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.3, 5), leafMat);\n    frond.position.set(px + Math.cos(f * 1.57) * 0.55, 3.45, -4.4 + Math.sin(f * 1.57) * 0.55);\n    frond.rotation.z = Math.cos(f * 1.57) * 1.1;\n    frond.rotation.x = Math.sin(f * 1.57) * 1.1;\n    root.add(frond);\n  }\n});"
+    },
+    "arena_pelusium_fortress": {
+      "id": "arena_pelusium_fortress",
+      "name": "Sandstone Egyptian Fortress Wall",
+      "description": "Fortified sandstone walls of Pelusium with twin obelisks, banners, and distant pyramids",
+      "story_type": "pyramids_and_war",
+      "lighting": "day",
+      "sky_color": "#f3cb85",
+      "ground_color": "#e3b26d",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.5
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst sandMat = new THREE.MeshStandardMaterial({ color: 0xe3b26d, roughness: 0.94, metalness: 0.0 });\nconst fortMat = new THREE.MeshStandardMaterial({ color: 0xd4a36a, roughness: 0.85, metalness: 0.02 });\nconst darkSandMat = new THREE.MeshStandardMaterial({ color: 0xb68149, roughness: 0.88, metalness: 0.02 });\nconst goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.15 });\nconst bannerMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.7, metalness: 0.04 });\n\n// Desert battleground floor\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 14), sandMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Sandstone Egyptian fortress wall at z = -4.0\nconst wall = new THREE.Mesh(new THREE.BoxGeometry(14, 3.6, 1.1), fortMat);\nwall.position.set(0, 1.8, -4.1);\nroot.add(wall);\n\n// Fortress battlements\nfor (let i = -6; i <= 6; i++) {\n  const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.58, 1.15), darkSandMat);\n  merlon.position.set(i * 1.05, 3.85, -4.1);\n  root.add(merlon);\n}\n\n// Twin Egyptian obelisks flanking gate\n[-2.6, 2.6].forEach((ox) => {\n  const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.4, 4.4, 4), darkSandMat);\n  ob.rotation.y = Math.PI / 4;\n  ob.position.set(ox, 2.2, -3.3);\n  root.add(ob);\n  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 4), goldMat);\n  tip.rotation.y = Math.PI / 4;\n  tip.position.set(ox, 4.62, -3.3);\n  root.add(tip);\n});\n\n// Distant pyramids on horizon\n[-4.8, 4.6].forEach((px, idx) => {\n  const pyr = new THREE.Mesh(new THREE.ConeGeometry(2.6 - idx * 0.4, 3.2 - idx * 0.4, 4), sandMat);\n  pyr.rotation.y = Math.PI / 4;\n  pyr.position.set(px, 1.5, -6.4);\n  root.add(pyr);\n});\n\n// Fortress banners\n[-4.2, 4.2].forEach((bx) => {\n  const b = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.1, 0.08), bannerMat);\n  b.position.set(bx, 2.3, -3.5);\n  root.add(b);\n});\n\n// Pelusium fortress sign\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 160;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#0f766e'; ctx.fillRect(0, 0, 512, 160);\nctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 12; ctx.strokeRect(8, 8, 496, 144);\nctx.fillStyle = '#fef3c7'; ctx.font = 'bold 42px Georgia, serif'; ctx.textAlign = 'center';\nctx.fillText('CITY OF PELUSIUM', 256, 72);\nctx.fillStyle = '#fde047'; ctx.font = 'bold 30px sans-serif';\nctx.fillText('SACRED TO BASTET \u2022 525 BC', 256, 122);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.96), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));\nsign.position.set(0, 2.8, -3.5);\nroot.add(sign);"
+    },
+    "arena_roman_street": {
+      "id": "arena_roman_street",
+      "name": "Marble Roman Cobblestone Street",
+      "description": "Ancient Roman street with marble colonnades, terracotta roofs, water buckets, and Crassus Fire Co. sign",
+      "story_type": "roman_empire",
+      "lighting": "golden",
+      "sky_color": "#e9a96c",
+      "ground_color": "#9ca3af",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.5
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst cobbleMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.85, metalness: 0.04 });\nconst marbleMat = new THREE.MeshStandardMaterial({ color: 0xf3ece0, roughness: 0.5, metalness: 0.04 });\nconst terraMat = new THREE.MeshStandardMaterial({ color: 0xb94a2c, roughness: 0.75, metalness: 0.02 });\nconst warmWallMat = new THREE.MeshStandardMaterial({ color: 0xe6d5b8, roughness: 0.8, metalness: 0.02 });\nconst woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.85, metalness: 0.0 });\n\n// Roman cobblestone street floor\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 12), cobbleMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Left & Right Roman marble colonnades at z = -3.8\n[-4.4, 4.4].forEach((bx) => {\n  const bldg = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.8, 1.8), warmWallMat);\n  bldg.position.set(bx, 1.9, -4.4);\n  root.add(bldg);\n  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.2, 4), terraMat);\n  roof.rotation.y = Math.PI / 4;\n  roof.position.set(bx, 4.4, -4.4);\n  root.add(roof);\n});\n\n// Marble columns across back forum colonnade\n[-5.4, -3.4, -1.8, 1.8, 3.4, 5.4].forEach((cx) => {\n  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.6, 10), marbleMat);\n  col.position.set(cx, 1.8, -3.3);\n  root.add(col);\n  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.25, 0.65), marbleMat);\n  cap.position.set(cx, 3.7, -3.3);\n  root.add(cap);\n});\n\n// Architrave beam\nconst beam = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.45, 0.7), marbleMat);\nbeam.position.set(0, 4.05, -3.3);\nroot.add(beam);\n\n// Water buckets lined up in background\n[-2.6, -2.1, 2.1, 2.6].forEach((wx) => {\n  const bkt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.4, 10), woodMat);\n  bkt.position.set(wx, 0.2, -2.7);\n  root.add(bkt);\n});\n\n// Crassus Fire Brigade sign\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 140;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#7f1d1d'; ctx.fillRect(0, 0, 512, 140);\nctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 10; ctx.strokeRect(6, 6, 500, 128);\nctx.fillStyle = '#fef3c7'; ctx.font = 'bold 38px Georgia, serif'; ctx.textAlign = 'center';\nctx.fillText('CRASSUS FIRE CO.', 256, 64);\nctx.fillStyle = '#fde047'; ctx.font = 'bold 26px sans-serif';\nctx.fillText('CASH FIRST \u2022 WATER SECOND', 256, 108);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.88), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 }));\nsign.position.set(0, 4.05, -2.92);\nroot.add(sign);"
+    },
+    "arena_pirate_galley": {
+      "id": "arena_pirate_galley",
+      "name": "Twilight Mediterranean Pirate Ship Deck",
+      "description": "Wooden pirate ship deck at dusk with stern railings, mast, billowing sail, rum barrels, and hanging brass lanterns",
+      "story_type": "roman_empire",
+      "lighting": "golden",
+      "sky_color": "#c05621",
+      "ground_color": "#7c4a26",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.45
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst deckMat = new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.85, metalness: 0.02 });\nconst darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x4a2912, roughness: 0.88, metalness: 0.02 });\nconst sailMat = new THREE.MeshStandardMaterial({ color: 0xf3e8d2, roughness: 0.75, metalness: 0.0 });\nconst seaMat = new THREE.MeshStandardMaterial({ color: 0x0f4c5c, roughness: 0.35, metalness: 0.1 });\nconst brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.15 });\n\n// Ship wooden deck floor\nconst deck = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 10), deckMat);\ndeck.position.set(0, -0.1, -1.0);\nroot.add(deck);\n\n// Ocean plane surrounding ship\nconst sea = new THREE.Mesh(new THREE.BoxGeometry(30, 0.2, 20), seaMat);\nsea.position.set(0, -0.5, -5.0);\nroot.add(sea);\n\n// Wooden stern rail at z = -3.6\nconst railTop = new THREE.Mesh(new THREE.BoxGeometry(12, 0.16, 0.22), darkWoodMat);\nrailTop.position.set(0, 1.15, -3.6);\nroot.add(railTop);\nfor (let i = -5; i <= 5; i++) {\n  const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 0.14), darkWoodMat);\n  post.position.set(i * 1.1, 0.575, -3.6);\n  root.add(post);\n}\n\n// Main wooden mast & yardarm at z = -4.2\nconst mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 7.2, 10), darkWoodMat);\nmast.position.set(0, 3.6, -4.3);\nroot.add(mast);\nconst yard = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 6.8, 8), darkWoodMat);\nyard.rotation.z = Math.PI / 2;\nyard.position.set(0, 5.1, -4.1);\nroot.add(yard);\n\n// Billowing sail\nconst sail = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.2, 0.12), sailMat);\nsail.position.set(0, 3.4, -4.05);\nroot.add(sail);\n\n// Stacked rum barrels on left and right edges\n[-3.8, -3.1, 3.2, 3.9].forEach((bx, idx) => {\n  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.85, 10), darkWoodMat);\n  barrel.position.set(bx, 0.425, -2.8 - (idx % 2) * 0.4);\n  root.add(barrel);\n});\n\n// Hanging brass ship lanterns\n[-2.6, 2.6].forEach((lx) => {\n  const lan = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.38, 0.26), brassMat);\n  lan.position.set(lx, 1.4, -3.55);\n  root.add(lan);\n});\n\n// Pirate flag banner\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 180;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#111827'; ctx.fillRect(0, 0, 512, 180);\nctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 496, 164);\nctx.fillStyle = '#fef3c7'; ctx.font = 'bold 42px Georgia, serif'; ctx.textAlign = 'center';\nctx.fillText('CILICIAN PIRATES', 256, 78);\nctx.fillStyle = '#fbbf24'; ctx.font = 'bold 30px sans-serif';\nctx.fillText('AEGEAN SEA \u2022 75 BC', 256, 134);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.05), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));\nsign.position.set(0, 3.5, -3.95);\nroot.add(sign);"
+    },
+    "arena_outback_wheatfield": {
+      "id": "arena_outback_wheatfield",
+      "name": "Dusty Australian Outback Wheat Field",
+      "description": "Red-dirt Australian outback farm with wooden fences, wheat bales, steel windmill, mesas, and EMU ALERT sign",
+      "story_type": "war_history",
+      "lighting": "day",
+      "sky_color": "#f3c785",
+      "ground_color": "#c26a3d",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.5
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst dirtMat = new THREE.MeshStandardMaterial({ color: 0xc26a3d, roughness: 0.94, metalness: 0.0 });\nconst wheatMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.85, metalness: 0.0 });\nconst woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.88, metalness: 0.0 });\nconst steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.15 });\nconst mesaMat = new THREE.MeshStandardMaterial({ color: 0xa84d28, roughness: 0.92, metalness: 0.0 });\n\n// Red outback dirt floor\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 14), dirtMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Distant outback mesas\n[-5.5, 5.2].forEach((mx) => {\n  const mesa = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.8, 1.8, 7), mesaMat);\n  mesa.position.set(mx, 0.9, -5.8);\n  root.add(mesa);\n});\n\n// Wooden farm fence along z = -3.4\nfor (let i = -5; i <= 5; i++) {\n  const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.14), woodMat);\n  post.position.set(i * 1.25, 0.55, -3.4);\n  root.add(post);\n}\n[0.45, 0.88].forEach((ry) => {\n  const rail = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.1, 0.08), woodMat);\n  rail.position.set(0, ry, -3.4);\n  root.add(rail);\n});\n\n// Golden wheat patches & bales behind fence\nfor (let i = -4; i <= 4; i++) {\n  const bale = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 0.65), wheatMat);\n  bale.position.set(i * 1.35, 0.325, -4.3 - rand(i + 8) * 0.5);\n  root.add(bale);\n}\n\n// Outback windmill on left\nconst wmTower = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.45, 4.4, 4), steelMat);\nwmTower.position.set(-4.2, 2.2, -4.5);\nroot.add(wmTower);\nconst wmHub = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.12, 10), steelMat);\nwmHub.rotation.x = Math.PI / 2;\nwmHub.position.set(-4.2, 4.3, -4.2);\nroot.add(wmHub);\n\n// Campion District wooden sign\nconst signPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.7, 0.12), woodMat);\nsignPost.position.set(3.6, 0.85, -3.1);\nroot.add(signPost);\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 180;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, 512, 180);\nctx.strokeStyle = '#991b1b'; ctx.lineWidth = 14; ctx.strokeRect(8, 8, 496, 164);\nctx.fillStyle = '#7f1d1d'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center';\nctx.fillText('OUTBACK WHEAT ZONE', 256, 76);\nctx.fillStyle = '#1f2937'; ctx.font = 'bold 34px sans-serif';\nctx.fillText('EMU ALERT: 20,000+', 256, 134);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 0.08), [\n  woodMat, woodMat, woodMat, woodMat,\n  new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }),\n  woodMat\n]);\nsign.position.set(3.6, 1.55, -3.05);\nroot.add(sign);"
+    },
+    "arena_lunar_lander_bay": {
+      "id": "arena_lunar_lander_bay",
+      "name": "Lunar Surface & Apollo 11 Lander Bay",
+      "description": "Stark grey Moon surface with craters, deep starfield sky, rising blue Earth, and gold-foil Apollo lander cabin struts",
+      "story_type": "space_history",
+      "lighting": "night_moon",
+      "sky_color": "#090d16",
+      "ground_color": "#9ca3af",
+      "is_indoor": false,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.5
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst moonMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.95, metalness: 0.0 });\nconst darkMoonMat = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.95, metalness: 0.0 });\nconst spaceMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.9, metalness: 0.0 });\nconst foilMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, metalness: 0.15 });\nconst metalMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.15 });\nconst earthMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, roughness: 0.5 });\nconst starMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, roughness: 0.2 });\n\n// Lunar regolith floor\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 12), moonMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Deep space backdrop wall\nconst sky = new THREE.Mesh(new THREE.BoxGeometry(18, 9, 0.3), spaceMat);\nsky.position.set(0, 4.2, -5.4);\nroot.add(sky);\n\n// Stars on backdrop\nfor (let i = 0; i < 18; i++) {\n  const star = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), starMat);\n  star.position.set((rand(i + 1) - 0.5) * 14, 1.8 + rand(i + 20) * 5.2, -5.2);\n  root.add(star);\n}\n\n// Blue Earth rising in distance\nconst earth = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 16), earthMat);\nearth.position.set(-3.8, 4.4, -4.9);\nroot.add(earth);\n\n// Moon craters in background\n[-3.5, 3.6].forEach((cx) => {\n  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.25, 12), darkMoonMat);\n  rim.position.set(cx, 0.12, -3.6);\n  root.add(rim);\n});\n\n// Apollo Lunar Module gold foil cabin struts flanking backdrop\n[-3.4, 3.4].forEach((lx) => {\n  const pod = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.8, 1.1), metalMat);\n  pod.position.set(lx, 1.5, -3.9);\n  root.add(pod);\n  const foil = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 1.15), foilMat);\n  foil.position.set(lx, 0.65, -3.9);\n  root.add(foil);\n});\n\n// Apollo 11 Eagle mission sign\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 150;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 150);\nctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 496, 134);\nctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 40px monospace'; ctx.textAlign = 'center';\nctx.fillText('APOLLO 11 \u2022 EAGLE', 256, 68);\nctx.fillStyle = '#fbbf24'; ctx.font = 'bold 28px monospace';\nctx.fillText('240,000 MILES FROM HOME', 256, 114);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.9), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 }));\nsign.position.set(0, 3.8, -4.6);\nroot.add(sign);"
+    },
+    "arena_lunar_realty_office": {
+      "id": "arena_lunar_realty_office",
+      "name": "1980s Lunar Embassy Real Estate Office",
+      "description": "Retro wood-paneled 1980s office with giant starry window backdrop, metal filing cabinets, and LUNAR EMBASSY REALTY sign",
+      "story_type": "space_loophole",
+      "lighting": "office_cool",
+      "sky_color": "#050814",
+      "ground_color": "#1e293b",
+      "is_indoor": true,
+      "anchors": {
+        "surface_left": [
+          -1.45,
+          0.0,
+          0.35
+        ],
+        "surface_right": [
+          1.45,
+          0.0,
+          0.35
+        ],
+        "surface_center": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "hero_prop": [
+          0.0,
+          0.0,
+          -1.45
+        ]
+      },
+      "code": "const rand = (s) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };\nconst carpetMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9, metalness: 0.0 });\nconst woodWallMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.75, metalness: 0.02 });\nconst spaceMat = new THREE.MeshStandardMaterial({ color: 0x050814, roughness: 0.85, metalness: 0.0 });\nconst cabMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.15 });\nconst starMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, roughness: 0.2 });\n\n// Retro 1980s office carpet floor\nconst floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 12), carpetMat);\nfloor.position.set(0, -0.1, -1.5);\nroot.add(floor);\n\n// Wood-paneled back walls flanking a giant starry window\n[-4.8, 4.8].forEach((wx) => {\n  const panel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 5.5, 0.5), woodWallMat);\n  panel.position.set(wx, 2.75, -4.4);\n  root.add(panel);\n});\n\n// Giant starry night window in center\nconst win = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.2, 0.25), spaceMat);\nwin.position.set(0, 2.8, -4.6);\nroot.add(win);\nfor (let i = 0; i < 16; i++) {\n  const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), starMat);\n  s.position.set((rand(i + 4) - 0.5) * 5.0, 1.0 + rand(i + 30) * 3.8, -4.42);\n  root.add(s);\n}\n\n// Retro metal filing cabinets on left & right\n[-3.5, 3.5].forEach((cx) => {\n  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, 0.85), cabMat);\n  cab.position.set(cx, 1.05, -3.5);\n  root.add(cab);\n});\n\n// Retro \"LUNAR EMBASSY REALTY\" neon-style sign above window\nconst c = document.createElement('canvas');\nc.width = 512; c.height = 140;\nconst ctx = c.getContext('2d');\nctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 140);\nctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 496, 124);\nctx.fillStyle = '#fde047'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center';\nctx.fillText('LUNAR EMBASSY REALTY', 256, 64);\nctx.fillStyle = '#38bdf8'; ctx.font = 'bold 26px sans-serif';\nctx.fillText('MOON ACRES \u2022 $19.99 EACH', 256, 108);\nconst tex = new THREE.CanvasTexture(c);\ntex.colorSpace = THREE.SRGBColorSpace;\nconst sign = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 0.96), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 }));\nsign.position.set(0, 4.65, -4.2);\nroot.add(sign);"
     }
   }
 }

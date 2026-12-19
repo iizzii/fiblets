@@ -16,8 +16,80 @@
 </style>
 </head>
 <body>
-  <h1>Fiblets Hindi Voices — <code>hi_v9_distinct_cast</code> (5 Different Actors!)</h1>
-  <div class="sub">Every role now uses a completely different Edge-TTS voice actor (no more clones). Compare Narrator +40% vs +50% below.</div>
+  <h1>Fiblets Hindi Voices — <code>hi_v10_distinct_fast</code> (5 Different Actors!)</h1>
+  <div class="sub">Test any line live below, or play the saved role demos.</div>
+
+  <div class="card featured">
+    <h2>Live Text-to-Audio Playground</h2>
+    <div style="display:grid; gap:10px; margin-top:8px">
+      <textarea id="ttsText" rows="3" placeholder="Type Hindi / Hinglish / English text here..." style="width:100%; box-sizing:border-box; border-radius:8px; border:1px solid #374151; background:#0f1117; color:#e5e7eb; padding:10px; font-size:14px">पहला ट्विस्ट — विक्रम मरा ही नहीं था! इसने पचास लाख का कर्ज़ उड़ाकर मौत का पूरा drama रच दिया।</textarea>
+      <div style="display:grid; grid-template-columns:1.2fr 0.7fr 0.9fr 0.7fr 0.7fr; gap:8px">
+        <select id="ttsRole" style="background:#0f1117; color:#e5e7eb; border:1px solid #374151; border-radius:6px; padding:6px">
+          <option value="narrator">narrator (Madhur)</option>
+          <option value="character_boss">boss (BrianML)</option>
+          <option value="character_skeptic">skeptic (AndrewML)</option>
+          <option value="character_guard">guard (WilliamML)</option>
+          <option value="character_female">female (Swara)</option>
+        </select>
+        <select id="ttsLang" style="background:#0f1117; color:#e5e7eb; border:1px solid #374151; border-radius:6px; padding:6px">
+          <option value="hi">Hindi (hi)</option>
+          <option value="en">English (en)</option>
+        </select>
+        <select id="ttsExpr" style="background:#0f1117; color:#e5e7eb; border:1px solid #374151; border-radius:6px; padding:6px">
+          <option value="">neutral</option>
+          <option value="narrator_twist">twist</option>
+          <option value="narrator_hype">hype</option>
+          <option value="panic">panic</option>
+          <option value="shocked">shocked</option>
+          <option value="angry">angry</option>
+          <option value="laughing">laughing</option>
+          <option value="smug">smug</option>
+          <option value="deadpan">deadpan</option>
+        </select>
+        <input id="ttsRate" placeholder="rate e.g. +40%" style="background:#0f1117; color:#e5e7eb; border:1px solid #374151; border-radius:6px; padding:6px" />
+        <input id="ttsPitch" placeholder="pitch e.g. +2Hz" style="background:#0f1117; color:#e5e7eb; border:1px solid #374151; border-radius:6px; padding:6px" />
+      </div>
+      <div style="display:flex; align-items:center; gap:12px">
+        <button id="ttsBtn" onclick="runPreview()" style="background:#22c55e; color:#052e16; border:0; border-radius:8px; padding:8px 16px; font-weight:700; cursor:pointer">Generate &amp; Play</button>
+        <span id="ttsStatus" class="meta" style="margin:0"></span>
+      </div>
+      <audio id="ttsPlayer" controls style="display:none; width:100%"></audio>
+    </div>
+  </div>
+  <script>
+    async function runPreview() {
+      const btn = document.getElementById('ttsBtn');
+      const st = document.getElementById('ttsStatus');
+      const player = document.getElementById('ttsPlayer');
+      const text = document.getElementById('ttsText').value.trim();
+      if (!text) { st.textContent = 'Enter text first.'; return; }
+      btn.disabled = true; st.textContent = 'Generating...';
+      try {
+        const r = await fetch('/api/tts/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            role: document.getElementById('ttsRole').value,
+            language: document.getElementById('ttsLang').value,
+            expression: document.getElementById('ttsExpr').value,
+            rate: document.getElementById('ttsRate').value.trim(),
+            pitch: document.getElementById('ttsPitch').value.trim(),
+          })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.error || 'Failed');
+        player.src = d.url;
+        player.style.display = 'block';
+        player.play().catch(() => {});
+        st.textContent = `${d.voice} (${d.rate}, ${d.pitch}) · ${d.duration_s}s`;
+      } catch (e) {
+        st.textContent = 'Error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
 
   <div class="card featured">
     <h2>All 5 Distinct Voices Combined (Mini-Scene)</h2>
@@ -44,7 +116,7 @@
   </div>
 
   <div class="card">
-    <h2>Character Skeptic — <code>en-US-AndrewMultilingualNeural (+22%, +6Hz)</code></h2>
+    <h2>Character Skeptic — <code>en-US-AndrewMultilingualNeural (+0%, +6Hz)</code></h2>
     <div class="meta">Completely distinct sharp, snappy male voice actor (3.82s)</div>
     <audio controls src="demo_skeptic_andrew_ml.mp3"></audio>
   </div>

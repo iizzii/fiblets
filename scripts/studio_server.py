@@ -311,7 +311,7 @@ def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
         "fps": int(ep_data.get("fps") or 30),
         "music_track": ep_data.get("music_track") or "",
         "language": ep_data.get("language") or "en",
-        "voice_ver": "hi_v10_distinct_fast" if ep_data.get("language") == "hi" else "en_v1",
+        "voice_ver": "hi_v11_skeptic_0" if ep_data.get("language") == "hi" else "en_v1",
         "shots": shot_sigs,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
@@ -2771,6 +2771,54 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "episodes": eps_summary,
                 "warnings": all_warn,
             })
+            return
+
+        if self.path == "/api/tts/preview":
+            text = str(body.get("text", "")).strip()
+            voice_role = str(body.get("role", "narrator")).strip() or "narrator"
+            lang = str(body.get("language", "hi")).strip() or "hi"
+            expression = str(body.get("expression", "")).strip()
+            rate = str(body.get("rate", "")).strip()
+            pitch = str(body.get("pitch", "")).strip()
+            if not text:
+                self.send_json({"ok": False, "error": "Enter some text first."}, status=400)
+                return
+            try:
+                import asyncio, tempfile
+                sys.path.insert(0, str(ROOT / "scripts"))
+                import synthesize_audio as sa
+                voice_map = sa.EDGE_VOICES_HI if lang == "hi" else sa.EDGE_VOICES
+                cfg = dict(voice_map.get(voice_role, voice_map["narrator"]))
+                eff_rate = rate or cfg["rate"]
+                eff_pitch = pitch or cfg["pitch"]
+                eff_rate, eff_pitch = sa.emotional_prosody(eff_rate, eff_pitch, expression)
+                out_dir = ROOT / "public" / "voice_samples"
+                out_dir.mkdir(parents=True, exist_ok=True)
+                out_mp3 = out_dir / "tts_preview_last.mp3"
+                with tempfile.TemporaryDirectory() as td:
+                    raw_mp3 = Path(td) / "raw.mp3"
+                    wav_path = Path(td) / "clean.wav"
+                    import edge_tts
+                    asyncio.run(edge_tts.Communicate(text, voice=cfg["voice"], rate=eff_rate, pitch=eff_pitch).save(str(raw_mp3)))
+                    dur, _ = sa.convert_and_trim_wav48(raw_mp3, wav_path)
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y", "-v", "error", "-i", str(wav_path),
+                            "-af", "highpass=f=85,equalizer=f=220:t=q:w=1.2:g=1.8,equalizer=f=5200:t=q:w=2.0:g=-1.5,acompressor=threshold=-17dB:ratio=3.0:attack=6:release=70,loudnorm=I=-14:TP=-1.5",
+                            "-b:a", "192k", str(out_mp3),
+                        ],
+                        check=True,
+                    )
+                self.send_json({
+                    "ok": True,
+                    "url": f"/voice_samples/tts_preview_last.mp3?t={int(time.time()*1000)}",
+                    "voice": cfg["voice"],
+                    "rate": eff_rate,
+                    "pitch": eff_pitch,
+                    "duration_s": round(dur, 2),
+                })
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
             return
 
         if self.path == "/api/bundle/queue/clear":
