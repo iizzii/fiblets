@@ -2068,11 +2068,29 @@ def sync_and_push_state(state_files: list[str], commit_msg: str, env: dict[str, 
         run_cmd_stream(["git", "push", "origin", "main"], env, "git push origin main")
 
 
+def _is_hindi_ep(ep_id: str, jpath: Path | None = None) -> bool:
+    if ep_id.endswith("_hi") or ep_id.endswith("_hindi"):
+        return True
+    if jpath and jpath.is_file():
+        try:
+            data = json.loads(jpath.read_text(encoding="utf-8"))
+            if str(data.get("language") or "").lower().startswith("hi"):
+                return True
+            if str(data.get("subtitle_mode") or "").lower() == "hinglish":
+                return True
+        except Exception:
+            pass
+    return False
+
+
 def publish_batch_to_github(batch_name: str, env: dict[str, str]) -> str:
     batch_out = OUT_DIR / batch_name
     mp4s = sorted(batch_out.glob("*.mp4"))
     if not mp4s:
         raise RuntimeError(f"No MP4s found in out/{batch_name}")
+    hindi_eps = [m.stem for m in mp4s if _is_hindi_ep(m.stem, batch_out / f"{m.stem}.json")]
+    if hindi_eps:
+        raise RuntimeError(f"Fiblets only accepts English videos. Hindi reel(s) blocked: {', '.join(hindi_eps)}. Use 'Upload to Kisse' instead.")
 
     tag = f"batch-{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y-%m-%d-%H%M')}"
     with JOB_LOCK:
@@ -3474,6 +3492,17 @@ class StudioHandler(BaseHTTPRequestHandler):
             if not isinstance(items, list) or not items:
                 self.send_json({"error": "No videos selected"}, status=400)
                 return
+            bad_hi = [
+                str(it.get("episode_id", ""))
+                for it in items
+                if _is_hindi_ep(
+                    str(it.get("episode_id", "")),
+                    safe_resolve_under(OUT_DIR, str(it.get("batch", "")), f"{it.get('episode_id', '')}.json"),
+                )
+            ]
+            if bad_hi:
+                self.send_json({"error": f"Fiblets only accepts English videos. Hindi reel(s) blocked: {', '.join(bad_hi)}. Use 'Upload to Kisse' instead."}, status=400)
+                return
             with JOB_LOCK:
                 if JOB_STATE["running"]:
                     self.send_json({"error": "Wait for current render job to finish."}, status=409)
@@ -3638,6 +3667,17 @@ class StudioHandler(BaseHTTPRequestHandler):
             items_req = body.get("items") or []
             if not items_req:
                 self.send_json({"error": "Select at least 1 video to upload to Fiblets Kisse."}, status=400)
+                return
+            bad_en = [
+                str(req.get("episode_id", ""))
+                for req in items_req
+                if not _is_hindi_ep(
+                    str(req.get("episode_id", "")),
+                    safe_resolve_under(OUT_DIR, str(req.get("batch", "")), f"{req.get('episode_id', '')}.json"),
+                )
+            ]
+            if bad_en:
+                self.send_json({"error": f"Fiblets Kisse only accepts Hindi reels. English video(s) blocked: {', '.join(bad_en)}. Use 'Upload Selected to Fiblets' instead."}, status=400)
                 return
             with JOB_LOCK:
                 if JOB_STATE["running"]:

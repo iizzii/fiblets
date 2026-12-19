@@ -1757,12 +1757,22 @@ root.add(body);"></textarea>
       pollState();
     }
 
+    function _selectedVideoLang(batch, episodeId) {
+      const cb = document.querySelector(`input[data-batch-cb="${CSS.escape(batch)}"][data-ep="${CSS.escape(episodeId)}"]`);
+      if (cb?.dataset.lang) return cb.dataset.lang;
+      return (batch.toLowerCase().includes("hindi") || /_hi$|_hindi$/i.test(episodeId)) ? "hi" : "en";
+    }
+
     document.getElementById("uploadSelectedBtn").addEventListener("click", async () => {
       if (!selectedVideos.size) return toast("Select at least 1 rendered video.", true);
       const items = Array.from(selectedVideos).map(k => {
         const [batch, episode_id] = k.split("::");
         return { batch, episode_id };
       });
+      const hindi = items.filter(it => _selectedVideoLang(it.batch, it.episode_id) === "hi").map(it => it.episode_id);
+      if (hindi.length) {
+        return toast(`Blocked: Fiblets only accepts English videos (${hindi.join(", ")}). Use 'Upload to Kisse' for Hindi reels.`, true);
+      }
       const res = await api("/api/github/upload-selected", { method: "POST", body: JSON.stringify({ items }) });
       if (!res.ok) toast(`Upload failed: ${res.error}`, true);
       else toast(`Uploading ${items.length} selected video(s) to GitHub...`);
@@ -2065,6 +2075,11 @@ root.add(body);"></textarea>
       });
     }
     async function publishNow(mode, btn, episodeId = "") {
+      if (episodeId) {
+        const isHi = /_hi$|_hindi$/i.test(episodeId);
+        if (mode === "fiblets" && isHi) return toast(`Blocked: '${episodeId}' is a Hindi reel. Publish it from Kisse only.`, true);
+        if (mode === "kisse" && !isHi) return toast(`Blocked: '${episodeId}' is an English video. Publish it from Fiblets only.`, true);
+      }
       const label = mode === "kisse" ? "Fiblets Kisse" : "Fiblets";
       const targetDesc = episodeId ? `"${episodeId}" on ${label}` : `the next queued story on ${label}`;
       if (!confirm(`Publish ${targetDesc} immediately to YouTube, Instagram & Facebook?`)) return;
@@ -2115,6 +2130,10 @@ root.add(body);"></textarea>
         return { batch, episode_id };
       });
       if (!items.length) return toast("Select at least 1 Hindi video first!", true);
+      const english = items.filter(it => _selectedVideoLang(it.batch, it.episode_id) !== "hi").map(it => it.episode_id);
+      if (english.length) {
+        return toast(`Blocked: Fiblets Kisse only accepts Hindi reels (${english.join(", ")}). Use 'Upload Selected to Fiblets' for English videos.`, true);
+      }
       const res = await api("/api/kisse/publish", { method: "POST", body: JSON.stringify({ items }) });
       if (res.error) return toast(res.error, true);
       toast(`Uploading ${items.length} video(s) to Fiblets Kisse!`, false);
