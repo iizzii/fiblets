@@ -408,13 +408,13 @@ export function evaluateCamera(
       const midZ = (a.z + b.z) * 0.5;
       const spreadX = Math.abs(a.x - b.x);
       const maxSquad = Math.max(a.squadCount, b.squadCount);
-      fov = 41;
-      const halfNeed = spreadX * 0.5 + 1.15 + Math.max(0, maxSquad - 1) * 0.52;
-      const dist = Math.max(5.6, Math.min(14.5, halfNeed / (0.72 * Math.tan((fov * Math.PI) / 360) * ASPECT)));
+      fov = 40;
+      const halfNeed = spreadX * 0.5 + 0.85 + Math.max(0, maxSquad - 1) * 0.48;
+      const dist = Math.max(5.0, Math.min(12.5, halfNeed / (0.80 * Math.tan((fov * Math.PI) / 360) * ASPECT)));
       const halfH = dist * Math.tan((fov * Math.PI) / 360);
-      const lookY = midY - halfH * 0.08;
-      const subtleSlide = lerp(-0.18, 0.18, s);
-      pos = [midX + subtleSlide, lookY + 0.24, midZ + dist];
+      const lookY = midY + halfH * 0.05;
+      const subtleSlide = lerp(-0.16, 0.16, s);
+      pos = [midX + subtleSlide, lookY + 0.14, midZ + dist];
       look = [midX, lookY, midZ];
       cInf = 2.8;
       pushRate = 0.0016;
@@ -549,11 +549,11 @@ export function evaluateCamera(
       const hpFocus = registry.hero_prop_focus ?? registry.hero_prop ?? primary;
       const isMech = shot.prop_state === "mechanism_closeup";
       const centerY = registry.hero_prop_focus ? hpFocus.y : (hpFocus.y + Math.max(0.8, hpFocus.height * 0.56));
-      // Offset look slightly downward so mechanism stays centered ABOVE bottom 19% captions!
-      const lookY = centerY - (isMech ? 0.14 : 0.10);
-      fov = isMech ? 36 : 39;
+      // Keep hero prop framed cleanly above bottom 19% captions without excessive empty foreground floor
+      const lookY = centerY + (isMech ? 0.04 : 0.06);
+      fov = isMech ? 36 : 38;
       const minPropDist = heroPropSize ? minDistForProp(fov, heroPropSize.width, heroPropSize.height) : 0;
-      const dist = Math.max(isMech ? 3.55 : 4.45, minPropDist);
+      const dist = Math.max(isMech ? 3.25 : 4.05, minPropDist);
       const sweepX = lerp(-0.26, 0.24, s);
       pos = [hpFocus.x + sweepX, centerY + 0.16, hpFocus.z + dist];
       look = [hpFocus.x, lookY, hpFocus.z];
