@@ -84,6 +84,34 @@ def load_kisse_queue() -> dict[str, Any]:
         return {"items": []}
 
 
+def _sync_one_remote_queue(remote: str, rel_path: str, local_path: Path) -> None:
+    """Fetch remote/<main>:<rel_path> and merge any published platform statuses into local_path."""
+    subprocess.run(["git", "fetch", remote, "main", "--quiet"], cwd=str(ROOT), capture_output=True, check=False)
+    res = subprocess.run(
+        ["git", "show", f"{remote}/main:{rel_path}"],
+        cwd=str(ROOT), capture_output=True, text=True, check=False,
+    )
+    if res.returncode != 0 or not res.stdout.strip():
+        return
+    try:
+        remote_q = json.loads(res.stdout)
+        local_q = json.loads(local_path.read_text(encoding="utf-8")) if local_path.exists() else {"items": []}
+        remote_by_id = {it.get("episode_id"): it for it in remote_q.get("items", []) if it.get("episode_id")}
+        changed = False
+        for it in local_q.get("items", []):
+            rit = remote_by_id.get(it.get("episode_id"))
+            if not rit:
+                continue
+            for plat in ("youtube", "instagram", "facebook"):
+                if rit.get(plat) and rit[plat] != it.get(plat):
+                    it[plat] = rit[plat]
+                    changed = True
+        if changed:
+            local_path.write_text(json.dumps(local_q, indent=2) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+
 def _sync_kisse_state(commit_msg: str, env: dict[str, str]) -> None:
     """Safely merge remote kisse_queue statuses, commit state/kisse_queue.json, and push to kisse/main."""
     _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH)
