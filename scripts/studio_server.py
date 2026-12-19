@@ -84,12 +84,12 @@ def load_kisse_queue() -> dict[str, Any]:
         return {"items": []}
 
 
-def _sync_one_remote_queue(remote: str, rel_path: str, local_path: Path) -> None:
+def _sync_one_remote_queue(remote: str, rel_path: str, local_path: Path, env: dict[str, str] | None = None) -> None:
     """Fetch remote/<main>:<rel_path> and merge any published platform statuses into local_path."""
-    subprocess.run(["git", "fetch", remote, "main", "--quiet"], cwd=str(ROOT), capture_output=True, check=False)
+    subprocess.run(["git", "fetch", remote, "main", "--quiet"], cwd=str(ROOT), env=env, capture_output=True, check=False)
     res = subprocess.run(
         ["git", "show", f"{remote}/main:{rel_path}"],
-        cwd=str(ROOT), capture_output=True, text=True, check=False,
+        cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
     )
     if res.returncode != 0 or not res.stdout.strip():
         return
@@ -114,7 +114,7 @@ def _sync_one_remote_queue(remote: str, rel_path: str, local_path: Path) -> None
 
 def _sync_kisse_state(commit_msg: str, env: dict[str, str]) -> None:
     """Safely merge remote kisse_queue statuses, commit state/kisse_queue.json, and push to kisse/main."""
-    _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH)
+    _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH, env=env)
     subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
     diff_chk = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT), env=env)
     if diff_chk.returncode != 0:
@@ -122,7 +122,10 @@ def _sync_kisse_state(commit_msg: str, env: dict[str, str]) -> None:
     push = subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
     if push.returncode != 0:
         subprocess.run(["git", "fetch", "kisse", "main", "--quiet"], cwd=str(ROOT), env=env, check=False)
-        subprocess.run(["git", "rebase", "kisse/main"], cwd=str(ROOT), env=env, check=False)
+        reb = subprocess.run(["git", "rebase", "--autostash", "kisse/main"], cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
+        if reb.returncode != 0:
+            subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT), env=env, capture_output=True, check=False)
+            raise RuntimeError(f"git push kisse main failed: {(push.stderr or push.stdout).strip()}")
         run_cmd_stream(["git", "push", "kisse", "main"], env, "git push kisse main")
 
 
@@ -218,6 +221,18 @@ def build_env() -> dict[str, str]:
     env["TMPDIR"] = str(REMOTION_TMP)
     env["TEMP"] = str(REMOTION_TMP)
     env["TMP"] = str(REMOTION_TMP)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    if not env.get("GH_TOKEN"):
+        try:
+            tok = subprocess.check_output(
+                ["gh", "auth", "token", "--user", "iizzii"],
+                env=env, text=True, stderr=subprocess.DEVNULL, timeout=5,
+            ).strip()
+            if tok:
+                env["GH_TOKEN"] = tok
+                env["GITHUB_TOKEN"] = tok
+        except Exception:
+            pass
     return env
 
 
@@ -3636,7 +3651,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     env = build_env()
                     ts_tag = f"kisse-{datetime.now(ZoneInfo('Asia/Kolkata')).strftime('%Y%m%d-%H%M%S')}"
                     mp4s: list[Path] = []
-                    _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH)
+                    _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH, env=env)
                     kq = load_kisse_queue()
                     existing_items = list(kq.get("items", []))
                     existing_ids = {it.get("episode_id") for it in existing_items}
