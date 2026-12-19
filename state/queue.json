@@ -1302,6 +1302,55 @@
         "published_at": null,
         "error": null
       }
+    },
+    {
+      "episode_id": "ep_20261218_1931_01",
+      "publish_date": "2027-01-10",
+      "uploaded_at": "2026-12-19T06:30:46Z",
+      "release_tag": "batch-2026-12-19-120035",
+      "asset_name": "ep_20261218_1931_01.mp4",
+      "asset_download_url": "https://github.com/iizzii/fiblets/releases/download/batch-2026-12-19-120035/ep_20261218_1931_01.mp4",
+      "youtube_title": "How a Mall Revolving Door Accidentally Powered 400 Homes \u26a1\ud83d\udeaa #Shorts",
+      "youtube_description": "When a janitor bolted a 1998 truck alternator under a spinning Black Friday mall entrance door, bargain hunters accidentally powered 400 snowed-in homes during a winter blackout! #Shorts #Engineering #Comedy",
+      "youtube_tags": [
+        "Revolving Door",
+        "Wind Tunnel",
+        "Accidental Invention",
+        "Power Grid",
+        "Black Friday",
+        "Fiblets",
+        "Shorts",
+        "shorts",
+        "true story",
+        "animated story",
+        "did you know",
+        "mind blown",
+        "fiblets",
+        "accidental invention"
+      ],
+      "youtube_comment": "Would you sprint through a hurricane mall entrance for a 50% off toaster? \u26a1\ud83d\udeaa\ud83d\udc47",
+      "instagram_caption": "Turns out green energy runs on 50% off toasters and a 1998 truck alternator. \u26a1\ud83d\udeaa #Engineering #Invention #ComedyShorts #Reels",
+      "instagram_comment": "Tag a friend who would definitely power 400 houses just to grab a cheap toaster \ud83d\ude02\u26a1",
+      "facebook_description": "To stop icy winter drafts, a suburban mall installed an airtight revolving entrance door. When a Black Friday stampede spun it like a jet engine, Mel the janitor bolted an old truck alternator underneath to brake it\u2014accidentally lighting up 400 snowed-in homes during a blizzard blackout! #engineering #comedy #fiblets",
+      "facebook_comment": "Free cardio for the shoppers, free electricity for 400 houses, and an $840 refund check\u2014Mel deserves CEO!",
+      "youtube": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "instagram": {
+        "status": "queued",
+        "media_id": null,
+        "published_at": null,
+        "error": null
+      },
+      "facebook": {
+        "status": "queued",
+        "video_id": null,
+        "published_at": null,
+        "error": null
+      }
     }
   ]
 }

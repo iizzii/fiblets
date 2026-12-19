@@ -706,6 +706,30 @@
       "premise_summary": "The Fake Volcano That Fooled Alaska",
       "punchline_summary": "When Mount St. Helens actually erupted, locals blamed Porky.",
       "topic_category": "prank_hoax"
+    },
+    {
+      "episode_id": "ep_20261218_1931_01",
+      "created_date": "2026-12-19",
+      "publish_date": "2027-01-10",
+      "world": "facility_interior",
+      "cast": [
+        "janitor",
+        "manager",
+        "shopper",
+        "shopper2",
+        "shopper3",
+        "shopper4",
+        "shopper5",
+        "shopper6",
+        "shopper7",
+        "shopper8",
+        "shopper9",
+        "shopper10"
+      ],
+      "title": "How a Mall Revolving Door Powered a Suburb",
+      "premise_summary": "How a Mall Revolving Door Powered a Suburb",
+      "punchline_summary": "Turns out green energy runs on cheap toasters.",
+      "topic_category": "accidental_invention"
     }
   ]
 }
