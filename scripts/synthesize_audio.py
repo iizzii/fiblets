@@ -42,7 +42,7 @@ EDGE_VOICES: dict[str, dict[str, str]] = {
 # 100% Native Indian Hindi Edge-TTS (free & unlimited) + per-role formant/EQ DSP for distinct actors
 EDGE_VOICES_HI: dict[str, dict[str, str]] = {
     "narrator": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+38%", "pitch": "+2Hz"},
-    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+8%", "pitch": "-6Hz"},
+    "character_boss": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+12%", "pitch": "-3Hz"},
     "character_skeptic": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+20%", "pitch": "+3Hz"},
     "character_guard": {"voice": "hi-IN-MadhurNeural", "fallback": "hi-IN-SwaraNeural", "rate": "+14%", "pitch": "+0Hz"},
     "character_female": {"voice": "hi-IN-SwaraNeural", "fallback": "hi-IN-MadhurNeural", "rate": "+24%", "pitch": "+2Hz"},
@@ -51,7 +51,7 @@ EDGE_VOICES_HI: dict[str, dict[str, str]] = {
 # Formant + vocal timbre shaping per Hindi role so every character sounds like a completely different Indian actor
 HI_ROLE_DSP: dict[str, str] = {
     "narrator": "equalizer=f=2800:t=q:w=1.4:g=2.0,bass=g=1.2:f=180",
-    "character_boss": "asetrate=48000*0.83,aresample=48000,atempo=1.205,bass=g=5.0:f=130,equalizer=f=260:t=q:w=1.2:g=2.5,treble=g=-2.5:f=4200",
+    "character_boss": "asetrate=48000*0.91,aresample=48000,atempo=1.099,bass=g=2.0:f=140,equalizer=f=2200:t=q:w=1.4:g=1.2",
     "character_skeptic": "asetrate=48000*1.11,aresample=48000,atempo=0.901,highpass=f=130,equalizer=f=1800:t=q:w=1.2:g=3.2,equalizer=f=3600:t=q:w=1.5:g=2.0",
     "character_guard": "asetrate=48000*0.98,aresample=48000,atempo=1.020,highpass=f=220,equalizer=f=950:t=q:w=1.0:g=4.5,equalizer=f=2400:t=q:w=1.4:g=3.0,lowpass=f=3600",
     "character_female": "highpass=f=110,equalizer=f=3200:t=q:w=1.4:g=2.0,equalizer=f=5800:t=q:w=2.0:g=-1.2",

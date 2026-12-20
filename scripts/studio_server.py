@@ -311,7 +311,7 @@ def _episode_audio_fingerprint(ep_data: dict[str, Any]) -> str:
         "fps": int(ep_data.get("fps") or 30),
         "music_track": ep_data.get("music_track") or "",
         "language": ep_data.get("language") or "en",
-        "voice_ver": "hi_v13_native_dsp" if ep_data.get("language") == "hi" else "en_v1",
+        "voice_ver": "hi_v14_boss_light" if ep_data.get("language") == "hi" else "en_v1",
         "shots": shot_sigs,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
