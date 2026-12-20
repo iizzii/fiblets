@@ -3505,6 +3505,60 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_json({"ok": True})
             return
 
+        if self.path == "/api/episodes/rerender-selected":
+            items = body.get("items", [])
+            if not isinstance(items, list) or not items:
+                self.send_json({"error": "Select at least 1 episode to regenerate."}, status=400)
+                return
+            with JOB_LOCK:
+                if JOB_STATE["running"]:
+                    self.send_json({"error": "Wait for current render job to finish."}, status=409)
+                    return
+                JOB_CANCEL_EVENT.clear()
+                JOB_STATE.update({"running": True, "mode": "remake", "progress": f"Regenerating {len(items)} selected episode(s)...", "logs": [], "last_error": None})
+
+            def _rerender_batch_worker() -> None:
+                try:
+                    env = build_env()
+                    done = 0
+                    for idx, it in enumerate(items, 1):
+                        if JOB_CANCEL_EVENT.is_set():
+                            break
+                        b = str(it.get("batch", "")).strip()
+                        eid = str(it.get("episode_id", "")).strip()
+                        src_json = safe_resolve_under(OUT_DIR, b, f"{eid}.json")
+                        out_mp4 = safe_resolve_under(OUT_DIR, b, f"{eid}.mp4")
+                        if not src_json or not src_json.exists() or not out_mp4:
+                            log_line(f"SKIP {b}/{eid}: episode JSON not found")
+                            continue
+                        with JOB_LOCK:
+                            JOB_STATE["progress"] = f"Regenerating {idx}/{len(items)}: {eid}..."
+                        tmp_dir = TMP_DIR / b
+                        tmp_dir.mkdir(parents=True, exist_ok=True)
+                        work_json = tmp_dir / f"{eid}.json"
+                        shutil.copy2(src_json, work_json)
+                        qa = render_single_episode(work_json, out_mp4, env, skip_tts=False)
+                        shutil.copy2(work_json, src_json)
+                        (src_json.parent / f"{eid}_qa.json").write_text(json.dumps(qa, indent=2), encoding="utf-8")
+                        (tmp_dir / f"{eid}_video.mp4").unlink(missing_ok=True)
+                        for f in (TMP_DIR / "remotion-tmp").glob("*"):
+                            shutil.rmtree(f, ignore_errors=True) if f.is_dir() else f.unlink(missing_ok=True)
+                        done += 1
+                    with JOB_LOCK:
+                        JOB_STATE["progress"] = f"Regenerated {done}/{len(items)} episode(s)!"
+                except Exception as exc:
+                    log_line(f"BULK REGENERATE ERROR: {exc}")
+                    with JOB_LOCK:
+                        JOB_STATE["last_error"] = str(exc)
+                        JOB_STATE["progress"] = f"Regenerate failed: {exc}"
+                finally:
+                    with JOB_LOCK:
+                        JOB_STATE["running"] = False
+
+            threading.Thread(target=_rerender_batch_worker, daemon=True).start()
+            self.send_json({"ok": True, "count": len(items)})
+            return
+
         if self.path == "/api/github/upload-selected":
             items = body.get("items", [])
             if not isinstance(items, list) or not items:
