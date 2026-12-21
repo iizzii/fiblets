@@ -397,21 +397,21 @@
       "facebook_description": "Why does a billion-dollar New York skyscraper leave entire multimillion-dollar floors completely empty and open to the wind? Vortex shedding physics! #architecture #engineering #skyscraper #nyc",
       "facebook_comment": "Leaving prime Manhattan square footage completely empty sounds insane\u2014until the wind tunnel math comes in.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "3kxxkfZLdtc",
+        "published_at": "2026-12-21T03:31:11Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "17966738969996629",
+        "published_at": "2026-12-21T03:32:40Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2242779549949339",
+        "published_at": "2026-12-21T03:33:18Z",
         "error": null
       }
     },
