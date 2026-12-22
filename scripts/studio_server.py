@@ -122,11 +122,29 @@ def _sync_kisse_state(commit_msg: str, env: dict[str, str]) -> None:
     push = subprocess.run(["git", "push", "kisse", "main"], cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
     if push.returncode != 0:
         subprocess.run(["git", "fetch", "kisse", "main", "--quiet"], cwd=str(ROOT), env=env, check=False)
-        reb = subprocess.run(["git", "rebase", "--autostash", "kisse/main"], cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
-        if reb.returncode != 0:
-            subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT), env=env, capture_output=True, check=False)
-            raise RuntimeError(f"git push kisse main failed: {(push.stderr or push.stdout).strip()}")
-        run_cmd_stream(["git", "push", "kisse", "main"], env, "git push kisse main")
+        # Cleanly merge diverged remote commits (e.g. GitHub Actions stats/publish) without rebase conflicts
+        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=str(ROOT), capture_output=True, text=True).stdout.strip()
+        stashed = False
+        if dirty:
+            st = subprocess.run(["git", "stash", "push", "-m", "kisse-sync-autostash"], cwd=str(ROOT), env=env, capture_output=True, text=True)
+            stashed = (st.returncode == 0 and "No local changes" not in (st.stdout or ""))
+        try:
+            mrg = subprocess.run(
+                ["git", "merge", "kisse/main", "-X", "ours", "--no-edit"],
+                cwd=str(ROOT), env=env, capture_output=True, text=True, check=False,
+            )
+            if mrg.returncode != 0:
+                subprocess.run(["git", "merge", "--abort"], cwd=str(ROOT), env=env, capture_output=True, check=False)
+                raise RuntimeError(f"git push kisse main failed: {(mrg.stderr or push.stderr or push.stdout).strip()}")
+            # Re-verify remote published statuses weren't overwritten before final push
+            _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH, env=env)
+            subprocess.run(["git", "add", "state/kisse_queue.json"], cwd=str(ROOT), env=env, check=False)
+            if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT), env=env).returncode != 0:
+                run_cmd_stream(["git", "commit", "-m", "chore(kisse): preserve remote publish statuses"], env, "git commit kisse_queue.json")
+            run_cmd_stream(["git", "push", "kisse", "main"], env, "git push kisse main")
+        finally:
+            if stashed:
+                subprocess.run(["git", "stash", "pop"], cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
 
 
 def save_kisse_queue(q: dict[str, Any]) -> None:
