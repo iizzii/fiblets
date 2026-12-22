@@ -665,7 +665,7 @@ CRITICAL ENGINE RULES (OBEY 100% SO RENDER SUCCEEDS ON FIRST CLICK)
 2. EPISODE SCRIPT RULES:
    - EXACTLY 22 to 26 shots (`s01`..`s24`), total narration word count STRICTLY 150 to 210 words!
    - Include BOTH `premise_summary` and `punchline_summary`.
-   - Set `world_config.custom_arena` to your newly created `arena_*` ID (and keep `world` as one of: {', '.join(cat['worlds'])}).
+   - Set `world_config.custom_arena` to your default `arena_*` ID (and keep `world` as one of: {', '.join(cat['worlds'])}). You may define MULTIPLE custom arenas in `arenas[]` and set `"arena_id": "arena_..."` on individual shots to switch scenes seamlessly mid-episode!
    - Set `hero_prop` to your newly created `custom_*` ID (or built-in), and use `extra_props: [{{"asset_id": "custom_...", "pos": [x, 0, -1.5], "scale": 1.0, "rot_y": 0}}]` on specific shots for secondary custom objects!
    - Set `"hide_hero_prop": true` on shots BEFORE the hero prop is mentioned in narration; switch `"hide_hero_prop": false` and progress `prop_state` (`hook_idle` -> `action_build` -> `tension_peak` -> `twist_reveal` -> `mechanism_closeup`) strictly when narration discusses it!
    - Use `"actors": []` on `diagram_card`, `newspaper`, `screen_monitor`, and pure prop closeup shots.
@@ -778,6 +778,13 @@ def _parse_and_validate_bundle(raw_text: str) -> dict[str, Any]:
         ca = getattr(gen.world_config, "custom_arena", None)
         if ca and ca not in bundle_arena_ids and ca not in existing_arenas:
             warnings.append(f"Episode '{gen.title}' references custom_arena '{ca}' not in bundle or registry.")
+        seen_shot_arenas: set[str] = set()
+        for sh in gen.shots:
+            sa = getattr(sh, "arena_id", None)
+            if sa and sa not in seen_shot_arenas:
+                seen_shot_arenas.add(sa)
+                if sa not in bundle_arena_ids and sa not in existing_arenas:
+                    warnings.append(f"Episode '{gen.title}' shot '{sh.id}' references arena_id '{sa}' not in bundle or registry.")
         hp = str(gen.hero_prop or "")
         if hp.startswith("custom_") and hp not in bundle_asset_ids and hp not in existing_assets:
             warnings.append(f"Episode '{gen.title}' references hero_prop '{hp}' not in bundle or registry.")
@@ -920,6 +927,43 @@ def _drain_bundle_queue() -> None:
             JOB_STATE["progress"] = f"Queue finished: {done_cnt} done" + (f", {fail_cnt} failed" if fail_cnt else "")
 
 
+def _collect_referenced_arena_ids(ep_data: dict[str, Any]) -> list[str]:
+    """Return ordered unique custom arena IDs referenced by world_config.custom_arena + shot.arena_id."""
+    ids: list[str] = []
+    wc = ep_data.get("world_config") or {}
+    if isinstance(wc, dict):
+        ca = str(wc.get("custom_arena") or "").strip()
+        if ca and ca not in ids:
+            ids.append(ca)
+    for sh in ep_data.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        sa = str(sh.get("arena_id") or "").strip()
+        if sa and sa not in ids:
+            ids.append(sa)
+    return ids
+
+
+def _attach_referenced_custom_arenas(
+    ep_data: dict[str, Any],
+    extra_arenas: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Ensure Remotion episode JSON embeds every referenced custom arena definition (default + per-shot)."""
+    ref_ids = _collect_referenced_arena_ids(ep_data)
+    if not ref_ids:
+        return ep_data
+    reg_arenas = (asset_builder.load_custom_arenas_registry().get("arenas") or {})
+    existing_inline = ep_data.get("custom_arenas") if isinstance(ep_data.get("custom_arenas"), dict) else {}
+    resolved: dict[str, Any] = {}
+    for aid in ref_ids:
+        bp = (extra_arenas or {}).get(aid) or reg_arenas.get(aid) or existing_inline.get(aid)
+        if isinstance(bp, dict):
+            resolved[aid] = bp
+    if resolved:
+        ep_data["custom_arenas"] = resolved
+    return ep_data
+
+
 def run_master_bundle_worker(
     bundles: list[dict[str, str]],
     render_now: bool = True,
@@ -937,6 +981,7 @@ def run_master_bundle_worker(
         total_stypes = 0
         reg = asset_builder.load_custom_arenas_registry()
         assets = asset_builder.load_custom_assets()
+        bundle_arena_map: dict[str, dict[str, Any]] = {}
         for parsed in parsed_list:
             for st in parsed["story_types"]:
                 if st not in reg["story_types"]:
@@ -944,6 +989,7 @@ def run_master_bundle_worker(
                     total_stypes += 1
             for a in parsed["arenas"]:
                 reg["arenas"][a["id"]] = a
+                bundle_arena_map[a["id"]] = a
                 total_arenas += 1
             for ast in parsed["assets"]:
                 assets[ast["id"]] = ast
@@ -1003,6 +1049,7 @@ def run_master_bundle_worker(
                             JOB_STATE["progress"] = f"Adapting {idx}/{len(all_eps)} ({b_name}) to Hindi + Hinglish..."
                         built, _ = adapt_episode_to_hindi(built, provider=provider, model=model)
 
+                _attach_referenced_custom_arenas(built, extra_arenas=bundle_arena_map)
                 ep_tmp = work_dir / f"{ep_id}.json"
                 ep_out_json = out_dir / f"{ep_id}.json"
                 out_mp4 = out_dir / f"{ep_id}.mp4"
@@ -1050,7 +1097,8 @@ def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str]
 
     if can_reuse_audio:
         log_line(f"Reusing verified synced audio mix for {ep_id} (visual-only remake)")
-        (ROOT / "src" / "data" / "episode.json").write_text(ep_json_path.read_text(encoding="utf-8"), encoding="utf-8")
+        synced_payload = _attach_referenced_custom_arenas(json.loads(ep_json_path.read_text(encoding="utf-8")))
+        (ROOT / "src" / "data" / "episode.json").write_text(json.dumps(synced_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     else:
         with JOB_LOCK:
             JOB_STATE["progress"] = f"Synthesizing & locking audio-scene timeline for {ep_id}..."
@@ -1068,7 +1116,10 @@ def render_single_episode(ep_json_path: Path, out_mp4: Path, env: dict[str, str]
             env,
             f"synthesize_audio.py ({ep_id})",
         )
-        ep_json_path.write_text((ROOT / "src" / "data" / "episode.json").read_text(encoding="utf-8"), encoding="utf-8")
+        synced_payload = _attach_referenced_custom_arenas(json.loads((ROOT / "src" / "data" / "episode.json").read_text(encoding="utf-8")))
+        synced_text = json.dumps(synced_payload, indent=2, ensure_ascii=False) + "\n"
+        (ROOT / "src" / "data" / "episode.json").write_text(synced_text, encoding="utf-8")
+        ep_json_path.write_text(synced_text, encoding="utf-8")
         hash_file.write_text(cur_fp, encoding="utf-8")
 
     with JOB_LOCK:
@@ -1400,6 +1451,7 @@ def apply_ai_remake(
         shot_type: Optional[str] = None
         target_id: Optional[str] = None
         camera_scale: Optional[float] = None
+        arena_id: Optional[str] = None
         lighting_override: Optional[str] = None
         prop_state: Optional[str] = None
         hide_hero_prop: Optional[bool] = None
@@ -1506,6 +1558,12 @@ def apply_ai_remake(
         if sp.lighting_override is not None:
             s["lighting_override"] = sp.lighting_override
             changed_fields.append(f"light={sp.lighting_override}")
+        if sp.arena_id is not None:
+            if sp.arena_id.strip():
+                s["arena_id"] = sp.arena_id.strip()
+                changed_fields.append(f"arena={s['arena_id']}")
+            else:
+                s.pop("arena_id", None)
         if sp.prop_state is not None:
             s["prop_state"] = sp.prop_state
             changed_fields.append(f"prop_state={sp.prop_state}")
@@ -1884,9 +1942,9 @@ def remake_worker(
                 sid = patch.get("id")
                 for s in old_ep["shots"]:
                     if s["id"] == sid:
-                        for k in ("shot_type", "target_id", "secondary_target_id", "lighting_override", "text"):
+                        for k in ("shot_type", "target_id", "secondary_target_id", "arena_id", "lighting_override", "text"):
                             if k in patch:
-                                if patch[k] in ("", None) and k in ("secondary_target_id", "lighting_override"):
+                                if patch[k] in ("", None) and k in ("secondary_target_id", "arena_id", "lighting_override"):
                                     s.pop(k, None)
                                 else:
                                     s[k] = patch[k]

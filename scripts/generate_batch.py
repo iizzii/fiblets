@@ -311,6 +311,20 @@ class WorldConfigModel(BaseModel):
     hull_cutaway: bool = True
     custom_arena: Optional[str] = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_custom_arena_field(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            ca = data.get("custom_arena")
+            if isinstance(ca, str):
+                cleaned = ca.strip()
+                if cleaned.lower() in ("", "null", "none"):
+                    data["custom_arena"] = None
+                else:
+                    slug = re.sub(r"[^a-z0-9_]+", "_", cleaned.lower()).strip("_")
+                    data["custom_arena"] = (slug if slug.startswith("arena_") else f"arena_{slug}") if slug else None
+        return data
+
 
 VALID_OUTFITS = {
     "prison_jumpsuit", "guard_uniform", "rail_engineer", "tycoon_suit",
@@ -594,6 +608,7 @@ class GeneratedShot(BaseModel):
     shot_type: ShotType
     target_id: str = "world_cutaway"
     secondary_target_id: Optional[str] = None
+    arena_id: Optional[str] = None
     lighting_override: Optional[LightingPreset] = None
     camera_scale: float = Field(default=1.0, ge=0.6, le=2.2)
     prop_state: Optional[str] = None
@@ -632,10 +647,14 @@ class GeneratedShot(BaseModel):
     @classmethod
     def coerce_null_strings(cls, data: Any) -> Any:
         if isinstance(data, dict):
-            for k in ("sfx", "rig", "lighting_override", "speaker_id", "secondary_target_id"):
+            for k in ("sfx", "rig", "lighting_override", "speaker_id", "secondary_target_id", "arena_id"):
                 v = data.get(k)
                 if isinstance(v, str) and v.strip().lower() in ("null", "none", ""):
                     data[k] = None
+            aid = data.get("arena_id")
+            if isinstance(aid, str) and aid.strip():
+                slug = re.sub(r"[^a-z0-9_]+", "_", aid.lower().strip()).strip("_")
+                data["arena_id"] = (slug if slug.startswith("arena_") else f"arena_{slug}") if slug else None
             if not data.get("target_id") or (isinstance(data.get("target_id"), str) and data["target_id"].strip().lower() in ("null", "none", "")):
                 data["target_id"] = "world_cutaway"
             if data.get("sfx") is not None and data.get("sfx") not in VALID_SFX:
@@ -2031,6 +2050,8 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
             d["scene_mode"] = s.scene_mode
         if s.lighting_override:
             d["lighting_override"] = s.lighting_override
+        if s.arena_id:
+            d["arena_id"] = s.arena_id
         if s.extra_props:
             d["extra_props"] = [ep_p.model_dump() for ep_p in s.extra_props]
         if s.hide_hero_prop:
@@ -2061,7 +2082,7 @@ def build_episode_json(gen: GeneratedEpisode, ep_id: str) -> dict:
         "music_track": PILLAR_MUSIC_MAP.get(gen.pillar, gen.music_track),
         "cast": [c.model_dump() for c in gen.cast],
         "shots": shots_out,
-        "metadata": gen.metadata.model_dump(),
+        "metadata": gen.metadata.model_dump(exclude_none=True),
         "_history_meta": {
             "premise_summary": gen.premise_summary,
             "punchline_summary": gen.punchline_summary,

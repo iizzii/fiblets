@@ -12,7 +12,12 @@ import { NOINK } from "../post/ink";
 import { cloudHD } from "../sets/paint";
 import { V } from "../sets/build";
 import { buildStoryWorld } from "../worlds";
-import { buildCustomArena } from "../worlds/CustomArenaRenderer";
+import {
+  DEFAULT_ARENA_ANCHORS,
+  buildCustomArenaInstance,
+  type CustomArenaBlueprint,
+  type CustomArenaInstance,
+} from "../worlds/CustomArenaRenderer";
 import type { BuiltWorld } from "../worlds/types";
 import { buildHeroProp, type HeroPropInstance } from "../props/HeroPropRegistry";
 import { assembleCustomAssetGroup, getCustomAsset, type BuiltCustomProp } from "../props/CustomAssetRenderer";
@@ -44,10 +49,26 @@ function getSquadOffset(si: number, count: number): [number, number] {
   return row[si] ?? [0, 0];
 }
 
+const VALID_LIGHTING_PRESETS = new Set<LightingPreset>([
+  "day",
+  "golden",
+  "indoor_warm",
+  "office_cool",
+  "night_moon",
+]);
+
+function isValidHexColor(hex: string | undefined | null): hex is string {
+  return typeof hex === "string" && /^#[0-9a-fA-F]{3,6}$/.test(hex.trim());
+}
+
 export class ComedyWorld {
   root = new THREE.Group();
   private episode: Episode;
   private storyWorld: BuiltWorld;
+  private customArenas = new Map<string, CustomArenaInstance>();
+  private defaultWorldGroup = new THREE.Group();
+  private hasBuiltInShell = false;
+  private customSkyBg = new THREE.Color();
   private heroProp: HeroPropInstance;
   private extraPropPool = new Map<string, BuiltCustomProp>();
   private rigs: StoryRigsManager;
@@ -130,15 +151,42 @@ export class ComedyWorld {
     this.sun.shadow.mapSize.set(2048, 2048);
     R.add(this.hemi, this.sun, this.sun.target);
 
-    const customArenaId = episode.world_config?.custom_arena || "";
-    const builtCustom = customArenaId ? buildCustomArena(customArenaId, episode.world, R) : null;
-    this.storyWorld = builtCustom ?? buildStoryWorld(episode.world, episode.world_config, R);
+    // Pre-build & memoize ALL custom arenas referenced by world_config.custom_arena + every shot.arena_id ONCE.
+    // Never rebuild Three.js meshes on shot cuts — only toggle group.visible per frame.
+    const inlineArenas = episode.custom_arenas as Record<string, CustomArenaBlueprint> | undefined;
+    const defaultCustomId = (episode.world_config?.custom_arena || "").trim();
+    const neededArenaIds = new Set<string>();
+    if (defaultCustomId) neededArenaIds.add(defaultCustomId);
+    for (const sh of episode.shots) {
+      const sid = (sh.arena_id || "").trim();
+      if (sid) neededArenaIds.add(sid);
+    }
+    for (const aid of neededArenaIds) {
+      const inst = buildCustomArenaInstance(aid, episode.world, R, inlineArenas);
+      if (inst) {
+        inst.group.visible = false;
+        this.customArenas.set(aid, inst);
+      }
+    }
+
+    const defaultCustomInst = defaultCustomId ? (this.customArenas.get(defaultCustomId) ?? null) : null;
+    if (defaultCustomInst) {
+      defaultCustomInst.group.visible = true;
+      this.storyWorld = defaultCustomInst.world;
+      this.hasBuiltInShell = false;
+    } else {
+      this.defaultWorldGroup.name = "default_story_world";
+      R.add(this.defaultWorldGroup);
+      this.storyWorld = buildStoryWorld(episode.world, episode.world_config, this.defaultWorldGroup);
+      this.hasBuiltInShell = true;
+    }
+
     // Apply subtle 35% theme palette tint to built-in world shell geometry only (never custom arenas or heroProp),
     // deduplicating shared materials so reused MeshLambertMaterials are never multi-tinted.
     const wallC = new THREE.Color(theme.wallTint);
     const ugC = theme.undergroundTint ? new THREE.Color(theme.undergroundTint) : null;
     const tintedMats = new Map<THREE.Material, "wall" | "ug">();
-    if (!builtCustom) R.traverse((obj) => {
+    if (this.hasBuiltInShell) this.defaultWorldGroup.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       const mat = obj.material;
       if (mat instanceof THREE.MeshLambertMaterial) {
@@ -253,9 +301,10 @@ export class ComedyWorld {
     shot?: Episode["shots"][number],
     shotProgress = 0,
     timeSec = 0,
-    motionOut?: Map<string, MotionEval>
+    motionOut?: Map<string, MotionEval>,
+    baseAnchorsOverride?: Record<string, [number, number, number]>
   ): Record<string, [number, number, number]> {
-    const out: Record<string, [number, number, number]> = { ...this.storyWorld.anchors };
+    const out: Record<string, [number, number, number]> = { ...(baseAnchorsOverride ?? this.storyWorld.anchors) };
     if (this.heroProp.dynamicAnchors) {
       for (const [k, v] of Object.entries(this.heroProp.dynamicAnchors)) {
         out[k] = [v.x, v.y, v.z];
@@ -337,12 +386,18 @@ export class ComedyWorld {
     return this.storyWorld.isIndoor;
   }
 
-  private shotSun(shotIdx: number, lightKey: LightingPreset, L: LightPreset): THREE.Vector3 {
-    const ck = `${shotIdx}|${lightKey}`;
+  private shotSun(
+    shotIdx: number,
+    activeArenaId: string,
+    lightKey: LightingPreset,
+    L: LightPreset,
+    anchors: Record<string, [number, number, number]>
+  ): THREE.Vector3 {
+    const ck = `${shotIdx}|${activeArenaId}|${lightKey}`;
     let v = this.sunCache.get(ck);
     if (v) return v;
     const shot = this.episode.shots[shotIdx];
-    const { cam } = evaluateCamera(this.episode, this.storyWorld.anchors, shot.start_frame);
+    const { cam } = evaluateCamera(this.episode, anchors, shot.start_frame);
     let fx = cam.look[0] - cam.pos[0];
     let fz = cam.look[2] - cam.pos[2];
     const fn = Math.hypot(fx, fz) || 1;
@@ -379,8 +434,23 @@ export class ComedyWorld {
     const preProg = Math.max(0, Math.min(1, (f - preShot.start_frame) / preDur));
     const timeSec = f / ep.fps;
 
-    // Update 3D world + Hero Prop FIRST so live dynamicAnchors (prop_deck, prop_upper_beam, etc.) & focusTarget feed camera!
-    this.storyWorld.update(timeSec, preShot, preProg);
+    // Multi-Arena Switching (100% deterministic per frame):
+    // Compute activeArenaId, toggle visibility across memoized arena groups, and update ONLY the active arena.
+    const activeArenaId = (preShot.arena_id || ep.world_config?.custom_arena || "").trim();
+    const activeCustom = activeArenaId ? (this.customArenas.get(activeArenaId) ?? null) : null;
+    for (const [id, entry] of this.customArenas.entries()) {
+      entry.group.visible = id === activeArenaId;
+    }
+    if (this.hasBuiltInShell) {
+      this.defaultWorldGroup.visible = !activeCustom;
+    }
+
+    // Update active 3D arena + Hero Prop FIRST so live dynamicAnchors & focusTarget feed camera!
+    if (activeCustom) {
+      activeCustom.group.userData.update?.(timeSec, preShot, preProg);
+    } else {
+      this.storyWorld.update(timeSec, preShot, preProg);
+    }
     this.heroProp.update(timeSec, preShot, preProg);
     // Toggle & animate per-shot custom extra_props cleanly
     const activeExtraKeys = new Set(
@@ -411,15 +481,28 @@ export class ComedyWorld {
         preShot.target_id !== "hero_prop" &&
         !usesPropAnchor
       );
+    // Resolve actor/prop anchors from activeArena.def.anchors first, falling back cleanly to default stage anchors
+    const activeStageAnchors: Record<string, [number, number, number]> = activeCustom
+      ? {
+          ...DEFAULT_ARENA_ANCHORS,
+          ...this.storyWorld.anchors,
+          ...(activeCustom.def.anchors || {}),
+        }
+      : { ...this.storyWorld.anchors };
     const actorMotions = new Map<string, MotionEval>();
-    const liveAnchors = this.mergedAnchors(preShot, preProg, timeSec, actorMotions);
+    const liveAnchors = this.mergedAnchors(preShot, preProg, timeSec, actorMotions, activeStageAnchors);
 
     const { cam: c, dof, shotIndex, shotProgress } = evaluateCamera(ep, liveAnchors, f, {
       width: this.heroProp.propWidth,
       height: this.heroProp.height,
     });
     const shot = ep.shots[shotIndex];
-    const activeLighting: LightingPreset = shot.lighting_override ?? ep.lighting;
+    const arenaLightRaw = activeCustom?.def.lighting;
+    const arenaLighting: LightingPreset | undefined =
+      arenaLightRaw && VALID_LIGHTING_PRESETS.has(arenaLightRaw as LightingPreset)
+        ? (arenaLightRaw as LightingPreset)
+        : undefined;
+    const activeLighting: LightingPreset = shot.lighting_override ?? arenaLighting ?? ep.lighting;
     const theme = resolveVisualTheme(ep.visual_theme, activeLighting, ep.lighting);
     const L = theme.light;
     const K = theme.look;
@@ -435,7 +518,7 @@ export class ComedyWorld {
     cam.updateMatrixWorld();
     cam.layers.enable(NOINK);
 
-    const sunDir = this.shotSun(shotIndex, activeLighting, L);
+    const sunDir = this.shotSun(shotIndex, activeArenaId, activeLighting, L, activeStageAnchors);
     const focus = V(...c.look);
     this.hemi.color.set(L.sky);
     this.hemi.groundColor.set(L.ground);
@@ -480,10 +563,28 @@ export class ComedyWorld {
     this.fog.near = L.fogNear;
     this.fog.far = L.fogFar;
     scene.fog = this.fog;
-    scene.background = null;
 
+    // Apply active custom arena sky_color deterministically (resets cleanly to theme sky when absent)
+    const arenaSkyHex = activeCustom?.def.sky_color;
+    if (isValidHexColor(arenaSkyHex)) {
+      untone(arenaSkyHex, this.customSkyBg);
+      const horiz = this.customSkyBg.clone().lerp(new THREE.Color(1, 1, 1), 0.18);
+      const mid = this.customSkyBg.clone();
+      const zenith = this.customSkyBg.clone().multiplyScalar(0.62);
+      su.c0.value.copy(horiz);
+      su.c1.value.copy(horiz).lerp(mid, 0.5);
+      su.c2.value.copy(mid);
+      su.c3.value.copy(mid).lerp(zenith, 0.55);
+      su.c4.value.copy(zenith);
+      this.fog.color.copy(horiz).lerp(mid, 0.5);
+      scene.background = this.customSkyBg;
+    } else {
+      scene.background = null;
+    }
+
+    const hideClouds = activeLighting === "night_moon" || Boolean(activeCustom?.def.is_indoor);
     for (const cm of this.clouds) {
-      cm.visible = activeLighting !== "night_moon";
+      cm.visible = !hideClouds;
       cm.lookAt(cam.position.x, cm.position.y, cam.position.z);
     }
 
@@ -612,7 +713,7 @@ export class ComedyWorld {
       dof: finalDof,
       activeLighting,
       grade: theme.grade,
-      gradeKey: `${activeLighting}|${theme.id}|${ep.lighting}`,
+      gradeKey: `${activeLighting}|${theme.id}|${ep.lighting}|${activeArenaId}|${arenaSkyHex || ""}`,
     };
   }
 }

@@ -551,6 +551,8 @@ export const ShotSchema = z.object({
   target_id: z.string().min(1).default("world_cutaway"),
   /** Optional second actor ID (for two_shot_connected midpoint framing or whip_pan origin) */
   secondary_target_id: z.string().nullable().optional(),
+  /** Optional per-shot custom arena ID (overrides episode.world_config.custom_arena for this shot) */
+  arena_id: z.string().nullable().optional(),
   lighting_override: LightingPresetSchema.optional(),
   camera_scale: z.number().min(0.6).max(2.2).default(1.0),
   camera_offset: z.tuple([z.number(), z.number(), z.number()]).optional(),
@@ -593,6 +595,20 @@ export const EpisodeMetadataSchema = z.object({
 });
 export type EpisodeMetadata = z.infer<typeof EpisodeMetadataSchema>;
 
+export const CustomArenaDefSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().default(""),
+  description: z.string().optional(),
+  story_type: z.string().optional(),
+  lighting: z.string().optional(),
+  sky_color: z.string().optional(),
+  ground_color: z.string().optional(),
+  is_indoor: z.boolean().optional(),
+  anchors: z.record(z.string(), z.tuple([z.number(), z.number(), z.number()])).optional(),
+  code: z.string().default(""),
+});
+export type CustomArenaDef = z.infer<typeof CustomArenaDefSchema>;
+
 export const EpisodeSchema = z.object({
   episode_id: z.string().min(1),
   seed_id: z.string().nullable().optional(),
@@ -601,6 +617,8 @@ export const EpisodeSchema = z.object({
   world: WorldNameSchema,
   visual_theme: z.union([VisualThemeSchema, z.string()]).default("red_canyon_day"),
   hero_prop: z.union([HeroPropSchema, z.string()]).default("generic_artifact"),
+  /** Optional inline custom arena definitions referenced by world_config.custom_arena and shot.arena_id */
+  custom_arenas: z.record(z.string(), CustomArenaDefSchema).optional(),
   world_config: WorldConfigSchema.default({}),
   lighting: LightingPresetSchema.default("day"),
   camera_scale: z.number().min(0.6).max(2.2).default(1.0),

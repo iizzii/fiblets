@@ -18,6 +18,13 @@ export type CustomArenaBlueprint = {
   code: string;
 };
 
+export type CustomArenaInstance = {
+  id: string;
+  group: THREE.Group;
+  def: CustomArenaBlueprint;
+  world: BuiltWorld;
+};
+
 type CustomArenasRegistry = {
   version?: number;
   story_types?: string[];
@@ -26,11 +33,14 @@ type CustomArenasRegistry = {
 
 const REGISTRY = customArenasFile as unknown as CustomArenasRegistry;
 
-export function getCustomArena(arenaId: string): CustomArenaBlueprint | null {
-  return REGISTRY?.arenas?.[arenaId] ?? null;
+export function getCustomArena(
+  arenaId: string,
+  inlineArenas?: Record<string, CustomArenaBlueprint> | null
+): CustomArenaBlueprint | null {
+  return inlineArenas?.[arenaId] ?? REGISTRY?.arenas?.[arenaId] ?? null;
 }
 
-const DEFAULT_ARENA_ANCHORS: Record<string, V3> = {
+export const DEFAULT_ARENA_ANCHORS: Record<string, V3> = {
   surface_left: [-1.45, 0, 0.35],
   surface_right: [1.45, 0, 0.35],
   surface_center: [0, 0, 0.25],
@@ -70,8 +80,13 @@ function preserveArenaColors(mat: THREE.Material): void {
   }
 }
 
-export function buildCustomArena(arenaId: string, worldName: WorldName, parent: THREE.Group): BuiltWorld | null {
-  const bp = getCustomArena(arenaId);
+export function buildCustomArenaInstance(
+  arenaId: string,
+  worldName: WorldName,
+  parent: THREE.Group,
+  inlineArenas?: Record<string, CustomArenaBlueprint> | null
+): CustomArenaInstance | null {
+  const bp = getCustomArena(arenaId, inlineArenas);
   if (!bp) return null;
 
   const root = new THREE.Group();
@@ -113,6 +128,18 @@ export function buildCustomArena(arenaId: string, worldName: WorldName, parent: 
     }
   }
 
+  // Normalize update callback onto root.userData.update so callers can invoke group.userData.update?.(t, shot, prog)
+  const safeUpdate = (t: number, shot: Shot, prog: number) => {
+    if (codeUpdate) {
+      try {
+        codeUpdate(t, shot, prog);
+      } catch (err) {
+        console.error(`[CustomArenaRenderer] update() error in '${bp.id}':`, err);
+      }
+    }
+  };
+  root.userData.update = safeUpdate;
+
   parent.add(root);
 
   const mergedAnchors: Record<string, V3> = {
@@ -120,20 +147,23 @@ export function buildCustomArena(arenaId: string, worldName: WorldName, parent: 
     ...(bp.anchors || {}),
   };
 
-  return {
+  const world: BuiltWorld = {
     name: worldName,
     isIndoor: Boolean(bp.is_indoor),
     anchors: mergedAnchors,
     thermalTargets: [],
     cutawayPanels: [],
-    update: (t: number, shot: Shot, prog: number) => {
-      if (codeUpdate) {
-        try {
-          codeUpdate(t, shot, prog);
-        } catch (err) {
-          console.error(`[CustomArenaRenderer] update() error in '${bp.id}':`, err);
-        }
-      }
-    },
+    update: safeUpdate,
   };
+
+  return { id: bp.id, group: root, def: bp, world };
+}
+
+export function buildCustomArena(
+  arenaId: string,
+  worldName: WorldName,
+  parent: THREE.Group,
+  inlineArenas?: Record<string, CustomArenaBlueprint> | null
+): BuiltWorld | null {
+  return buildCustomArenaInstance(arenaId, worldName, parent, inlineArenas)?.world ?? null;
 }

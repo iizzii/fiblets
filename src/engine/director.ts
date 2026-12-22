@@ -361,46 +361,81 @@ export function evaluateCamera(
   let focusPos: V3 = [primary.x, primary.y + primary.height * 0.72, primary.z];
 
   const squadExtra = Math.max(0, primary.squadCount - 1);
+  // Deterministic alternating angle sign + active actor metadata for rich shot/reverse-shot cinema framing
+  const primaryActor = shot.actors.find((a) => a.visible && a.id === primary.id) ?? shot.actors.find((a) => a.visible);
+  const altSign = idx % 2 === 0 ? 1 : -1;
+  const facingSign = primaryActor?.facing ? Math.sign(primaryActor.facing) : altSign;
+  const expr = primaryActor?.expression ?? "neutral";
+  const isPowerAngle =
+    shot.voice === "character_boss" ||
+    expr === "proud" ||
+    expr === "smug" ||
+    expr === "scheming" ||
+    expr === "angry";
+  const isComedyPunch =
+    expr === "shocked" ||
+    expr === "panic" ||
+    expr === "crying_laughing" ||
+    expr === "laughing";
+  const isArenaCut =
+    !!prevShot &&
+    (prevShot.arena_id || episode.world_config?.custom_arena || "") !==
+      (shot.arena_id || episode.world_config?.custom_arena || "");
 
   switch (shot.shot_type) {
     case "closeup_head": {
-      // Generous 9:16 headroom & shoulders (never cuts hats, ears, or hands)
+      // Dynamic 3/4 portrait closeup: power low-angle for bosses/smug, snappy reaction punch-in for shock/laughs,
+      // alternating shot/reverse-shot angle so consecutive closeups never look copy-pasted.
       const headCenterY = primary.y + Math.max(0.65, primary.height * 0.72);
-      const dist = 3.95 + squadExtra * 0.95;
-      fov = 38;
+      const baseDist = 3.85 + squadExtra * 0.95;
+      const punchU = smoother(clamp01(localF / 9));
+      const dist = isComedyPunch
+        ? lerp(baseDist * 1.07, baseDist * 0.91, punchU)
+        : isPowerAngle
+          ? baseDist * 0.95
+          : baseDist;
+      fov = isComedyPunch ? 39 : 37;
       const halfH = dist * Math.tan((fov * Math.PI) / 360);
-      const lookY = headCenterY - halfH * 0.10;
-      const orbitX = lerp(-0.10, 0.10, s);
-      pos = [primary.x + orbitX, lookY + 0.08, primary.z + dist];
+      const lookY = headCenterY - halfH * 0.08;
+      // Subtle 3/4 camera angle biased toward the speaker's open side
+      const sideBias = facingSign * 0.24;
+      const orbitX = lerp(sideBias - altSign * 0.12, sideBias + altSign * 0.14, s);
+      const camLiftY = isPowerAngle ? -0.14 : isComedyPunch ? 0.04 : 0.08;
+      pos = [primary.x + orbitX, lookY + camLiftY, primary.z + dist];
       look = [primary.x, lookY, primary.z];
-      cInf = 8.5;
-      pushRate = 0.0018;
+      roll = isComedyPunch ? altSign * lerp(0.022, 0.008, punchU) : isPowerAngle ? -facingSign * 0.01 : 0;
+      cInf = 9.0;
+      pushRate = expr === "sweating" || expr === "deadpan" || expr === "skeptical" ? 0.003 : 0.002;
       focusPos = [primary.x, headCenterY, primary.z];
       break;
     }
 
     case "medium_action": {
-      // Full upper & lower body + props + generous side context (zero horizontal limb slicing)
+      // Cinematic 3/4 arc with depth parallax; energetic hook push-in on Shot 1 for instant retention
       const torsoY = primary.y + Math.max(0.55, primary.height * 0.54);
       fov = 40;
       const minPropDist =
         heroPropSize && shot.target_id === "hero_prop"
           ? minDistForProp(fov, heroPropSize.width, heroPropSize.height)
           : 0;
-      const dist = Math.max(5.35 + squadExtra * 1.05, minPropDist);
+      const baseDist = Math.max(5.25 + squadExtra * 1.05, minPropDist);
+      const hookU = idx === 0 ? smoother(clamp01(localF / 12)) : 1;
+      const dist = idx === 0 ? lerp(baseDist * 1.08, baseDist * 0.96, hookU) : baseDist;
       const halfH = dist * Math.tan((fov * Math.PI) / 360);
-      const lookY = torsoY - halfH * 0.08;
-      const orbitX = lerp(-0.14, 0.14, s);
-      pos = [primary.x + orbitX, lookY + 0.22, primary.z + dist];
+      const lookY = torsoY - halfH * 0.06;
+      const orbitX = lerp(-0.34 * altSign, 0.34 * altSign, s);
+      const elevY = isPowerAngle ? lerp(-0.04, 0.08, s) : lerp(0.28, 0.14, s);
+      pos = [primary.x + orbitX, lookY + elevY, primary.z + dist];
       look = [primary.x, lookY, primary.z];
-      cInf = 4.5;
-      pushRate = 0.0018;
+      cInf = 4.8;
+      pushRate = 0.002;
       focusPos = [primary.x, torsoY, primary.z];
       break;
     }
 
     case "two_shot_connected": {
-      // Automatically fits BOTH subjects + props + any squad cleanly inside 72% of 9:16 portrait width
+      // Speaker-weighted 3/4 conversational arc: fits BOTH subjects + props cleanly inside 9:16 portrait width
+      // with subtle over-the-shoulder depth bias toward the active speaker!
       const a = primary;
       const b = secondary ?? primary;
       const midX = (a.x + b.x) * 0.5;
@@ -410,15 +445,23 @@ export function evaluateCamera(
       const maxSquad = Math.max(a.squadCount, b.squadCount);
       fov = 40;
       const halfNeed = spreadX * 0.5 + 0.85 + Math.max(0, maxSquad - 1) * 0.48;
-      const dist = Math.max(5.0, Math.min(12.5, halfNeed / (0.80 * Math.tan((fov * Math.PI) / 360) * ASPECT)));
+      const dist = Math.max(4.95, Math.min(12.5, halfNeed / (0.80 * Math.tan((fov * Math.PI) / 360) * ASPECT)));
       const halfH = dist * Math.tan((fov * Math.PI) / 360);
-      const lookY = midY + halfH * 0.05;
-      const subtleSlide = lerp(-0.16, 0.16, s);
-      pos = [midX + subtleSlide, lookY + 0.14, midZ + dist];
-      look = [midX, lookY, midZ];
-      cInf = 2.8;
-      pushRate = 0.0016;
-      focusPos = [midX, midY, midZ];
+      const lookY = midY + halfH * 0.06;
+      const spkIsB = !!shot.speaker_id && shot.speaker_id === b.id && b.id !== a.id;
+      const spkIsA = !!shot.speaker_id && shot.speaker_id === a.id && b.id !== a.id;
+      const otsBias = spkIsA
+        ? Math.sign(b.x - a.x || 1) * 0.36
+        : spkIsB
+          ? Math.sign(a.x - b.x || -1) * 0.36
+          : 0;
+      const subtleSlide = lerp(otsBias - 0.24 * altSign, otsBias + 0.24 * altSign, s);
+      const lookBiasX = spkIsA ? lerp(midX, a.x, 0.14) : spkIsB ? lerp(midX, b.x, 0.14) : midX;
+      pos = [midX + subtleSlide, lookY + lerp(0.18, 0.10, s), midZ + dist];
+      look = [lookBiasX, lookY, midZ];
+      cInf = 3.0;
+      pushRate = 0.0018;
+      focusPos = [lookBiasX, midY, midZ];
       break;
     }
 
@@ -506,13 +549,15 @@ export function evaluateCamera(
 
     case "impact_shake": {
       const targetY = primary.y + Math.max(0.55, primary.height * 0.62);
-      const dist = 4.65 + squadExtra * 1.0;
+      const baseDist = 4.6 + squadExtra * 1.0;
+      const snapU = smoother(clamp01(localF / 5));
+      const dist = lerp(baseDist * 1.06, baseDist * 0.92, snapU);
       fov = 40;
-      pos = [primary.x - 0.10, targetY + 0.14, primary.z + dist];
+      pos = [primary.x - 0.14 * altSign, targetY + 0.12, primary.z + dist];
       look = [primary.x, targetY, primary.z];
-      roll = 0.022;
-      cInf = 5;
-      pushRate = 0.0018;
+      roll = 0.026 * altSign;
+      cInf = 5.5;
+      pushRate = 0.002;
       focusPos = [primary.x, targetY, primary.z];
       break;
     }
@@ -548,17 +593,21 @@ export function evaluateCamera(
     case "closeup_prop_action": {
       const hpFocus = registry.hero_prop_focus ?? registry.hero_prop ?? primary;
       const isMech = shot.prop_state === "mechanism_closeup";
+      const isDrama = shot.prop_state === "twist_reveal" || shot.prop_state === "tension_peak";
       const centerY = registry.hero_prop_focus ? hpFocus.y : (hpFocus.y + Math.max(0.8, hpFocus.height * 0.56));
       // Keep hero prop framed cleanly above bottom 19% captions without excessive empty foreground floor
       const lookY = centerY + (isMech ? 0.04 : 0.06);
       fov = isMech ? 36 : 38;
       const minPropDist = heroPropSize ? minDistForProp(fov, heroPropSize.width, heroPropSize.height) : 0;
       const dist = Math.max(isMech ? 3.25 : 4.05, minPropDist);
-      const sweepX = lerp(-0.26, 0.24, s);
-      pos = [hpFocus.x + sweepX, centerY + 0.16, hpFocus.z + dist];
+      // 3/4 hero orbit reveals 3D depth & bevels instead of flat front-on framing
+      const sweepX = lerp(-0.44 * altSign, 0.44 * altSign, s);
+      const sweepY = lerp(0.28, 0.12, s);
+      pos = [hpFocus.x + sweepX, centerY + sweepY, hpFocus.z + dist];
       look = [hpFocus.x, lookY, hpFocus.z];
-      cInf = isMech ? 10.5 : 9.0;
-      pushRate = 0.0022;
+      roll = isDrama ? altSign * lerp(0.024, 0.0, s) : 0;
+      cInf = isMech ? 10.5 : 9.2;
+      pushRate = isDrama ? 0.0028 : 0.0022;
       focusPos = [hpFocus.x, centerY, hpFocus.z];
       break;
     }
@@ -649,8 +698,21 @@ export function evaluateCamera(
     pos = [pos[0] + shot.camera_offset[0], pos[1] + shot.camera_offset[1], pos[2] + shot.camera_offset[2]];
   }
 
-  const k = Math.exp(-pushRate * localF);
+  // Crisp 10-frame settle push when cutting to a brand-new custom arena location
+  const arenaCutFactor = isArenaCut ? lerp(1.045, 1.0, smoother(clamp01(localF / 10))) : 1.0;
+  const k = Math.exp(-pushRate * localF) * arenaCutFactor;
   let cam = dolly(pos, look, k, fov, roll);
+
+  // Subtle deterministic handheld cinema micro-breathing (disabled on text-heavy prop_rig & crane_cutaway)
+  if (shot.shot_type !== "prop_rig" && shot.shot_type !== "crane_cutaway") {
+    const tSec = f / (episode.fps || 30);
+    const breathX = Math.sin(tSec * 1.45 + idx * 1.7) * 0.014;
+    const breathY = Math.cos(tSec * 1.15 + idx * 2.3) * 0.010;
+    cam = {
+      ...cam,
+      pos: [cam.pos[0] + breathX, cam.pos[1] + breathY, cam.pos[2]],
+    };
+  }
 
   let kickStart: number | null = null;
   if (shot.shot_type === "impact_shake" || shot.rig?.type === "explosion_climax") {
