@@ -22,7 +22,8 @@
         "status": "published",
         "video_id": "1018379208009795",
         "published_at": "2026-12-18T11:03:40Z"
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261217_0024_01_hi",
