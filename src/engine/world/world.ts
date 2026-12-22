@@ -61,6 +61,109 @@ function isValidHexColor(hex: string | undefined | null): hex is string {
   return typeof hex === "string" && /^#[0-9a-fA-F]{3,6}$/.test(hex.trim());
 }
 
+type AerialBomberRig = {
+  group: THREE.Group;
+  props: THREE.Object3D[];
+  clouds: THREE.Object3D[];
+};
+
+function buildAerialBomberRig(parent: THREE.Group): AerialBomberRig {
+  const group = new THREE.Group();
+  group.name = "universal_aerial_bomber_rig";
+  group.visible = false;
+
+  const hullMat = new THREE.MeshStandardMaterial({ color: "#4b5563", roughness: 0.55, metalness: 0.25 });
+  const wingMat = new THREE.MeshStandardMaterial({ color: "#374151", roughness: 0.58, metalness: 0.22 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: "#94a3b8", roughness: 0.35, metalness: 0.4 });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: "#bae6fd",
+    roughness: 0.15,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.52,
+  });
+  const propMat = new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.4, metalness: 0.3 });
+  const roundelMat = new THREE.MeshStandardMaterial({ color: "#dc2626", roughness: 0.5 });
+
+  // Fuselage hull underneath & around the pilot's waist (pilot stands/sits cleanly inside open cockpit)
+  const fuselage = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.88, 2.75), hullMat);
+  fuselage.position.set(0, 0.34, -0.35);
+  fuselage.castShadow = true;
+  fuselage.receiveShadow = true;
+  group.add(fuselage);
+
+  // Nose cone & side cockpit rim bolsters
+  const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.56, 0.9, 12).rotateX(Math.PI / 2), trimMat);
+  nose.position.set(0, 0.42, 1.38);
+  group.add(nose);
+
+  for (const sgn of [-1, 1]) {
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 1.45), trimMat);
+    rim.position.set(sgn * 0.56, 0.84, 0.05);
+    group.add(rim);
+  }
+
+  // Front angled cockpit windshield frame (keeps pilot's face & binoculars 100% unobstructed)
+  const cowl = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.22, 0.45), wingMat);
+  cowl.position.set(0, 0.84, 0.82);
+  group.add(cowl);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.42, 0.06), glassMat);
+  windshield.position.set(0, 1.06, 0.78);
+  windshield.rotation.x = -0.35;
+  group.add(windshield);
+
+  // Sweeping twin bomber wings + tail stabilizer
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 1.35), wingMat);
+  wing.position.set(0, 0.48, -0.15);
+  wing.castShadow = true;
+  group.add(wing);
+
+  for (const sgn of [-1, 1]) {
+    const roundel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.03, 18), roundelMat);
+    roundel.position.set(sgn * 2.55, 0.56, -0.15);
+    group.add(roundel);
+  }
+
+  const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 0.85), wingMat);
+  tailFin.position.set(0, 1.15, -1.55);
+  group.add(tailFin);
+  const tailWing = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.1, 0.58), wingMat);
+  tailWing.position.set(0, 0.72, -1.58);
+  group.add(tailWing);
+
+  // Twin engine nacelles + spinning propellers
+  const props: THREE.Object3D[] = [];
+  for (const sgn of [-1, 1]) {
+    const nacelle = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 1.15, 12).rotateX(Math.PI / 2), trimMat);
+    nacelle.position.set(sgn * 1.55, 0.46, 0.25);
+    group.add(nacelle);
+    const hub = new THREE.Group();
+    hub.position.set(sgn * 1.55, 0.46, 0.86);
+    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.04), propMat);
+    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 0.04), propMat);
+    hub.add(blade1, blade2);
+    group.add(hub);
+    props.push(hub);
+  }
+
+  // Passing clouds below the bomber so it clearly reads as flying high above the ocean/ground
+  const cloudMat = new THREE.MeshBasicMaterial({ color: "#f1f5f9", transparent: true, opacity: 0.72 });
+  const clouds: THREE.Object3D[] = [];
+  for (let i = 0; i < 6; i++) {
+    const cg = new THREE.Group();
+    const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.65 + (i % 2) * 0.2, 10, 8), cloudMat);
+    c1.scale.set(1.8, 0.45, 1.1);
+    cg.add(c1);
+    cg.position.set(((i % 3) - 1) * 2.8, -1.15 - (i % 2) * 0.45, -1.5 - i * 1.1);
+    cg.layers.set(NOINK);
+    group.add(cg);
+    clouds.push(cg);
+  }
+
+  parent.add(group);
+  return { group, props, clouds };
+}
+
 export class ComedyWorld {
   root = new THREE.Group();
   private episode: Episode;
@@ -69,6 +172,8 @@ export class ComedyWorld {
   private defaultWorldGroup = new THREE.Group();
   private hasBuiltInShell = false;
   private customSkyBg = new THREE.Color();
+  private defaultHeroBasePos = new THREE.Vector3();
+  private aerialBomber: AerialBomberRig;
   private heroProp: HeroPropInstance;
   private extraPropPool = new Map<string, BuiltCustomProp>();
   private rigs: StoryRigsManager;
@@ -210,6 +315,8 @@ export class ComedyWorld {
     });
 
     this.heroProp = buildHeroProp(episode.hero_prop, episode.world, R, theme.accentColor);
+    this.defaultHeroBasePos.copy(this.heroProp.basePos);
+    this.aerialBomber = buildAerialBomberRig(R);
     if (this.heroProp.cutawayPanels?.length) {
       this.storyWorld.cutawayPanels.push(...this.heroProp.cutawayPanels);
     }
@@ -445,6 +552,21 @@ export class ComedyWorld {
       this.defaultWorldGroup.visible = !activeCustom;
     }
 
+    // Position hero_prop cleanly above the active arena's waterline/floor!
+    // Built-in ocean_vessel puts water at y=-1.6 (so warships float at y=-1.55), whereas custom arenas put
+    // water/ground at y=0. Dynamically syncing heroProp.basePos prevents warships from EVER submerging!
+    if (activeCustom) {
+      const caHp = activeCustom.def.anchors?.hero_prop;
+      const hx = caHp ? caHp[0] : 0.0;
+      const hy = Math.max(0.04, caHp ? caHp[1] : 0.04);
+      const hz = caHp ? caHp[2] : -1.55;
+      this.heroProp.basePos.set(hx, hy, hz);
+      this.heroProp.group.position.set(hx, hy, hz);
+    } else {
+      this.heroProp.basePos.copy(this.defaultHeroBasePos);
+      this.heroProp.group.position.copy(this.defaultHeroBasePos);
+    }
+
     // Update active 3D arena + Hero Prop FIRST so live dynamicAnchors & focusTarget feed camera!
     if (activeCustom) {
       activeCustom.group.userData.update?.(timeSec, preShot, preProg);
@@ -452,6 +574,42 @@ export class ComedyWorld {
       this.storyWorld.update(timeSec, preShot, preProg);
     }
     this.heroProp.update(timeSec, preShot, preProg);
+
+    // Universal Aerial Bomber Plane Rig: automatically mounts solo pilot/bomber shots (or scene_mode="plane_sky")
+    // inside a 3D twin-engine bomber cockpit flying above the clouds (works in ALL worlds & custom arenas!).
+    const visibleShotActors = preShot.actors.filter((a) => a.visible !== false);
+    const isSoloPilotShot =
+      visibleShotActors.length === 1 &&
+      !visibleShotActors[0].mount_to &&
+      (() => {
+        const r = this.castMap.get(visibleShotActors[0].id);
+        if (!r) return false;
+        return r.outfit === "pilot_bomber" || /pilot|bomber|aviator/i.test(`${r.id} ${r.name}`);
+      })();
+    const showAerialBomber = preShot.scene_mode === "plane_sky" || isSoloPilotShot;
+    this.aerialBomber.group.visible = showAerialBomber;
+    let bomberFlightBobY = 0;
+    if (showAerialBomber) {
+      const pilotAct = visibleShotActors[0];
+      const pilotBase = pilotAct
+        ? resolveWorldAnchor(
+            pilotAct.anchor,
+            activeCustom
+              ? { ...DEFAULT_ARENA_ANCHORS, ...this.storyWorld.anchors, ...(activeCustom.def.anchors || {}) }
+              : this.storyWorld.anchors
+          )
+        : ([0, 0, 0.35] as [number, number, number]);
+      bomberFlightBobY = Math.sin(timeSec * 2.6) * 0.07;
+      this.aerialBomber.group.position.set(pilotBase[0], pilotBase[1] + bomberFlightBobY, pilotBase[2]);
+      this.aerialBomber.group.rotation.z = Math.sin(timeSec * 1.7) * 0.055;
+      for (const prop of this.aerialBomber.props) {
+        prop.rotation.z = timeSec * 28.0;
+      }
+      for (let ci = 0; ci < this.aerialBomber.clouds.length; ci++) {
+        const cl = this.aerialBomber.clouds[ci];
+        cl.position.z = -1.5 - ((ci * 1.3 + timeSec * 2.4) % 7.5);
+      }
+    }
     // Toggle & animate per-shot custom extra_props cleanly
     const activeExtraKeys = new Set(
       (preShot.extra_props ?? []).map((p) => `${preShot.id}::${p.asset_id}::${(p.pos ?? [0, 0, 0]).join(",")}`)
@@ -623,7 +781,7 @@ export class ComedyWorld {
 
       for (let si = 0; si < squadCount; si++) {
         let ax = live.pos[0];
-        let ay = live.pos[1];
+        let ay = live.pos[1] + (showAerialBomber && si === 0 ? 0.22 + bomberFlightBobY : 0);
         let az = live.pos[2];
         const liftKey = `prop_lift_${si + 1}`;
         if (squadCount > 1 && liveAnchors[liftKey]) {
