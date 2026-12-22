@@ -112,6 +112,36 @@ def _sync_one_remote_queue(remote: str, rel_path: str, local_path: Path, env: di
         pass
 
 
+_REMOTE_SYNC_LOCK = threading.Lock()
+_LAST_REMOTE_SYNC_TS = 0.0
+_REMOTE_SYNC_RUNNING = False
+
+
+def _maybe_sync_remote_queues_async(min_interval_s: float = 30.0) -> None:
+    """Periodically fetch origin/main and kisse/main in background so Published statuses auto-update in Studio."""
+    global _LAST_REMOTE_SYNC_TS, _REMOTE_SYNC_RUNNING
+    now = time.time()
+    with _REMOTE_SYNC_LOCK:
+        if _REMOTE_SYNC_RUNNING or (now - _LAST_REMOTE_SYNC_TS) < min_interval_s:
+            return
+        _REMOTE_SYNC_RUNNING = True
+        _LAST_REMOTE_SYNC_TS = now
+
+    def _worker() -> None:
+        global _REMOTE_SYNC_RUNNING
+        try:
+            env = build_env()
+            _sync_one_remote_queue("origin", "state/queue.json", QUEUE_PATH, env=env)
+            _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH, env=env)
+        except Exception:
+            pass
+        finally:
+            with _REMOTE_SYNC_LOCK:
+                _REMOTE_SYNC_RUNNING = False
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
 def _sync_kisse_state(commit_msg: str, env: dict[str, str]) -> None:
     """Safely merge remote kisse_queue statuses, commit state/kisse_queue.json, and push to kisse/main."""
     _sync_one_remote_queue("kisse", "state/kisse_queue.json", KISSE_QUEUE_PATH, env=env)
@@ -2572,6 +2602,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             import llm_router
 
             active_providers = list(llm_router.get_provider_configs().keys())
+            _maybe_sync_remote_queues_async(30.0)
             queue = load_queue()
             q_items = queue.get("items", [])
             kisse_items = load_kisse_queue().get("items", [])
