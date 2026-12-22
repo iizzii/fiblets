@@ -42,7 +42,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -71,7 +71,7 @@
           "comments": 1
         },
         "score": 410.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -100,7 +100,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -130,7 +130,7 @@
           "comments": 3
         },
         "score": 1005.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -159,7 +159,7 @@
           "comments": 1
         },
         "score": 110.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -174,17 +174,17 @@
       "topic_category": "",
       "stats": {
         "views": 0,
-        "likes": 25,
+        "likes": 26,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 25,
+          "likes": 26,
           "comments": 1
         },
-        "score": 685.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "score": 710.0,
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -213,7 +213,7 @@
           "comments": 1
         },
         "score": 2360.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -231,17 +231,17 @@
       "topic_category": "engineering",
       "stats": {
         "views": 0,
-        "likes": 38,
+        "likes": 39,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 38,
+          "likes": 39,
           "comments": 1
         },
-        "score": 1010.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "score": 1035.0,
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -256,7 +256,21 @@
       "title": "The 10,000-Ton Train With No Steering Wheel",
       "premise_summary": "The 10,000-Ton Train With No Steering Wheel",
       "punchline_summary": "Pure cone geometry steering ten thousand tons effortlessly.",
-      "topic_category": "engineering"
+      "topic_category": "engineering",
+      "stats": {
+        "views": 0,
+        "likes": 1,
+        "comments": 3,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 1,
+          "comments": 3
+        },
+        "score": 205.0,
+        "fetched_at": "2026-12-22T10:37:59Z"
+      }
     },
     {
       "episode_id": "ep_20261215_seed_04",
@@ -271,7 +285,21 @@
       "title": "The Warship That Disguised Itself as an Island",
       "premise_summary": "The Warship That Disguised Itself as an Island",
       "punchline_summary": "Eight days later, a floating island sailed safely into Australia.",
-      "topic_category": "wartime"
+      "topic_category": "wartime",
+      "stats": {
+        "views": 0,
+        "likes": 10,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 10,
+          "comments": 1
+        },
+        "score": 310.0,
+        "fetched_at": "2026-12-22T10:37:59Z"
+      }
     },
     {
       "episode_id": "ep_20261215_seed_07",
@@ -498,7 +526,7 @@
           "comments": 2
         },
         "score": 320.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
@@ -814,7 +842,7 @@
           "comments": 1
         },
         "score": 935.0,
-        "fetched_at": "2026-12-21T11:00:41Z"
+        "fetched_at": "2026-12-22T10:37:59Z"
       }
     },
     {
