@@ -318,7 +318,8 @@
         "video_id": "3208072539396036",
         "published_at": "2026-12-18T10:42:29Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261214_01",
@@ -397,21 +398,21 @@
       "facebook_description": "Why does a billion-dollar New York skyscraper leave entire multimillion-dollar floors completely empty and open to the wind? Vortex shedding physics! #architecture #engineering #skyscraper #nyc",
       "facebook_comment": "Leaving prime Manhattan square footage completely empty sounds insane\u2014until the wind tunnel math comes in.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "3kxxkfZLdtc",
+        "published_at": "2026-12-21T03:31:11Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "17966738969996629",
+        "published_at": "2026-12-21T03:32:40Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2242779549949339",
+        "published_at": "2026-12-21T03:33:18Z",
         "error": null
       }
     },
@@ -443,21 +444,21 @@
       "facebook_description": "A 10,000-ton train has no steering wheel and solid steel axles\u2014yet it glides smoothly around sharp canyon curves using pure geometry! #engineering #trains #physics #didyouknow",
       "facebook_comment": "Richard Feynman has a legendary interview explaining this exact cone trick in under a minute.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "oRBeOKSVKyA",
+        "published_at": "2026-12-21T12:31:30Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18138326926668246",
+        "published_at": "2026-12-21T12:32:52Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1808943201235017",
+        "published_at": "2026-12-21T12:33:26Z",
         "error": null
       }
     },
@@ -489,21 +490,21 @@
       "facebook_description": "Trapped behind enemy lines in 1942, 45 Dutch sailors covered their steel minesweeper in jungle trees and sailed 8 days to Australia disguised as a floating island! #ww2 #history #navy #stealth",
       "facebook_comment": "They had to cut fresh leaves every morning because wilted brown foliage would blow their cover!",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "zUgcoo2d5a4",
+        "published_at": "2026-12-22T03:31:09Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18133285135880947",
+        "published_at": "2026-12-22T03:32:35Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1198072529288845",
+        "published_at": "2026-12-22T03:33:10Z",
         "error": null
       }
     },
