@@ -535,21 +535,21 @@
       "facebook_description": "In 1999, engineer David Phillips spotted a 25-cent pudding loophole, bought 12,150 cups, donated them to charity, and flew free for life! #loophole #travelhack #truestory #genius",
       "facebook_comment": "Donating the pudding to the Salvation Army got volunteers to peel the barcodes AND gave him a tax deduction!",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "QFMdg9GU4lM",
+        "published_at": "2026-12-22T12:31:11Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "17972151642211930",
+        "published_at": "2026-12-22T12:32:26Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1183982494182439",
+        "published_at": "2026-12-22T12:32:56Z",
         "error": null
       }
     },
