@@ -490,21 +490,21 @@
       "facebook_description": "Trapped behind enemy lines in 1942, 45 Dutch sailors covered their steel minesweeper in jungle trees and sailed 8 days to Australia disguised as a floating island! #ww2 #history #navy #stealth",
       "facebook_comment": "They had to cut fresh leaves every morning because wilted brown foliage would blow their cover!",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "zUgcoo2d5a4",
+        "published_at": "2026-12-22T03:31:09Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18133285135880947",
+        "published_at": "2026-12-22T03:32:35Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1198072529288845",
+        "published_at": "2026-12-22T03:33:10Z",
         "error": null
       }
     },
