@@ -270,7 +270,8 @@
         "video_id": "1677574150499549",
         "published_at": "2026-12-20T03:33:08Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261217_1215_01",
@@ -368,7 +369,8 @@
         "video_id": "1149757321231605",
         "published_at": "2026-12-20T12:33:20Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_02",
@@ -626,21 +628,21 @@
       "facebook_description": "During WWI, the Allies painted giant warships like screaming zebras\u2014not to hide them, but to scramble submarine torpedo math! #history #ww1 #opticalillusion #navy",
       "facebook_comment": "British artist Norman Wilkinson invented Dazzle Camouflage, and over 4,000 ships sailed in unique geometric patterns.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "79ZXZJM9bCU",
+        "published_at": "2026-12-23T12:31:14Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18007462397804410",
+        "published_at": "2026-12-23T12:32:35Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2007351637038025",
+        "published_at": "2026-12-23T12:33:13Z",
         "error": null
       }
     },
