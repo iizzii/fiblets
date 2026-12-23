@@ -42,7 +42,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -71,7 +71,7 @@
           "comments": 1
         },
         "score": 410.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -100,7 +100,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -130,7 +130,7 @@
           "comments": 3
         },
         "score": 1005.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -159,7 +159,7 @@
           "comments": 1
         },
         "score": 110.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -184,7 +184,7 @@
           "comments": 1
         },
         "score": 710.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -213,7 +213,7 @@
           "comments": 1
         },
         "score": 2360.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -241,7 +241,7 @@
           "comments": 1
         },
         "score": 1035.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -269,7 +269,7 @@
           "comments": 3
         },
         "score": 205.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -288,17 +288,17 @@
       "topic_category": "wartime",
       "stats": {
         "views": 0,
-        "likes": 10,
+        "likes": 11,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 10,
+          "likes": 11,
           "comments": 1
         },
-        "score": 310.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "score": 335.0,
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -313,7 +313,21 @@
       "title": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free",
       "premise_summary": "The Guy Who Bought 12,150 Cups of Pudding to Fly Free",
       "punchline_summary": "Airlines rewrote their rules forever thanks to the Pudding Guy.",
-      "topic_category": "loophole"
+      "topic_category": "loophole",
+      "stats": {
+        "views": 0,
+        "likes": 11,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 11,
+          "comments": 1
+        },
+        "score": 335.0,
+        "fetched_at": "2026-12-23T10:39:42Z"
+      }
     },
     {
       "episode_id": "ep_20261215_seed_06",
@@ -328,7 +342,21 @@
       "title": "The Fake Grass Shop Next to a Bank",
       "premise_summary": "The Fake Grass Shop Next to a Bank",
       "punchline_summary": "Stealing seventy million dollars without firing one shot.",
-      "topic_category": "loophole"
+      "topic_category": "loophole",
+      "stats": {
+        "views": 0,
+        "likes": 28,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 28,
+          "comments": 1
+        },
+        "score": 760.0,
+        "fetched_at": "2026-12-23T10:39:42Z"
+      }
     },
     {
       "episode_id": "ep_20261215_seed_05",
@@ -526,7 +554,7 @@
           "comments": 2
         },
         "score": 320.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
@@ -842,7 +870,7 @@
           "comments": 1
         },
         "score": 935.0,
-        "fetched_at": "2026-12-22T10:37:59Z"
+        "fetched_at": "2026-12-23T10:39:42Z"
       }
     },
     {
