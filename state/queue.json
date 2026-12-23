@@ -580,21 +580,21 @@
       "facebook_description": "In 2005, thieves opened a fake landscaping shop in Fortaleza, Brazil\u2014not to sell turf, but to disguise 30 tons of dirt dug from a 250-foot tunnel into the Central Bank! #heist #truestory #history #brazil",
       "facebook_comment": "They even wired electric lights and air conditioning inside the tunnel over three months of digging.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "f24NpIwkvsE",
+        "published_at": "2026-12-23T03:31:10Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18323862568304249",
+        "published_at": "2026-12-23T03:32:19Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1483672166621535",
+        "published_at": "2026-12-23T03:32:51Z",
         "error": null
       }
     },
@@ -1403,7 +1403,8 @@
         "video_id": "4697992170528337",
         "published_at": "2026-12-19T16:11:13Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261219_1611_01",
