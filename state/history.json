@@ -42,7 +42,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -71,7 +71,7 @@
           "comments": 1
         },
         "score": 410.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -100,7 +100,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -130,7 +130,7 @@
           "comments": 3
         },
         "score": 1005.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -159,7 +159,7 @@
           "comments": 1
         },
         "score": 110.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -184,7 +184,7 @@
           "comments": 1
         },
         "score": 710.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -213,7 +213,7 @@
           "comments": 1
         },
         "score": 2360.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -241,7 +241,7 @@
           "comments": 1
         },
         "score": 1035.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -269,7 +269,7 @@
           "comments": 3
         },
         "score": 205.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -298,7 +298,7 @@
           "comments": 1
         },
         "score": 335.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -316,17 +316,17 @@
       "topic_category": "loophole",
       "stats": {
         "views": 0,
-        "likes": 11,
+        "likes": 15,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 11,
+          "likes": 15,
           "comments": 1
         },
-        "score": 335.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "score": 435.0,
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -355,7 +355,7 @@
           "comments": 1
         },
         "score": 760.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -371,7 +371,21 @@
       "title": "The Battleships Painted Like Giant Zebras",
       "premise_summary": "The Battleships Painted Like Giant Zebras",
       "punchline_summary": "When you cannot hide, become impossible to measure.",
-      "topic_category": "wartime"
+      "topic_category": "wartime",
+      "stats": {
+        "views": 0,
+        "likes": 49,
+        "comments": 2,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 49,
+          "comments": 2
+        },
+        "score": 1345.0,
+        "fetched_at": "2026-12-24T10:48:12Z"
+      }
     },
     {
       "episode_id": "ep_20261215_seed_08",
@@ -386,7 +400,21 @@
       "title": "The Man Who Ate Free Airport Buffets for a Year",
       "premise_summary": "The Man Who Ate Free Airport Buffets for a Year",
       "punchline_summary": "And he left full, refunded, and completely untouchable.",
-      "topic_category": "loophole"
+      "topic_category": "loophole",
+      "stats": {
+        "views": 0,
+        "likes": 67,
+        "comments": 3,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 67,
+          "comments": 3
+        },
+        "score": 1855.0,
+        "fetched_at": "2026-12-24T10:48:12Z"
+      }
     },
     {
       "episode_id": "ep_20261215_seed_09",
@@ -554,7 +582,7 @@
           "comments": 2
         },
         "score": 320.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
@@ -870,7 +898,7 @@
           "comments": 1
         },
         "score": 935.0,
-        "fetched_at": "2026-12-23T10:39:42Z"
+        "fetched_at": "2026-12-24T10:48:12Z"
       }
     },
     {
