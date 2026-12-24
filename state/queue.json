@@ -721,21 +721,21 @@
       "facebook_description": "In 1925, Victor Lustig forged official Ministry papers and demanded a bribe to convince a scrap dealer he was selling the Eiffel Tower. He even returned later to try it again! #history #conman #paris",
       "facebook_comment": "The bribe was the genius bluff\u2014making the victim think he was dealing with a real corrupt official.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "3dZjD6ZDxao",
+        "published_at": "2026-12-24T12:31:13Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18055905662821778",
+        "published_at": "2026-12-24T12:33:00Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1484228533916495",
+        "published_at": "2026-12-24T12:33:31Z",
         "error": null
       }
     },
