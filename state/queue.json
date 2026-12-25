@@ -817,21 +817,21 @@
       "facebook_description": "Built right into California's Lake Berryessa is a 72-foot concrete drain funnel that swallows 48,000 cubic feet of floodwater every second\u2014with zero pumps or motors! #engineering #dam #california #physics",
       "facebook_comment": "In dry summers the concrete bell-mouth sits completely exposed like a giant stone tower sticking out of the lake.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "P0tmEHV7ILo",
+        "published_at": "2026-12-25T12:31:09Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "17940960813417752",
+        "published_at": "2026-12-25T12:32:30Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2227650038130017",
+        "published_at": "2026-12-25T12:33:03Z",
         "error": null
       }
     },
