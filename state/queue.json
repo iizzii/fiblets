@@ -416,7 +416,8 @@
         "video_id": "2242779549949339",
         "published_at": "2026-12-21T03:33:18Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_03",
@@ -462,7 +463,8 @@
         "video_id": "1808943201235017",
         "published_at": "2026-12-21T12:33:26Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_04",
@@ -508,7 +510,8 @@
         "video_id": "1198072529288845",
         "published_at": "2026-12-22T03:33:10Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_07",
@@ -768,21 +771,21 @@
       "facebook_description": "In 1920, French President Paul Deschanel fell out of his long overnight express train into muddy bushes while his guards protected an empty VIP cabin until dawn. #history #comedy #fiblets",
       "facebook_comment": "The track worker's wife saved the day the second she spotted France's President standing in her cottage in muddy robes!",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "AuQuBe-sbKc",
+        "published_at": "2026-12-25T03:31:29Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18103508813426319",
+        "published_at": "2026-12-25T03:32:56Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1175555332038672",
+        "published_at": "2026-12-25T03:33:42Z",
         "error": null
       }
     },
