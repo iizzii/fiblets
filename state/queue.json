@@ -556,7 +556,8 @@
         "video_id": "1183982494182439",
         "published_at": "2026-12-22T12:32:56Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_06",
@@ -601,7 +602,8 @@
         "video_id": "1483672166621535",
         "published_at": "2026-12-23T03:32:51Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_05",
@@ -863,21 +865,21 @@
       "facebook_description": "Skyscrapers act like giant vertical chimneys\u2014and normal hinged doors would blast lobby winds like a jet engine without revolving airlocks! #architecture #engineering #design #physics",
       "facebook_comment": "They're literally always open for people and always closed to outside air\u2014cutting building heating loss by ~30%.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "9Dr5g5slQGA",
+        "published_at": "2026-12-26T03:31:11Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18142310894503757",
+        "published_at": "2026-12-26T03:32:31Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1646606063403980",
+        "published_at": "2026-12-26T03:33:06Z",
         "error": null
       }
     },
