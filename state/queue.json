@@ -910,21 +910,21 @@
       "facebook_description": "In 1696, Royal Mint Warden Isaac Newton stopped silver coin clippers cold by stamping uniform vertical ridges onto every coin edge! #history #newton #design #coins",
       "facebook_comment": "Even after coins stopped using pure silver, mints kept the reeding so visually impaired people can tell denominations apart by touch.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "vONhgb570bQ",
+        "published_at": "2026-12-26T12:31:12Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18124513976062894",
+        "published_at": "2026-12-26T12:32:31Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2165202617514633",
+        "published_at": "2026-12-26T12:33:13Z",
         "error": null
       }
     },
