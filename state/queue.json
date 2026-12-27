@@ -1006,21 +1006,21 @@
       "facebook_description": "At the chaotic 1904 St. Louis Olympic Marathon, Fred Lorz rode 11 miles in a motorcar, jogged across the finish line as a joke, got disqualified\u2014and came back to win the 1905 Boston Marathon on foot!",
       "facebook_comment": "Have you ever heard of a wilder sports scandal?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "QvxTXnC2_RA",
+        "published_at": "2026-12-27T12:31:08Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18101948795558716",
+        "published_at": "2026-12-27T12:32:28Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "3049751698717275",
+        "published_at": "2026-12-27T12:32:56Z",
         "error": null
       }
     },
