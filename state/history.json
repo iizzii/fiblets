@@ -42,7 +42,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -71,7 +71,7 @@
           "comments": 1
         },
         "score": 410.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -100,7 +100,7 @@
           "comments": 1
         },
         "score": 210.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -130,7 +130,7 @@
           "comments": 3
         },
         "score": 1005.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -159,7 +159,7 @@
           "comments": 1
         },
         "score": 110.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -184,7 +184,7 @@
           "comments": 1
         },
         "score": 710.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -213,7 +213,7 @@
           "comments": 1
         },
         "score": 2360.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -241,7 +241,7 @@
           "comments": 1
         },
         "score": 1035.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -259,17 +259,17 @@
       "topic_category": "engineering",
       "stats": {
         "views": 0,
-        "likes": 1,
+        "likes": 2,
         "comments": 3,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 1,
+          "likes": 2,
           "comments": 3
         },
-        "score": 205.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "score": 230.0,
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -298,7 +298,7 @@
           "comments": 1
         },
         "score": 335.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -326,7 +326,7 @@
           "comments": 1
         },
         "score": 435.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -355,7 +355,7 @@
           "comments": 1
         },
         "score": 785.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -384,7 +384,7 @@
           "comments": 2
         },
         "score": 1370.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -413,7 +413,7 @@
           "comments": 3
         },
         "score": 1880.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -441,7 +441,7 @@
           "comments": 1
         },
         "score": 110.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -472,7 +472,7 @@
           "comments": 1
         },
         "score": 1060.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -500,7 +500,7 @@
           "comments": 1
         },
         "score": 260.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -534,17 +534,17 @@
       "topic_category": "design_secret",
       "stats": {
         "views": 0,
-        "likes": 61,
+        "likes": 62,
         "comments": 1,
         "shares": 0,
         "saves": 0,
         "youtube": {},
         "instagram": {
-          "likes": 61,
+          "likes": 62,
           "comments": 1
         },
-        "score": 1585.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "score": 1610.0,
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -560,7 +560,21 @@
       "title": "Why Every Coin Has Tiny Grooves on the Edge",
       "premise_summary": "Why Every Coin Has Tiny Grooves on the Edge",
       "punchline_summary": "You are touching Isaac Newton's three hundred year security hack.",
-      "topic_category": "design_secret"
+      "topic_category": "design_secret",
+      "stats": {
+        "views": 0,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 1,
+          "comments": 1
+        },
+        "score": 85.0,
+        "fetched_at": "2026-12-27T10:37:45Z"
+      }
     },
     {
       "episode_id": "ep_20261217_0008_01",
@@ -574,7 +588,21 @@
       "title": "Why Escalators Have Brushes Along Your Shoes",
       "premise_summary": "Why Escalators Have Brushes Along Your Shoes",
       "punchline_summary": "Those bristles never clean shoes. They save your feet.",
-      "topic_category": "design_secret"
+      "topic_category": "design_secret",
+      "stats": {
+        "views": 0,
+        "likes": 2,
+        "comments": 1,
+        "shares": 0,
+        "saves": 0,
+        "youtube": {},
+        "instagram": {
+          "likes": 2,
+          "comments": 1
+        },
+        "score": 110.0,
+        "fetched_at": "2026-12-27T10:37:45Z"
+      }
     },
     {
       "episode_id": "ep_20261218_0002_01_hi",
@@ -638,7 +666,7 @@
           "comments": 2
         },
         "score": 320.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
@@ -954,7 +982,7 @@
           "comments": 1
         },
         "score": 935.0,
-        "fetched_at": "2026-12-26T10:29:11Z"
+        "fetched_at": "2026-12-27T10:37:45Z"
       }
     },
     {
