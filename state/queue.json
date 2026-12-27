@@ -649,7 +649,8 @@
         "video_id": "2007351637038025",
         "published_at": "2026-12-23T12:33:13Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_08",
@@ -694,7 +695,8 @@
         "video_id": "1200446392674129",
         "published_at": "2026-12-24T03:33:28Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_09",
@@ -955,21 +957,21 @@
       "facebook_description": "Those stiff black brushes along the sides of escalators aren't for cleaning your shoes\u2014they're a clever psychological safety hack protecting your laces from hidden gears! #design #engineering #safety #didyouknow",
       "facebook_comment": "When nylon bristles tickle your ankle, your foot reflexively pulls back toward the center of the step.",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "S8B5APhV2VQ",
+        "published_at": "2026-12-27T03:31:21Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "17926979076464192",
+        "published_at": "2026-12-27T03:33:29Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1608199311065305",
+        "published_at": "2026-12-27T03:34:05Z",
         "error": null
       }
     },
