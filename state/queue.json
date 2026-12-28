@@ -744,7 +744,8 @@
         "video_id": "1484228533916495",
         "published_at": "2026-12-24T12:33:31Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261216_1954_01",
@@ -1055,21 +1056,21 @@
       "facebook_description": "When state officials ignored Vulcan, West Virginia's collapsed bridge for two years in 1977, the town's mayor wrote to the Soviet Union asking for foreign aid\u2014and got a $1.3 million bridge within hours!",
       "facebook_comment": "What local road or pothole needs this exact strategy right now?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "ZVEVW5vall8",
+        "published_at": "2026-12-28T03:31:11Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18401901556163149",
+        "published_at": "2026-12-28T03:32:42Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1476131988015213",
+        "published_at": "2026-12-28T03:33:22Z",
         "error": null
       }
     },
