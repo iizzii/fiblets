@@ -792,7 +792,8 @@
         "video_id": "1175555332038672",
         "published_at": "2026-12-25T03:33:42Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_10",
@@ -838,7 +839,8 @@
         "video_id": "2227650038130017",
         "published_at": "2026-12-25T12:33:03Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261215_seed_12",
@@ -1105,21 +1107,21 @@
       "facebook_description": "In 1916, a Utah banker exploited a U.S. Parcel Post loophole by shipping 80,000 bricks in 50-pound boxes to build an entire bank\u2014forcing the government to change postal laws!",
       "facebook_comment": "Have you ever seen a funnier shipping loophole?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "_h0ydn-cYtY",
+        "published_at": "2026-12-28T12:31:12Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18661711738029342",
+        "published_at": "2026-12-28T12:33:17Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "29552468801079584",
+        "published_at": "2026-12-28T12:33:53Z",
         "error": null
       }
     },
