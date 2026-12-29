@@ -1206,21 +1206,21 @@
       "facebook_description": "When a landslide shut down a major road near Bath in 2014, Mike Watts rented a local pasture, built a makeshift \u00a32 toll road, and moved over 100,000 grateful drivers faster than council paperwork could stop him!",
       "facebook_comment": "Heroic entrepreneur or rogue road builder?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "Fb3FzqoVx8U",
+        "published_at": "2026-12-29T12:31:07Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18243781147323323",
+        "published_at": "2026-12-29T12:32:28Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "3364117497312292",
+        "published_at": "2026-12-29T12:33:03Z",
         "error": null
       }
     },
