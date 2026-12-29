@@ -886,7 +886,8 @@
         "video_id": "1646606063403980",
         "published_at": "2026-12-26T03:33:06Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261217_0024_01",
@@ -1156,21 +1157,21 @@
       "facebook_description": "In 1996, a business student realized he could buy 7 million Pepsi Points for $700,008.50 and demanded the $33 million Harrier jump jet shown in their commercial\u2014triggering one of history's most famous lawsuits!",
       "facebook_comment": "Do you think the court got this verdict right?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "707JR9nXILY",
+        "published_at": "2026-12-29T03:31:13Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18020300249999241",
+        "published_at": "2026-12-29T03:32:26Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2546436082514303",
+        "published_at": "2026-12-29T03:33:07Z",
         "error": null
       }
     },
