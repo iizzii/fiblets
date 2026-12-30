@@ -932,7 +932,8 @@
         "video_id": "2165202617514633",
         "published_at": "2026-12-26T12:33:13Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261217_0008_01",
@@ -977,7 +978,8 @@
         "video_id": "1608199311065305",
         "published_at": "2026-12-27T03:34:05Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261219_0326_01",
@@ -1255,21 +1257,21 @@
       "facebook_description": "In 1866, Liechtenstein sent its entire 80-man army to guard an Alpine pass. Weeks later, they returned with zero casualties\u2014and one extra Austrian officer who liked their wine!",
       "facebook_comment": "Have you ever heard of a friendlier military campaign in history?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "9d0CgcTs5a8",
+        "published_at": "2026-12-30T03:31:19Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18035305160862965",
+        "published_at": "2026-12-30T03:33:35Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2619644111876225",
+        "published_at": "2026-12-30T03:34:12Z",
         "error": null
       }
     },
