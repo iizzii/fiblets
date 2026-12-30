@@ -1028,7 +1028,8 @@
         "video_id": "3049751698717275",
         "published_at": "2026-12-27T12:32:56Z",
         "error": null
-      }
+      },
+      "release_deleted": true
     },
     {
       "episode_id": "ep_20261219_0257_01",
@@ -1306,21 +1307,21 @@
       "facebook_description": "In 1974, an Alaskan prankster hauled 70 old tires into the crater of dormant Mount Edgecumbe and fooled the entire town of Sitka into thinking it was erupting!",
       "facebook_comment": "What is the greatest April Fools' prank you have ever seen?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "NARyMX0iuCU",
+        "published_at": "2026-12-30T12:31:09Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18107377061689393",
+        "published_at": "2026-12-30T12:32:45Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "2231377231090500",
+        "published_at": "2026-12-30T12:33:27Z",
         "error": null
       }
     },
