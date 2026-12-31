@@ -1451,21 +1451,21 @@
       "facebook_description": "Dennis Hope noticed the 1967 UN Space Treaty banned countries\u2014not individuals\u2014from claiming the Moon, and made $11 million selling deeds!",
       "facebook_comment": "Smartest legal loophole or ultimate novelty hustle?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "PowMhItdsKM",
+        "published_at": "2026-12-31T12:31:14Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18137583844689977",
+        "published_at": "2026-12-31T12:32:42Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1715017856989416",
+        "published_at": "2026-12-31T12:33:11Z",
         "error": null
       }
     },
