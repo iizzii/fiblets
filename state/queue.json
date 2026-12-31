@@ -1356,21 +1356,21 @@
       "facebook_description": "To stop icy winter drafts, a suburban mall installed an airtight revolving entrance door. When a Black Friday stampede spun it like a jet engine, Mel the janitor bolted an old truck alternator underneath to brake it\u2014accidentally lighting up 400 snowed-in homes during a blizzard blackout! #engineering #comedy #fiblets",
       "facebook_comment": "Free cardio for the shoppers, free electricity for 400 houses, and an $840 refund check\u2014Mel deserves CEO!",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "QIiQTNOmBXI",
+        "published_at": "2026-12-31T03:31:12Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18132985966852886",
+        "published_at": "2026-12-31T03:32:36Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1179376934736228",
+        "published_at": "2026-12-31T03:33:10Z",
         "error": null
       }
     },
