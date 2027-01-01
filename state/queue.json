@@ -1545,21 +1545,21 @@
       "facebook_description": "Kidnapped by pirates at age 25, Julius Caesar demanded they raise his ransom from 20 to 50 talents\u2014then came back with a navy!",
       "facebook_comment": "Is this the biggest flex in ancient history?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "bS4SvdJpu0E",
+        "published_at": "2027-01-01T12:31:04Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18138390256666084",
+        "published_at": "2027-01-01T12:32:42Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1191072620353507",
+        "published_at": "2027-01-01T12:33:20Z",
         "error": null
       }
     },
