@@ -1498,21 +1498,21 @@
       "facebook_description": "In 1932, the Australian military deployed machine guns against 20,000 wheat-eating emus\u2014and had to retreat after a month!",
       "facebook_comment": "Funniest military defeat in modern history?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "y_DVbdTloGg",
+        "published_at": "2027-01-01T03:31:12Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18015666689778079",
+        "published_at": "2027-01-01T03:32:44Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1899499014509611",
+        "published_at": "2027-01-01T03:33:25Z",
         "error": null
       }
     },
