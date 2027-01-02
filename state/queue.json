@@ -1639,21 +1639,21 @@
       "facebook_description": "When Persia couldn't breach Pelusium's walls, they drove hundreds of live cats ahead of their army\u2014and Egypt surrendered!",
       "facebook_comment": "Is this the wildest battle tactic in ancient history?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "U7D8A0gHx-U",
+        "published_at": "2027-01-02T12:31:13Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18447805879182101",
+        "published_at": "2027-01-02T12:32:39Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1165578032769552",
+        "published_at": "2027-01-02T12:33:03Z",
         "error": null
       }
     },
