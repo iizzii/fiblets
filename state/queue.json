@@ -1592,21 +1592,21 @@
       "facebook_description": "Marcus Crassus's 500-man fire brigade stood outside burning Roman mansions until owners sold him the property for pennies!",
       "facebook_comment": "Genius capitalism or pure ancient villainy?",
       "youtube": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "Ib2AOpMN29w",
+        "published_at": "2027-01-02T03:31:29Z",
         "error": null
       },
       "instagram": {
-        "status": "queued",
-        "media_id": null,
-        "published_at": null,
+        "status": "published",
+        "media_id": "18087231086358029",
+        "published_at": "2027-01-02T03:32:50Z",
         "error": null
       },
       "facebook": {
-        "status": "queued",
-        "video_id": null,
-        "published_at": null,
+        "status": "published",
+        "video_id": "1888800279113870",
+        "published_at": "2027-01-02T03:33:19Z",
         "error": null
       }
     },
